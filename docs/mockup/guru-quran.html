@@ -1,0 +1,2769 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mockup guru: Beranda dan Al-Qur'an</title>
+  <link rel="stylesheet" href="dasar.css">
+  <style>
+    /* Gaya tambahan lokal karena dasar.css belum menyediakan komponen daftar, tab, sakelar, lembar bawah, dan mode gelap mushaf. */
+    :root {
+      --mushaf-gelap-latar: #191417;
+      --mushaf-gelap-tinta: #f4efe6;
+      --mushaf-gelap-tinta-2: #c9bdc4;
+      --mushaf-gelap-garis: #3d3138;
+      --mushaf-gelap-bilah: #231c20;
+    }
+
+    html { scroll-behavior: smooth; }
+    body { overflow-x: hidden; }
+    a[href], button, select, input[type="checkbox"], [role="tab"], [role="switch"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; }
+
+    /* Navigasi lompat antar layar pada halaman peninjauan */
+    .tinjau-sub { margin-top: .5rem; color: var(--tinta-2); }
+    .lompat {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+      margin-top: 1rem;
+    }
+    .lompat a {
+      min-height: 44px;
+      padding: 0 .875rem;
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    .lompat a:hover { border-color: var(--manggis); color: var(--manggis); }
+
+    .jajaran figcaption {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: .25rem .75rem;
+      font-size: var(--t-isi);
+    }
+    .jajaran figcaption small {
+      font-size: var(--t-kecil);
+      font-weight: 400;
+      color: var(--tinta-2);
+    }
+
+    /* Sorot sementara saat navigasi menggulir ke layar tertentu */
+    .hp.disorot { outline: 3px solid var(--manggis); outline-offset: 3px; }
+    .hp > .isi { overflow-x: hidden; }
+
+    /* Bilah atas di dalam layar HP */
+    .bilah-atas {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: .75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      flex: none;
+    }
+    .bilah-atas h2 {
+      font-size: var(--t-sub);
+      line-height: 1.25;
+      font-weight: 700;
+    }
+    .bilah-sub {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+    .aksi-atas {
+      display: flex;
+      align-items: center;
+      gap: .25rem;
+      flex: none;
+    }
+    .tbl-alat {
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0 .625rem;
+      border: 1px solid transparent;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--tinta);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .35rem;
+    }
+    .tbl-alat:hover { background: var(--manggis-lembut); color: var(--manggis); }
+    .tbl-alat[aria-pressed="true"] {
+      background: var(--manggis);
+      color: #fff;
+    }
+    .tbl-alat svg, .ikon {
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+
+    /* Bagian konten tenang dengan daftar bergaris pemisah tipis */
+    .bagian {
+      padding: .875rem 1rem;
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+    }
+    .bagian-latar {
+      padding: .875rem 1rem;
+    }
+    .kepala-bagian {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-bottom: .5rem;
+    }
+    .kepala-bagian h3 {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      color: var(--tinta);
+    }
+    .tautan-teks {
+      min-height: 44px;
+      padding: 0 .25rem;
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      background: transparent;
+      border: 0;
+    }
+    .tautan-teks:hover { text-decoration: underline; }
+
+    /* Beranda: blok tanggal hari ini */
+    .tanggal-utama {
+      font-size: var(--t-sub);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--tinta);
+    }
+    .tanggal-hijri {
+      margin-top: .2rem;
+      font-size: var(--t-isi);
+      color: var(--tinta-2);
+    }
+
+    /* Beranda: fokus utama Lanjutkan membaca */
+    .lanjut-blok {
+      background: var(--manggis-lembut);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      padding: 1rem;
+      display: grid;
+      gap: .75rem;
+    }
+    .lanjut-label {
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--manggis);
+    }
+    .lanjut-atas {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .lanjut-surah {
+      font-size: var(--t-judul);
+      font-weight: 700;
+      line-height: 1.2;
+      color: var(--tinta);
+    }
+    .lanjut-arab {
+      font-size: 1.5rem;
+      line-height: 1.4;
+      color: var(--tinta);
+    }
+    .lanjut-posisi {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+    /* Ciri khas .rentang untuk menunjukkan posisi halaman di mushaf */
+    .lintasan-posisi {
+      position: relative;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+    .lintasan-posisi::before {
+      content: '';
+      position: absolute;
+      inset-inline: 0;
+      height: 2px;
+      background: var(--garis);
+      border-radius: 2px;
+    }
+    .lintasan-posisi .rentang {
+      min-width: 28px;
+      z-index: 1;
+    }
+    .lanjut-aksi {
+      display: grid;
+      gap: .5rem;
+      margin-top: .125rem;
+    }
+    .lanjut-aksi .tbl { width: 100%; }
+
+    /* Daftar bergaris pemisah tipis */
+    .daftar {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--kartu);
+    }
+    .daftar > li {
+      border-top: 1px solid var(--garis);
+    }
+    .daftar > li:first-child {
+      border-top: 0;
+    }
+    .baris-klik {
+      width: 100%;
+      min-height: 52px;
+      padding: .75rem 1rem;
+      border: 0;
+      background: transparent;
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .baris-klik:hover { background: var(--latar); }
+    .baris-kegiatan {
+      padding-inline: 0;
+      align-items: flex-start;
+    }
+    .baris-kegiatan:hover { background: var(--latar); }
+
+    .kol-tgl {
+      width: 72px;
+      flex: none;
+      display: grid;
+      gap: .25rem;
+      padding-top: .125rem;
+    }
+    .tgl-angka {
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--manggis);
+      line-height: 1.25;
+    }
+    .tgl-rentang {
+      width: 44px;
+    }
+    .kol-utama {
+      flex: 1;
+      min-width: 0;
+      display: grid;
+      gap: .15rem;
+    }
+    .judul-baris {
+      font-size: var(--t-isi);
+      font-weight: 600;
+      color: var(--tinta);
+      line-height: 1.35;
+    }
+    .ket-baris {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      line-height: 1.4;
+    }
+    .libur-baris {
+      margin-top: .5rem;
+      padding-top: .75rem;
+      border-top: 1px solid var(--garis);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: .75rem;
+    }
+    .libur-label {
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--libur);
+    }
+
+    /* Tab Indeks Al-Qur'an: Juz, Surah, Manzil */
+    .tab-bilah {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      flex: none;
+    }
+    .tab-btn {
+      min-height: 48px;
+      border: 0;
+      border-bottom: 3px solid transparent;
+      background: transparent;
+      color: var(--tinta-2);
+      font-size: var(--t-isi);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-btn:hover { color: var(--tinta); background: var(--latar); }
+    .tab-btn[aria-selected="true"] {
+      color: var(--manggis);
+      border-bottom-color: var(--manggis);
+    }
+
+    /* Terakhir dibaca di atas indeks */
+    .strip-terakhir {
+      width: 100%;
+      min-height: 60px;
+      padding: .75rem 1rem;
+      border: 0;
+      border-bottom: 1px solid var(--garis);
+      background: var(--manggis-lembut);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .strip-terakhir:hover { background: #ebd9e5; }
+    .strip-terakhir .ket-baris { color: var(--manggis); font-weight: 600; }
+
+    /* Baris Juz, Surah, Manzil */
+    .no-kotak {
+      width: 36px;
+      height: 36px;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--latar);
+      color: var(--tinta);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .no-kotak.aktif {
+      background: var(--manggis);
+      border-color: var(--manggis);
+      color: #fff;
+    }
+    .teks-juz {
+      font-size: 1.25rem;
+      line-height: 1.9;
+      color: var(--tinta);
+      text-align: right;
+      margin-top: .15rem;
+    }
+    .hal-kanan {
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta-2);
+      flex: none;
+      text-align: right;
+      display: grid;
+      justify-items: end;
+      gap: .25rem;
+    }
+    .kepala-kelompok {
+      padding: .55rem 1rem;
+      background: var(--latar);
+      border-top: 1px solid var(--garis);
+      border-bottom: 1px solid var(--garis);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--tinta-2);
+    }
+    .surah-judul-baris {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .surah-arab {
+      font-size: 1.25rem;
+      line-height: 1.6;
+      color: var(--tinta);
+      flex: none;
+    }
+    .manzil-rumus {
+      font-size: 1.4rem;
+      line-height: 1;
+    }
+    .tanda-hari-ini {
+      display: inline-block;
+      margin-left: .4rem;
+      padding: .05rem .45rem;
+      border-radius: 6px;
+      background: var(--manggis-lembut);
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+    }
+    .baris-manzil-aktif {
+      background: var(--manggis-lembut);
+    }
+    .baris-manzil-aktif .tanda-hari-ini {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+    }
+
+    /* Pencarian & penanda */
+    .cari-kotak {
+      padding: .875rem 1rem;
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      display: grid;
+      gap: .5rem;
+    }
+    .cari-bungkus {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .cari-bungkus input {
+      width: 100%;
+      min-height: var(--sentuh);
+      padding: .625rem 3rem .625rem .875rem;
+      border: 1px solid #a8979f;
+      border-radius: var(--r-kontrol);
+      background: var(--kartu);
+      font-size: var(--t-isi);
+    }
+    .cari-hapus {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--tinta-2);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .cari-hapus:hover { color: var(--tinta); background: var(--latar); }
+    .keadaan-kosong {
+      padding: 2rem 1.25rem;
+      text-align: center;
+      display: grid;
+      gap: .625rem;
+      justify-items: center;
+    }
+    .keadaan-kosong h3 {
+      font-size: var(--t-sub);
+      font-weight: 700;
+    }
+    .keadaan-kosong p {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      max-width: 30ch;
+    }
+    .contoh-cari {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: .5rem;
+      margin-top: .35rem;
+    }
+    .contoh-cari .tbl {
+      min-height: 44px;
+      padding: 0 .875rem;
+      font-size: var(--t-kecil);
+    }
+    .baris-penanda {
+      display: flex;
+      align-items: center;
+      border-top: 1px solid var(--garis);
+      background: var(--kartu);
+    }
+    .baris-penanda:first-child { border-top: 0; }
+    .baris-penanda .baris-klik { flex: 1; }
+    .tbl-hapus-kecil {
+      width: 48px;
+      height: 48px;
+      margin-right: .25rem;
+      border: 0;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--bahaya);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .tbl-hapus-kecil:hover { background: var(--latar); }
+
+    /* Layar baca mushaf (tanpa navigasi bawah) */
+    .hp-baca {
+      background: var(--kertas);
+      color: var(--tinta);
+    }
+    .hp-baca.mushaf-gelap {
+      background: var(--mushaf-gelap-latar);
+      color: var(--mushaf-gelap-tinta);
+    }
+    .baca-bingkai {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      position: relative;
+      user-select: none;
+      touch-action: pan-y;
+    }
+    .baca-meta {
+      min-height: 44px;
+      padding: .35rem .875rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      flex: none;
+    }
+    .mushaf-gelap .baca-meta { color: var(--mushaf-gelap-tinta-2); }
+    .baca-meta-surah {
+      display: inline-flex;
+      align-items: baseline;
+      gap: .4rem;
+      font-weight: 600;
+      color: inherit;
+    }
+    .baca-meta-surah .quran {
+      font-size: 1.125rem;
+      line-height: 1;
+    }
+    .baca-area {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+    }
+    .baca-area .mushaf {
+      width: 100%;
+      max-height: 100%;
+      background: var(--kertas);
+      cursor: pointer;
+    }
+    /* Pakai blend-mode agar piksel putih gambar mushaf menyatu dengan kertas dan tema gelap tanpa getImageData (aman di file://). */
+    .baca-area .mushaf img {
+      mix-blend-mode: multiply;
+      pointer-events: none;
+      user-select: none;
+    }
+    .mushaf-gelap .baca-area .mushaf {
+      background: var(--mushaf-gelap-latar);
+    }
+    .mushaf-gelap .baca-area .mushaf img {
+      filter: invert(1) brightness(0.92);
+      mix-blend-mode: screen;
+    }
+    .hp-baca.tanda-sembunyi .tanda {
+      display: none;
+    }
+    .mushaf-gelap .tanda span {
+      color: var(--mushaf-gelap-tinta);
+    }
+
+    /* Sorotan ayat terpilih di mushaf (memakai manggis lembut, tidak menyentuh 4 warna tanda waqaf) */
+    .sorot-ayat {
+      position: absolute;
+      left: 1.5%;
+      right: 1.5%;
+      border-radius: 6px;
+      background: rgba(84, 35, 68, 0.12);
+      border: 1px solid rgba(84, 35, 68, 0.35);
+      pointer-events: none;
+    }
+    .mushaf-gelap .sorot-ayat {
+      background: rgba(243, 233, 240, 0.14);
+      border-color: rgba(243, 233, 240, 0.45);
+    }
+
+    /* Kaki halaman mushaf: halaman berikutnya di KIRI, nomor halaman di tengah, sebelumnya di KANAN */
+    .baca-kaki {
+      min-height: 48px;
+      padding: .15rem .5rem;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: .25rem;
+      flex: none;
+    }
+    .baca-kaki-btn {
+      min-height: 44px;
+      padding: 0 .625rem;
+      border: 0;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+    }
+    .baca-kaki-btn.kiri { justify-self: start; }
+    .baca-kaki-btn.kanan { justify-self: end; }
+    .baca-kaki-btn:hover:not(:disabled) { background: var(--manggis-lembut); }
+    .baca-kaki-btn:disabled { opacity: .45; color: var(--tinta-2); }
+    .mushaf-gelap .baca-kaki-btn { color: var(--mushaf-gelap-tinta); }
+    .mushaf-gelap .baca-kaki-btn:hover:not(:disabled) { background: var(--mushaf-gelap-bilah); }
+    .mushaf-gelap .baca-kaki-btn:disabled { color: var(--mushaf-gelap-tinta-2); }
+    .baca-no-hal {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      text-align: center;
+      min-width: 3rem;
+    }
+
+    /* Bilah alat atas dan bawah (muncul/hilang saat layar mushaf diketuk) */
+    .baca-bilah-atas,
+    .baca-bilah-bawah {
+      position: absolute;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      background: var(--kartu);
+      color: var(--tinta);
+      border-color: var(--garis);
+    }
+    .mushaf-gelap .baca-bilah-atas,
+    .mushaf-gelap .baca-bilah-bawah {
+      background: var(--mushaf-gelap-bilah);
+      color: var(--mushaf-gelap-tinta);
+      border-color: var(--mushaf-gelap-garis);
+    }
+    .mushaf-gelap .baca-bilah-atas .tbl-alat,
+    .mushaf-gelap .baca-bilah-bawah .tbl-alat,
+    .mushaf-gelap .audio-bar .tbl-alat { color: var(--mushaf-gelap-tinta); }
+    .mushaf-gelap .baca-bilah-atas .tbl-alat:hover,
+    .mushaf-gelap .baca-bilah-bawah .tbl-alat:hover,
+    .mushaf-gelap .audio-bar .tbl-alat:hover { background: var(--mushaf-gelap-garis); color: var(--mushaf-gelap-tinta); }
+    .mushaf-gelap .lembar .tbl-alat { color: var(--tinta); }
+    .mushaf-gelap .lembar .tbl-alat:hover { background: var(--manggis-lembut); color: var(--manggis); }
+    .mushaf-gelap .lembar :focus-visible { outline-color: var(--manggis); }
+    .mushaf-gelap :focus-visible { outline-color: var(--mushaf-gelap-tinta); }
+
+    .baca-bilah-atas {
+      top: 0;
+      border-bottom: 1px solid var(--garis);
+      padding: .5rem .5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .35rem;
+    }
+    .baca-bilah-bawah {
+      bottom: 0;
+      border-top: 1px solid var(--garis);
+      padding: .625rem .75rem;
+      display: grid;
+      gap: .5rem;
+    }
+    .hp-baca:not(.bilah-terbuka) .baca-bilah-atas {
+      opacity: 0;
+      transform: translateY(-100%);
+      pointer-events: none;
+    }
+    .hp-baca:not(.bilah-terbuka) .baca-bilah-bawah {
+      opacity: 0;
+      transform: translateY(100%);
+      pointer-events: none;
+    }
+    .baca-nav-baris {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: .5rem;
+    }
+    .baca-nav-baris .tbl-garis {
+      min-height: 44px;
+      padding: 0 .75rem;
+      font-size: var(--t-kecil);
+    }
+    .mushaf-gelap .baca-nav-baris .tbl-garis {
+      background: var(--mushaf-gelap-latar);
+      border-color: var(--mushaf-gelap-garis);
+      color: var(--mushaf-gelap-tinta);
+    }
+    .baca-nav-baris .lintasan-posisi {
+      justify-content: flex-end;
+    }
+    .baca-area {
+      overflow: hidden;
+    }
+    .baca-petunjuk {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      text-align: center;
+    }
+    .mushaf-gelap .baca-petunjuk { color: var(--mushaf-gelap-tinta-2); }
+
+    /* Bilah pemutar audio contoh di dalam layar baca */
+    .audio-bar {
+      position: absolute;
+      left: .75rem;
+      right: .75rem;
+      bottom: 3.5rem;
+      z-index: 22;
+      background: var(--kartu);
+      color: var(--tinta);
+      border: 1px solid var(--manggis);
+      border-radius: var(--r-kontrol);
+      padding: .5rem .75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .mushaf-gelap .audio-bar {
+      background: var(--mushaf-gelap-bilah);
+      color: var(--mushaf-gelap-tinta);
+      border-color: var(--mushaf-gelap-tinta-2);
+    }
+    .audio-bar[hidden] { display: none; }
+
+    /* Lembar bawah (modal di dalam bingkai .hp) */
+    .lapisan-lembar {
+      position: absolute;
+      inset: 0;
+      z-index: 30;
+      background: rgba(36, 26, 33, 0.48);
+      display: flex;
+      align-items: flex-end;
+    }
+    .lapisan-lembar[hidden] { display: none; }
+    .lembar {
+      width: 100%;
+      max-height: 78%;
+      background: var(--kartu);
+      color: var(--tinta);
+      border-top: 1px solid var(--garis);
+      border-radius: var(--r-lembar) var(--r-lembar) 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .lembar-kepala {
+      padding: .75rem .75rem .75rem 1rem;
+      border-bottom: 1px solid var(--garis);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      flex: none;
+    }
+    .lembar-kepala h3 {
+      font-size: var(--t-isi);
+      font-weight: 700;
+    }
+    .lembar-isi {
+      overflow-y: auto;
+      padding: 0;
+    }
+    .lembar-pad {
+      padding: 1rem;
+      display: grid;
+      gap: .75rem;
+    }
+    .ayat-nav {
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: .25rem;
+      padding: .5rem .5rem;
+      border-bottom: 1px solid var(--garis);
+      background: var(--latar);
+      flex: none;
+    }
+    .ayat-nav-label {
+      text-align: center;
+      font-size: var(--t-isi);
+      font-weight: 700;
+    }
+    .ayat-nav-sub {
+      display: block;
+      font-size: var(--t-kecil);
+      font-weight: 400;
+      color: var(--tinta-2);
+    }
+    .aksi-ayat-btn {
+      width: 100%;
+      min-height: 52px;
+      padding: .7rem 1rem;
+      border: 0;
+      background: var(--kartu);
+      color: var(--tinta);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem;
+    }
+    .aksi-ayat-btn:hover { background: var(--latar); }
+    .aksi-ayat-kiri {
+      display: flex;
+      align-items: center;
+      gap: .75rem;
+      min-width: 0;
+    }
+    .aksi-ayat-kiri svg { color: var(--manggis); }
+    .aksi-ayat-nama {
+      font-size: var(--t-isi);
+      font-weight: 600;
+      display: block;
+    }
+    .aksi-ayat-ket {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      display: block;
+    }
+    .butuh-internet {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      flex: none;
+    }
+
+    /* Umpan balik singkat (status di dalam .hp) */
+    .pesan-status {
+      position: absolute;
+      left: .75rem;
+      right: .75rem;
+      bottom: 4.5rem;
+      z-index: 40;
+      padding: .75rem .875rem;
+      border-radius: var(--r-kontrol);
+      background: var(--tinta);
+      color: #fff;
+      font-size: var(--t-kecil);
+      line-height: 1.4;
+    }
+    .pesan-status[hidden] { display: none; }
+    .hp-baca .pesan-status { bottom: 1rem; }
+
+    /* Pengaturan baca */
+    .baris-setelan {
+      padding: .875rem 1rem;
+      background: var(--kartu);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+    .sakelar {
+      min-width: 52px;
+      min-height: 44px;
+      padding: 7px 0;
+      border: 0;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: none;
+    }
+    .sakelar-trek {
+      width: 52px;
+      height: 30px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid #a8979f;
+      background: var(--latar);
+      display: inline-flex;
+      align-items: center;
+    }
+    .sakelar-bola {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: var(--tinta-2);
+      transition: transform .15s ease;
+    }
+    .sakelar[aria-checked="true"] .sakelar-trek {
+      background: var(--manggis);
+      border-color: var(--manggis);
+    }
+    .sakelar[aria-checked="true"] .sakelar-bola {
+      background: #fff;
+      transform: translateX(22px);
+    }
+
+    /* Daftar arti 4 tanda waqaf dengan contoh garis */
+    .daftar-waqaf {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--kartu);
+    }
+    .daftar-waqaf > li {
+      padding: .55rem 1rem;
+      border-top: 1px solid var(--garis);
+      display: grid;
+      grid-template-columns: 94px 1fr;
+      align-items: center;
+      gap: .75rem;
+    }
+    .daftar-waqaf > li:first-child { border-top: 0; }
+    .contoh-garis {
+      display: grid;
+      gap: .3rem;
+      padding: .35rem .5rem;
+      border-radius: 6px;
+      background: var(--kertas);
+      border: 1px solid var(--garis);
+    }
+    .contoh-garis-batang {
+      height: 8px;
+      display: flex;
+      align-items: center;
+    }
+    .contoh-garis-batang i {
+      flex: 1;
+      height: 2px;
+      background: linear-gradient(90deg, var(--w1) 0 50%, var(--w2) 50% 100%);
+    }
+    .contoh-garis-batang::before,
+    .contoh-garis-batang::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--w1);
+      flex: none;
+    }
+    .contoh-garis-batang::after { background: var(--w2); }
+    .contoh-garis-lbl {
+      font-size: 10px;
+      font-style: italic;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--tinta);
+      display: flex;
+      justify-content: space-between;
+      gap: 4px;
+    }
+
+    /* Pemilih tema terang/gelap */
+    .pilih-tema {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: .5rem;
+      margin-top: .5rem;
+    }
+    .tema-btn {
+      min-height: var(--sentuh);
+      padding: .5rem .75rem;
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-size: var(--t-isi);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: .5rem;
+    }
+    .tema-btn:hover { border-color: var(--manggis); }
+    .tema-btn[aria-pressed="true"] {
+      background: var(--manggis);
+      border-color: var(--manggis);
+      color: #fff;
+    }
+    .sw-kertas, .sw-gelap {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1px solid #a8979f;
+      flex: none;
+    }
+    .sw-kertas { background: var(--kertas); }
+    .sw-gelap { background: var(--mushaf-gelap-latar); }
+
+    .catatan-kecil {
+      padding: .875rem 1rem 1.25rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+
+    .nav-bawah { flex: none; }
+  </style>
+</head>
+<body>
+  <main class="tinjau">
+    <header>
+      <h1>Mockup guru: Beranda dan Al-Qur'an</h1>
+      <p class="tinjau-sub">
+        Enam layar HP untuk guru Qiraati cabang Sidoarjo tanpa login. Semua layar di bawah interaktif: pindah tab, cari surah atau nomor ayat, geser halaman 24 ke 25 lalu kembali, buka lembar ayat, dan ubah setelan tanda waqaf atau tema mushaf yang langsung berlaku pada layar baca.
+      </p>
+      <nav class="lompat" aria-label="Lompat ke layar mockup">
+        <a href="#layar-beranda">1. Beranda</a>
+        <a href="#layar-indeks">2. Indeks Al-Qur'an</a>
+        <a href="#layar-cari-kosong">3. Pencarian tanpa hasil</a>
+        <a href="#layar-baca">4. Baca mushaf</a>
+        <a href="#layar-ayat">5. Lembar ayat</a>
+        <a href="#layar-pengaturan">6. Pengaturan baca</a>
+      </nav>
+    </header>
+
+    <div class="jajaran">
+      <!-- ==================== LAYAR 1: BERANDA ==================== -->
+      <figure id="layar-beranda">
+        <figcaption>1. Beranda <small>Tanggal, lanjut baca, agenda</small></figcaption>
+        <div class="hp" data-hp="beranda">
+          <div class="bilah-atas">
+            <div>
+              <h2>Nama aplikasi</h2>
+              <p class="bilah-sub">Guru Qiraati cabang Sidoarjo</p>
+            </div>
+          </div>
+
+          <div class="isi">
+            <section class="bagian" aria-label="Tanggal hari ini">
+              <p class="tanggal-utama" id="beranda-masehi"></p>
+              <p class="tanggal-hijri" id="beranda-hijri"></p>
+            </section>
+
+            <section class="bagian-latar" aria-label="Lanjutkan membaca Al-Qur'an">
+              <div class="lanjut-blok">
+                <p class="lanjut-label">Terakhir dibaca</p>
+                <div class="lanjut-atas">
+                  <h3 class="lanjut-surah" id="beranda-surah-nama">Al-Baqarah</h3>
+                  <span class="quran lanjut-arab" id="beranda-surah-arab"></span>
+                </div>
+                <p class="lanjut-posisi" id="beranda-posisi">Juz 2, halaman 24 dari 604</p>
+                <div class="lintasan-posisi" aria-hidden="true">
+                  <div class="rentang" id="beranda-rentang" style="width: 12%"></div>
+                </div>
+                <div class="lanjut-aksi">
+                  <button type="button" class="tbl tbl-utama" id="btn-lanjut-baca">Lanjutkan membaca</button>
+                  <button type="button" class="tbl tbl-garis" id="btn-buka-indeks">Buka daftar Al-Qur'an</button>
+                </div>
+              </div>
+            </section>
+
+            <section class="bagian" aria-label="Kegiatan terdekat cabang">
+              <div class="kepala-bagian">
+                <h3>Kegiatan terdekat</h3>
+                <a class="tautan-teks" href="guru-kalender.html">Lihat kalender</a>
+              </div>
+              <ul class="daftar" id="beranda-kegiatan"></ul>
+              <div class="libur-baris" id="beranda-libur"></div>
+            </section>
+
+            <p class="catatan-kecil">Data kegiatan pada mockup ini adalah data contoh.</p>
+          </div>
+
+          <nav class="nav-bawah" aria-label="Navigasi utama Beranda">
+            <a href="#layar-beranda" aria-current="page" data-nav="beranda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span>Beranda</span>
+            </a>
+            <a href="#layar-indeks" data-nav="indeks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+              <span>Al-Qur'an</span>
+            </a>
+            <a href="guru-kalender.html" data-nav="kalender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+              <span>Kalender</span>
+            </a>
+            <a href="#layar-pengaturan" data-nav="pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--kartu)"/><circle cx="15" cy="12" r="2" fill="var(--kartu)"/><circle cx="10" cy="18" r="2" fill="var(--kartu)"/></svg>
+              <span>Pengaturan</span>
+            </a>
+          </nav>
+
+          <!-- Lembar rincian kegiatan (muncul saat baris kegiatan diketuk) -->
+          <div class="lapisan-lembar" id="modal-kegiatan" role="dialog" aria-modal="true" aria-labelledby="modal-kegiatan-judul" hidden>
+            <div class="lembar">
+              <div class="lembar-kepala">
+                <h3 id="modal-kegiatan-judul">Rincian kegiatan</h3>
+                <button type="button" class="tbl-alat" data-tutup-modal="modal-kegiatan" aria-label="Tutup rincian kegiatan">
+                  <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+              <div class="lembar-isi">
+                <div class="lembar-pad" id="modal-kegiatan-isi"></div>
+              </div>
+            </div>
+          </div>
+          <div class="pesan-status" id="status-beranda" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+
+      <!-- ==================== LAYAR 2: INDEKS AL-QUR'AN ==================== -->
+      <figure id="layar-indeks">
+        <figcaption>2. Indeks Al-Qur'an <small>Juz, Surah, Manzil, penanda, cari</small></figcaption>
+        <div class="hp" data-hp="indeks">
+          <div class="bilah-atas">
+            <h2>Al-Qur'an</h2>
+            <div class="aksi-atas">
+              <button type="button" class="tbl-alat" id="btn-mode-penanda" aria-label="Penanda tersimpan" aria-pressed="false">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17.5l-6-4-6 4V3.5z"/></svg>
+                <span id="hitung-penanda">2</span>
+              </button>
+              <button type="button" class="tbl-alat" id="btn-mode-cari" aria-label="Cari surah atau ayat" aria-pressed="false">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="tab-bilah" id="indeks-tabs" role="tablist" aria-label="Daftar Al-Qur'an">
+            <button type="button" class="tab-btn" role="tab" aria-selected="true" data-tab="juz">Juz</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="surah">Surah</button>
+            <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="manzil">Manzil</button>
+          </div>
+
+          <div class="isi" id="indeks-isi">
+            <!-- Diisi otomatis dari DATA.meta -->
+          </div>
+
+          <nav class="nav-bawah" aria-label="Navigasi utama Indeks Al-Qur'an">
+            <a href="#layar-beranda" data-nav="beranda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span>Beranda</span>
+            </a>
+            <a href="#layar-indeks" aria-current="page" data-nav="indeks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+              <span>Al-Qur'an</span>
+            </a>
+            <a href="guru-kalender.html" data-nav="kalender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+              <span>Kalender</span>
+            </a>
+            <a href="#layar-pengaturan" data-nav="pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--kartu)"/><circle cx="15" cy="12" r="2" fill="var(--kartu)"/><circle cx="10" cy="18" r="2" fill="var(--kartu)"/></svg>
+              <span>Pengaturan</span>
+            </a>
+          </nav>
+          <div class="pesan-status" id="status-indeks" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+
+      <!-- ==================== LAYAR 3: PENCARIAN TANPA HASIL ==================== -->
+      <figure id="layar-cari-kosong">
+        <figcaption>3. Pencarian Al-Qur'an <small>Keadaan tanpa hasil</small></figcaption>
+        <div class="hp" data-hp="cari-kosong">
+          <div class="bilah-atas">
+            <h2>Cari Al-Qur'an</h2>
+            <div class="aksi-atas">
+              <button type="button" class="tbl-alat" id="btn-reset-kosong" aria-label="Tampilkan contoh tanpa hasil">
+                <span>Ulangi contoh</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="cari-kotak">
+            <label for="input-cari-demo" class="bilah-sub">Nama surah, arti, atau nomor ayat (contoh 2:156)</label>
+            <div class="cari-bungkus">
+              <input id="input-cari-demo" type="text" inputmode="search" value="Bintang laut" autocomplete="off" placeholder="Ketik nama surah atau 2:156">
+              <button type="button" class="cari-hapus" id="btn-hapus-cari-demo" aria-label="Kosongkan pencarian">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="isi" id="cari-demo-hasil">
+            <!-- Diisi otomatis; awalnya keadaan tanpa hasil untuk "Bintang laut" -->
+          </div>
+
+          <nav class="nav-bawah" aria-label="Navigasi utama Pencarian">
+            <a href="#layar-beranda" data-nav="beranda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span>Beranda</span>
+            </a>
+            <a href="#layar-indeks" aria-current="page" data-nav="indeks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+              <span>Al-Qur'an</span>
+            </a>
+            <a href="guru-kalender.html" data-nav="kalender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+              <span>Kalender</span>
+            </a>
+            <a href="#layar-pengaturan" data-nav="pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--kartu)"/><circle cx="15" cy="12" r="2" fill="var(--kartu)"/><circle cx="10" cy="18" r="2" fill="var(--kartu)"/></svg>
+              <span>Pengaturan</span>
+            </a>
+          </nav>
+          <div class="pesan-status" id="status-cari-demo" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+
+      <!-- ==================== LAYAR 4: BACA MUSHAF ==================== -->
+      <figure id="layar-baca">
+        <figcaption>4. Baca mushaf <small>Ketuk layar, geser ke hal. 25</small></figcaption>
+        <div class="hp hp-baca" id="hp-baca" data-hp="baca">
+          <!-- Bilah alat atas (muncul saat mushaf diketuk) -->
+          <div class="baca-bilah-atas" id="baca-bilah-atas" aria-label="Bilah alat atas mushaf">
+            <button type="button" class="tbl-alat" id="btn-baca-kembali" aria-label="Kembali ke indeks Al-Qur'an">
+              <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 18l-6-6 6-6"/></svg>
+            </button>
+            <div style="text-align:center;min-width:0;flex:1;">
+              <p class="judul-baris" id="baca-bilah-judul" style="color:inherit;">Al-Baqarah</p>
+              <p class="ket-baris" id="baca-bilah-sub" style="color:inherit;opacity:.8;">Juz 2, halaman 24</p>
+            </div>
+            <div class="aksi-atas">
+              <button type="button" class="tbl-alat" id="btn-baca-ayat" aria-label="Pilih ayat pada halaman ini">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/></svg>
+              </button>
+              <button type="button" class="tbl-alat" id="btn-baca-setelan" aria-label="Pengaturan baca">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="10" cy="18" r="2" fill="currentColor"/></svg>
+              </button>
+            </div>
+          </div>
+
+          <div class="baca-bingkai" id="baca-bingkai" tabindex="0" aria-label="Halaman mushaf Al-Qur'an. Ketuk untuk bilah alat, geser ke kanan untuk halaman berikutnya.">
+            <div class="baca-meta">
+              <span id="baca-meta-kiri">Juz 2, Madaniyah</span>
+              <span class="baca-meta-surah">
+                <span id="baca-meta-surah-nama">Al-Baqarah</span>
+                <span class="quran" id="baca-meta-surah-arab"></span>
+              </span>
+            </div>
+
+            <div class="baca-area">
+              <div class="mushaf" id="wadah-mushaf-4">
+                <img id="gbr-mushaf-4" src="aset/halaman/024.webp" width="720" height="1355" alt="Halaman 24 mushaf Al-Qur'an, Surah Al-Baqarah ayat 154 sampai 163">
+                <div class="sorot-ayat" id="sorot-ayat-4" hidden></div>
+              </div>
+            </div>
+
+            <!-- Kaki mushaf: halaman berikutnya di KIRI (arah baca mushaf) -->
+            <div class="baca-kaki">
+              <button type="button" class="baca-kaki-btn kiri" id="btn-kaki-berikut">Hal. 25</button>
+              <span class="baca-no-hal" id="baca-no-hal">24</span>
+              <button type="button" class="baca-kaki-btn kanan" id="btn-kaki-sebelum">Hal. 23</button>
+            </div>
+          </div>
+
+          <!-- Bilah alat bawah (muncul saat mushaf diketuk) -->
+          <div class="baca-bilah-bawah" id="baca-bilah-bawah" aria-label="Navigasi halaman mushaf">
+            <div class="baca-nav-baris">
+              <button type="button" class="tbl tbl-garis" id="btn-alat-berikut">Hal. 25</button>
+              <div class="lintasan-posisi" aria-hidden="true">
+                <div class="rentang" id="baca-rentang" style="width: 14%"></div>
+              </div>
+              <button type="button" class="tbl tbl-garis" id="btn-alat-sebelum">Hal. 23</button>
+            </div>
+            <p class="baca-petunjuk">Halaman berikutnya di kiri. Ketuk mushaf untuk menutup bilah alat.</p>
+          </div>
+
+          <!-- Pemutar murottal contoh -->
+          <div class="audio-bar" id="audio-bar-4" hidden>
+            <div style="min-width:0;">
+              <p class="judul-baris" id="audio-judul-4" style="color:inherit;font-size:var(--t-kecil);"></p>
+              <p class="ket-baris" id="audio-ket-4" style="color:inherit;opacity:.8;"></p>
+            </div>
+            <button type="button" class="tbl-alat" id="btn-tutup-audio-4" aria-label="Hentikan contoh murottal">
+              <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+
+          <!-- Lembar ayat yang bisa dibuka langsung dari Layar 4 -->
+          <div class="lapisan-lembar" id="modal-ayat-4" role="dialog" aria-modal="true" aria-labelledby="ayat-judul-4" hidden>
+            <div class="lembar" data-lembar-ayat="4"></div>
+          </div>
+
+          <div class="pesan-status" id="status-baca" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+
+      <!-- ==================== LAYAR 5: LEMBAR AYAT ==================== -->
+      <figure id="layar-ayat">
+        <figcaption>5. Lembar ayat <small>Terbuka saat ayat dipilih di layar baca</small></figcaption>
+        <div class="hp hp-baca" id="hp-ayat" data-hp="ayat">
+          <div class="baca-bingkai" id="baca-bingkai-5">
+            <div class="baca-meta">
+              <span>Juz 2, Madaniyah</span>
+              <span class="baca-meta-surah">
+                <span>Al-Baqarah</span>
+                <span class="quran" id="ayat-meta-arab-5"></span>
+              </span>
+            </div>
+
+            <div class="baca-area">
+              <div class="mushaf" id="wadah-mushaf-5">
+                <img src="aset/halaman/024.webp" width="720" height="1355" alt="Halaman 24 mushaf Al-Qur'an dengan ayat 156 dipilih">
+                <div class="sorot-ayat" id="sorot-ayat-5" style="top:20.2%;height:13.2%;"></div>
+              </div>
+            </div>
+
+            <div class="baca-kaki">
+              <button type="button" class="baca-kaki-btn kiri" id="btn-buka-lembar-5">Pilih ayat</button>
+              <span class="baca-no-hal">24</span>
+              <span style="justify-self:end;font-size:var(--t-kecil);color:inherit;opacity:.75;">Halaman kiri</span>
+            </div>
+          </div>
+
+          <div class="lapisan-lembar" id="modal-ayat-5" role="dialog" aria-modal="true" aria-labelledby="ayat-judul-5">
+            <div class="lembar" data-lembar-ayat="5"></div>
+          </div>
+
+          <div class="pesan-status" id="status-ayat" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+
+      <!-- ==================== LAYAR 6: PENGATURAN BACA ==================== -->
+      <figure id="layar-pengaturan">
+        <figcaption>6. Pengaturan baca <small>Langsung berlaku ke layar baca</small></figcaption>
+        <div class="hp" data-hp="pengaturan">
+          <div class="bilah-atas">
+            <h2>Pengaturan baca</h2>
+          </div>
+
+          <div class="isi">
+            <section class="bagian" aria-label="Tanda waqaf">
+              <div class="baris-setelan" style="padding:0;">
+                <div>
+                  <h3 class="judul-baris" id="lbl-tampil-waqaf">Tampilkan tanda waqaf</h3>
+                  <p class="ket-baris">Garis waqaf, washal, dan ibtida' di halaman mushaf.</p>
+                </div>
+                <button type="button" class="sakelar" id="sw-tanda-waqaf" role="switch" aria-checked="true" aria-labelledby="lbl-tampil-waqaf">
+                  <span class="sakelar-trek" aria-hidden="true"><span class="sakelar-bola"></span></span>
+                </button>
+              </div>
+            </section>
+
+            <section aria-label="Arti empat tanda waqaf">
+              <p class="kepala-kelompok">Arti empat tanda waqaf</p>
+              <ul class="daftar-waqaf" id="daftar-arti-waqaf"></ul>
+            </section>
+
+            <section class="bagian" aria-label="Tema mushaf">
+              <h3 class="judul-baris">Tema mushaf</h3>
+              <p class="ket-baris">Ubah tampilan halaman baca antara kertas terang dan gelap.</p>
+              <div class="pilih-tema" role="group" aria-label="Pilih tema mushaf">
+                <button type="button" class="tema-btn" id="btn-tema-terang" aria-pressed="true">
+                  <span class="sw-kertas" aria-hidden="true"></span>
+                  <span>Terang</span>
+                </button>
+                <button type="button" class="tema-btn" id="btn-tema-gelap" aria-pressed="false">
+                  <span class="sw-gelap" aria-hidden="true"></span>
+                  <span>Gelap</span>
+                </button>
+              </div>
+            </section>
+
+            <section class="bagian" aria-label="Qari murottal">
+              <div class="isian">
+                <label for="pilih-qari">Qari murottal</label>
+                <select id="pilih-qari"></select>
+                <p class="bantu">Dipakai saat memutar murottal ayat. Membutuhkan internet.</p>
+              </div>
+            </section>
+
+            <section class="bagian" aria-label="Layar tetap menyala">
+              <div class="baris-setelan" style="padding:0;">
+                <div>
+                  <h3 class="judul-baris" id="lbl-layar-nyala">Layar tetap menyala</h3>
+                  <p class="ket-baris">Mencegah layar HP mati otomatis saat membaca mushaf.</p>
+                </div>
+                <button type="button" class="sakelar" id="sw-layar-nyala" role="switch" aria-checked="true" aria-labelledby="lbl-layar-nyala">
+                  <span class="sakelar-trek" aria-hidden="true"><span class="sakelar-bola"></span></span>
+                </button>
+              </div>
+            </section>
+          </div>
+
+          <nav class="nav-bawah" aria-label="Navigasi utama Pengaturan">
+            <a href="#layar-beranda" data-nav="beranda">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>
+              <span>Beranda</span>
+            </a>
+            <a href="#layar-indeks" data-nav="indeks">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H12v17H4.5A2.5 2.5 0 0 0 2 22V5.5z"/><path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H12v17h7.5a2.5 2.5 0 0 1 2.5 2V5.5z"/></svg>
+              <span>Al-Qur'an</span>
+            </a>
+            <a href="guru-kalender.html" data-nav="kalender">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M16 2.5v4M8 2.5v4M3 10h18"/></svg>
+              <span>Kalender</span>
+            </a>
+            <a href="#layar-pengaturan" aria-current="page" data-nav="pengaturan">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="9" cy="6" r="2" fill="var(--kartu)"/><circle cx="15" cy="12" r="2" fill="var(--kartu)"/><circle cx="10" cy="18" r="2" fill="var(--kartu)"/></svg>
+              <span>Pengaturan</span>
+            </a>
+          </nav>
+          <div class="pesan-status" id="status-pengaturan" role="status" aria-live="polite" hidden></div>
+        </div>
+      </figure>
+    </div>
+  </main>
+
+  <script src="aset/data.js"></script>
+  <script src="dasar.js"></script>
+  <script src="aset/motion.js"></script>
+  <script>
+    (function () {
+      'use strict'
+      const D = window.DATA
+      const J = window.JENIS_TANDA
+
+      // Motion 15 tidak otomatis tunduk pada CSS reduced-motion, jadi diperiksa lewat matchMedia.
+      const mediaKurangGerak = window.matchMedia('(prefers-reduced-motion: reduce)')
+      const animAktif = new Map()
+      const KURVA_HALUS = [0.22, 1, 0.36, 1]
+
+      function bolehGerak() {
+        return Boolean(window.Motion && typeof window.Motion.animate === 'function' && !mediaKurangGerak.matches)
+      }
+
+      function hentikanGerak(kunci) {
+        const prev = animAktif.get(kunci)
+        if (prev && typeof prev.stop === 'function') {
+          try { prev.stop() } catch (_) {}
+        }
+        animAktif.delete(kunci)
+      }
+
+      function gerak(kunci, el, keyframes, opts) {
+        if (!el || !bolehGerak()) return null
+        hentikanGerak(kunci)
+        const ctrl = window.Motion.animate(el, keyframes, opts)
+        animAktif.set(kunci, ctrl)
+        return ctrl
+      }
+
+      function gambarGarisRentang(kunci, el, durasi, asal) {
+        if (!el || !bolehGerak()) return
+        el.style.transformOrigin = asal || 'left center'
+        gerak(kunci, el, { scaleX: [0, 1] }, { duration: durasi, ease: KURVA_HALUS })
+      }
+
+      const tumpukanModal = []
+
+      function tutupModalEl(modalEl) {
+        if (!modalEl) return
+        modalEl.hidden = true
+        if (modalEl.id === 'modal-ayat-4') {
+          document.getElementById('sorot-ayat-4').hidden = true
+        }
+        const i = tumpukanModal.lastIndexOf(modalEl)
+        if (i >= 0) tumpukanModal.splice(i, 1)
+      }
+
+      function bukaLembarDenganGerak(modalEl, kunci) {
+        if (!modalEl) return
+        modalEl.hidden = false
+        const i = tumpukanModal.indexOf(modalEl)
+        if (i >= 0) tumpukanModal.splice(i, 1)
+        tumpukanModal.push(modalEl)
+        const lembar = modalEl.querySelector('.lembar')
+        gerak(`${kunci}-latar`, modalEl, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' })
+        if (lembar) {
+          gerak(`${kunci}-lembar`, lembar, { y: [28, 0], opacity: [0, 1] }, { duration: 0.24, ease: KURVA_HALUS })
+        }
+      }
+
+      const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu']
+      const NAMA_BULAN = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ]
+      const BULAN_SINGKAT = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des']
+
+      // Daftar qari mengikuti DAFTAR_QARI Ammu agar familier bagi guru.
+      const DAFTAR_QARI = [
+        { id: 'Alafasy_128kbps', nama: 'Misyari Rasyid Al-Afasy' },
+        { id: 'Husary_128kbps', nama: 'Mahmud Khalil Al-Husary' },
+        { id: 'Abdurrahmaan_As-Sudais_192kbps', nama: 'Abdurrahman As-Sudais' },
+        { id: 'Ayman_Sowaid_64kbps', nama: 'Ayman Suwaid' },
+        { id: 'Hudhaify_128kbps', nama: 'Ali Al-Hudzaifi' }
+      ]
+
+      // Hanya 6 halaman mushaf yang disertakan di folder aset mockup.
+      const HALAMAN_ASET = new Set([1, 2, 3, 24, 25, 139])
+
+      // Rentang ayat dan posisi vertikal kira-kira (persen) untuk halaman 24 dan 25 (Al-Baqarah).
+      const AYAT_HALAMAN = {
+        24: [
+          { surah: 2, ayat: 154, top: 0.4, height: 13.0 },
+          { surah: 2, ayat: 155, top: 7.0, height: 13.0 },
+          { surah: 2, ayat: 156, top: 20.2, height: 13.2 },
+          { surah: 2, ayat: 157, top: 27.0, height: 13.0 },
+          { surah: 2, ayat: 158, top: 33.6, height: 19.6 },
+          { surah: 2, ayat: 159, top: 47.0, height: 19.4 },
+          { surah: 2, ayat: 160, top: 66.8, height: 13.0 },
+          { surah: 2, ayat: 161, top: 73.4, height: 19.6 },
+          { surah: 2, ayat: 162, top: 86.6, height: 6.6 },
+          { surah: 2, ayat: 163, top: 93.2, height: 6.5 }
+        ],
+        25: [
+          { surah: 2, ayat: 164, top: 0.4, height: 32.8 },
+          { surah: 2, ayat: 165, top: 27.0, height: 26.2 },
+          { surah: 2, ayat: 166, top: 53.5, height: 13.0 },
+          { surah: 2, ayat: 167, top: 60.1, height: 19.6 },
+          { surah: 2, ayat: 168, top: 80.0, height: 13.0 },
+          { surah: 2, ayat: 169, top: 86.6, height: 13.1 }
+        ],
+        1: [{ surah: 1, ayat: 1, top: 28.0, height: 54.0 }],
+        2: [{ surah: 2, ayat: 1, top: 28.0, height: 54.0 }],
+        3: [{ surah: 2, ayat: 6, top: 0.5, height: 20.0 }],
+        139: [{ surah: 6, ayat: 91, top: 0.5, height: 20.0 }]
+      }
+
+      const surahByNo = new Map(D.meta.surah.map((s) => [s.no, s]))
+
+      // Keadaan bersama antar layar supaya perubahan di satu layar langsung tampak di layar lain.
+      const state = {
+        halamanBaca: 24,
+        bilahTerbuka: false,
+        tampilWaqaf: true,
+        temaGelap: false,
+        qariId: DAFTAR_QARI[0].id,
+        layarMenyala: true,
+        tabIndeks: 'juz',          // 'juz' | 'surah' | 'manzil'
+        modeIndeks: 'daftar',      // 'daftar' | 'penanda' | 'cari'
+        kueriIndeks: '',
+        penanda: [
+          { surah: 2, ayat: 158, hal: 24, contoh: true },
+          { surah: 2, ayat: 164, hal: 25, contoh: true }
+        ],
+        ayat4: { surah: 2, ayat: 156, hal: 24, mode: 'aksi' },
+        ayat5: { surah: 2, ayat: 156, hal: 24, mode: 'aksi' }
+      }
+
+      // ── Utilitas dasar ────────────────────────────────────────────────────────
+      function uraiTgl(str) {
+        const [y, m, d] = String(str).split('-').map(Number)
+        return new Date(y, m - 1, d)
+      }
+
+      function formatTglLengkap(str) {
+        const dt = uraiTgl(str)
+        const info = D.hari[str]
+        const hari = NAMA_HARI[dt.getDay()]
+        const pasaran = info ? ` ${info.pasaran}` : ''
+        return `${hari}${pasaran}, ${dt.getDate()} ${NAMA_BULAN[dt.getMonth()]} ${dt.getFullYear()}`
+      }
+
+      function formatHijri(str) {
+        const info = D.hari[str]
+        if (!info) return ''
+        const bln = D.bulanHijri[info.hBulan - 1] || ''
+        return `${info.hTgl} ${bln} ${info.hTahun} H`
+      }
+
+      function formatRentangTgl(mulai, akhir) {
+        const a = uraiTgl(mulai)
+        if (!akhir || akhir === mulai) {
+          return `${a.getDate()} ${BULAN_SINGKAT[a.getMonth()]}`
+        }
+        const b = uraiTgl(akhir)
+        if (a.getMonth() === b.getMonth()) {
+          return `${a.getDate()}–${b.getDate()} ${BULAN_SINGKAT[a.getMonth()]}`
+        }
+        return `${a.getDate()} ${BULAN_SINGKAT[a.getMonth()]}–${b.getDate()} ${BULAN_SINGKAT[b.getMonth()]}`
+      }
+
+      function labelGolongan(tempat) {
+        const t = String(tempat || '').toLowerCase()
+        if (t.includes('madin')) return 'Madaniyah'
+        if (t.includes('mek') || t.includes('makk')) return 'Makkiyah'
+        return tempat || ''
+      }
+
+      function infoHalaman(hal) {
+        const surah = D.meta.surah.find((s) => hal >= s.hal && hal <= s.halAkhir) || D.meta.surah[1]
+        const juz = D.meta.juz.find((j) => hal >= j.hal && hal <= j.halAkhir) || D.meta.juz[1]
+        return { surah, juz: juz.juz }
+      }
+
+      function manzilUntuk(tglStr) {
+        const dow = uraiTgl(tglStr).getDay()
+        const peta = { 5: 1, 6: 2, 0: 3, 1: 4, 2: 5, 3: 6, 4: 7 }
+        return peta[dow] || 1
+      }
+
+      function padHal(n) {
+        return String(n).padStart(3, '0')
+      }
+
+      function namaQariAktif() {
+        return (DAFTAR_QARI.find((q) => q.id === state.qariId) || DAFTAR_QARI[0]).nama
+      }
+
+      function esc(teks) {
+        return String(teks ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+      }
+
+      const timerStatus = new Map()
+      function tampilStatus(idEl, teks) {
+        const el = document.getElementById(idEl)
+        if (!el) return
+        el.textContent = teks
+        el.hidden = false
+        gerak(`status-${idEl}`, el, { y: [10, 0], opacity: [0, 1] }, { duration: 0.18, ease: KURVA_HALUS })
+        clearTimeout(timerStatus.get(idEl))
+        timerStatus.set(idEl, setTimeout(() => { el.hidden = true }, 3600))
+      }
+
+      function lompatKeLayar(idFigure) {
+        const fig = document.getElementById(idFigure)
+        if (!fig) return
+        fig.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'nearest' })
+        const hp = fig.querySelector('.hp')
+        if (hp) {
+          hp.classList.add('disorot')
+          setTimeout(() => hp.classList.remove('disorot'), 900)
+        }
+      }
+
+      // ── Pencarian atas DATA.meta (meniru pola cariSurah & bacaRujukan Ammu) ──
+      const KATA_SANDANG = /^(al|an|as|asy|ash|at|ath|ar|ad|adh|az|adz)[\s-]+/
+      const AWALAN_SURAH = /^(q\.?\s?s\.?|surah|surat)\s+/i
+      const NAMA_LAIN = {
+        9: ['baraah'],
+        17: ['bani israil'],
+        40: ['al mukmin'],
+        41: ['ha mim sajdah'],
+        76: ['ad dahr'],
+        94: ['alam nasyrah', 'asy syarh'],
+        111: ['al masad']
+      }
+      const AYAT_TERKENAL = [
+        { pola: /^(ayat\s+)?(al\s+)?kursi+y?$/i, surah: 2, ayat: 255 },
+        { pola: /^(ayat\s+)?(seribu|1000)\s+dinar$/i, surah: 65, ayat: 2 }
+      ]
+
+      function lipatNama(s) {
+        return String(s || '')
+          .toLowerCase()
+          .replace(/[^a-z]/g, '')
+          .replace(/sy|sh|ts/g, 's')
+          .replace(/dz|zh/g, 'z')
+          .replace(/dh/g, 'd')
+          .replace(/th/g, 't')
+          .replace(/kh/g, 'h')
+          .replace(/gh/g, 'g')
+          .replace(/ee|ii/g, 'i')
+          .replace(/oo|uu/g, 'u')
+          .replace(/(.)\1+/g, '$1')
+      }
+
+      function bentukNama(nama) {
+        const n = String(nama || '').toLowerCase().trim()
+        return [...new Set([lipatNama(n), lipatNama(n.replace(KATA_SANDANG, ''))])].filter(Boolean)
+      }
+
+      function skorSurah(surah, q) {
+        const qa = bentukNama(q)
+        const nb = [surah.nama, ...(NAMA_LAIN[surah.no] || [])].flatMap(bentukNama)
+        let skor = 0
+        for (const a of qa) {
+          for (const b of nb) {
+            if (a === b) return 3
+            if (a.length >= 3 && b.startsWith(a)) skor = Math.max(skor, 2)
+            else if (b.length >= 3 && a.startsWith(b) && /^[aiuh]{1,2}$/.test(a.slice(b.length))) skor = Math.max(skor, 2)
+            else if (a.length >= 3 && b.includes(a)) skor = Math.max(skor, 1)
+          }
+        }
+        return skor
+      }
+
+      function cariSurahMeta(kueri) {
+        const q = String(kueri || '').replace(/\s+/g, ' ').trim().replace(AWALAN_SURAH, '')
+        if (!q) return []
+        if (/^\d+$/.test(q)) return D.meta.surah.filter((s) => s.no === Number(q))
+        const kecil = q.toLowerCase()
+        return D.meta.surah
+          .map((s) => ({
+            s,
+            skor: skorSurah(s, q) || (kecil.length >= 3 && s.arti.toLowerCase().includes(kecil) ? 1 : 0)
+          }))
+          .filter((x) => x.skor > 0)
+          .sort((a, b) => b.skor - a.skor || a.s.no - b.s.no)
+          .map((x) => x.s)
+      }
+
+      function bacaRujukanMeta(kueri) {
+        const q = String(kueri || '').replace(/\s+/g, ' ').trim().replace(AWALAN_SURAH, '')
+        if (!q) return null
+        const kenal = AYAT_TERKENAL.find((x) => x.pola.test(q))
+        if (kenal) return { surah: surahByNo.get(kenal.surah), ayat: kenal.ayat, lebih: false }
+
+        let surah = null
+        let ayat = 0
+        const angka = q.match(/^(\d{1,3})\s*[:.,/\s-]\s*(\d{1,3})$/)
+        if (angka) {
+          surah = surahByNo.get(Number(angka[1]))
+          ayat = Number(angka[2])
+        } else {
+          const nama = q.match(/^(.*?[^\d\s:.,-])\s*[:.,-]?\s*(?:ayat\s*)?(\d{1,3})$/i)
+          if (!nama) return null
+          surah = cariSurahMeta(nama[1].replace(/[\s:]*ayat$/i, ''))[0] || null
+          ayat = Number(nama[2])
+        }
+        if (!surah || !ayat) return null
+        return { surah, ayat, lebih: ayat > surah.ayat }
+      }
+
+      function perkiraanHalAyat(surah, ayat) {
+        if (surah.no === 2 && ayat >= 154 && ayat <= 163) return 24
+        if (surah.no === 2 && ayat >= 164 && ayat <= 169) return 25
+        if (surah.hal === surah.halAkhir) return surah.hal
+        const prop = Math.min(1, Math.max(0, (ayat - 1) / Math.max(1, surah.ayat - 1)))
+        return Math.round(surah.hal + prop * (surah.halAkhir - surah.hal))
+      }
+
+      // ── 1. RENDER BERANDA ─────────────────────────────────────────────────────
+      function renderBeranda() {
+        document.getElementById('beranda-masehi').textContent = formatTglLengkap(D.hariIni)
+        document.getElementById('beranda-hijri').textContent = formatHijri(D.hariIni)
+
+        const info = infoHalaman(state.halamanBaca)
+        document.getElementById('beranda-surah-nama').textContent = info.surah.nama
+        document.getElementById('beranda-surah-arab').textContent = info.surah.arab
+        document.getElementById('beranda-posisi').textContent = `Juz ${info.juz}, halaman ${state.halamanBaca} dari 604`
+        const lebar = Math.min(100, Math.max(10, Math.round((state.halamanBaca / 604) * 100)))
+        document.getElementById('beranda-rentang').style.width = `${lebar}%`
+
+        const terdekat = D.kegiatan
+          .filter((k) => (k.akhir || k.mulai) >= D.hariIni)
+          .slice(0, 3)
+
+        const ul = document.getElementById('beranda-kegiatan')
+        ul.innerHTML = terdekat.map((k) => {
+          const multi = k.akhir && k.akhir !== k.mulai
+          return `
+            <li>
+              <button type="button" class="baris-klik baris-kegiatan" data-kegiatan-id="${k.id}">
+                <span class="kol-tgl">
+                  <span class="tgl-angka">${esc(formatRentangTgl(k.mulai, k.akhir))}</span>
+                  ${multi ? '<span class="rentang tgl-rentang" aria-hidden="true"></span>' : ''}
+                </span>
+                <span class="kol-utama">
+                  <span class="judul-baris">${esc(k.judul)}</span>
+                  <span class="ket-baris">${esc(k.jam)}, ${esc(k.tempat)}</span>
+                </span>
+              </button>
+            </li>`
+        }).join('')
+
+        const libur = D.libur.find((l) => (l.akhir || l.mulai) >= D.hariIni)
+        const liburEl = document.getElementById('beranda-libur')
+        if (libur) {
+          liburEl.innerHTML = `
+            <span class="libur-label">Libur nasional</span>
+            <span class="ket-baris">${esc(formatRentangTgl(libur.mulai, libur.akhir))}, ${esc(libur.judul)}</span>`
+        }
+      }
+
+      function bukaRincianKegiatan(id) {
+        const k = D.kegiatan.find((x) => x.id === Number(id))
+        if (!k) return
+        document.getElementById('modal-kegiatan-judul').textContent = k.judul
+        const tglTeks = k.akhir && k.akhir !== k.mulai
+          ? `${formatTglLengkap(k.mulai)} sampai ${formatTglLengkap(k.akhir)}`
+          : formatTglLengkap(k.mulai)
+        const hijriTeks = formatHijri(k.mulai)
+        const isi = document.getElementById('modal-kegiatan-isi')
+        isi.innerHTML = `
+          <div>
+            <p class="ket-baris">Tanggal</p>
+            <p class="judul-baris">${esc(tglTeks)}</p>
+            <p class="ket-baris">${esc(hijriTeks)}</p>
+          </div>
+          <div>
+            <p class="ket-baris">Waktu</p>
+            <p class="judul-baris">${esc(k.jam)}</p>
+          </div>
+          <div>
+            <p class="ket-baris">Tempat</p>
+            <p class="judul-baris">${esc(k.tempat)}</p>
+          </div>
+          <div>
+            <p class="ket-baris">Peserta</p>
+            <p class="judul-baris">${esc(k.peserta)}</p>
+          </div>
+          ${k.catatan ? `<div><p class="ket-baris">Catatan</p><p>${esc(k.catatan)}</p></div>` : ''}
+          <a class="tbl tbl-garis" href="guru-kalender.html" style="text-decoration:none;">Buka di kalender</a>`
+        const modal = document.getElementById('modal-kegiatan')
+        bukaLembarDenganGerak(modal, 'modal-kegiatan')
+        modal.querySelector('[data-tutup-modal]').focus()
+      }
+
+      // ── 2. RENDER INDEKS AL-QUR'AN ────────────────────────────────────────────
+      function htmlHasilPencarian(kueri, prefixBtn) {
+        const q = String(kueri || '').trim()
+        if (!q) {
+          return `
+            <div class="keadaan-kosong">
+              <h3>Cari surah atau nomor ayat</h3>
+              <p>Ketik nama surah, arti surah, atau nomor ayat seperti 2:156.</p>
+              <div class="contoh-cari">
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="Al-Baqarah">Al-Baqarah</button>
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="2:156">2:156</button>
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="Yasin">Yasin</button>
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="Al-An'am">Al-An'am</button>
+              </div>
+            </div>`
+        }
+
+        const rujukan = bacaRujukanMeta(q)
+        const hasilSurah = rujukan ? [rujukan.surah] : cariSurahMeta(q).slice(0, 12)
+
+        if (!rujukan && !hasilSurah.length) {
+          return `
+            <div class="keadaan-kosong">
+              <h3>Tidak ada hasil untuk "${esc(q)}"</h3>
+              <p>Periksa ejaan nama surah atau coba nomor ayat, misalnya 2:156 atau Al-Baqarah.</p>
+              <div class="contoh-cari">
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="Al-Baqarah">Al-Baqarah</button>
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="2:156">2:156</button>
+                <button type="button" class="tbl tbl-garis" data-${prefixBtn}="Yasin">Yasin</button>
+              </div>
+            </div>`
+        }
+
+        let html = ''
+        if (rujukan) {
+          html += `<p class="kepala-kelompok">Langsung ke ayat</p>`
+          if (rujukan.lebih) {
+            html += `<div class="bagian"><p class="ket-baris">Surah ${esc(rujukan.surah.nama)} hanya memiliki ${rujukan.surah.ayat} ayat.</p></div>`
+          } else {
+            const hal = perkiraanHalAyat(rujukan.surah, rujukan.ayat)
+            html += `
+              <ul class="daftar">
+                <li>
+                  <button type="button" class="baris-klik" data-buka-hal="${hal}" data-buka-surah="${rujukan.surah.no}" data-buka-ayat="${rujukan.ayat}">
+                    <span class="kol-utama">
+                      <span class="surah-judul-baris">
+                        <span class="judul-baris">${esc(rujukan.surah.nama)} ayat ${rujukan.ayat}</span>
+                        <span class="quran surah-arab">${esc(rujukan.surah.arab)}</span>
+                      </span>
+                      <span class="ket-baris">${esc(labelGolongan(rujukan.surah.tempat))}, Juz ${rujukan.surah.juz}</span>
+                    </span>
+                    <span class="hal-kanan">Hal. ${hal}</span>
+                  </button>
+                </li>
+              </ul>`
+          }
+        }
+
+        if (hasilSurah.length) {
+          html += `<p class="kepala-kelompok">Surah (${hasilSurah.length})</p><ul class="daftar">`
+          html += hasilSurah.map((s) => `
+            <li>
+              <button type="button" class="baris-klik" data-buka-hal="${s.hal}" data-buka-surah="${s.no}">
+                <span class="no-kotak">${s.no}</span>
+                <span class="kol-utama">
+                  <span class="surah-judul-baris">
+                    <span class="judul-baris">${esc(s.nama)}</span>
+                    <span class="quran surah-arab">${esc(s.arab)}</span>
+                  </span>
+                  <span class="ket-baris">${esc(s.arti)}, ${s.ayat} ayat</span>
+                </span>
+                <span class="hal-kanan">Hal. ${s.hal}</span>
+              </button>
+            </li>`).join('')
+          html += `</ul>`
+        }
+        return html
+      }
+
+      function renderIndeks() {
+        document.getElementById('hitung-penanda').textContent = String(state.penanda.length)
+        const btnPenanda = document.getElementById('btn-mode-penanda')
+        const btnCari = document.getElementById('btn-mode-cari')
+        const tabBar = document.getElementById('indeks-tabs')
+        btnPenanda.setAttribute('aria-pressed', String(state.modeIndeks === 'penanda'))
+        btnCari.setAttribute('aria-pressed', String(state.modeIndeks === 'cari'))
+        tabBar.hidden = state.modeIndeks !== 'daftar'
+
+        tabBar.querySelectorAll('[role="tab"]').forEach((btn) => {
+          btn.setAttribute('aria-selected', String(btn.dataset.tab === state.tabIndeks))
+        })
+
+        const isi = document.getElementById('indeks-isi')
+
+        if (state.modeIndeks === 'penanda') {
+          if (!state.penanda.length) {
+            isi.innerHTML = `
+              <div class="keadaan-kosong">
+                <h3>Belum ada penanda tersimpan</h3>
+                <p>Pilih ayat saat membaca mushaf, lalu ketuk Tandai ayat agar mudah dibuka lagi.</p>
+                <button type="button" class="tbl tbl-garis" data-buka-hal="${state.halamanBaca}">Buka layar baca</button>
+              </div>`
+            return
+          }
+          isi.innerHTML = `
+            <p class="kepala-kelompok">Penanda tersimpan (${state.penanda.length})</p>
+            <div>
+              ${state.penanda.map((p, idx) => {
+                const s = surahByNo.get(p.surah)
+                return `
+                  <div class="baris-penanda">
+                    <button type="button" class="baris-klik" data-buka-hal="${p.hal}" data-buka-surah="${p.surah}" data-buka-ayat="${p.ayat}">
+                      <span class="kol-utama">
+                        <span class="surah-judul-baris">
+                          <span class="judul-baris">${esc(s ? s.nama : 'Surah ' + p.surah)} ayat ${p.ayat}</span>
+                          <span class="quran surah-arab">${esc(s ? s.arab : '')}</span>
+                        </span>
+                        <span class="ket-baris">Halaman ${p.hal}${p.contoh ? ', data contoh' : ''}</span>
+                      </span>
+                    </button>
+                    <button type="button" class="tbl-hapus-kecil" data-hapus-penanda="${idx}" aria-label="Hapus penanda ${esc(s ? s.nama : '')} ayat ${p.ayat}">
+                      <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+                    </button>
+                  </div>`
+              }).join('')}
+            </div>`
+          return
+        }
+
+        if (state.modeIndeks === 'cari') {
+          isi.innerHTML = `
+            <div class="cari-kotak">
+              <label for="input-cari-indeks" class="bilah-sub">Nama surah, arti, atau nomor ayat</label>
+              <div class="cari-bungkus">
+                <input id="input-cari-indeks" type="text" inputmode="search" value="${esc(state.kueriIndeks)}" autocomplete="off" placeholder="Contoh: Al-Baqarah atau 2:156">
+                <button type="button" class="cari-hapus" id="btn-hapus-cari-indeks" aria-label="Kosongkan pencarian" ${state.kueriIndeks ? '' : 'hidden'}>
+                  <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+                </button>
+              </div>
+            </div>
+            <div id="indeks-cari-hasil">${htmlHasilPencarian(state.kueriIndeks, 'isi-cari-indeks')}</div>`
+
+          const input = document.getElementById('input-cari-indeks')
+          const btnHapus = document.getElementById('btn-hapus-cari-indeks')
+          const wadahHasil = document.getElementById('indeks-cari-hasil')
+          input.addEventListener('input', () => {
+            state.kueriIndeks = input.value
+            btnHapus.hidden = !input.value
+            wadahHasil.innerHTML = htmlHasilPencarian(state.kueriIndeks, 'isi-cari-indeks')
+          })
+          btnHapus.addEventListener('click', () => {
+            state.kueriIndeks = ''
+            input.value = ''
+            btnHapus.hidden = true
+            wadahHasil.innerHTML = htmlHasilPencarian('', 'isi-cari-indeks')
+            input.focus()
+          })
+          return
+        }
+
+        // Strip "Terakhir dibaca" di atas daftar Juz / Surah / Manzil
+        const info = infoHalaman(state.halamanBaca)
+        const strip = `
+          <button type="button" class="strip-terakhir" data-buka-hal="${state.halamanBaca}">
+            <span class="kol-utama">
+              <span class="ket-baris">Terakhir dibaca</span>
+              <span class="surah-judul-baris">
+                <span class="judul-baris">${esc(info.surah.nama)}</span>
+                <span class="quran surah-arab">${esc(info.surah.arab)}</span>
+              </span>
+            </span>
+            <span class="hal-kanan">
+              <span>Juz ${info.juz}</span>
+              <span>Hal. ${state.halamanBaca}</span>
+            </span>
+          </button>`
+
+        if (state.tabIndeks === 'juz') {
+          const barisJuz = D.meta.juz.map((j) => {
+            const s = surahByNo.get(j.surah)
+            return `
+              <li>
+                <button type="button" class="baris-klik" data-buka-hal="${j.hal}">
+                  <span class="no-kotak">${j.juz}</span>
+                  <span class="kol-utama">
+                    <span class="judul-baris">Juz ${j.juz}</span>
+                    <span class="ket-baris">${esc(s ? s.nama : 'Surah ' + j.surah)} ayat ${j.ayat}</span>
+                    <span class="quran teks-juz">${esc(j.teks)}</span>
+                  </span>
+                  <span class="hal-kanan">Hal. ${j.hal}</span>
+                </button>
+              </li>`
+          }).join('')
+          isi.innerHTML = strip + `<ul class="daftar">${barisJuz}</ul>`
+          return
+        }
+
+        if (state.tabIndeks === 'surah') {
+          const perJuz = new Map()
+          for (const s of D.meta.surah) {
+            if (!perJuz.has(s.juz)) perJuz.set(s.juz, [])
+            perJuz.get(s.juz).push(s)
+          }
+          let html = strip
+          for (const [juzNo, daftar] of [...perJuz.entries()].sort((a, b) => a[0] - b[0])) {
+            html += `<p class="kepala-kelompok">Juz ${juzNo}</p><ul class="daftar">`
+            html += daftar.map((s) => `
+              <li>
+                <button type="button" class="baris-klik" data-buka-hal="${s.hal}" data-buka-surah="${s.no}">
+                  <span class="no-kotak">${s.no}</span>
+                  <span class="kol-utama">
+                    <span class="surah-judul-baris">
+                      <span class="judul-baris">${esc(s.nama)}</span>
+                      <span class="quran surah-arab">${esc(s.arab)}</span>
+                    </span>
+                    <span class="ket-baris">${esc(labelGolongan(s.tempat))}, ${s.ayat} ayat</span>
+                  </span>
+                  <span class="hal-kanan">Hal. ${s.hal}</span>
+                </button>
+              </li>`).join('')
+            html += `</ul>`
+          }
+          isi.innerHTML = html
+          return
+        }
+
+        // Tab Manzil (7 Manzil Fami Bisyauqin)
+        const manzilKini = manzilUntuk(D.hariIni)
+        const barisManzil = D.meta.manzil.map((m) => {
+          const aktif = m.no === manzilKini
+          return `
+            <li class="${aktif ? 'baris-manzil-aktif' : ''}">
+              <button type="button" class="baris-klik" data-buka-hal="${m.halAwal}">
+                <span class="no-kotak quran manzil-rumus ${aktif ? 'aktif' : ''}">${esc(m.rumus)}</span>
+                <span class="kol-utama">
+                  <span class="judul-baris">Manzil ${m.no}, ${esc(m.hari)}${aktif ? '<span class="tanda-hari-ini">Hari ini</span>' : ''}</span>
+                  <span class="ket-baris">${esc(m.namaDari)} sampai ${esc(m.namaSampai)}</span>
+                  <span class="ket-baris">${esc(m.ket)}, ${m.jmlSurah} surah</span>
+                </span>
+                <span class="hal-kanan">
+                  <span>${m.halAwal}–${m.halAkhir}</span>
+                  <span class="rentang" style="width:36px;" aria-hidden="true"></span>
+                </span>
+              </button>
+            </li>`
+        }).join('')
+        isi.innerHTML = strip + `<p class="kepala-kelompok">7 Manzil (Fami Bisyauqin)</p><ul class="daftar">${barisManzil}</ul>`
+        // Gerak khas garis bertitik pada satu momen penting: Manzil hari ini saat tab Manzil dibuka.
+        const rentangManzil = isi.querySelector('.baris-manzil-aktif .rentang')
+        gambarGarisRentang('manzil-rentang', rentangManzil, 0.28, 'left center')
+      }
+
+      // ── 3. RENDER LAYAR PENCARIAN TANPA HASIL ─────────────────────────────────
+      function renderCariDemo() {
+        const input = document.getElementById('input-cari-demo')
+        const btnHapus = document.getElementById('btn-hapus-cari-demo')
+        btnHapus.hidden = !input.value
+        document.getElementById('cari-demo-hasil').innerHTML = htmlHasilPencarian(input.value, 'isi-cari-demo')
+      }
+
+      // ── 4. RENDER LAYAR BACA MUSHAF ───────────────────────────────────────────
+      function terapkanTemaDanWaqaf() {
+        const hps = [document.getElementById('hp-baca'), document.getElementById('hp-ayat')]
+        for (const hp of hps) {
+          hp.classList.toggle('mushaf-gelap', state.temaGelap)
+          hp.classList.toggle('tanda-sembunyi', !state.tampilWaqaf)
+        }
+      }
+
+      function renderLayarBaca() {
+        const hal = state.halamanBaca
+        const info = infoHalaman(hal)
+        const hp = document.getElementById('hp-baca')
+        hp.classList.toggle('bilah-terbuka', state.bilahTerbuka)
+
+        document.getElementById('baca-bilah-judul').textContent = info.surah.nama
+        document.getElementById('baca-bilah-sub').textContent = `Juz ${info.juz}, halaman ${hal} dari 604`
+        document.getElementById('baca-meta-kiri').textContent = `Juz ${info.juz}, ${labelGolongan(info.surah.tempat)}`
+        document.getElementById('baca-meta-surah-nama').textContent = info.surah.nama
+        document.getElementById('baca-meta-surah-arab').textContent = info.surah.arab
+        document.getElementById('baca-no-hal').textContent = String(hal)
+
+        const gbr = document.getElementById('gbr-mushaf-4')
+        gbr.src = `aset/halaman/${padHal(hal)}.webp`
+        gbr.alt = `Halaman ${hal} mushaf Al-Qur'an, Surah ${info.surah.nama}`
+
+        const wadah = document.getElementById('wadah-mushaf-4')
+        window.gambarTanda(wadah, D.tanda[hal] || [])
+
+        // Tombol KIRI = halaman berikutnya (hal + 1); tombol KANAN = sebelumnya (hal - 1).
+        const halBerikut = hal + 1
+        const halSebelum = hal - 1
+        const adaBerikut = HALAMAN_ASET.has(halBerikut)
+        const adaSebelum = HALAMAN_ASET.has(halSebelum)
+
+        const btnKakiKiri = document.getElementById('btn-kaki-berikut')
+        const btnKakiKanan = document.getElementById('btn-kaki-sebelum')
+        const btnAlatKiri = document.getElementById('btn-alat-berikut')
+        const btnAlatKanan = document.getElementById('btn-alat-sebelum')
+
+        btnKakiKiri.textContent = hal < 604 ? `Hal. ${halBerikut}` : 'Akhir'
+        btnKakiKanan.textContent = hal > 1 ? `Hal. ${halSebelum}` : 'Awal'
+        btnAlatKiri.textContent = hal < 604 ? `Hal. ${halBerikut}` : 'Akhir'
+        btnAlatKanan.textContent = hal > 1 ? `Hal. ${halSebelum}` : 'Awal'
+
+        btnKakiKiri.setAttribute('aria-label', `Halaman berikutnya, halaman ${halBerikut}`)
+        btnKakiKanan.setAttribute('aria-label', `Halaman sebelumnya, halaman ${halSebelum}`)
+        btnAlatKiri.setAttribute('aria-label', `Halaman berikutnya, halaman ${halBerikut}`)
+        btnAlatKanan.setAttribute('aria-label', `Halaman sebelumnya, halaman ${halSebelum}`)
+
+        btnKakiKiri.disabled = !adaBerikut
+        btnAlatKiri.disabled = !adaBerikut
+        btnKakiKanan.disabled = !adaSebelum
+        btnAlatKanan.disabled = !adaSebelum
+
+        const lebar = Math.min(100, Math.max(10, Math.round((hal / 604) * 100)))
+        document.getElementById('baca-rentang').style.width = `${lebar}%`
+
+        // Sinkronkan juga Beranda dan strip Terakhir dibaca di Indeks.
+        renderBeranda()
+        if (state.modeIndeks === 'daftar') renderIndeks()
+        terapkanTemaDanWaqaf()
+      }
+
+      function pindahHalamanBaca(target, sumberStatus, ayatTarget, arahUsap) {
+        const p = Math.min(604, Math.max(1, Number(target) || 24))
+        const halLama = state.halamanBaca
+        if (!HALAMAN_ASET.has(p)) {
+          // Aset mockup hanya menyediakan 6 halaman; beri tahu jujur lalu tampilkan hal 24.
+          state.halamanBaca = 24
+          renderLayarBaca()
+          lompatKeLayar('layar-baca')
+          tampilStatus('status-baca', `Aset mockup memuat halaman 1, 2, 3, 24, 25, dan 139. Menampilkan halaman 24 (tujuan: halaman ${p}).`)
+          if (sumberStatus && sumberStatus !== 'status-baca') {
+            tampilStatus(sumberStatus, `Halaman ${p} belum ada di aset contoh, membuka halaman 24.`)
+          }
+          return
+        }
+        state.halamanBaca = p
+        const daftarAyat = AYAT_HALAMAN[p] || AYAT_HALAMAN[24]
+        const pilih = ayatTarget
+          ? daftarAyat.find((a) => a.ayat === Number(ayatTarget)) || daftarAyat[0]
+          : daftarAyat[0]
+        state.ayat4 = { surah: pilih.surah, ayat: pilih.ayat, hal: p, mode: 'aksi' }
+        renderLayarBaca()
+        if (p !== halLama) {
+          // Halaman berikutnya ada di kiri (arah +1): lembaran baru masuk dari kiri ke kanan searah usapan.
+          const arah = arahUsap || (p > halLama ? 1 : -1)
+          const wadah4 = document.getElementById('wadah-mushaf-4')
+          gerak('baca-halaman', wadah4, { x: [arah > 0 ? -36 : 36, 0], opacity: [0.35, 1] }, { duration: 0.24, ease: KURVA_HALUS })
+          if (state.bilahTerbuka) {
+            gambarGarisRentang('baca-rentang', document.getElementById('baca-rentang'), 0.24, 'right center')
+          }
+        }
+        if (sumberStatus && sumberStatus !== 'status-baca') {
+          lompatKeLayar('layar-baca')
+        }
+      }
+
+      // ── 5. RENDER LEMBAR AYAT (UNTUK LAYAR 4 DAN LAYAR 5) ─────────────────────
+      function apakahDitandai(surah, ayat) {
+        return state.penanda.some((p) => p.surah === surah && p.ayat === ayat)
+      }
+
+      function renderLembarAyat(nomorLayar) {
+        const st = nomorLayar === 5 ? state.ayat5 : state.ayat4
+        const daftar = AYAT_HALAMAN[st.hal] || AYAT_HALAMAN[24]
+        const idx = Math.max(0, daftar.findIndex((a) => a.surah === st.surah && a.ayat === st.ayat))
+        const aktif = daftar[idx] || daftar[0]
+        st.surah = aktif.surah
+        st.ayat = aktif.ayat
+
+        const surah = surahByNo.get(aktif.surah)
+        const ditandai = apakahDitandai(aktif.surah, aktif.ayat)
+        const wadah = document.querySelector(`[data-lembar-ayat="${nomorLayar}"]`)
+        const sorotEl = document.getElementById(`sorot-ayat-${nomorLayar}`)
+        if (sorotEl) {
+          sorotEl.style.top = `${aktif.top}%`
+          sorotEl.style.height = `${aktif.height}%`
+          const modalEl = document.getElementById(`modal-ayat-${nomorLayar}`)
+          sorotEl.hidden = Boolean(modalEl && modalEl.hidden)
+        }
+
+        const adaBerikut = idx + 1 < daftar.length
+        const adaSebelum = idx > 0
+        const ayatBerikut = adaBerikut ? daftar[idx + 1].ayat : null
+        const ayatSebelum = adaSebelum ? daftar[idx - 1].ayat : null
+
+        const kepala = `
+          <div class="lembar-kepala">
+            <h3 id="ayat-judul-${nomorLayar}">${esc(surah ? surah.nama : 'Surah ' + aktif.surah)} ayat ${aktif.ayat}</h3>
+            <button type="button" class="tbl-alat" data-tutup-ayat="${nomorLayar}" aria-label="Tutup lembar ayat">
+              <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6L6 18M6 6l12 12"/></svg>
+            </button>
+          </div>
+          <div class="ayat-nav">
+            <button type="button" class="tbl-alat" data-geser-ayat="${nomorLayar}:1" ${adaBerikut ? '' : 'disabled'} aria-label="Ayat berikutnya">
+              ${adaBerikut ? `Ayat ${ayatBerikut}` : 'Akhir hal.'}
+            </button>
+            <div class="ayat-nav-label">
+              <span>Halaman ${st.hal}</span>
+              <span class="ayat-nav-sub">Ayat berikutnya di kiri</span>
+            </div>
+            <button type="button" class="tbl-alat" data-geser-ayat="${nomorLayar}:-1" ${adaSebelum ? '' : 'disabled'} aria-label="Ayat sebelumnya">
+              ${adaSebelum ? `Ayat ${ayatSebelum}` : 'Awal hal.'}
+            </button>
+          </div>`
+
+        if (st.mode === 'tafsir') {
+          wadah.innerHTML = kepala + `
+            <div class="lembar-isi">
+              <div class="lembar-pad">
+                <p class="judul-baris">Tafsir Kemenag RI (butuh internet)</p>
+                <p class="ket-baris">Contoh: terjemahan dan tafsir untuk ${esc(surah ? surah.nama : '')} ayat ${aktif.ayat} dimuat dari internet di aplikasi jadi.</p>
+                <p class="ket-baris">Teks Al-Qur'an tetap dibaca dari mushaf resmi di belakang lembar ini.</p>
+                <button type="button" class="tbl tbl-garis" data-aksi-ayat="${nomorLayar}:kembali">Kembali ke pilihan ayat</button>
+              </div>
+            </div>`
+          return
+        }
+
+        wadah.innerHTML = kepala + `
+          <div class="lembar-isi">
+            <ul class="daftar">
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:putar">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">Putar murottal</span>
+                      <span class="aksi-ayat-ket">${esc(namaQariAktif())}</span>
+                    </span>
+                  </span>
+                  <span class="butuh-internet">Butuh internet</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:ulangi">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 2l4 4-4 4"/><path d="M3 11V9a4 4 0 0 1 4-4h14"/><path d="M7 22l-4-4 4-4"/><path d="M21 13v2a4 4 0 0 1-4 4H3"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">Ulangi ayat</span>
+                      <span class="aksi-ayat-ket">Putar ayat ini berulang</span>
+                    </span>
+                  </span>
+                  <span class="butuh-internet">Butuh internet</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:tafsir">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v18H6.5A2.5 2.5 0 0 1 4 18.5v-13z"/><path d="M8 8h8M8 12h6"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">Tafsir</span>
+                      <span class="aksi-ayat-ket">Terjemahan dan tafsir Kemenag</span>
+                    </span>
+                  </span>
+                  <span class="butuh-internet">Butuh internet</span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:tandai">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="${ditandai ? 'currentColor' : 'none'}" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17.5l-6-4-6 4V3.5z"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">${ditandai ? 'Hapus penanda' : 'Tandai ayat'}</span>
+                      <span class="aksi-ayat-ket">${ditandai ? 'Tersimpan di daftar penanda' : 'Simpan di perangkat'}</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:salin">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">Salin</span>
+                      <span class="aksi-ayat-ket">Salin ayat dan rujukan</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+              <li>
+                <button type="button" class="aksi-ayat-btn" data-aksi-ayat="${nomorLayar}:bagikan">
+                  <span class="aksi-ayat-kiri">
+                    <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg>
+                    <span>
+                      <span class="aksi-ayat-nama">Bagikan</span>
+                      <span class="aksi-ayat-ket">Kirim ke WhatsApp atau aplikasi lain</span>
+                    </span>
+                  </span>
+                </button>
+              </li>
+            </ul>
+          </div>`
+      }
+
+      function jalankanAksiAyat(nomorLayar, aksi) {
+        const st = nomorLayar === 5 ? state.ayat5 : state.ayat4
+        const surah = surahByNo.get(st.surah)
+        const nama = surah ? surah.nama : `Surah ${st.surah}`
+        const statusId = nomorLayar === 5 ? 'status-ayat' : 'status-baca'
+
+        if (aksi === 'kembali') {
+          st.mode = 'aksi'
+          renderLembarAyat(nomorLayar)
+          return
+        }
+        if (aksi === 'tafsir') {
+          st.mode = 'tafsir'
+          renderLembarAyat(nomorLayar)
+          return
+        }
+        if (aksi === 'putar' || aksi === 'ulangi') {
+          const pesan = aksi === 'ulangi'
+            ? `Contoh: ${nama} ayat ${st.ayat} diulang terus di aplikasi jadi.`
+            : `Contoh: murottal ${nama} ayat ${st.ayat} diputar di aplikasi jadi.`
+          tampilStatus(statusId, pesan)
+          if (nomorLayar === 4) {
+            document.getElementById('modal-ayat-4').hidden = true
+            document.getElementById('audio-judul-4').textContent = `${nama} ayat ${st.ayat}${aksi === 'ulangi' ? ' (ulang)' : ''}`
+            document.getElementById('audio-ket-4').textContent = `Contoh pemutar: ${namaQariAktif()}`
+            const bar = document.getElementById('audio-bar-4')
+            bar.hidden = false
+            gerak('audio-bar-4', bar, { y: [14, 0], opacity: [0, 1] }, { duration: 0.2, ease: KURVA_HALUS })
+          }
+          return
+        }
+        if (aksi === 'tandai') {
+          const i = state.penanda.findIndex((p) => p.surah === st.surah && p.ayat === st.ayat)
+          if (i >= 0) {
+            state.penanda.splice(i, 1)
+            tampilStatus(statusId, `Penanda ${nama} ayat ${st.ayat} dihapus.`)
+          } else {
+            state.penanda.unshift({ surah: st.surah, ayat: st.ayat, hal: st.hal, contoh: false })
+            tampilStatus(statusId, `${nama} ayat ${st.ayat} ditambahkan ke penanda.`)
+          }
+          renderIndeks()
+          renderLembarAyat(4)
+          renderLembarAyat(5)
+          return
+        }
+        if (aksi === 'salin') {
+          const rujukan = `QS. ${nama} ayat ${st.ayat} (halaman ${st.hal})`
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(rujukan).catch(() => {})
+          }
+          tampilStatus(statusId, `Contoh: ayat dan terjemahan disalin di aplikasi jadi (${rujukan}).`)
+          return
+        }
+        if (aksi === 'bagikan') {
+          tampilStatus(statusId, `Contoh: jendela bagikan perangkat terbuka untuk ${nama} ayat ${st.ayat} di aplikasi jadi.`)
+        }
+      }
+
+      // ── 6. RENDER PENGATURAN BACA ─────────────────────────────────────────────
+      function renderPengaturan() {
+        const ul = document.getElementById('daftar-arti-waqaf')
+        const urutan = ['waqaf', 'waqaf_ibtida', 'washal', 'ibtida']
+        const itemJenis = urutan.map((k) => {
+          const j = J[k]
+          const rata = j.rata === 'left' ? 'flex-start' : 'flex-end'
+          return `
+            <li>
+              <div class="contoh-garis" aria-hidden="true">
+                <div class="contoh-garis-batang" style="--w1:${j.warna};--w2:${j.warna};"><i></i></div>
+                <div class="contoh-garis-lbl" style="justify-content:${rata};"><span>${esc(j.label)}</span></div>
+              </div>
+              <div>
+                <p class="judul-baris">${esc(j.tombol)}</p>
+                <p class="ket-baris">${esc(j.ket)}</p>
+              </div>
+            </li>`
+        }).join('')
+
+        const garisBelah = `
+          <li>
+            <div class="contoh-garis" aria-hidden="true">
+              <div class="contoh-garis-batang" style="--w1:${J.waqaf_ibtida.warna};--w2:${J.ibtida.warna};"><i></i></div>
+              <div class="contoh-garis-lbl"><span>Waqaf</span><span>Ibtida'</span></div>
+            </div>
+            <div>
+              <p class="judul-baris">Garis belah dua warna</p>
+              <p class="ket-baris">Dipakai bila Waqaf dan Ibtida' jatuh di kata yang sama.</p>
+            </div>
+          </li>`
+
+        ul.innerHTML = itemJenis + garisBelah
+
+        const select = document.getElementById('pilih-qari')
+        select.innerHTML = DAFTAR_QARI.map((q) =>
+          `<option value="${esc(q.id)}" ${q.id === state.qariId ? 'selected' : ''}>${esc(q.nama)}</option>`
+        ).join('')
+      }
+
+      // ── PENGIKATAN PERISTIWA (EVENTS) ─────────────────────────────────────────
+      function ikatPeristiwa() {
+        // Beranda
+        document.getElementById('btn-lanjut-baca').addEventListener('click', () => {
+          lompatKeLayar('layar-baca')
+          tampilStatus('status-baca', `Melanjutkan halaman ${state.halamanBaca}.`)
+        })
+        document.getElementById('btn-buka-indeks').addEventListener('click', () => {
+          state.modeIndeks = 'daftar'
+          renderIndeks()
+          lompatKeLayar('layar-indeks')
+        })
+        document.getElementById('beranda-kegiatan').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-kegiatan-id]')
+          if (btn) bukaRincianKegiatan(btn.dataset.kegiatanId)
+        })
+
+        // Indeks Al-Qur'an
+        document.getElementById('indeks-tabs').addEventListener('click', (e) => {
+          const btn = e.target.closest('[data-tab]')
+          if (!btn) return
+          state.tabIndeks = btn.dataset.tab
+          state.modeIndeks = 'daftar'
+          renderIndeks()
+        })
+        document.getElementById('btn-mode-penanda').addEventListener('click', () => {
+          state.modeIndeks = state.modeIndeks === 'penanda' ? 'daftar' : 'penanda'
+          renderIndeks()
+        })
+        document.getElementById('btn-mode-cari').addEventListener('click', () => {
+          state.modeIndeks = state.modeIndeks === 'cari' ? 'daftar' : 'cari'
+          renderIndeks()
+          if (state.modeIndeks === 'cari') {
+            const inp = document.getElementById('input-cari-indeks')
+            if (inp) inp.focus()
+          }
+        })
+        document.getElementById('indeks-isi').addEventListener('click', (e) => {
+          const hapus = e.target.closest('[data-hapus-penanda]')
+          if (hapus) {
+            const idx = Number(hapus.dataset.hapusPenanda)
+            const [dibuang] = state.penanda.splice(idx, 1)
+            renderIndeks()
+            renderLembarAyat(4)
+            renderLembarAyat(5)
+            if (dibuang) {
+              const s = surahByNo.get(dibuang.surah)
+              tampilStatus('status-indeks', `Penanda ${s ? s.nama : ''} ayat ${dibuang.ayat} dihapus.`)
+            }
+            return
+          }
+          const contoh = e.target.closest('[data-isi-cari-indeks]')
+          if (contoh) {
+            state.kueriIndeks = contoh.dataset.isiCariIndeks
+            renderIndeks()
+            return
+          }
+          const buka = e.target.closest('[data-buka-hal]')
+          if (buka) {
+            pindahHalamanBaca(buka.dataset.bukaHal, 'status-indeks', buka.dataset.bukaAyat)
+          }
+        })
+
+        // Layar 3: Pencarian tanpa hasil
+        const inputDemo = document.getElementById('input-cari-demo')
+        inputDemo.addEventListener('input', renderCariDemo)
+        document.getElementById('btn-hapus-cari-demo').addEventListener('click', () => {
+          inputDemo.value = ''
+          renderCariDemo()
+          inputDemo.focus()
+        })
+        document.getElementById('btn-reset-kosong').addEventListener('click', () => {
+          inputDemo.value = 'Bintang laut'
+          renderCariDemo()
+        })
+        document.getElementById('cari-demo-hasil').addEventListener('click', (e) => {
+          const contoh = e.target.closest('[data-isi-cari-demo]')
+          if (contoh) {
+            inputDemo.value = contoh.dataset.isiCariDemo
+            renderCariDemo()
+            return
+          }
+          const buka = e.target.closest('[data-buka-hal]')
+          if (buka) {
+            pindahHalamanBaca(buka.dataset.bukaHal, 'status-cari-demo', buka.dataset.bukaAyat)
+          }
+        })
+
+        // Layar 4: Baca mushaf (ketuk bilah alat, geser halaman, tekan lama ayat, tombol kaki & bilah)
+        const wadah4 = document.getElementById('wadah-mushaf-4')
+        const bingkai4 = document.getElementById('baca-bingkai')
+        let mulaiX = 0
+        let mulaiY = 0
+        let sedangSeret = false
+        let baruGeser = false
+        let baruTekanLama = false
+        let timerTekanLama = null
+
+        function batalTekanLama() {
+          if (timerTekanLama) {
+            clearTimeout(timerTekanLama)
+            timerTekanLama = null
+          }
+        }
+
+        wadah4.addEventListener('pointerdown', (e) => {
+          mulaiX = e.clientX
+          mulaiY = e.clientY
+          sedangSeret = true
+          baruGeser = false
+          baruTekanLama = false
+          batalTekanLama()
+          const r = wadah4.getBoundingClientRect()
+          const yPersen = r.height ? ((e.clientY - r.top) / r.height) * 100 : 25
+          timerTekanLama = setTimeout(() => {
+            timerTekanLama = null
+            baruTekanLama = true
+            const daftar = AYAT_HALAMAN[state.halamanBaca] || AYAT_HALAMAN[24]
+            const cocok = daftar.find((a) => yPersen >= a.top && yPersen <= a.top + a.height) || daftar[0]
+            state.ayat4 = { surah: cocok.surah, ayat: cocok.ayat, hal: state.halamanBaca, mode: 'aksi' }
+            const modal4 = document.getElementById('modal-ayat-4')
+            bukaLembarDenganGerak(modal4, 'modal-ayat-4')
+            renderLembarAyat(4)
+            modal4.querySelector('[data-tutup-ayat]').focus()
+          }, 480)
+        })
+
+        wadah4.addEventListener('pointermove', (e) => {
+          if (!sedangSeret) return
+          if (Math.abs(e.clientX - mulaiX) > 12 || Math.abs(e.clientY - mulaiY) > 12) {
+            batalTekanLama()
+          }
+        })
+
+        function selesaiSeret(e) {
+          if (!sedangSeret) return
+          sedangSeret = false
+          batalTekanLama()
+          const dx = e.clientX - mulaiX
+          const dy = e.clientY - mulaiY
+          if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+            baruGeser = true
+            setTimeout(() => { baruGeser = false }, 80)
+            // Arah mushaf: geser jari ke kanan membuka halaman berikutnya (di kiri).
+            if (dx > 0) {
+              if (HALAMAN_ASET.has(state.halamanBaca + 1)) pindahHalamanBaca(state.halamanBaca + 1, null, null, 1)
+              else tampilStatus('status-baca', 'Halaman berikutnya tidak termasuk aset contoh mockup.')
+            } else {
+              if (HALAMAN_ASET.has(state.halamanBaca - 1)) pindahHalamanBaca(state.halamanBaca - 1, null, null, -1)
+              else tampilStatus('status-baca', 'Halaman sebelumnya tidak termasuk aset contoh mockup.')
+            }
+          }
+        }
+        wadah4.addEventListener('pointerup', selesaiSeret)
+        wadah4.addEventListener('pointercancel', () => { sedangSeret = false; batalTekanLama() })
+
+        function setBilahTerbuka(buka) {
+          state.bilahTerbuka = buka
+          const hp = document.getElementById('hp-baca')
+          hp.classList.toggle('bilah-terbuka', buka)
+          const atas = document.getElementById('baca-bilah-atas')
+          const bawah = document.getElementById('baca-bilah-bawah')
+          if (buka) {
+            gerak('bilah-atas', atas, { y: [-16, 0], opacity: [0, 1] }, { duration: 0.2, ease: KURVA_HALUS })
+            gerak('bilah-bawah', bawah, { y: [16, 0], opacity: [0, 1] }, { duration: 0.2, ease: KURVA_HALUS })
+            // Gerak khas garis bertitik pada layar baca saat bilah bawah dibuka.
+            gambarGarisRentang('baca-rentang', document.getElementById('baca-rentang'), 0.28, 'right center')
+          } else {
+            hentikanGerak('bilah-atas')
+            hentikanGerak('bilah-bawah')
+            atas.style.transform = ''
+            atas.style.opacity = ''
+            bawah.style.transform = ''
+            bawah.style.opacity = ''
+          }
+        }
+
+        wadah4.addEventListener('click', () => {
+          if (baruGeser || baruTekanLama) {
+            baruGeser = false
+            baruTekanLama = false
+            return
+          }
+          setBilahTerbuka(!state.bilahTerbuka)
+        })
+
+        bingkai4.addEventListener('keydown', (e) => {
+          if (e.key === 'ArrowLeft' && HALAMAN_ASET.has(state.halamanBaca + 1)) {
+            e.preventDefault()
+            pindahHalamanBaca(state.halamanBaca + 1, null, null, 1)
+          } else if (e.key === 'ArrowRight' && HALAMAN_ASET.has(state.halamanBaca - 1)) {
+            e.preventDefault()
+            pindahHalamanBaca(state.halamanBaca - 1, null, null, -1)
+          } else if (e.key === 'Enter' || e.key === ' ') {
+            if (e.target === bingkai4) {
+              e.preventDefault()
+              setBilahTerbuka(!state.bilahTerbuka)
+            }
+          }
+        })
+
+        document.getElementById('btn-kaki-berikut').addEventListener('click', () => pindahHalamanBaca(state.halamanBaca + 1, null, null, 1))
+        document.getElementById('btn-alat-berikut').addEventListener('click', () => pindahHalamanBaca(state.halamanBaca + 1, null, null, 1))
+        document.getElementById('btn-kaki-sebelum').addEventListener('click', () => pindahHalamanBaca(state.halamanBaca - 1, null, null, -1))
+        document.getElementById('btn-alat-sebelum').addEventListener('click', () => pindahHalamanBaca(state.halamanBaca - 1, null, null, -1))
+
+        document.getElementById('btn-baca-kembali').addEventListener('click', () => lompatKeLayar('layar-indeks'))
+        document.getElementById('btn-baca-setelan').addEventListener('click', () => lompatKeLayar('layar-pengaturan'))
+        document.getElementById('btn-baca-ayat').addEventListener('click', () => {
+          const daftar = AYAT_HALAMAN[state.halamanBaca] || AYAT_HALAMAN[24]
+          const cocok = daftar.find((a) => a.ayat === state.ayat4.ayat && state.ayat4.hal === state.halamanBaca) || daftar[0]
+          state.ayat4 = { surah: cocok.surah, ayat: cocok.ayat, hal: state.halamanBaca, mode: 'aksi' }
+          const modal4 = document.getElementById('modal-ayat-4')
+          bukaLembarDenganGerak(modal4, 'modal-ayat-4')
+          renderLembarAyat(4)
+          modal4.querySelector('[data-tutup-ayat]').focus()
+        })
+        document.getElementById('btn-tutup-audio-4').addEventListener('click', () => {
+          document.getElementById('audio-bar-4').hidden = true
+        })
+
+        // Layar 5: buka ulang lembar ayat bila ditutup
+        document.getElementById('btn-buka-lembar-5').addEventListener('click', () => {
+          state.ayat5.mode = 'aksi'
+          const modal5 = document.getElementById('modal-ayat-5')
+          bukaLembarDenganGerak(modal5, 'modal-ayat-5')
+          renderLembarAyat(5)
+          modal5.querySelector('[data-tutup-ayat]').focus()
+        })
+        document.getElementById('wadah-mushaf-5').addEventListener('click', () => {
+          const modal5 = document.getElementById('modal-ayat-5')
+          if (modal5.hidden) {
+            state.ayat5.mode = 'aksi'
+            bukaLembarDenganGerak(modal5, 'modal-ayat-5')
+            renderLembarAyat(5)
+            modal5.querySelector('[data-tutup-ayat]').focus()
+          }
+        })
+
+        // Delegasi tombol dalam Lembar ayat (Layar 4 & Layar 5) dan tutup modal
+        document.addEventListener('click', (e) => {
+          const tutupModal = e.target.closest('[data-tutup-modal]')
+          if (tutupModal) {
+            tutupModalEl(document.getElementById(tutupModal.dataset.tutupModal))
+            return
+          }
+          const tutupAyat = e.target.closest('[data-tutup-ayat]')
+          if (tutupAyat) {
+            const no = tutupAyat.dataset.tutupAyat
+            tutupModalEl(document.getElementById(`modal-ayat-${no}`))
+            return
+          }
+          // Klik area gelap latar modal untuk menutup dialog
+          if (e.target.classList && e.target.classList.contains('lapisan-lembar')) {
+            tutupModalEl(e.target)
+            return
+          }
+          const geser = e.target.closest('[data-geser-ayat]')
+          if (geser) {
+            const [noStr, deltaStr] = geser.dataset.geserAyat.split(':')
+            const no = Number(noStr)
+            const delta = Number(deltaStr)
+            const st = no === 5 ? state.ayat5 : state.ayat4
+            const daftar = AYAT_HALAMAN[st.hal] || AYAT_HALAMAN[24]
+            const idx = daftar.findIndex((a) => a.surah === st.surah && a.ayat === st.ayat)
+            const target = daftar[idx + delta]
+            if (target) {
+              st.surah = target.surah
+              st.ayat = target.ayat
+              st.mode = 'aksi'
+              renderLembarAyat(no)
+            }
+            return
+          }
+          const aksi = e.target.closest('[data-aksi-ayat]')
+          if (aksi) {
+            const [noStr, namaAksi] = aksi.dataset.aksiAyat.split(':')
+            jalankanAksiAyat(Number(noStr), namaAksi)
+          }
+        })
+
+        // Tutup dialog yang sedang difokuskan atau paling akhir dibuka dengan Escape
+        document.addEventListener('keydown', (e) => {
+          if (e.key !== 'Escape') return
+          const fokusModal = document.activeElement && document.activeElement.closest
+            ? document.activeElement.closest('.lapisan-lembar:not([hidden])')
+            : null
+          if (fokusModal) {
+            tutupModalEl(fokusModal)
+            return
+          }
+          while (tumpukanModal.length) {
+            const atas = tumpukanModal.pop()
+            if (atas && !atas.hidden) {
+              tutupModalEl(atas)
+              return
+            }
+          }
+          const terbuka = document.querySelectorAll('.lapisan-lembar:not([hidden])')
+          if (terbuka.length) tutupModalEl(terbuka[terbuka.length - 1])
+        })
+
+        // Layar 6: Pengaturan baca
+        const swWaqaf = document.getElementById('sw-tanda-waqaf')
+        swWaqaf.addEventListener('click', () => {
+          state.tampilWaqaf = !state.tampilWaqaf
+          swWaqaf.setAttribute('aria-checked', String(state.tampilWaqaf))
+          terapkanTemaDanWaqaf()
+          if (state.tampilWaqaf) {
+            const contohPertama = document.querySelector('#daftar-arti-waqaf .contoh-garis-batang')
+            gambarGarisRentang('waqaf-contoh', contohPertama, 0.28, 'left center')
+          }
+          tampilStatus('status-pengaturan', state.tampilWaqaf ? 'Tanda waqaf ditampilkan di layar baca.' : 'Tanda waqaf disembunyikan di layar baca.')
+        })
+
+        const btnTerang = document.getElementById('btn-tema-terang')
+        const btnGelap = document.getElementById('btn-tema-gelap')
+        function setTema(gelap) {
+          state.temaGelap = gelap
+          btnTerang.setAttribute('aria-pressed', String(!gelap))
+          btnGelap.setAttribute('aria-pressed', String(gelap))
+          terapkanTemaDanWaqaf()
+          tampilStatus('status-pengaturan', gelap ? 'Tema mushaf diubah ke gelap.' : 'Tema mushaf diubah ke terang (kertas).')
+        }
+        btnTerang.addEventListener('click', () => setTema(false))
+        btnGelap.addEventListener('click', () => setTema(true))
+
+        document.getElementById('pilih-qari').addEventListener('change', (e) => {
+          state.qariId = e.target.value
+          renderLembarAyat(4)
+          renderLembarAyat(5)
+          tampilStatus('status-pengaturan', `Qari diubah ke ${namaQariAktif()}.`)
+        })
+
+        const swNyala = document.getElementById('sw-layar-nyala')
+        swNyala.addEventListener('click', () => {
+          state.layarMenyala = !state.layarMenyala
+          swNyala.setAttribute('aria-checked', String(state.layarMenyala))
+          tampilStatus('status-pengaturan', state.layarMenyala ? 'Layar tetap menyala saat membaca aktif (contoh mockup).' : 'Layar tetap menyala dimatikan.')
+        })
+      }
+
+      // ── INISIALISASI AWAL ─────────────────────────────────────────────────────
+      document.getElementById('ayat-meta-arab-5').textContent = surahByNo.get(2).arab
+      window.gambarTanda(document.getElementById('wadah-mushaf-5'), D.tanda[24] || [])
+
+      renderBeranda()
+      renderIndeks()
+      renderCariDemo()
+      renderLayarBaca()
+      renderLembarAyat(4)
+      renderLembarAyat(5)
+      renderPengaturan()
+      ikatPeristiwa()
+
+      // Satu momen pembuka (600 ms): menggambar garis bertitik posisi baca di Beranda.
+      gambarGarisRentang('pembuka-beranda', document.getElementById('beranda-rentang'), 0.6, 'left center')
+    })()
+  </script>
+</body>
+</html>

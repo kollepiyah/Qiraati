@@ -1,0 +1,1 @@
+Huruf antarmuka di dasar.css diganti dari Atkinson Hyperlegible Next ke Figtree (berkas baru aset/font/Figtree.woff2) karena angka nol Atkinson selalu dicoret. Tidak ada tugas tambahan: cukup pakai var(--huruf), dan ambil tangkapan layar akhir sesudah perubahan ini. Bila ada teks yang jadi meluber, rapikan di halamanmu.

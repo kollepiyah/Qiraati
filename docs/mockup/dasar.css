@@ -1,5 +1,5 @@
 /* Dasar bersama semua mockup. Halaman mockup hanya boleh memakai variabel di sini. */
-@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('aset/font/AtkinsonHyperlegibleNext.woff2') format('woff2'); font-weight: 400 700; }
+@font-face { font-family: 'Figtree'; src: url('aset/font/Figtree.woff2') format('woff2'); font-weight: 400 700; }
 @font-face { font-family: 'Scheherazade New'; src: url('aset/font/ScheherazadeNew-SemiBold.woff2') format('woff2'); font-weight: 600; }
 @font-face { font-family: 'LPMQ Isep Misbah'; src: url('aset/font/LPMQ.ttf') format('truetype'); }
 
@@ -24,7 +24,7 @@
   --washal: #84cc16;
   --ibtida: #eab308;
 
-  --huruf: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --huruf: 'Figtree', system-ui, sans-serif;
   --arab: 'Scheherazade New', serif;
   --quran: 'LPMQ Isep Misbah', 'Scheherazade New', serif;
 
