@@ -125,11 +125,6 @@
       font-size: var(--t-kecil);
     }
 
-    .rentang-pembuka {
-      width: 88px;
-      transform-origin: left center;
-    }
-
     .kotak-petunjuk {
       border: 1px solid var(--garis);
       background: var(--manggis-lembut);
@@ -373,7 +368,7 @@
       min-height: var(--tinggi-kepala-hp);
       background: var(--kartu);
       border-bottom: 1px solid var(--garis);
-      padding: 0.375rem 0.75rem;
+      padding: 0.375rem 1rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -483,11 +478,6 @@
       color: var(--tinta-2);
       margin-top: 0.25rem;
       max-width: 62ch;
-    }
-    .posisi-layar {
-      width: 56px;
-      margin-top: 0.625rem;
-      transform-origin: left center;
     }
 
     .aksi-kepala {
@@ -786,6 +776,7 @@
     .kanvas-mushaf img {
       user-select: none;
       -webkit-user-drag: none;
+      mix-blend-mode: multiply;
     }
 
     .lapisan-kata {
@@ -1261,7 +1252,6 @@
             <p id="subjudul-masuk">Nama aplikasi, cabang Sidoarjo</p>
           </div>
         </div>
-        <div class="rentang rentang-pembuka" id="garis-masuk" aria-hidden="true"></div>
       </div>
 
       <div id="wadah-form-masuk">
@@ -1943,6 +1933,8 @@
         pemicuLaci = document.activeElement;
         elLaci.classList.remove('tersembunyi');
         document.getElementById('btn-buka-laci').setAttribute('aria-expanded', 'true');
+        const btnLainnya = document.getElementById('btn-nav-hp-menu');
+        if (btnLainnya) btnLainnya.setAttribute('aria-expanded', 'true');
         document.body.style.overflow = 'hidden';
         animasikan(elPanelLaci, { x: [-24, 0], opacity: [0.4, 1] }, { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] });
         document.getElementById('btn-tutup-laci').focus();
@@ -1952,6 +1944,8 @@
         if (elLaci.classList.contains('tersembunyi')) return;
         elLaci.classList.add('tersembunyi');
         document.getElementById('btn-buka-laci').setAttribute('aria-expanded', 'false');
+        const btnLainnya = document.getElementById('btn-nav-hp-menu');
+        if (btnLainnya) btnLainnya.setAttribute('aria-expanded', 'false');
         if (elWadahDialog.classList.contains('tersembunyi')) document.body.style.overflow = '';
         if (pemicuLaci && typeof pemicuLaci.focus === 'function' && document.contains(pemicuLaci)) {
           pemicuLaci.focus();
@@ -2051,7 +2045,7 @@
         bukaDialog({
           judul: 'Draf tanda waqaf belum diterbitkan',
           isiHtml: `
-            <p>Masih ada <strong>${jml} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru dan Ammu belum menerima perubahan tersebut.</p>
+            <p>Masih ada <strong>${jml} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru belum melihatnya dan Ammu belum bisa mengambil perubahan ini.</p>
             <p style="color:var(--tinta-2);font-size:var(--t-kecil);">Anda bisa tetap di sini untuk menerbitkan sekarang, atau ${esc(tujuanTeks)} sambil menyimpan draf sementara di halaman ini.</p>
           `,
           kakiHtml: `
@@ -2117,10 +2111,12 @@
         document.getElementById('nav-desktop').innerHTML = htmlGrup;
         document.getElementById('nav-laci').innerHTML = htmlGrup;
 
-        // Navigasi bawah HP: 3 tujuan utama + Menu
+        // Navigasi bawah HP: 3 tujuan utama + Lainnya; tombol Menu di atas hanya tampil saat navigasi bawah disembunyikan (Tanda waqaf)
         const navHp = document.getElementById('nav-hp');
         const sembunyiNavHp = state.halamanMenu === 'waqaf';
         navHp.classList.toggle('tersembunyi', sembunyiNavHp);
+        const btnMenuAtas = document.getElementById('btn-buka-laci');
+        if (btnMenuAtas) btnMenuAtas.classList.toggle('tersembunyi', !sembunyiNavHp);
         const cepat = [
           { id: 'waqaf', label: 'Waqaf', ikon: 'waqaf' },
           { id: 'kalender', label: 'Kalender', ikon: 'kalender' },
@@ -2132,7 +2128,7 @@
             <span>${esc(c.label)}</span>
           </button>
         `).join('') + `
-          <button type="button" id="btn-nav-hp-menu">
+          <button type="button" id="btn-nav-hp-menu" aria-expanded="false" aria-controls="laci-nav">
             ${IKON.menu}
             <span>Lainnya</span>
           </button>
@@ -2206,13 +2202,6 @@
         else if (state.halamanMenu === 'akun') renderAkun(utama);
 
         ikatPemberitahuan();
-
-        // Satu momen gerak khas garis bertitik pada posisi layar
-        const garisPosisi = utama.querySelector('.posisi-layar');
-        if (garisPosisi && !garisPosisi.dataset.digambar) {
-          garisPosisi.dataset.digambar = '1';
-          animasikan(garisPosisi, { scaleX: [0, 1] }, { duration: 0.42, ease: [0.2, 0.8, 0.2, 1] });
-        }
       }
 
       /* ======================== 1. LAYAR TANDA WAQAF ======================== */
@@ -2238,8 +2227,7 @@
           <div class="kepala-layar">
             <div>
               <h1>Tanda waqaf</h1>
-              <p>Perubahan disimpan sebagai draf dulu. Setelah diterbitkan, tanda akan sampai ke semua guru dan juga ke Ammu.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
+              <p>Perubahan disimpan sebagai draf dulu. Setelah diterbitkan, sampai ke semua guru sekarang, dan diambil Ammu secara berkala per tanda paling lama sekitar 1 jam.</p>
             </div>
             <div class="aksi-kepala">
               <button type="button" class="tab-btn" data-tab-waqaf="sunting" aria-selected="${w.tab === 'sunting'}">Sunting halaman</button>
@@ -2611,13 +2599,13 @@
             ${totalDraf > 0 ? `
               <p style="font-size:var(--t-kecil);">Ringkasan hal. ${hal}: <strong>${esc(ringkasDiffTeks(diff) || 'perubahan di halaman lain')}</strong>.</p>
               ${daftarDiffHtml.length ? `<ul class="daftar-diff">${daftarDiffHtml.slice(0, 6).join('')}${daftarDiffHtml.length > 6 ? `<li>dan ${daftarDiffHtml.length - 6} perubahan lainnya</li>` : ''}</ul>` : ''}
-              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Menerbitkan akan langsung mengirim perubahan ini ke semua guru dan juga ke Ammu.</p>
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (diambil per tanda).</p>
               <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
                 <button type="button" class="tbl tbl-utama" data-aksi="terbitkan">Terbitkan</button>
                 <button type="button" class="tbl tbl-bahaya" data-aksi="buang-draf">Buang draf</button>
               </div>
             ` : `
-              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Semua tanda pada halaman ini sama dengan versi yang sedang dipakai guru dan Ammu.</p>
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Halaman ini sudah sesuai terbitan cabang yang tampil di aplikasi guru. Ammu mengambil perubahan paling lama sekitar 1 jam. Tanda Ammu di tempat yang sama akan diganti, tanda Ammu di tempat lain tetap.</p>
             `}
           </div>
 
@@ -2729,7 +2717,7 @@
           isiHtml: `
             <div class="catatan-penting sorot" style="margin-bottom:0;">
               ${IKON.info}
-              <div>Menerbitkan perubahan ini akan langsung sampai ke aplikasi <strong>semua guru</strong> dan juga disinkronkan ke <strong>Ammu</strong>.</div>
+              <div>Sampai ke <strong>semua guru sekarang</strong>, dan ke <strong>Ammu paling lama sekitar 1 jam</strong>. Tanda Ammu di tempat yang sama akan diganti, tanda Ammu di tempat lain tetap.</div>
             </div>
             <div>
               <strong>Ringkasan perubahan (${total} tanda di hal. ${hal}):</strong>
@@ -2765,7 +2753,7 @@
                 aktif: true
               });
               tutupDialog();
-              setPemberitahuan('berhasil', `Perubahan tanda waqaf hal. ${hal} (${ringkas}) telah diterbitkan ke semua guru dan Ammu.`);
+              setPemberitahuan('berhasil', `Perubahan tanda waqaf hal. ${hal} (${ringkas}) telah diterbitkan. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam.`);
               renderSemua();
             });
           }
@@ -2777,7 +2765,7 @@
         return `
           <div class="catatan-penting">
             ${IKON.info}
-            <div>Mengembalikan versi lama akan memuatnya sebagai <strong>draf baru</strong>, bukan langsung terbit. Anda tetap bisa memeriksa dan menyunting sebelum menerbitkan.</div>
+            <div>Mengembalikan versi lama akan memuatnya sebagai <strong>draf baru</strong>, bukan langsung terbit. Setelah diperiksa dan diterbitkan, perubahan sampai ke semua guru sekarang dan diambil Ammu per tanda paling lama sekitar 1 jam.</div>
           </div>
           <div class="wadah-daftar">
             ${daftar.map((r) => `
@@ -2835,7 +2823,6 @@
             <div>
               <h1>Kalender kegiatan</h1>
               <p>Kalender ini dipakai bersama oleh web publik dan aplikasi guru. Perubahan yang disimpan langsung tampil di keduanya.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
             <div class="aksi-kepala">
               <button type="button" class="tbl tbl-utama" id="btn-tambah-kegiatan">${IKON.tambah}Tambah kegiatan</button>
@@ -3074,7 +3061,6 @@
             <div>
               <h1>Qari dan Hijriah</h1>
               <p>Atur daftar qari murottal di mushaf guru dan koreksi penanggalan Hijriah sesuai ketetapan rukyat.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -3285,7 +3271,6 @@
             <div>
               <h1>Artikel web</h1>
               <p>Tulis pengumuman panjang, materi pembinaan, atau berita cabang. Hanya artikel berstatus terbit yang tampil di web publik.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
             <div class="aksi-kepala">
               <button type="button" class="tbl tbl-utama" id="btn-tulis-artikel">${IKON.tambah}Tulis artikel</button>
@@ -3569,7 +3554,6 @@
             <div>
               <h1>Dokumentasi kegiatan</h1>
               <p>Kelola album foto kegiatan cabang untuk halaman dokumentasi web publik. Album bisa ditautkan ke kegiatan di kalender.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
             <div class="aksi-kepala">
               <button type="button" class="tbl tbl-utama" id="btn-buat-album">${IKON.tambah}Buat album</button>
@@ -3835,7 +3819,6 @@
             <div>
               <h1>Profil dan beranda web</h1>
               <p>Atur kalimat pembuka beranda, profil cabang, susunan pengurus, dan kontak yang tampil di web publik.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -4062,7 +4045,6 @@
             <div>
               <h1>Identitas aplikasi</h1>
               <p>Atur nama aplikasi, logo, warna utama, dan kontak cabang yang dipakai bersama di aplikasi guru dan web.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
           </div>
 
@@ -4183,7 +4165,6 @@
             <div>
               <h1>Akun admin cabang</h1>
               <p>Semua admin cabang memiliki hak akses yang sama untuk mengelola tanda waqaf, kalender, isi web, dan pengaturan.</p>
-              <div class="rentang posisi-layar" aria-hidden="true"></div>
             </div>
             <div class="aksi-kepala">
               <button type="button" class="tbl tbl-utama" id="btn-undang-admin">${IKON.tambah}Undang admin</button>
@@ -4337,7 +4318,6 @@
         elGalatMasuk.classList.add('tersembunyi');
         document.getElementById('masuk-sandi').value = '';
         terapkanIdentitas();
-        animasikan(document.getElementById('garis-masuk'), { scaleX: [0, 1] }, { duration: 0.55, ease: [0.2, 0.8, 0.2, 1] });
       }
 
       function masukKeAdmin(email) {
