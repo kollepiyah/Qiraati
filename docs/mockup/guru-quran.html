@@ -1461,6 +1461,8 @@
         modalEl.hidden = true
         if (modalEl.id === 'modal-ayat-4') {
           document.getElementById('sorot-ayat-4').hidden = true
+        } else if (modalEl.id === 'modal-ayat-5') {
+          document.getElementById('sorot-ayat-5').hidden = true
         }
         const i = tumpukanModal.lastIndexOf(modalEl)
         if (i >= 0) tumpukanModal.splice(i, 1)
@@ -2052,7 +2054,7 @@
                 </span>
                 <span class="hal-kanan">
                   <span>${m.halAwal}–${m.halAkhir}</span>
-                  <span class="rentang" style="width:36px;" aria-hidden="true"></span>
+                  ${aktif ? '<span class="rentang" style="width:36px;" aria-hidden="true"></span>' : ''}
                 </span>
               </button>
             </li>`
@@ -2138,6 +2140,9 @@
       function pindahHalamanBaca(target, sumberStatus, ayatTarget, arahUsap) {
         const p = Math.min(604, Math.max(1, Number(target) || 24))
         const halLama = state.halamanBaca
+        // Sorotan dan lembar ayat harus hilang saat halaman berganti.
+        tutupModalEl(document.getElementById('modal-ayat-4'))
+        document.getElementById('sorot-ayat-4').hidden = true
         if (!HALAMAN_ASET.has(p)) {
           // Aset mockup hanya menyediakan 6 halaman; beri tahu jujur lalu tampilkan hal 24.
           state.halamanBaca = 24
@@ -2330,7 +2335,7 @@
             : `Contoh: murottal ${nama} ayat ${st.ayat} diputar di aplikasi jadi.`
           tampilStatus(statusId, pesan)
           if (nomorLayar === 4) {
-            document.getElementById('modal-ayat-4').hidden = true
+            tutupModalEl(document.getElementById('modal-ayat-4'))
             document.getElementById('audio-judul-4').textContent = `${nama} ayat ${st.ayat}${aksi === 'ulangi' ? ' (ulang)' : ''}`
             document.getElementById('audio-ket-4').textContent = `Contoh pemutar: ${namaQariAktif()}`
             const bar = document.getElementById('audio-bar-4')
