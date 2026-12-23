@@ -1,0 +1,2358 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kalender kegiatan: Mockup sisi guru (Nama aplikasi)</title>
+  <link rel="stylesheet" href="dasar.css">
+  <style>
+    /* Gaya khusus halaman Kalender kegiatan (melengkapi dasar.css hanya dengan variabel yang ada). */
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* Tautan lompat di kepala halaman peninjauan agar Boss cepat menuju tiap layar. */
+    .tinjau > header p {
+      margin-top: .5rem;
+      color: var(--tinta-2);
+    }
+    .loncat-layar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem 1rem;
+      margin-top: .75rem;
+    }
+    .loncat-layar a {
+      min-height: 44px;
+      padding: .25rem 0;
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 4px;
+      text-decoration-color: var(--garis);
+      display: inline-flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .loncat-layar a:hover {
+      text-decoration-color: var(--manggis);
+    }
+    .loncat-layar a:active {
+      color: var(--manggis-tekan);
+    }
+
+    /* Interaksi tombol & tautan yang jelas selain warna. */
+    a[href], button:not(:disabled) { cursor: pointer; }
+    .tbl:active:not(:disabled) { transform: scale(0.98); }
+    .tbl-garis:active:not(:disabled) { background: var(--manggis-lembut); border-color: var(--manggis); }
+    .tbl-utama:active:not(:disabled) { background: var(--manggis-tekan); }
+
+    /* Kepala kalender di dalam layar HP dan laptop. */
+    .kal-kepala {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: .875rem 1rem .75rem;
+    }
+    .kal-merek {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      font-weight: 600;
+    }
+    .kal-judul-baris {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .75rem;
+      margin-top: .125rem;
+    }
+    .kal-bulan {
+      font-size: var(--t-sub);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--tinta);
+    }
+    .kal-hijri {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      margin-top: .125rem;
+    }
+    .kal-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem;
+      margin-top: .75rem;
+    }
+    .kal-nav-tengah {
+      flex: 1;
+      min-height: var(--sentuh);
+    }
+
+    /* Pita keadaan offline atau umpan balik singkat di atas kalender. */
+    .pita-status {
+      background: var(--manggis-lembut);
+      border-bottom: 1px solid var(--garis);
+      padding: .75rem 1rem;
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      gap: .25rem .625rem;
+      align-items: start;
+      font-size: var(--t-kecil);
+      color: var(--tinta);
+    }
+    .pita-status svg {
+      width: 20px;
+      height: 20px;
+      color: var(--manggis);
+      margin-top: 2px;
+      flex: none;
+    }
+    .pita-status-judul {
+      font-weight: 700;
+      color: var(--tinta);
+    }
+    .pita-status-isi {
+      color: var(--tinta-2);
+      margin-top: .125rem;
+    }
+    .pita-status-aksi {
+      grid-column: 2;
+      margin-top: .5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .5rem;
+    }
+    .tbl-kompak {
+      min-height: 44px;
+      padding: 0 .875rem;
+      font-size: var(--t-kecil);
+    }
+
+    /* Kisi kalender bulan: 7 kolom mulai Minggu, dibentuk per baris minggu agar .rentang melintas mulus. */
+    .kisi-wadah {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      overflow: hidden;
+    }
+    .kisi-hari {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--garis);
+      background: var(--latar);
+    }
+    .kisi-hari span {
+      text-align: center;
+      padding: .45rem 0;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta-2);
+    }
+    .kisi-hari span.hari-minggu {
+      color: var(--libur);
+    }
+    .kisi-minggu-daftar {
+      will-change: transform, opacity;
+    }
+    .minggu {
+      position: relative;
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      border-bottom: 1px solid var(--garis);
+    }
+    .minggu:last-child {
+      border-bottom: 0;
+    }
+    .sel-kosong,
+    .sel {
+      border-right: 1px solid var(--garis);
+      min-width: 0;
+    }
+    .sel-kosong:last-of-type,
+    .sel:last-of-type {
+      border-right: 0;
+    }
+    .sel-kosong {
+      background: var(--latar);
+      min-height: 62px;
+    }
+    .sel {
+      position: relative;
+      border-top: 0;
+      border-bottom: 0;
+      border-left: 0;
+      background: var(--kartu);
+      min-height: 62px;
+      padding: 4px 2px 17px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: center;
+      color: var(--tinta);
+    }
+    .sel:hover {
+      background: var(--manggis-lembut);
+    }
+    .sel:active {
+      background: var(--garis);
+    }
+    .sel:focus-visible {
+      outline: 3px solid var(--manggis);
+      outline-offset: -3px;
+      z-index: 2;
+    }
+    .sel.hari-ini {
+      background: var(--manggis-lembut);
+      box-shadow: inset 0 0 0 2px var(--manggis);
+    }
+    .sel.terpilih {
+      background: var(--manggis-lembut);
+      box-shadow: inset 0 0 0 2px var(--manggis-tekan);
+    }
+    .sel-atas {
+      width: 100%;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      padding: 0 3px;
+      min-height: 12px;
+    }
+    .sel-tanda-hari-ini {
+      font-size: 9px;
+      font-weight: 700;
+      line-height: 1;
+      color: var(--manggis);
+    }
+    .sel-arab {
+      margin-left: auto;
+      font-size: 12px;
+      line-height: 1;
+      color: var(--tinta-2);
+    }
+    .sel-arab.awal-hijri {
+      color: var(--manggis);
+      font-weight: 700;
+    }
+    .sel-masehi {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      line-height: 1.15;
+      margin-top: 1px;
+      color: var(--tinta);
+    }
+    .sel.hari-ini .sel-masehi {
+      color: var(--manggis);
+    }
+    .sel.minggu-atau-libur .sel-masehi {
+      color: var(--libur);
+    }
+    .sel-pasaran {
+      font-size: 10.5px;
+      line-height: 1.1;
+      color: var(--tinta-2);
+      margin-top: 1px;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Lapisan jalur penanda kegiatan dan libur di bagian bawah tiap baris minggu. */
+    .jalur-minggu {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 4px;
+      height: 12px;
+      pointer-events: none;
+    }
+    .jalur-minggu.dua-lajur {
+      height: 22px;
+    }
+    .minggu.dua-lajur .sel,
+    .minggu.dua-lajur .sel-kosong {
+      min-height: 70px;
+    }
+    .minggu.dua-lajur .sel {
+      padding-bottom: 26px;
+    }
+
+    /* Garis bertitik (.rentang) di dalam kisi: memisah garis dan titik ujung agar animasi scaleX tidak memipihkan titik. */
+    .rentang.rentang-kisi {
+      position: absolute;
+      height: 8px;
+      background: transparent;
+      display: flex;
+      align-items: center;
+    }
+    .rentang.rentang-kisi::before,
+    .rentang.rentang-kisi::after {
+      display: none;
+    }
+    .rg-garis {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 50%;
+      height: 2px;
+      margin-top: -1px;
+      background: var(--manggis);
+      border-radius: 2px;
+      transform-origin: left center;
+    }
+    .rg-titik {
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      margin-top: -3.5px;
+      border-radius: 50%;
+      background: var(--manggis);
+    }
+    .rg-titik-awal { left: 0; }
+    .rg-titik-akhir { right: 0; }
+    .rentang-kisi.jenis-libur .rg-garis,
+    .rentang-kisi.jenis-libur .rg-titik {
+      background: var(--libur);
+    }
+    /* Label singkat di atas garis bertitik khusus tampilan laptop agar cepat dipindai. */
+    .rg-label {
+      display: none;
+      position: absolute;
+      left: 0;
+      right: 4px;
+      bottom: 8px;
+      font-size: 11px;
+      font-weight: 600;
+      line-height: 1.15;
+      color: var(--manggis);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rentang-kisi.kolom-kanan .rg-label {
+      left: auto;
+      right: 4px;
+      max-width: 110px;
+      text-align: right;
+    }
+    .rentang-kisi.jenis-libur .rg-label {
+      color: var(--libur);
+    }
+
+    /* Penanda satu hari: titik penuh untuk kegiatan, cincin kosong untuk libur nasional agar beda tanpa warna saja. */
+    .penanda-harian {
+      position: absolute;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .titik-kegiatan {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--manggis);
+      display: block;
+    }
+    .titik-libur {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.75px solid var(--libur);
+      background: var(--kartu);
+      display: block;
+    }
+
+    /* Keterangan penanda di bawah kisi. */
+    .legenda {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .375rem 1rem;
+      padding: .625rem 1rem;
+      background: var(--latar);
+      border-bottom: 1px solid var(--garis);
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+    .legenda-item {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+    }
+    .legenda .rentang {
+      width: 24px;
+      flex: none;
+    }
+
+    /* Daftar kegiatan bulan berjalan: daftar tenang dengan pemisah garis tipis, bukan kartu bertumpuk. */
+    .bagian-daftar {
+      padding-bottom: 1rem;
+    }
+    .bagian-daftar-kepala {
+      padding: .875rem 1rem .5rem;
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .bagian-daftar-kepala h3 {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      color: var(--tinta);
+    }
+    .bagian-daftar-jumlah {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+    .daftar-agenda {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      border-bottom: 1px solid var(--garis);
+    }
+    .daftar-agenda li {
+      border-bottom: 1px solid var(--garis);
+    }
+    .daftar-agenda li:last-child {
+      border-bottom: 0;
+    }
+    .item-agenda {
+      width: 100%;
+      border: 0;
+      background: transparent;
+      padding: .75rem 1rem;
+      min-height: 60px;
+      display: grid;
+      grid-template-columns: 3.75rem minmax(0, 1fr);
+      gap: .75rem;
+      align-items: start;
+      text-align: left;
+      color: var(--tinta);
+    }
+    .item-agenda:hover {
+      background: var(--manggis-lembut);
+    }
+    .item-agenda:active {
+      background: var(--garis);
+    }
+    .item-agenda:focus-visible {
+      outline: 3px solid var(--manggis);
+      outline-offset: -3px;
+    }
+    .item-agenda.terpilih {
+      background: var(--manggis-lembut);
+    }
+    .item-tgl {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    .item-tgl-angka {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      line-height: 1.25;
+      color: var(--manggis);
+    }
+    .item-agenda.jenis-libur .item-tgl-angka {
+      color: var(--libur);
+    }
+    .item-tgl-hari {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      line-height: 1.25;
+    }
+    .item-isi {
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: .15rem;
+    }
+    .item-penanda {
+      display: inline-flex;
+      align-items: center;
+      gap: .4rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--manggis);
+    }
+    .item-penanda .rentang {
+      width: 20px;
+      flex: none;
+    }
+    .item-agenda.jenis-libur .item-penanda {
+      color: var(--libur);
+    }
+    .item-agenda.jenis-libur .item-penanda .rentang {
+      background: var(--libur);
+    }
+    .item-judul {
+      display: block;
+      font-size: var(--t-isi);
+      font-weight: 700;
+      line-height: 1.35;
+      color: var(--tinta);
+    }
+    .item-ket {
+      display: block;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      line-height: 1.4;
+    }
+
+    /* Keadaan kosong, memuat, dan gagal memuat. */
+    .keadaan-panel {
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      border-bottom: 1px solid var(--garis);
+      padding: 1rem 1rem 1.125rem;
+      text-align: left;
+    }
+    .isi.isi-gagal {
+      display: flex;
+      flex-direction: column;
+    }
+    .keadaan-penuh {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 1.5rem 1.25rem;
+      background: var(--latar);
+    }
+    .keadaan-ikon {
+      width: 32px;
+      height: 32px;
+      color: var(--tinta-2);
+      margin-bottom: .75rem;
+    }
+    .keadaan-ikon.ikon-bahaya {
+      color: var(--libur);
+    }
+    .keadaan-judul {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      color: var(--tinta);
+      line-height: 1.35;
+    }
+    .keadaan-penuh .keadaan-judul {
+      font-size: var(--t-sub);
+    }
+    .keadaan-teks {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      margin-top: .375rem;
+      line-height: 1.5;
+    }
+    .keadaan-penuh .keadaan-teks {
+      font-size: var(--t-isi);
+      margin-top: .5rem;
+    }
+    .keadaan-aksi {
+      margin-top: .875rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .625rem;
+    }
+    .keadaan-penuh .keadaan-aksi {
+      margin-top: 1.25rem;
+    }
+
+    /* Lembar rincian yang naik dari bawah di dalam bingkai HP. */
+    .lembar-latar {
+      position: absolute;
+      inset: 0;
+      z-index: 20;
+      background: rgba(36, 26, 33, 0.45);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+    .lembar-latar[hidden] {
+      display: none;
+    }
+    .lembar {
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      border-radius: var(--r-lembar) var(--r-lembar) 0 0;
+      max-height: 82%;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      will-change: transform, opacity;
+    }
+    .lembar-kepala {
+      padding: .875rem .75rem .75rem 1.125rem;
+      border-bottom: 1px solid var(--garis);
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: .5rem;
+    }
+    .lembar-tgl-utama {
+      font-size: var(--t-sub);
+      font-weight: 700;
+      line-height: 1.3;
+      color: var(--tinta);
+    }
+    .lembar-tgl-sub {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      margin-top: .25rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: .25rem .625rem;
+      align-items: baseline;
+    }
+    .lembar-isi {
+      overflow-y: auto;
+      padding: 1rem 1.125rem 1.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+    .rincian-blok {
+      display: grid;
+      gap: .75rem;
+      padding-bottom: 1.25rem;
+      border-bottom: 1px solid var(--garis);
+    }
+    .rincian-blok:last-child {
+      padding-bottom: 0;
+      border-bottom: 0;
+    }
+    .rincian-judul {
+      font-size: var(--t-sub);
+      font-weight: 700;
+      color: var(--tinta);
+      line-height: 1.3;
+    }
+    .rincian-daftar {
+      margin: 0;
+      display: grid;
+      gap: .5rem;
+    }
+    .rincian-baris {
+      display: grid;
+      grid-template-columns: 5.5rem minmax(0, 1fr);
+      gap: .5rem;
+      font-size: var(--t-kecil);
+      line-height: 1.45;
+    }
+    .rincian-baris dt {
+      color: var(--tinta-2);
+      font-weight: 600;
+    }
+    .rincian-baris dd {
+      margin: 0;
+      color: var(--tinta);
+      overflow-wrap: anywhere;
+    }
+    .rincian-aksi {
+      display: grid;
+      gap: .5rem;
+      margin-top: .25rem;
+    }
+    .rincian-aksi .tbl {
+      width: 100%;
+    }
+    .umpan-balik {
+      font-size: var(--t-kecil);
+      color: var(--berhasil);
+      font-weight: 600;
+      margin-top: .25rem;
+    }
+    .umpan-balik[hidden] {
+      display: none;
+    }
+    .pratinjau-wa {
+      margin-top: .375rem;
+      padding: .75rem;
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      background: var(--latar);
+      font-size: var(--t-kecil);
+      color: var(--tinta);
+      white-space: pre-wrap;
+      line-height: 1.45;
+    }
+    .pratinjau-wa[hidden] {
+      display: none;
+    }
+    .tag-hari-ini {
+      display: inline-block;
+      padding: .1rem .5rem;
+      border-radius: var(--r-kontrol);
+      background: var(--manggis-lembut);
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      margin-left: .375rem;
+      vertical-align: middle;
+    }
+
+    /* Tampilan lebar (laptop) di bawah jajaran HP. */
+    .tinjau-lebar {
+      margin-top: 3.5rem;
+    }
+    .tinjau-lebar > h2 {
+      font-size: var(--t-judul);
+      line-height: 1.25;
+      color: var(--tinta);
+    }
+    .tinjau-lebar > p {
+      color: var(--tinta-2);
+      margin-top: .375rem;
+      margin-bottom: 1.25rem;
+      max-width: 62ch;
+    }
+    .laptop {
+      width: 100%;
+      max-width: 1180px;
+      background: var(--latar);
+      border: 1px solid #cbbfc5;
+      border-radius: var(--r-lembar);
+      overflow: hidden;
+    }
+    .nav-atas {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: 0 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .5rem 1.5rem;
+    }
+    .nav-atas-merek {
+      font-size: var(--t-sub);
+      font-weight: 700;
+      color: var(--manggis);
+      padding: .75rem 0;
+    }
+    .nav-atas-tautan {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: stretch;
+      gap: .25rem;
+    }
+    .nav-atas-tautan a {
+      min-height: 52px;
+      padding: 0 .875rem;
+      display: inline-flex;
+      align-items: center;
+      gap: .45rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta-2);
+      text-decoration: none;
+      position: relative;
+    }
+    .nav-atas-tautan a:hover {
+      color: var(--manggis);
+      background: var(--manggis-lembut);
+    }
+    .nav-atas-tautan a[aria-current] {
+      color: var(--manggis);
+    }
+    .nav-atas-tautan a[aria-current]::after {
+      content: '';
+      position: absolute;
+      left: .75rem;
+      right: .75rem;
+      bottom: 0;
+      height: 2px;
+      background: var(--manggis);
+    }
+    .nav-atas-tautan svg {
+      width: 20px;
+      height: 20px;
+    }
+
+    .tata-lebar {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(340px, 1fr);
+      align-items: stretch;
+    }
+    .kolom-kalender {
+      background: var(--kartu);
+      border-right: 1px solid var(--garis);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+    .kolom-kalender .kal-kepala {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .75rem 1rem;
+      padding: 1.125rem 1.25rem;
+    }
+    .kolom-kalender .kal-bulan {
+      font-size: var(--t-judul);
+    }
+    .kolom-kalender .kal-nav {
+      margin-top: 0;
+    }
+    .kolom-kalender .kal-nav-tengah {
+      flex: 0 0 auto;
+    }
+    .kolom-kalender .sel,
+    .kolom-kalender .sel-kosong {
+      min-height: 98px;
+    }
+    .kolom-kalender .sel {
+      padding: 6px 6px 34px;
+    }
+    .kolom-kalender .minggu.dua-lajur .sel,
+    .kolom-kalender .minggu.dua-lajur .sel-kosong {
+      min-height: 110px;
+    }
+    .kolom-kalender .minggu.dua-lajur .sel {
+      padding-bottom: 44px;
+    }
+    .kolom-kalender .sel-masehi {
+      font-size: 1.25rem;
+    }
+    .kolom-kalender .sel-arab {
+      font-size: 14px;
+    }
+    .kolom-kalender .sel-pasaran {
+      font-size: 12px;
+    }
+    .kolom-kalender .jalur-minggu {
+      bottom: 6px;
+      height: 24px;
+    }
+    .kolom-kalender .jalur-minggu.dua-lajur {
+      height: 36px;
+    }
+    .kolom-kalender .rg-label {
+      display: block;
+      bottom: 11px;
+      left: 2px;
+    }
+    .kolom-samping {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      background: var(--latar);
+    }
+    .panel-rincian-lebar {
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: 1.125rem 1.25rem;
+    }
+    .panel-rincian-lebar .lembar-tgl-utama {
+      font-size: var(--t-sub);
+    }
+    .panel-rincian-lebar .rincian-isi-lebar {
+      margin-top: 1rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .panel-rincian-lebar .rincian-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      gap: .5rem;
+    }
+    .panel-rincian-lebar .rincian-aksi .tbl {
+      flex: 1 1 180px;
+      width: auto;
+      padding: 0 .75rem;
+      font-size: var(--t-kecil);
+      white-space: nowrap;
+    }
+
+    /* Penyesuaian layar sedang (tablet / laptop kecil) agar tidak merenggang atau berdesakan. */
+    @media (max-width: 960px) {
+      .tata-lebar {
+        grid-template-columns: 1fr;
+      }
+      .kolom-kalender {
+        border-right: 0;
+        border-bottom: 1px solid var(--garis);
+      }
+      .kolom-samping {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+      }
+      .panel-rincian-lebar {
+        border-right: 1px solid var(--garis);
+        border-bottom: 0;
+      }
+      .panel-rincian-lebar .rincian-aksi .tbl {
+        flex-basis: 100%;
+      }
+    }
+
+    /* Penyesuaian layar sempit (HP 390px): nol gulir mendatar di seluruh halaman. */
+    @media (max-width: 680px) {
+      .kolom-samping {
+        grid-template-columns: 1fr;
+      }
+      .panel-rincian-lebar {
+        border-right: 0;
+        border-bottom: 1px solid var(--garis);
+      }
+      .kolom-kalender .sel,
+      .kolom-kalender .sel-kosong {
+        min-height: 62px;
+      }
+      .kolom-kalender .sel {
+        padding: 4px 2px 17px;
+      }
+      .kolom-kalender .sel-masehi {
+        font-size: 1.0625rem;
+      }
+      .kolom-kalender .sel-arab {
+        font-size: 12px;
+      }
+      .kolom-kalender .sel-pasaran {
+        font-size: 10.5px;
+      }
+      .kolom-kalender .jalur-minggu {
+        bottom: 4px;
+        height: 12px;
+      }
+      .kolom-kalender .rg-label {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .tinjau-lebar > h2,
+      .tinjau-lebar > p {
+        padding: 0 1rem;
+      }
+      .laptop {
+        border-radius: 0;
+        border-inline: 0;
+      }
+      .nav-atas {
+        padding: 0 .75rem;
+      }
+      .nav-atas-tautan a {
+        padding: 0 .5rem;
+      }
+      .kal-kepala,
+      .kolom-kalender .kal-kepala {
+        padding: .75rem;
+      }
+      .panel-rincian-lebar {
+        padding: 1rem .875rem;
+      }
+      .rincian-baris {
+        grid-template-columns: 1fr;
+        gap: .125rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="tinjau">
+    <header>
+      <h1>Kalender kegiatan</h1>
+      <p>Mockup sisi guru untuk Nama aplikasi (tanpa login). Memakai data contoh 1 November 2026 s.d. 31 Maret 2027 dengan hari ini 23 Desember 2026. Setiap layar di bawah ini dapat diketuk dan diuji langsung.</p>
+      <nav class="loncat-layar" aria-label="Lompat ke tampilan mockup">
+        <a href="#layar-utama">Utama (Des 2026)</a>
+        <a href="#layar-lintas">Lintas minggu (Jan 2027)</a>
+        <a href="#layar-rincian">Rincian terbuka</a>
+        <a href="#layar-kosong">Bulan kosong</a>
+        <a href="#layar-offline">Sedang offline</a>
+        <a href="#layar-gagal">Gagal memuat</a>
+        <a href="#layar-laptop">Tampilan laptop</a>
+      </nav>
+    </header>
+
+    <section class="jajaran" aria-label="Tampilan HP">
+      <figure id="layar-utama">
+        <figcaption>1. Kalender bulan: Desember 2026 (hari ini dan rentang dalam satu minggu)</figcaption>
+        <div class="hp" data-layar="utama"></div>
+      </figure>
+
+      <figure id="layar-lintas">
+        <figcaption>2. Rentang lintas minggu: Januari 2027 (16–17 Jan melintasi Sabtu ke Minggu)</figcaption>
+        <div class="hp" data-layar="lintas"></div>
+      </figure>
+
+      <figure id="layar-rincian">
+        <figcaption>3. Lembar rincian terbuka (salin WhatsApp dan tambah ke kalender .ics)</figcaption>
+        <div class="hp" data-layar="rincian"></div>
+      </figure>
+
+      <figure id="layar-kosong">
+        <figcaption>4. Keadaan khusus: bulan tanpa kegiatan (November 2026)</figcaption>
+        <div class="hp" data-layar="kosong"></div>
+      </figure>
+
+      <figure id="layar-offline">
+        <figcaption>5. Keadaan khusus: sedang offline (jadwal terakhir tetap tampil)</figcaption>
+        <div class="hp" data-layar="offline"></div>
+      </figure>
+
+      <figure id="layar-gagal">
+        <figcaption>6. Keadaan khusus: gagal memuat pertama kali (dengan tombol coba lagi)</figcaption>
+        <div class="hp" data-layar="gagal"></div>
+      </figure>
+    </section>
+
+    <section class="tinjau-lebar" id="layar-laptop" aria-labelledby="judul-laptop">
+      <h2 id="judul-laptop">Tampilan lebar (laptop)</h2>
+      <p>Saat dibuka di layar lebar, kisi kalender tampil berdampingan dengan rincian tanggal terpilih dan daftar kegiatan bulan berjalan.</p>
+      <div class="laptop" data-layar="laptop"></div>
+    </section>
+  </main>
+
+  <script src="aset/data.js"></script>
+  <script src="dasar.js"></script>
+  <script src="aset/motion.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      const D = window.DATA;
+      if (!D || !D.hari) return;
+
+      const NAMA_BULAN = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const BULAN_SINGKAT = [
+        'Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun',
+        'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'
+      ];
+      const HARI_PENUH = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+      const HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'];
+
+      // Daftar bulan yang tersedia dari DATA.hari (urut menaik, mis. 2026-11 s.d. 2027-03).
+      const SEMUA_TANGGAL = Object.keys(D.hari).sort();
+      const DAFTAR_BULAN = Array.from(new Set(SEMUA_TANGGAL.map(function (t) { return t.slice(0, 7); })));
+      const BULAN_HARI_INI = D.hariIni.slice(0, 7);
+
+      // Gabungkan kegiatan dan libur dalam satu daftar baca-saja agar jadwal bulanan mudah diurutkan.
+      const SEMUA_AGENDA = []
+        .concat((D.libur || []).map(function (l, i) {
+          return {
+            uid: 'libur-' + i + '-' + l.mulai,
+            judul: l.judul,
+            mulai: l.mulai,
+            akhir: l.akhir || l.mulai,
+            jam: '',
+            tempat: '',
+            peserta: '',
+            catatan: '',
+            jenis: 'libur'
+          };
+        }))
+        .concat((D.kegiatan || []).map(function (k) {
+          return {
+            uid: 'kegiatan-' + k.id + '-' + k.mulai,
+            judul: k.judul,
+            mulai: k.mulai,
+            akhir: k.akhir || k.mulai,
+            jam: k.jam || '',
+            tempat: k.tempat || '',
+            peserta: k.peserta || '',
+            catatan: k.catatan || '',
+            jenis: 'kegiatan'
+          };
+        }));
+
+      // Periksa preferensi kurangi gerak sebelum menjalankan Motion 15.
+      const mediaKurangiGerak = window.matchMedia ? window.matchMedia('(prefers-reduced-motion: reduce)') : { matches: false };
+      function bolehGerak() {
+        return Boolean(window.Motion && typeof window.Motion.animate === 'function' && !mediaKurangiGerak.matches);
+      }
+
+      // Pembantu SVG garis sederhana (tebal 1.75, warna mengikuti currentColor).
+      const IKON = {
+        beranda: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>',
+        quran: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 6.5c2.5-1 5.5-1 8.5.5 3-1.5 6-1.5 8.5-.5v12c-2.5-1-5.5-1-8.5.5-3-1.5-6-1.5-8.5-.5z"/><path d="M12 7v12"/></svg>',
+        kalender: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3.5V6.5M16 3.5V6.5M3.5 9.5h17"/></svg>',
+        pengaturan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h4M12 17h8"/><circle cx="15" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg>',
+        kiri: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
+        kanan: '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+        tutup: '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+        salin: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg>',
+        unduhKal: '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2"/><path d="M8 3.5V6.5M16 3.5V6.5M3.5 9.5h17M12 12.5v5M9.5 15h5"/></svg>',
+        offline: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3l18 18"/><path d="M8.5 8.5A7.5 7.5 0 0 1 19 11.5"/><path d="M5 12.5a11 11 0 0 1 3-2.1"/><path d="M9.2 15.5a4.5 4.5 0 0 1 5.6 0"/><circle cx="12" cy="19" r="1"/></svg>',
+        peringatan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v5"/><circle cx="12" cy="16.5" r=".75" fill="currentColor"/></svg>'
+      };
+
+      function esc(teks) {
+        return String(teks == null ? '' : teks)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      // Urai YYYY-MM-DD ke Date lokal supaya tidak tergeser zona waktu.
+      function uraiIso(iso) {
+        const p = iso.split('-').map(Number);
+        return new Date(p[0], p[1] - 1, p[2]);
+      }
+
+      function keIso(tahun, bulan1, hari) {
+        return tahun + '-' + String(bulan1).padStart(2, '0') + '-' + String(hari).padStart(2, '0');
+      }
+
+      function tambahHariIso(iso, n) {
+        const d = uraiIso(iso);
+        d.setDate(d.getDate() + n);
+        return keIso(d.getFullYear(), d.getMonth() + 1, d.getDate());
+      }
+
+      function judulBulanMasehi(ym) {
+        const p = ym.split('-').map(Number);
+        return NAMA_BULAN[p[1] - 1] + ' ' + p[0];
+      }
+
+      function labelRentangHijri(ym) {
+        const p = ym.split('-').map(Number);
+        const akhirHari = new Date(p[0], p[1], 0).getDate();
+        const awal = D.hari[keIso(p[0], p[1], 1)];
+        const akhir = D.hari[keIso(p[0], p[1], akhirHari)];
+        if (!awal || !akhir) return '';
+        const bAwal = D.bulanHijri[awal.hBulan - 1];
+        const bAkhir = D.bulanHijri[akhir.hBulan - 1];
+        if (awal.hTahun !== akhir.hTahun) {
+          return bAwal + ' ' + awal.hTahun + ' – ' + bAkhir + ' ' + akhir.hTahun + ' H';
+        }
+        if (awal.hBulan === akhir.hBulan) {
+          return bAwal + ' ' + awal.hTahun + ' H';
+        }
+        return bAwal + ' – ' + bAkhir + ' ' + akhir.hTahun + ' H';
+      }
+
+      function formatMasehiLengkap(iso) {
+        const d = uraiIso(iso);
+        return HARI_PENUH[d.getDay()] + ', ' + d.getDate() + ' ' + NAMA_BULAN[d.getMonth()] + ' ' + d.getFullYear();
+      }
+
+      function formatHijriLengkap(iso) {
+        const h = D.hari[iso];
+        if (!h) return '';
+        return h.hTgl + ' ' + D.bulanHijri[h.hBulan - 1] + ' ' + h.hTahun + ' H';
+      }
+
+      function formatRentangMasehi(mulai, akhir) {
+        if (!akhir || akhir === mulai) return formatMasehiLengkap(mulai);
+        const a = uraiIso(mulai);
+        const b = uraiIso(akhir);
+        if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) {
+          return HARI_PENUH[a.getDay()] + '–' + HARI_PENUH[b.getDay()] + ', ' +
+            a.getDate() + '–' + b.getDate() + ' ' + NAMA_BULAN[a.getMonth()] + ' ' + a.getFullYear();
+        }
+        return HARI_SINGKAT[a.getDay()] + ', ' + a.getDate() + ' ' + BULAN_SINGKAT[a.getMonth()] + ' – ' +
+          HARI_SINGKAT[b.getDay()] + ', ' + b.getDate() + ' ' + BULAN_SINGKAT[b.getMonth()] + ' ' + b.getFullYear();
+      }
+
+      function formatRentangHijriAgenda(mulai, akhir) {
+        const ha = D.hari[mulai];
+        const hb = D.hari[akhir || mulai];
+        if (!ha) return '';
+        if (!hb || mulai === akhir) {
+          return ha.hTgl + ' ' + D.bulanHijri[ha.hBulan - 1] + ' ' + ha.hTahun + ' H, pasaran ' + ha.pasaran;
+        }
+        if (ha.hBulan === hb.hBulan && ha.hTahun === hb.hTahun) {
+          return ha.hTgl + '–' + hb.hTgl + ' ' + D.bulanHijri[ha.hBulan - 1] + ' ' + ha.hTahun + ' H, pasaran ' + ha.pasaran + '–' + hb.pasaran;
+        }
+        return ha.hTgl + ' ' + D.bulanHijri[ha.hBulan - 1] + ' – ' + hb.hTgl + ' ' + D.bulanHijri[hb.hBulan - 1] + ' ' + hb.hTahun + ' H';
+      }
+
+      function formatKolomTanggalDaftar(mulai, akhir) {
+        const a = uraiIso(mulai);
+        const b = uraiIso(akhir || mulai);
+        if (!akhir || akhir === mulai) {
+          return { angka: String(a.getDate()), hari: HARI_SINGKAT[a.getDay()] };
+        }
+        if (a.getMonth() === b.getMonth()) {
+          return {
+            angka: a.getDate() + '–' + b.getDate(),
+            hari: HARI_SINGKAT[a.getDay()] + '–' + HARI_SINGKAT[b.getDay()]
+          };
+        }
+        return {
+          angka: a.getDate() + ' ' + BULAN_SINGKAT[a.getMonth()],
+          hari: 's.d. ' + b.getDate() + ' ' + BULAN_SINGKAT[b.getMonth()]
+        };
+      }
+
+      function agendaBulan(ym) {
+        return SEMUA_AGENDA
+          .filter(function (a) {
+            return a.mulai.slice(0, 7) <= ym && a.akhir.slice(0, 7) >= ym;
+          })
+          .sort(function (a, b) {
+            if (a.mulai !== b.mulai) return a.mulai.localeCompare(b.mulai);
+            // Pada tanggal sama (mis. 5 Jan 2027), tampilkan hari libur lalu kegiatan berjam.
+            if (a.jenis !== b.jenis) return a.jenis === 'libur' ? -1 : 1;
+            return a.judul.localeCompare(b.judul);
+          });
+      }
+
+      function agendaTanggal(iso) {
+        return SEMUA_AGENDA
+          .filter(function (a) { return iso >= a.mulai && iso <= a.akhir; })
+          .sort(function (a, b) {
+            if (a.jenis !== b.jenis) return a.jenis === 'libur' ? -1 : 1;
+            return a.judul.localeCompare(b.judul);
+          });
+      }
+
+      // Susun teks siap kirim WhatsApp tanpa emoji atau tanda pisah panjang.
+      function buatTeksWhatsApp(item) {
+        const baris = ['*' + item.judul + '*'];
+        baris.push('Tanggal: ' + formatRentangMasehi(item.mulai, item.akhir));
+        const hijri = formatRentangHijriAgenda(item.mulai, item.akhir);
+        if (hijri) baris.push('Hijriah: ' + hijri);
+        if (item.jenis === 'libur') {
+          baris.push('Keterangan: Hari libur nasional');
+        } else {
+          if (item.jam) baris.push('Jam: ' + item.jam + ' WIB');
+          if (item.tempat) baris.push('Tempat: ' + item.tempat);
+          if (item.peserta) baris.push('Peserta: ' + item.peserta);
+          if (item.catatan) baris.push('Catatan: ' + item.catatan);
+        }
+        baris.push('');
+        baris.push('Dari Nama aplikasi (kalender kegiatan cabang)');
+        return baris.join('\n');
+      }
+
+      function escapeIcs(str) {
+        return String(str || '')
+          .replace(/\\/g, '\\\\')
+          .replace(/\r?\n/g, '\\n')
+          .replace(/;/g, '\\;')
+          .replace(/,/g, '\\,');
+      }
+
+      // Hasilkan berkas .ics sah sesuai RFC 5545 (CRLF, VTIMEZONE Asia/Jakarta untuk jam tunggal, VALUE=DATE eksklusif untuk multi-hari/libur).
+      function buatKontenIcs(item) {
+        const kini = new Date();
+        const pad = function (n) { return String(n).padStart(2, '0'); };
+        const dtstamp = kini.getUTCFullYear() + pad(kini.getUTCMonth() + 1) + pad(kini.getUTCDate()) +
+          'T' + pad(kini.getUTCHours()) + pad(kini.getUTCMinutes()) + pad(kini.getUTCSeconds()) + 'Z';
+        const tglCompact = function (iso) { return iso.replace(/-/g, ''); };
+
+        const deskripsiBagian = [];
+        if (item.jenis === 'libur') {
+          deskripsiBagian.push('Hari libur nasional');
+        } else {
+          if (item.jam) deskripsiBagian.push('Jam: ' + item.jam + ' WIB');
+          if (item.peserta) deskripsiBagian.push('Peserta: ' + item.peserta);
+          if (item.catatan) deskripsiBagian.push('Catatan: ' + item.catatan);
+        }
+        const hijri = formatRentangHijriAgenda(item.mulai, item.akhir);
+        if (hijri) deskripsiBagian.push('Hijriah: ' + hijri);
+
+        const cocokJam = item.mulai === item.akhir && item.jam
+          ? item.jam.match(/(\d{1,2})[.:](\d{2})\s*[–-]\s*(\d{1,2})[.:](\d{2})/)
+          : null;
+
+        const baris = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//Nama aplikasi//Kalender Kegiatan Cabang//ID',
+          'CALSCALE:GREGORIAN',
+          'METHOD:PUBLISH'
+        ];
+
+        if (cocokJam) {
+          baris.push(
+            'BEGIN:VTIMEZONE',
+            'TZID:Asia/Jakarta',
+            'BEGIN:STANDARD',
+            'DTSTART:19700101T000000',
+            'TZOFFSETFROM:+0700',
+            'TZOFFSETTO:+0700',
+            'TZNAME:WIB',
+            'END:STANDARD',
+            'END:VTIMEZONE'
+          );
+        }
+
+        baris.push(
+          'BEGIN:VEVENT',
+          'UID:' + item.uid + '@nama-aplikasi.contoh',
+          'DTSTAMP:' + dtstamp
+        );
+
+        if (cocokJam) {
+          const d = tglCompact(item.mulai);
+          baris.push('DTSTART;TZID=Asia/Jakarta:' + d + 'T' + pad(cocokJam[1]) + cocokJam[2] + '00');
+          baris.push('DTEND;TZID=Asia/Jakarta:' + d + 'T' + pad(cocokJam[3]) + cocokJam[4] + '00');
+        } else {
+          // RFC 5545: DTEND untuk VALUE=DATE bersifat eksklusif (satu hari setelah tanggal akhir).
+          baris.push('DTSTART;VALUE=DATE:' + tglCompact(item.mulai));
+          baris.push('DTEND;VALUE=DATE:' + tglCompact(tambahHariIso(item.akhir, 1)));
+        }
+
+        baris.push('SUMMARY:' + escapeIcs(item.judul));
+        if (item.tempat) baris.push('LOCATION:' + escapeIcs(item.tempat));
+        if (deskripsiBagian.length) baris.push('DESCRIPTION:' + escapeIcs(deskripsiBagian.join('\n')));
+        baris.push('END:VEVENT', 'END:VCALENDAR');
+        return baris.join('\r\n') + '\r\n';
+      }
+
+      function unduhIcs(item) {
+        const isi = buatKontenIcs(item);
+        const namaBerkas = item.judul
+          .toLowerCase()
+          .replace(/[^a-z0-9]+/g, '-')
+          .replace(/^-|-$/g, '') + '-' + item.mulai + '.ics';
+        const blob = new Blob([isi], { type: 'text/calendar;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = namaBerkas;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+        return namaBerkas;
+      }
+
+      function salinKePapanKlip(teks) {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          return navigator.clipboard.writeText(teks).then(
+            function () { return true; },
+            function () { return salinCadangan(teks); }
+          );
+        }
+        return Promise.resolve(salinCadangan(teks));
+      }
+
+      function salinCadangan(teks) {
+        try {
+          const ta = document.createElement('textarea');
+          ta.value = teks;
+          ta.setAttribute('readonly', '');
+          ta.style.position = 'fixed';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.select();
+          const ok = document.execCommand('copy');
+          ta.remove();
+          return ok;
+        } catch (e) {
+          return false;
+        }
+      }
+
+      // Navigasi bawah untuk bingkai HP: Beranda, Al-Qur'an, Kalender (aktif), Pengaturan.
+      function htmlNavBawah(idLayar) {
+        return (
+          '<nav class="nav-bawah" aria-label="Navigasi utama">' +
+            '<a href="guru-quran.html#beranda">' + IKON.beranda + '<span>Beranda</span></a>' +
+            '<a href="guru-quran.html#alquran">' + IKON.quran + '<span>Al-Qur\'an</span></a>' +
+            '<a href="#' + esc(idLayar) + '" aria-current="page" data-aksi="ke-atas">' + IKON.kalender + '<span>Kalender</span></a>' +
+            '<a href="guru-quran.html#pengaturan">' + IKON.pengaturan + '<span>Pengaturan</span></a>' +
+          '</nav>'
+        );
+      }
+
+      // Susun data baris minggu dan jalur penanda (.rentang multi-hari + titik tunggal) untuk satu bulan.
+      function susunMingguBulan(ym) {
+        const p = ym.split('-').map(Number);
+        const tahun = p[0];
+        const bulan1 = p[1];
+        const jmlHari = new Date(tahun, bulan1, 0).getDate();
+        const offsetAwal = new Date(tahun, bulan1 - 1, 1).getDay();
+        const itemBulan = agendaBulan(ym);
+
+        const selSemua = [];
+        for (let i = 0; i < offsetAwal; i++) selSemua.push(null);
+        for (let d = 1; d <= jmlHari; d++) {
+          const iso = keIso(tahun, bulan1, d);
+          const info = D.hari[iso];
+          const daftar = agendaTanggal(iso);
+          const libur = daftar.some(function (x) { return x.jenis === 'libur'; });
+          const tglObj = uraiIso(iso);
+          selSemua.push({
+            iso: iso,
+            hari: d,
+            kolom: tglObj.getDay(),
+            isMinggu: tglObj.getDay() === 0,
+            isLibur: libur,
+            isHariIni: iso === D.hariIni,
+            info: info,
+            agenda: daftar
+          });
+        }
+        while (selSemua.length % 7 !== 0) selSemua.push(null);
+
+        const mingguList = [];
+        for (let idx = 0; idx < selSemua.length; idx += 7) {
+          const potongan = selSemua.slice(idx, idx + 7);
+          const selValid = potongan.filter(Boolean);
+          const minIso = selValid[0].iso;
+          const maxIso = selValid[selValid.length - 1].iso;
+
+          // Kumpulkan rentang multi-hari dan penanda satu hari dalam minggu ini.
+          const rentang = [];
+          const tunggalPerKolom = {};
+
+          itemBulan.forEach(function (item) {
+            if (item.akhir < minIso || item.mulai > maxIso) return;
+            if (item.mulai === item.akhir) {
+              const selCocok = selValid.find(function (s) { return s.iso === item.mulai; });
+              if (!selCocok) return;
+              if (!tunggalPerKolom[selCocok.kolom]) tunggalPerKolom[selCocok.kolom] = [];
+              if (!tunggalPerKolom[selCocok.kolom].includes(item.jenis)) {
+                tunggalPerKolom[selCocok.kolom].push(item.jenis);
+              }
+              return;
+            }
+            // Kegiatan atau libur beberapa hari: cari kolom awal dan akhir pada minggu ini.
+            const mulaiDiMinggu = item.mulai >= minIso;
+            const akhirDiMinggu = item.akhir <= maxIso;
+            const selMulai = mulaiDiMinggu
+              ? selValid.find(function (s) { return s.iso === item.mulai; })
+              : potongan[0] || selValid[0];
+            const selAkhir = akhirDiMinggu
+              ? selValid.find(function (s) { return s.iso === item.akhir; })
+              : potongan[6] || selValid[selValid.length - 1];
+            if (!selMulai || !selAkhir) return;
+            rentang.push({
+              uid: item.uid,
+              judul: item.judul,
+              jenis: item.jenis,
+              kolAwal: selMulai.kolom,
+              kolAkhir: selAkhir.kolom,
+              punyaTitikAwal: mulaiDiMinggu,
+              punyaTitikAkhir: akhirDiMinggu,
+              sambungDariKiri: !mulaiDiMinggu,
+              sambungKeKanan: !akhirDiMinggu
+            });
+          });
+
+          // Alokasi lajur sederhana (0 atau 1) agar titik tunggal tidak bertumpuk dengan garis rentang.
+          const kolomTerpakaiLajur0 = new Set();
+          rentang.forEach(function (r) {
+            r.lajur = 0;
+            for (let c = r.kolAwal; c <= r.kolAkhir; c++) kolomTerpakaiLajur0.add(c);
+          });
+          const titikTunggal = Object.keys(tunggalPerKolom).map(function (k) {
+            const kol = Number(k);
+            const jenisList = tunggalPerKolom[kol].slice().sort(function (a, b) {
+              return a === 'libur' ? -1 : 1;
+            });
+            return {
+              kolom: kol,
+              jenisList: jenisList,
+              lajur: kolomTerpakaiLajur0.has(kol) ? 1 : 0
+            };
+          });
+          const duaLajur = titikTunggal.some(function (t) { return t.lajur === 1; });
+
+          mingguList.push({
+            potongan: potongan,
+            rentang: rentang,
+            titikTunggal: titikTunggal,
+            duaLajur: duaLajur
+          });
+        }
+        return mingguList;
+      }
+
+      // Hitung koordinat horizontal persentase untuk satu segmen .rentang di dalam baris 7 kolom.
+      function gayaSegmenRentang(r, lajur) {
+        const kiri = r.sambungDariKiri
+          ? '0%'
+          : 'calc((' + (r.kolAwal + 0.5) + ' / 7) * 100% - 3.5px)';
+        let lebar;
+        if (r.sambungDariKiri && r.sambungKeKanan) {
+          lebar = '100%';
+        } else if (r.sambungDariKiri) {
+          lebar = 'calc((' + (r.kolAkhir + 0.5) + ' / 7) * 100% + 3.5px)';
+        } else if (r.sambungKeKanan) {
+          lebar = 'calc((' + (7 - (r.kolAwal + 0.5)) + ' / 7) * 100% + 3.5px)';
+        } else {
+          lebar = 'calc((' + (r.kolAkhir - r.kolAwal) + ' / 7) * 100% + 7px)';
+        }
+        const bawah = lajur === 1 ? '11px' : '2px';
+        return 'left:' + kiri + ';width:' + lebar + ';bottom:' + bawah + ';';
+      }
+
+      function htmlKisiMinggu(ym, terpilihIso) {
+        const mingguList = susunMingguBulan(ym);
+        return mingguList.map(function (m) {
+          const selHtml = m.potongan.map(function (s) {
+            if (!s) return '<div class="sel-kosong" aria-hidden="true"></div>';
+            const kelas = ['sel'];
+            if (s.isHariIni) kelas.push('hari-ini');
+            if (terpilihIso && s.iso === terpilihIso) kelas.push('terpilih');
+            if (s.isMinggu || s.isLibur) kelas.push('minggu-atau-libur');
+
+            const ketAgenda = s.agenda.length
+              ? ', ada ' + s.agenda.map(function (a) { return a.judul; }).join(', ')
+              : ', tidak ada kegiatan';
+            const label = formatMasehiLengkap(s.iso) +
+              (s.isHariIni ? ', hari ini' : '') +
+              ', ' + formatHijriLengkap(s.iso) +
+              ', pasaran ' + s.info.pasaran + ketAgenda;
+
+            const kelasArab = 'sel-arab arab' + (s.info.hTgl === 1 ? ' awal-hijri' : '');
+            return (
+              '<button type="button" class="' + kelas.join(' ') + '"' +
+                ' data-tgl="' + s.iso + '"' +
+                (s.isHariIni ? ' aria-current="date"' : '') +
+                (terpilihIso ? ' aria-pressed="' + (s.iso === terpilihIso ? 'true' : 'false') + '"' : '') +
+                ' aria-label="' + esc(label) + '">' +
+                '<span class="sel-atas">' +
+                  (s.isHariIni ? '<span class="sel-tanda-hari-ini" aria-hidden="true">Kini</span>' : '') +
+                  '<span class="' + kelasArab + '" aria-hidden="true">' + esc(s.info.hArab) + '</span>' +
+                '</span>' +
+                '<span class="sel-masehi" aria-hidden="true">' + s.hari + '</span>' +
+                '<span class="sel-pasaran" aria-hidden="true">' + esc(s.info.pasaran) + '</span>' +
+              '</button>'
+            );
+          }).join('');
+
+          const rentangHtml = m.rentang.map(function (r) {
+            const kelas = 'rentang rentang-kisi' +
+              (r.jenis === 'libur' ? ' jenis-libur' : '') +
+              (r.sambungKeKanan && r.kolAwal >= 5 ? ' kolom-kanan' : '');
+            return (
+              '<span class="' + kelas + '"' +
+                ' data-uid="' + esc(r.uid) + '"' +
+                ' data-sambung-kiri="' + (r.sambungDariKiri ? '1' : '0') + '"' +
+                ' style="' + gayaSegmenRentang(r, r.lajur) + '">' +
+                (r.punyaTitikAwal ? '<span class="rg-titik rg-titik-awal"></span>' : '') +
+                '<i class="rg-garis"></i>' +
+                (r.punyaTitikAkhir ? '<span class="rg-titik rg-titik-akhir"></span>' : '') +
+                (r.punyaTitikAwal ? '<span class="rg-label">' + esc(r.judul) + '</span>' : '') +
+              '</span>'
+            );
+          }).join('');
+
+          const tunggalHtml = m.titikTunggal.map(function (t) {
+            const pos = 'left:calc((' + (t.kolom + 0.5) + ' / 7) * 100%);' + (t.lajur === 1 ? 'top:3px;' : '');
+            const butir = t.jenisList.map(function (j) {
+              return j === 'libur'
+                ? '<span class="titik-libur"></span>'
+                : '<span class="titik-kegiatan"></span>';
+            }).join('');
+            return '<span class="penanda-harian" style="' + pos + '">' + butir + '</span>';
+          }).join('');
+
+          return (
+            '<div class="minggu' + (m.duaLajur ? ' dua-lajur' : '') + '">' +
+              selHtml +
+              '<div class="jalur-minggu' + (m.duaLajur ? ' dua-lajur' : '') + '" aria-hidden="true">' +
+                rentangHtml + tunggalHtml +
+              '</div>' +
+            '</div>'
+          );
+        }).join('');
+      }
+
+      function htmlDaftarAgenda(ym, terpilihUid, izinkanLompatDes) {
+        const daftar = agendaBulan(ym);
+        const kepala =
+          '<div class="bagian-daftar-kepala">' +
+            '<h3>Kegiatan dan libur</h3>' +
+            '<span class="bagian-daftar-jumlah">' + (daftar.length ? daftar.length + ' jadwal' : 'Kosong') + '</span>' +
+          '</div>';
+
+        if (!daftar.length) {
+          return (
+            '<section class="bagian-daftar" aria-label="Daftar kegiatan bulan ini">' +
+              kepala +
+              '<div class="keadaan-panel">' +
+                '<p class="keadaan-judul">Belum ada kegiatan pada ' + esc(judulBulanMasehi(ym)) + '</p>' +
+                '<p class="keadaan-teks">Jadwal cabang bulan ini masih kosong. Ketuk tanggal mana saja untuk melihat Hijriah dan pasaran.</p>' +
+                (izinkanLompatDes
+                  ? '<div class="keadaan-aksi"><button type="button" class="tbl tbl-garis tbl-kompak" data-aksi="ke-bulan" data-bulan="2026-12">Lihat jadwal Desember 2026</button></div>'
+                  : '') +
+              '</div>' +
+            '</section>'
+          );
+        }
+
+        const barisHtml = daftar.map(function (item) {
+          const t = formatKolomTanggalDaftar(item.mulai, item.akhir);
+          const multi = item.mulai !== item.akhir;
+          const penanda = item.jenis === 'libur'
+            ? (multi ? '<span class="rentang" aria-hidden="true"></span>' : '<span class="titik-libur" aria-hidden="true"></span>') + '<span>Hari libur nasional</span>'
+            : (multi ? '<span class="rentang" aria-hidden="true"></span>' : '<span class="titik-kegiatan" aria-hidden="true"></span>') + '<span>Kegiatan cabang</span>';
+
+          const ketBagian = [];
+          if (item.jenis === 'libur') {
+            ketBagian.push(formatRentangMasehi(item.mulai, item.akhir));
+          } else {
+            if (item.jam) ketBagian.push(item.jam + ' WIB');
+            if (item.tempat) ketBagian.push(item.tempat);
+          }
+
+          return (
+            '<li>' +
+              '<button type="button" class="item-agenda jenis-' + item.jenis + (terpilihUid === item.uid ? ' terpilih' : '') + '"' +
+                ' data-buka-uid="' + esc(item.uid) + '" data-buka-tgl="' + esc(item.mulai) + '">' +
+                '<span class="item-tgl">' +
+                  '<span class="item-tgl-angka">' + esc(t.angka) + '</span>' +
+                  '<span class="item-tgl-hari">' + esc(t.hari) + '</span>' +
+                '</span>' +
+                '<span class="item-isi">' +
+                  '<span class="item-penanda">' + penanda + '</span>' +
+                  '<span class="item-judul">' + esc(item.judul) + '</span>' +
+                  '<span class="item-ket">' + esc(ketBagian.join(', ')) + '</span>' +
+                '</span>' +
+              '</button>' +
+            '</li>'
+          );
+        }).join('');
+
+        return (
+          '<section class="bagian-daftar" aria-label="Daftar kegiatan bulan ini">' +
+            kepala +
+            '<ul class="daftar-agenda">' + barisHtml + '</ul>' +
+          '</section>'
+        );
+      }
+
+      // Susun isi rincian untuk satu tanggal atau satu kegiatan terpilih (dipakai di lembar HP dan panel laptop).
+      function htmlIsiRincian(iso, fokusUid) {
+        const info = D.hari[iso];
+        let daftar = agendaTanggal(iso);
+        if (fokusUid) {
+          const khusus = SEMUA_AGENDA.find(function (a) { return a.uid === fokusUid; });
+          if (khusus && !daftar.some(function (x) { return x.uid === khusus.uid; })) {
+            daftar = [khusus].concat(daftar);
+          } else if (khusus) {
+            daftar = [khusus].concat(daftar.filter(function (x) { return x.uid !== khusus.uid; }));
+          }
+        }
+
+        const kepalaTgl = {
+          masehi: formatMasehiLengkap(iso),
+          hariIni: iso === D.hariIni,
+          hijri: info ? formatHijriLengkap(iso) : '',
+          hArab: info ? info.hArab : '',
+          pasaran: info ? info.pasaran : ''
+        };
+
+        if (!daftar.length) {
+          return {
+            kepala: kepalaTgl,
+            isi: (
+              '<div class="rincian-blok">' +
+                '<dl class="rincian-daftar">' +
+                  '<div class="rincian-baris"><dt>Masehi</dt><dd>' + esc(kepalaTgl.masehi) + '</dd></div>' +
+                  '<div class="rincian-baris"><dt>Hijriah</dt><dd>' + esc(kepalaTgl.hijri) + ' (<span class="arab">' + esc(kepalaTgl.hArab) + '</span>)</dd></div>' +
+                  '<div class="rincian-baris"><dt>Pasaran</dt><dd>' + esc(kepalaTgl.pasaran) + '</dd></div>' +
+                '</dl>' +
+                '<p class="keadaan-teks">Tidak ada kegiatan atau hari libur pada tanggal ini.</p>' +
+              '</div>'
+            )
+          };
+        }
+
+        const blokHtml = daftar.map(function (item) {
+          const multi = item.mulai !== item.akhir;
+          const penanda = item.jenis === 'libur'
+            ? (multi ? '<span class="rentang" style="background:var(--libur)" aria-hidden="true"></span>' : '<span class="titik-libur" aria-hidden="true"></span>') + '<span style="color:var(--libur)">Hari libur nasional</span>'
+            : (multi ? '<span class="rentang" aria-hidden="true"></span>' : '<span class="titik-kegiatan" aria-hidden="true"></span>') + '<span>Kegiatan cabang</span>';
+
+          const baris = [
+            '<div class="rincian-baris"><dt>Tanggal</dt><dd>' + esc(formatRentangMasehi(item.mulai, item.akhir)) + '<br><span style="color:var(--tinta-2)">' + esc(formatRentangHijriAgenda(item.mulai, item.akhir)) + '</span></dd></div>'
+          ];
+          if (item.jenis === 'libur') {
+            baris.push('<div class="rincian-baris"><dt>Waktu</dt><dd>Sehari penuh</dd></div>');
+          } else {
+            baris.push('<div class="rincian-baris"><dt>Jam</dt><dd>' + esc(item.jam ? item.jam + ' WIB' : 'Belum ditentukan') + '</dd></div>');
+            baris.push('<div class="rincian-baris"><dt>Tempat</dt><dd>' + esc(item.tempat || 'Belum ditentukan') + '</dd></div>');
+            baris.push('<div class="rincian-baris"><dt>Peserta</dt><dd>' + esc(item.peserta || 'Semua guru') + '</dd></div>');
+            if (item.catatan) {
+              baris.push('<div class="rincian-baris"><dt>Catatan</dt><dd>' + esc(item.catatan) + '</dd></div>');
+            }
+          }
+
+          return (
+            '<article class="rincian-blok" data-blok-uid="' + esc(item.uid) + '">' +
+              '<div>' +
+                '<div class="item-penanda">' + penanda + '</div>' +
+                '<h3 class="rincian-judul">' + esc(item.judul) + '</h3>' +
+              '</div>' +
+              '<dl class="rincian-daftar">' + baris.join('') + '</dl>' +
+              '<div class="rincian-aksi">' +
+                '<button type="button" class="tbl tbl-utama" data-aksi="bagikan" data-uid="' + esc(item.uid) + '">' + IKON.salin + '<span>Salin untuk WhatsApp</span></button>' +
+                '<button type="button" class="tbl tbl-garis" data-aksi="ics" data-uid="' + esc(item.uid) + '">' + IKON.unduhKal + '<span>Tambah ke kalender</span></button>' +
+              '</div>' +
+              '<p class="umpan-balik" role="status" aria-live="polite" hidden></p>' +
+              '<pre class="pratinjau-wa" hidden></pre>' +
+            '</article>'
+          );
+        }).join('');
+
+        return { kepala: kepalaTgl, isi: blokHtml };
+      }
+
+      // Animasi khas: menggambar garis bertitik (.rentang) dari titik awal ke titik akhir dengan scaleX.
+      function animasikanRentangKisi(wadah, modePembuka) {
+        if (!bolehGerak()) return [];
+        const segmen = Array.from(wadah.querySelectorAll('.rentang-kisi'));
+        if (!segmen.length) return [];
+
+        const kontrol = [];
+        // Kelompokkan per kegiatan supaya rentang lintas minggu (16–17 Jan) tersambung berurutan.
+        const grup = new Map();
+        segmen.forEach(function (el) {
+          const uid = el.dataset.uid || 'x';
+          if (!grup.has(uid)) grup.set(uid, []);
+          grup.get(uid).push(el);
+        });
+
+        const durTotal = modePembuka ? 0.56 : 0.34;
+        grup.forEach(function (daftarSegmen) {
+          const perBagian = durTotal / daftarSegmen.length;
+          daftarSegmen.forEach(function (el, idx) {
+            const jeda = idx * perBagian;
+            const awal = el.querySelector('.rg-titik-awal');
+            const garis = el.querySelector('.rg-garis');
+            const akhir = el.querySelector('.rg-titik-akhir');
+
+            if (awal) {
+              kontrol.push(window.Motion.animate(
+                awal,
+                { opacity: [0, 1], transform: ['scale(0.5)', 'scale(1)'] },
+                { duration: 0.16, delay: jeda, ease: [0.22, 1, 0.36, 1] }
+              ));
+            }
+            if (garis) {
+              kontrol.push(window.Motion.animate(
+                garis,
+                { transform: ['scaleX(0)', 'scaleX(1)'] },
+                { duration: perBagian, delay: jeda + (awal ? 0.05 : 0), ease: [0.22, 1, 0.36, 1] }
+              ));
+            }
+            if (akhir) {
+              kontrol.push(window.Motion.animate(
+                akhir,
+                { opacity: [0, 1], transform: ['scale(0.5)', 'scale(1)'] },
+                { duration: 0.16, delay: jeda + perBagian, ease: [0.22, 1, 0.36, 1] }
+              ));
+            }
+          });
+        });
+        return kontrol;
+      }
+
+      // Tangani tombol Salin untuk WhatsApp dan Tambah ke kalender (.ics) di wadah mana pun.
+      function pasangAksiRincian(wadah) {
+        wadah.addEventListener('click', function (ev) {
+          const btnBagikan = ev.target.closest('[data-aksi="bagikan"]');
+          if (btnBagikan) {
+            const item = SEMUA_AGENDA.find(function (a) { return a.uid === btnBagikan.dataset.uid; });
+            if (!item) return;
+            const teks = buatTeksWhatsApp(item);
+            const blok = btnBagikan.closest('[data-blok-uid]');
+            const status = blok.querySelector('.umpan-balik');
+            const pratinjau = blok.querySelector('.pratinjau-wa');
+            salinKePapanKlip(teks).then(function (ok) {
+              status.textContent = ok
+                ? 'Teks siap kirim WhatsApp tersalin ke papan klip.'
+                : 'Teks siap kirim WhatsApp ditampilkan di bawah untuk disalin.';
+              status.hidden = false;
+              pratinjau.textContent = teks;
+              pratinjau.hidden = false;
+            });
+            return;
+          }
+
+          const btnIcs = ev.target.closest('[data-aksi="ics"]');
+          if (btnIcs) {
+            const item = SEMUA_AGENDA.find(function (a) { return a.uid === btnIcs.dataset.uid; });
+            if (!item) return;
+            const nama = unduhIcs(item);
+            const blok = btnIcs.closest('[data-blok-uid]');
+            const status = blok.querySelector('.umpan-balik');
+            status.textContent = 'Berkas kalender diunduh: ' + nama;
+            status.hidden = false;
+          }
+        });
+      }
+
+      // Catat dialog terbuka terakhir agar tombol Escape menutup dialog yang aktif.
+      const penutupAktif = [];
+
+      // Bangun satu layar kalender HP interaktif lengkap (termasuk variasi offline, kosong, rincian terbuka).
+      function buatKalenderHp(wadah, opsi) {
+        let bulanAktif = opsi.bulanAwal || BULAN_HARI_INI;
+        let animasiBerjalan = [];
+        let animasiLembar = [];
+        let lembarVersi = 0;
+        let pemicuTerakhir = null;
+        let pesanOffline = opsi.offline ? 'Menampilkan jadwal tersimpan. Terakhir diperbarui 23 Des 2026 pukul 07.15 WIB (contoh).' : '';
+        const idDialog = 'judul-lembar-' + opsi.id;
+
+        wadah.innerHTML =
+          '<div class="isi">' +
+            (opsi.offline
+              ? '<div class="pita-status" role="status" aria-live="polite">' +
+                  IKON.offline +
+                  '<div>' +
+                    '<p class="pita-status-judul">Sedang offline</p>' +
+                    '<p class="pita-status-isi" data-bagian="teks-offline">' + esc(pesanOffline) + '</p>' +
+                  '</div>' +
+                  '<div class="pita-status-aksi">' +
+                    '<button type="button" class="tbl tbl-garis tbl-kompak" data-aksi="cek-sambungan">Periksa sambungan</button>' +
+                  '</div>' +
+                '</div>'
+              : '') +
+            (opsi.pitaPulih
+              ? '<div class="pita-status" role="status" aria-live="polite">' +
+                  IKON.kalender +
+                  '<div>' +
+                    '<p class="pita-status-judul">Jadwal berhasil dimuat (simulasi)</p>' +
+                    '<p class="pita-status-isi">Data contoh Desember 2026 sudah tampil dan dapat dibuka rinciannya.</p>' +
+                  '</div>' +
+                  '<div class="pita-status-aksi">' +
+                    '<button type="button" class="tbl tbl-garis tbl-kompak" data-aksi="ulang-gagal">Ulangi keadaan gagal</button>' +
+                  '</div>' +
+                '</div>'
+              : '') +
+            '<header class="kal-kepala">' +
+              '<p class="kal-merek">Nama aplikasi</p>' +
+              '<div class="kal-judul-baris">' +
+                '<div>' +
+                  '<h2 class="kal-bulan" data-bagian="bulan"></h2>' +
+                  '<p class="kal-hijri" data-bagian="hijri"></p>' +
+                '</div>' +
+              '</div>' +
+              '<div class="kal-nav">' +
+                '<button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="sebelum" aria-label="Bulan sebelumnya">' + IKON.kiri + '</button>' +
+                '<button type="button" class="tbl tbl-garis kal-nav-tengah" data-aksi="hari-ini">Hari ini</button>' +
+                '<button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="sesudah" aria-label="Bulan berikutnya">' + IKON.kanan + '</button>' +
+              '</div>' +
+            '</header>' +
+            '<section class="kisi-wadah" aria-label="Kalender bulanan">' +
+              '<div class="kisi-hari" aria-hidden="true">' +
+                '<span class="hari-minggu">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>' +
+              '</div>' +
+              '<div class="kisi-minggu-daftar" data-bagian="kisi"></div>' +
+            '</section>' +
+            '<div class="legenda" aria-label="Keterangan tanda kalender">' +
+              '<span class="legenda-item"><span class="titik-kegiatan" aria-hidden="true"></span><span>Kegiatan 1 hari</span></span>' +
+              '<span class="legenda-item"><span class="rentang" aria-hidden="true"></span><span>Beberapa hari</span></span>' +
+              '<span class="legenda-item"><span class="titik-libur" aria-hidden="true"></span><span>Hari libur</span></span>' +
+            '</div>' +
+            '<div data-bagian="daftar"></div>' +
+          '</div>' +
+          htmlNavBawah(opsi.id) +
+          '<div class="lembar-latar" data-bagian="lembar-latar" hidden>' +
+            '<div class="lembar" role="dialog" aria-modal="true" aria-labelledby="' + idDialog + '" data-bagian="lembar">' +
+              '<div class="lembar-kepala">' +
+                '<div>' +
+                  '<h3 class="lembar-tgl-utama" id="' + idDialog + '" tabindex="-1" data-bagian="lembar-judul"></h3>' +
+                  '<p class="lembar-tgl-sub" data-bagian="lembar-sub"></p>' +
+                '</div>' +
+                '<button type="button" class="tbl tbl-ikon" data-aksi="tutup-lembar" aria-label="Tutup rincian">' + IKON.tutup + '</button>' +
+              '</div>' +
+              '<div class="lembar-isi" data-bagian="lembar-isi"></div>' +
+            '</div>' +
+          '</div>';
+
+        const elIsi = wadah.querySelector('.isi');
+        const elBulan = wadah.querySelector('[data-bagian="bulan"]');
+        const elHijri = wadah.querySelector('[data-bagian="hijri"]');
+        const elKisi = wadah.querySelector('[data-bagian="kisi"]');
+        const elDaftar = wadah.querySelector('[data-bagian="daftar"]');
+        const btnSebelum = wadah.querySelector('[data-aksi="sebelum"]');
+        const btnSesudah = wadah.querySelector('[data-aksi="sesudah"]');
+        const elLatar = wadah.querySelector('[data-bagian="lembar-latar"]');
+        const elLembar = wadah.querySelector('[data-bagian="lembar"]');
+        const elLembarJudul = wadah.querySelector('[data-bagian="lembar-judul"]');
+        const elLembarSub = wadah.querySelector('[data-bagian="lembar-sub"]');
+        const elLembarIsi = wadah.querySelector('[data-bagian="lembar-isi"]');
+
+        function hentikanAnimasi() {
+          animasiBerjalan.forEach(function (a) { if (a && typeof a.stop === 'function') a.stop(); });
+          animasiBerjalan = [];
+          elKisi.style.transform = '';
+          elKisi.style.opacity = '';
+        }
+
+        function hentikanAnimasiLembar() {
+          animasiLembar.forEach(function (a) { if (a && typeof a.stop === 'function') a.stop(); });
+          animasiLembar = [];
+        }
+
+        function gambarBulan(arah, modePembuka) {
+          hentikanAnimasi();
+          const idx = DAFTAR_BULAN.indexOf(bulanAktif);
+          elBulan.textContent = judulBulanMasehi(bulanAktif);
+          elHijri.textContent = labelRentangHijri(bulanAktif);
+          btnSebelum.disabled = idx <= 0;
+          btnSesudah.disabled = idx >= DAFTAR_BULAN.length - 1;
+          elKisi.innerHTML = htmlKisiMinggu(bulanAktif, null);
+          elDaftar.innerHTML = htmlDaftarAgenda(bulanAktif, null, true);
+
+          if (bolehGerak()) {
+            if (arah) {
+              animasiBerjalan.push(window.Motion.animate(
+                elKisi,
+                {
+                  transform: ['translateX(' + (arah > 0 ? 24 : -24) + 'px)', 'translateX(0px)'],
+                  opacity: [0.35, 1]
+                },
+                { duration: 0.22, ease: [0.22, 1, 0.36, 1] }
+              ));
+            }
+            if (opsi.animasiRentang || arah) {
+              animasiBerjalan = animasiBerjalan.concat(animasikanRentangKisi(elKisi, Boolean(modePembuka)));
+            }
+          }
+        }
+
+        function bukaLembar(iso, fokusUid, pemicu, tanpaGerak) {
+          hentikanAnimasiLembar();
+          lembarVersi += 1;
+          const data = htmlIsiRincian(iso, fokusUid);
+          elLembarJudul.innerHTML = esc(data.kepala.masehi) +
+            (data.kepala.hariIni ? '<span class="tag-hari-ini">Hari ini</span>' : '');
+          elLembarSub.innerHTML =
+            '<span>' + esc(data.kepala.hijri) + '</span>' +
+            '<span>Pasaran ' + esc(data.kepala.pasaran) + '</span>';
+          elLembarIsi.innerHTML = data.isi;
+          pemicuTerakhir = pemicu || null;
+          elLatar.hidden = false;
+          elLatar.style.opacity = '';
+          elLembar.style.transform = '';
+          elLembar.style.opacity = '';
+
+          if (!penutupAktif.includes(tutupLembar)) penutupAktif.push(tutupLembar);
+
+          if (!tanpaGerak && bolehGerak()) {
+            animasiLembar.push(window.Motion.animate(elLatar, { opacity: [0, 1] }, { duration: 0.18, ease: 'easeOut' }));
+            animasiLembar.push(window.Motion.animate(
+              elLembar,
+              { transform: ['translateY(100%)', 'translateY(0%)'], opacity: [0.85, 1] },
+              { duration: 0.26, ease: [0.22, 1, 0.36, 1] }
+            ));
+          }
+          if (!tanpaGerak) {
+            elLembarJudul.focus();
+          }
+        }
+
+        function tutupLembar() {
+          if (elLatar.hidden) return;
+          hentikanAnimasiLembar();
+          const versiSaatTutup = ++lembarVersi;
+          const idx = penutupAktif.indexOf(tutupLembar);
+          if (idx >= 0) penutupAktif.splice(idx, 1);
+
+          let penjagaTutup = null;
+          const selesai = function () {
+            if (penjagaTutup) { clearTimeout(penjagaTutup); penjagaTutup = null; }
+            if (lembarVersi !== versiSaatTutup) return;
+            hentikanAnimasiLembar();
+            elLatar.hidden = true;
+            elLatar.style.opacity = '';
+            elLembar.style.transform = '';
+            elLembar.style.opacity = '';
+            if (pemicuTerakhir && typeof pemicuTerakhir.focus === 'function') {
+              pemicuTerakhir.focus();
+            }
+            pemicuTerakhir = null;
+          };
+
+          if (bolehGerak()) {
+            // Penjaga waktu memastikan lembar tetap tertutup rapi bila rAF melambat di latar belakang.
+            penjagaTutup = setTimeout(selesai, 240);
+            animasiLembar.push(window.Motion.animate(elLatar, { opacity: [1, 0] }, { duration: 0.16, ease: 'easeIn' }));
+            const anim = window.Motion.animate(
+              elLembar,
+              { transform: ['translateY(0%)', 'translateY(100%)'] },
+              { duration: 0.2, ease: [0.4, 0, 1, 1] }
+            );
+            animasiLembar.push(anim);
+            anim.finished.then(selesai, selesai);
+          } else {
+            selesai();
+          }
+        }
+
+        pasangAksiRincian(elLembarIsi);
+
+        wadah.addEventListener('click', function (ev) {
+          if (ev.target === elLatar) {
+            tutupLembar();
+            return;
+          }
+          const btnTutup = ev.target.closest('[data-aksi="tutup-lembar"]');
+          if (btnTutup) {
+            tutupLembar();
+            return;
+          }
+          const btnSebelumKlik = ev.target.closest('[data-aksi="sebelum"]');
+          if (btnSebelumKlik) {
+            const i = DAFTAR_BULAN.indexOf(bulanAktif);
+            if (i > 0) { bulanAktif = DAFTAR_BULAN[i - 1]; gambarBulan(-1, false); }
+            return;
+          }
+          const btnSesudahKlik = ev.target.closest('[data-aksi="sesudah"]');
+          if (btnSesudahKlik) {
+            const i = DAFTAR_BULAN.indexOf(bulanAktif);
+            if (i < DAFTAR_BULAN.length - 1) { bulanAktif = DAFTAR_BULAN[i + 1]; gambarBulan(1, false); }
+            return;
+          }
+          const btnHariIni = ev.target.closest('[data-aksi="hari-ini"]');
+          if (btnHariIni) {
+            const arah = bulanAktif === BULAN_HARI_INI ? 0 : (BULAN_HARI_INI > bulanAktif ? 1 : -1);
+            bulanAktif = BULAN_HARI_INI;
+            gambarBulan(arah, false);
+            elIsi.scrollTop = 0;
+            return;
+          }
+          const btnKeBulan = ev.target.closest('[data-aksi="ke-bulan"]');
+          if (btnKeBulan) {
+            const target = btnKeBulan.dataset.bulan;
+            if (DAFTAR_BULAN.includes(target)) {
+              const arah = target > bulanAktif ? 1 : -1;
+              bulanAktif = target;
+              gambarBulan(arah, false);
+            }
+            return;
+          }
+          const btnCek = ev.target.closest('[data-aksi="cek-sambungan"]');
+          if (btnCek) {
+            const elTeks = wadah.querySelector('[data-bagian="teks-offline"]');
+            btnCek.disabled = true;
+            elTeks.textContent = 'Memeriksa sambungan internet...';
+            setTimeout(function () {
+              btnCek.disabled = false;
+              elTeks.textContent = 'Masih offline (simulasi mockup). Jadwal tersimpan per 23 Des 2026 pukul 07.15 WIB tetap bisa dibuka dan dibagikan.';
+            }, 350);
+            return;
+          }
+          const btnUlangGagal = ev.target.closest('[data-aksi="ulang-gagal"]');
+          if (btnUlangGagal && typeof opsi.onUlangGagal === 'function') {
+            opsi.onUlangGagal();
+            return;
+          }
+          const navAtas = ev.target.closest('[data-aksi="ke-atas"]');
+          if (navAtas) {
+            ev.preventDefault();
+            elIsi.scrollTop = 0;
+            return;
+          }
+          const sel = ev.target.closest('.sel[data-tgl]');
+          if (sel) {
+            bukaLembar(sel.dataset.tgl, null, sel, false);
+            return;
+          }
+          const item = ev.target.closest('.item-agenda[data-buka-uid]');
+          if (item) {
+            bukaLembar(item.dataset.bukaTgl, item.dataset.bukaUid, item, false);
+          }
+        });
+
+        gambarBulan(0, true);
+        if (opsi.bukaAwal) {
+          bukaLembar(opsi.bukaAwal.tgl, opsi.bukaAwal.uid, null, true);
+        }
+      }
+
+      // Layar keadaan khusus 6: gagal memuat pertama kali dengan tombol coba lagi yang benar-benar berfungsi.
+      function buatLayarGagal(wadah) {
+        function tampilkanGagal() {
+          wadah.innerHTML =
+            '<div class="isi isi-gagal">' +
+              '<header class="kal-kepala">' +
+                '<p class="kal-merek">Nama aplikasi</p>' +
+                '<h2 class="kal-bulan">Kalender kegiatan</h2>' +
+              '</header>' +
+              '<div class="keadaan-penuh" role="alert">' +
+                '<div class="keadaan-ikon ikon-bahaya">' + IKON.peringatan + '</div>' +
+                '<h3 class="keadaan-judul">Jadwal belum bisa dimuat</h3>' +
+                '<p class="keadaan-teks">Belum ada salinan jadwal yang tersimpan di HP ini dan perangkat belum tersambung ke internet. Periksa sambungan data atau Wi-Fi, lalu coba lagi.</p>' +
+                '<div class="keadaan-aksi">' +
+                  '<button type="button" class="tbl tbl-utama" data-aksi="coba-lagi">Coba lagi</button>' +
+                '</div>' +
+              '</div>' +
+            '</div>' +
+            htmlNavBawah('layar-gagal');
+
+          const btnCoba = wadah.querySelector('[data-aksi="coba-lagi"]');
+          btnCoba.addEventListener('click', function () {
+            btnCoba.disabled = true;
+            btnCoba.textContent = 'Memuat jadwal...';
+            setTimeout(function () {
+              buatKalenderHp(wadah, {
+                id: 'layar-gagal',
+                bulanAwal: BULAN_HARI_INI,
+                animasiRentang: true,
+                pitaPulih: true,
+                onUlangGagal: tampilkanGagal
+              });
+            }, 420);
+          });
+        }
+        tampilkanGagal();
+      }
+
+      // Tampilan lebar (laptop): kalender berdampingan dengan panel rincian dan daftar kegiatan bulan berjalan.
+      function buatKalenderLaptop(wadah) {
+        let bulanAktif = BULAN_HARI_INI;
+        let tanggalTerpilih = '2026-12-28';
+        let uidTerpilih = 'kegiatan-2-2026-12-28';
+        let animasiBerjalan = [];
+
+        wadah.innerHTML =
+          '<header class="nav-atas">' +
+            '<span class="nav-atas-merek">Nama aplikasi</span>' +
+            '<nav class="nav-atas-tautan" aria-label="Navigasi utama tampilan lebar">' +
+              '<a href="guru-quran.html#beranda">' + IKON.beranda + '<span>Beranda</span></a>' +
+              '<a href="guru-quran.html#alquran">' + IKON.quran + '<span>Al-Qur\'an</span></a>' +
+              '<a href="#layar-laptop" aria-current="page">' + IKON.kalender + '<span>Kalender</span></a>' +
+              '<a href="guru-quran.html#pengaturan">' + IKON.pengaturan + '<span>Pengaturan</span></a>' +
+            '</nav>' +
+          '</header>' +
+          '<div class="tata-lebar">' +
+            '<div class="kolom-kalender">' +
+              '<div class="kal-kepala">' +
+                '<div>' +
+                  '<h3 class="kal-bulan" data-bagian="bulan"></h3>' +
+                  '<p class="kal-hijri" data-bagian="hijri"></p>' +
+                '</div>' +
+                '<div class="kal-nav">' +
+                  '<button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="sebelum" aria-label="Bulan sebelumnya">' + IKON.kiri + '</button>' +
+                  '<button type="button" class="tbl tbl-garis kal-nav-tengah" data-aksi="hari-ini">Hari ini</button>' +
+                  '<button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="sesudah" aria-label="Bulan berikutnya">' + IKON.kanan + '</button>' +
+                '</div>' +
+              '</div>' +
+              '<div class="kisi-hari" aria-hidden="true">' +
+                '<span class="hari-minggu">Min</span><span>Sen</span><span>Sel</span><span>Rab</span><span>Kam</span><span>Jum</span><span>Sab</span>' +
+              '</div>' +
+              '<div class="kisi-minggu-daftar" data-bagian="kisi"></div>' +
+              '<div class="legenda" aria-label="Keterangan tanda kalender">' +
+                '<span class="legenda-item"><span class="titik-kegiatan" aria-hidden="true"></span><span>Kegiatan 1 hari</span></span>' +
+                '<span class="legenda-item"><span class="rentang" aria-hidden="true"></span><span>Kegiatan beberapa hari</span></span>' +
+                '<span class="legenda-item"><span class="titik-libur" aria-hidden="true"></span><span>Hari libur nasional</span></span>' +
+              '</div>' +
+            '</div>' +
+            '<aside class="kolom-samping" aria-label="Rincian tanggal dan daftar kegiatan">' +
+              '<section class="panel-rincian-lebar" aria-label="Rincian tanggal terpilih" data-bagian="panel-rincian">' +
+                '<h3 class="lembar-tgl-utama" data-bagian="rincian-judul"></h3>' +
+                '<p class="lembar-tgl-sub" data-bagian="rincian-sub"></p>' +
+                '<div class="rincian-isi-lebar" data-bagian="rincian-isi"></div>' +
+              '</section>' +
+              '<div data-bagian="daftar"></div>' +
+            '</aside>' +
+          '</div>';
+
+        const elBulan = wadah.querySelector('[data-bagian="bulan"]');
+        const elHijri = wadah.querySelector('[data-bagian="hijri"]');
+        const elKisi = wadah.querySelector('[data-bagian="kisi"]');
+        const elDaftar = wadah.querySelector('[data-bagian="daftar"]');
+        const elRincianJudul = wadah.querySelector('[data-bagian="rincian-judul"]');
+        const elRincianSub = wadah.querySelector('[data-bagian="rincian-sub"]');
+        const elRincianIsi = wadah.querySelector('[data-bagian="rincian-isi"]');
+        const elPanelRincian = wadah.querySelector('[data-bagian="panel-rincian"]');
+        const btnSebelum = wadah.querySelector('[data-aksi="sebelum"]');
+        const btnSesudah = wadah.querySelector('[data-aksi="sesudah"]');
+
+        function hentikanAnimasi() {
+          animasiBerjalan.forEach(function (a) { if (a && typeof a.stop === 'function') a.stop(); });
+          animasiBerjalan = [];
+          elKisi.style.transform = '';
+          elKisi.style.opacity = '';
+        }
+
+        function gambarRincian(denganGerak) {
+          const data = htmlIsiRincian(tanggalTerpilih, uidTerpilih);
+          elRincianJudul.innerHTML = esc(data.kepala.masehi) +
+            (data.kepala.hariIni ? '<span class="tag-hari-ini">Hari ini</span>' : '');
+          elRincianSub.innerHTML =
+            '<span>' + esc(data.kepala.hijri) + '</span>' +
+            '<span>Pasaran ' + esc(data.kepala.pasaran) + '</span>';
+          elRincianIsi.innerHTML = data.isi;
+          if (denganGerak && bolehGerak()) {
+            window.Motion.animate(
+              elPanelRincian,
+              { opacity: [0.65, 1] },
+              { duration: 0.18, ease: 'easeOut' }
+            );
+          }
+        }
+
+        function gambarSemua(arah, animasiGaris) {
+          hentikanAnimasi();
+          const idx = DAFTAR_BULAN.indexOf(bulanAktif);
+          elBulan.textContent = judulBulanMasehi(bulanAktif);
+          elHijri.textContent = labelRentangHijri(bulanAktif);
+          btnSebelum.disabled = idx <= 0;
+          btnSesudah.disabled = idx >= DAFTAR_BULAN.length - 1;
+          elKisi.innerHTML = htmlKisiMinggu(bulanAktif, tanggalTerpilih);
+          elDaftar.innerHTML = htmlDaftarAgenda(bulanAktif, uidTerpilih, true);
+          gambarRincian(false);
+
+          if (bolehGerak()) {
+            if (arah) {
+              animasiBerjalan.push(window.Motion.animate(
+                elKisi,
+                {
+                  transform: ['translateX(' + (arah > 0 ? 28 : -28) + 'px)', 'translateX(0px)'],
+                  opacity: [0.35, 1]
+                },
+                { duration: 0.24, ease: [0.22, 1, 0.36, 1] }
+              ));
+            }
+            if (animasiGaris) {
+              animasiBerjalan = animasiBerjalan.concat(animasikanRentangKisi(elKisi, !arah));
+            }
+          }
+        }
+
+        function pilihTanggalAwalBulan(ym) {
+          if (ym === BULAN_HARI_INI) {
+            tanggalTerpilih = D.hariIni;
+            uidTerpilih = null;
+            return;
+          }
+          const daftar = agendaBulan(ym);
+          if (daftar.length) {
+            tanggalTerpilih = daftar[0].mulai;
+            uidTerpilih = daftar[0].uid;
+          } else {
+            tanggalTerpilih = ym + '-01';
+            uidTerpilih = null;
+          }
+        }
+
+        pasangAksiRincian(elRincianIsi);
+
+        wadah.addEventListener('click', function (ev) {
+          const btnSebelumKlik = ev.target.closest('[data-aksi="sebelum"]');
+          if (btnSebelumKlik) {
+            const i = DAFTAR_BULAN.indexOf(bulanAktif);
+            if (i > 0) {
+              bulanAktif = DAFTAR_BULAN[i - 1];
+              pilihTanggalAwalBulan(bulanAktif);
+              gambarSemua(-1, true);
+            }
+            return;
+          }
+          const btnSesudahKlik = ev.target.closest('[data-aksi="sesudah"]');
+          if (btnSesudahKlik) {
+            const i = DAFTAR_BULAN.indexOf(bulanAktif);
+            if (i < DAFTAR_BULAN.length - 1) {
+              bulanAktif = DAFTAR_BULAN[i + 1];
+              pilihTanggalAwalBulan(bulanAktif);
+              gambarSemua(1, true);
+            }
+            return;
+          }
+          const btnHariIni = ev.target.closest('[data-aksi="hari-ini"]');
+          if (btnHariIni) {
+            const arah = bulanAktif === BULAN_HARI_INI ? 0 : (BULAN_HARI_INI > bulanAktif ? 1 : -1);
+            bulanAktif = BULAN_HARI_INI;
+            tanggalTerpilih = D.hariIni;
+            uidTerpilih = null;
+            gambarSemua(arah, arah !== 0);
+            return;
+          }
+          const btnKeBulan = ev.target.closest('[data-aksi="ke-bulan"]');
+          if (btnKeBulan) {
+            const target = btnKeBulan.dataset.bulan;
+            if (DAFTAR_BULAN.includes(target)) {
+              const arah = target > bulanAktif ? 1 : -1;
+              bulanAktif = target;
+              pilihTanggalAwalBulan(bulanAktif);
+              gambarSemua(arah, true);
+            }
+            return;
+          }
+          const sel = ev.target.closest('.sel[data-tgl]');
+          if (sel) {
+            tanggalTerpilih = sel.dataset.tgl;
+            const ada = agendaTanggal(tanggalTerpilih);
+            uidTerpilih = ada.length ? ada[0].uid : null;
+            elKisi.innerHTML = htmlKisiMinggu(bulanAktif, tanggalTerpilih);
+            elDaftar.innerHTML = htmlDaftarAgenda(bulanAktif, uidTerpilih, true);
+            gambarRincian(true);
+            return;
+          }
+          const item = ev.target.closest('.item-agenda[data-buka-uid]');
+          if (item) {
+            tanggalTerpilih = item.dataset.bukaTgl;
+            uidTerpilih = item.dataset.bukaUid;
+            elKisi.innerHTML = htmlKisiMinggu(bulanAktif, tanggalTerpilih);
+            elDaftar.innerHTML = htmlDaftarAgenda(bulanAktif, uidTerpilih, true);
+            gambarRincian(true);
+          }
+        });
+
+        gambarSemua(0, false);
+
+        // Gambar garis bertitik di tampilan laptop sekali saat masuk layar pandang (isi tetap terlihat tanpa animasi).
+        if (bolehGerak() && typeof window.Motion.inView === 'function') {
+          window.Motion.inView(elKisi, function () {
+            animasiBerjalan = animasiBerjalan.concat(animasikanRentangKisi(elKisi, true));
+          }, { amount: 0.35 });
+        }
+      }
+
+      // Tutup dialog lembar rincian paling baru saat pengguna menekan tombol Escape.
+      document.addEventListener('keydown', function (ev) {
+        if (ev.key === 'Escape' && penutupAktif.length) {
+          const tutup = penutupAktif[penutupAktif.length - 1];
+          tutup();
+        }
+      });
+
+      // Pasang seluruh layar mockup.
+      buatKalenderHp(document.querySelector('[data-layar="utama"]'), {
+        id: 'layar-utama',
+        bulanAwal: '2026-12',
+        animasiRentang: true
+      });
+      buatKalenderHp(document.querySelector('[data-layar="lintas"]'), {
+        id: 'layar-lintas',
+        bulanAwal: '2027-01',
+        animasiRentang: true
+      });
+      buatKalenderHp(document.querySelector('[data-layar="rincian"]'), {
+        id: 'layar-rincian',
+        bulanAwal: '2027-01',
+        animasiRentang: false,
+        bukaAwal: { tgl: '2027-01-16', uid: 'kegiatan-4-2027-01-16' }
+      });
+      buatKalenderHp(document.querySelector('[data-layar="kosong"]'), {
+        id: 'layar-kosong',
+        bulanAwal: '2026-11',
+        animasiRentang: false
+      });
+      buatKalenderHp(document.querySelector('[data-layar="offline"]'), {
+        id: 'layar-offline',
+        bulanAwal: '2026-12',
+        animasiRentang: false,
+        offline: true
+      });
+      buatLayarGagal(document.querySelector('[data-layar="gagal"]'));
+      buatKalenderLaptop(document.querySelector('[data-layar="laptop"]'));
+    })();
+  </script>
+</body>
+</html>

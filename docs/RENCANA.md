@@ -30,3 +30,7 @@ Web, PWA, dan admin: Vue dengan pustaka animasi Motion. Android: Kotlin (Jetpack
 
 ## Belum beres sebelum tayang
 Nama dan ID aplikasi, izin nama/logo Qiraati, tashih LPMQ dan izin sumber mushaf, slot proyek gratis Supabase.
+
+## Catatan dari mockup
+- Tanggal Hijriah mockup maju 1 hari dari tangkapan layar Ammu (23 Des 2026 = 14 Rajab di mockup, 13 Rajab di Ammu). Dugaan: Ammu memakai koreksi Hijriah -1, mockup 0. Pastikan nilai awal koreksi bersama cabang.
+- Kegiatan beberapa hari yang berjam diekspor ke .ics sebagai acara seharian, jamnya di keterangan.
