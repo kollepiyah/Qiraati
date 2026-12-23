@@ -460,6 +460,40 @@
       flex-wrap: wrap;
       gap: .5rem;
     }
+    .libur-terdekat {
+      margin-top: 1rem;
+      padding: .375rem 1rem;
+      background: var(--latar);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: .25rem 1rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta);
+    }
+    .libur-terdekat-label {
+      color: var(--libur);
+      font-weight: 700;
+    }
+    .tbl-teks {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 0 .25rem;
+      border: 0;
+      background: transparent;
+      color: var(--manggis);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tbl-teks:hover { color: var(--manggis-tekan); }
 
     /* Bagian 3 Beranda: Dokumentasi asimetris (1 utama + 2 daftar samping) */
     .galeri-beranda {
@@ -928,11 +962,6 @@
       border-color: var(--manggis);
       color: var(--kartu);
     }
-    .bilah-saring-sekunder .tbl-saring[aria-pressed="true"] {
-      background: var(--manggis-lembut);
-      border-color: var(--manggis);
-      color: var(--manggis);
-    }
 
     /* Dokumentasi: daftar album & isi album rasio beragam */
     .kisi-album {
@@ -1058,14 +1087,13 @@
     }
     .nav-bulan-tombol {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       gap: .5rem;
     }
-    .pilih-bulan {
-      display: flex;
-      flex-wrap: wrap;
-      gap: .5rem;
-      margin-bottom: 1rem;
+    .tbl-bulan-ini {
+      padding: 0 .9rem;
+      font-size: var(--t-kecil);
     }
     .panggung-bulan {
       min-height: 200px;
@@ -1594,34 +1622,34 @@
       return false;
     }
 
-    // Data contoh untuk dokumentasi (bidang warna polos dari variabel dasar.css, tanpa foto internet atau gambar orang)
+    // Data contoh untuk dokumentasi: hanya kegiatan yang sudah lewat (Nov–pertengahan Des 2026), urut terbaru dulu
     const ALBUM_CONTOH = [
       {
-        slug: 'pembinaan-guru-wilayah-timur',
-        judul: 'Pembinaan guru wilayah timur (contoh)',
+        slug: 'pembinaan-guru-wilayah-barat',
+        judul: 'Pembinaan guru wilayah barat (contoh)',
         kategori: 'Pembinaan',
-        tanggalMulai: '2026-12-26',
-        tanggalAkhir: '2026-12-26',
+        tanggalMulai: '2026-12-19',
+        tanggalAkhir: '2026-12-19',
         tempat: 'Balai pertemuan (contoh)',
-        ringkasan: 'Suasana pembinaan guru lembaga wilayah timur mengenai penataan kelas awal dan pencatatan perkembangan bacaan.',
+        ringkasan: 'Suasana pembinaan guru lembaga wilayah barat mengenai penataan kelas awal dan pencatatan perkembangan bacaan.',
         warnaSampul: 'warna-lembut',
         foto: [
           { warna: 'warna-lembut', rasio: 'rasio-16-10', lebar: true, ket: 'Ruang balai pertemuan sebelum acara dimulai (foto contoh).' },
           { warna: 'warna-garis', rasio: 'rasio-3-4', ket: 'Buku panduan jilid dan daftar hadir di meja panitia (foto contoh).' },
           { warna: 'warna-manggis', rasio: 'rasio-4-3', ket: 'Sesi penyampaian materi oleh pemateri cabang (foto contoh).' },
           { warna: 'warna-tinta2', rasio: 'rasio-16-10', lebar: true, ket: 'Catatan papan tulis mengenai urutan mengajar di kelas (foto contoh).' },
-          { warna: 'warna-latar', rasio: 'rasio-1-1', ket: 'Diskusi kelompok antar koordinator lembaga wilayah timur (foto contoh).' },
+          { warna: 'warna-latar', rasio: 'rasio-1-1', ket: 'Diskusi kelompok antar koordinator lembaga wilayah barat (foto contoh).' },
           { warna: 'warna-tekan', rasio: 'rasio-16-10', lebar: true, ket: 'Penutupan dan pembagian jadwal kegiatan bulan berikutnya (foto contoh).' }
         ]
       },
       {
-        slug: 'tashih-calon-guru',
-        judul: 'Tashih calon guru gelombang akhir tahun (contoh)',
-        kategori: 'Pembinaan',
-        tanggalMulai: '2026-12-28',
-        tanggalAkhir: '2026-12-30',
+        slug: 'tashih-calon-guru-gelombang-dua',
+        judul: 'Tashih calon guru gelombang dua (contoh)',
+        kategori: 'Tashih',
+        tanggalMulai: '2026-12-07',
+        tanggalAkhir: '2026-12-09',
         tempat: 'Kantor cabang (contoh)',
-        ringkasan: 'Pelaksanaan tashih calon guru selama tiga hari dengan pembagian jadwal per lembaga.',
+        ringkasan: 'Pelaksanaan tashih calon guru gelombang kedua selama tiga hari dengan pembagian jadwal per lembaga.',
         warnaSampul: 'warna-garis',
         foto: [
           { warna: 'warna-garis', rasio: 'rasio-16-10', lebar: true, ket: 'Meja pendaftaran peserta hari pertama di kantor cabang (foto contoh).' },
@@ -1632,13 +1660,13 @@
         ]
       },
       {
-        slug: 'pelatihan-waqaf-dan-ibtida',
+        slug: 'pelatihan-waqaf-dan-ibtida-november',
         judul: 'Pelatihan tanda waqaf dan ibtida\' (contoh)',
         kategori: 'Pelatihan',
-        tanggalMulai: '2027-01-16',
-        tanggalAkhir: '2027-01-17',
+        tanggalMulai: '2026-11-21',
+        tanggalAkhir: '2026-11-22',
         tempat: 'Aula pelatihan (contoh)',
-        ringkasan: 'Latihan membaca menggunakan tanda waqaf dan ibtida\' pada aplikasi guru selama dua hari.',
+        ringkasan: 'Latihan membaca menggunakan tanda waqaf dan ibtida\' bersama guru lembaga se-cabang selama dua hari.',
         warnaSampul: 'warna-manggis',
         foto: [
           { warna: 'warna-manggis', rasio: 'rasio-16-10', lebar: true, ket: 'Tampilan layar peraga halaman mushaf di aula pelatihan (foto contoh).' },
@@ -1650,17 +1678,17 @@
         ]
       },
       {
-        slug: 'rapat-koordinator-lembaga',
-        judul: 'Rapat koordinator lembaga awal tahun (contoh)',
+        slug: 'rapat-koordinator-lembaga-november',
+        judul: 'Rapat koordinator lembaga menjelang akhir tahun (contoh)',
         kategori: 'Rapat',
-        tanggalMulai: '2027-01-05',
-        tanggalAkhir: '2027-01-05',
+        tanggalMulai: '2026-11-12',
+        tanggalAkhir: '2026-11-12',
         tempat: 'Kantor cabang (contoh)',
-        ringkasan: 'Penyamaan jadwal kegiatan cabang bulan Januari sampai Maret serta informasi penggunaan aplikasi baru.',
+        ringkasan: 'Penyamaan jadwal kegiatan cabang bulan Desember hingga awal tahun berikutnya serta pengarahan persiapan tashih.',
         warnaSampul: 'warna-tinta2',
         foto: [
           { warna: 'warna-tinta2', rasio: 'rasio-16-10', lebar: true, ket: 'Suasana ruang rapat koordinator lembaga pada malam hari (foto contoh).' },
-          { warna: 'warna-lembut', rasio: 'rasio-4-3', ket: 'Pemaparan draf kalender kegiatan triwulan pertama (foto contoh).' },
+          { warna: 'warna-lembut', rasio: 'rasio-4-3', ket: 'Pemaparan draf kalender kegiatan akhir tahun dan awal tahun (foto contoh).' },
           { warna: 'warna-garis', rasio: 'rasio-3-4', ket: 'Pencatatan masukan jadwal dari perwakilan kecamatan (foto contoh).' },
           { warna: 'warna-manggis', rasio: 'rasio-16-10', lebar: true, ket: 'Kesepakatan jadwal pembinaan dan khotmil cabang (foto contoh).' }
         ]
@@ -1677,7 +1705,7 @@
         waktuBaca: '3 menit baca',
         ringkasan: 'Langkah praktis membaca daftar kegiatan bulanan di situs ini, memahami tanda kegiatan beberapa hari, dan menyimpan jadwal ke kalender ponsel.',
         isi: [
-          'Halaman kalender di situs ini menampilkan seluruh agenda cabang dan hari libur nasional per bulan. Anda dapat berpindah ke bulan sebelum atau sesudahnya lewat tombol di bagian atas daftar, atau langsung memilih nama bulan yang ingin dilihat.',
+          'Halaman kalender di situs ini menampilkan seluruh agenda cabang dan hari libur nasional per bulan. Anda dapat berpindah ke bulan sebelum atau sesudahnya lewat tombol panah di bagian atas daftar, lalu memakai tombol Bulan ini untuk kembali cepat ke bulan berjalan.',
           'Jika sebuah kegiatan berlangsung lebih dari satu hari, seperti tashih calon guru selama tiga hari, tanggal mulai dan tanggal selesai dihubungkan dengan garis bertitik. Penanda ini memudahkan guru membedakan agenda sehari dan agenda berurutan dalam sekali lihat.',
           'Untuk melihat informasi jam, lokasi, peserta, dan catatan panitia, ketuk tombol rincian pada baris kegiatan. Dari jendela rincian tersebut tersedia dua tombol bantu: salin rincian untuk dibagikan ke grup WhatsApp lembaga, dan simpan ke kalender ponsel dalam format berkas .ics.',
           'Bila Anda membutuhkan tampilan kalender berbentuk kisi bulanan lengkap dengan tanggal Hijriah dan pasaran Jawa, buka kalender di dalam aplikasi guru. Keduanya memakai sumber jadwal yang sama dari pengurus cabang sehingga tanggal kegiatan selalu seragam.'
@@ -1787,10 +1815,6 @@
     function formatBulanTahun(ym) {
       const [y, m] = ym.split('-').map(Number);
       return `${NAMA_BULAN[m - 1]} ${y}`;
-    }
-    function formatBulanPendek(ym) {
-      const [y, m] = ym.split('-').map(Number);
-      return `${BULAN_PENDEK[m - 1]} ${y}`;
     }
     function esc(s) {
       return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -1963,9 +1987,12 @@
     function renderBeranda() {
       document.title = 'Nama aplikasi - Cabang Sidoarjo';
       const kosong = modeKosong();
-      const terdekat = semuaAgenda()
-        .filter((a) => a.akhir >= D.hariIni)
-        .slice(0, 4);
+      const daftarAgenda = semuaAgenda();
+      const kegiatanTerdekat = daftarAgenda
+        .filter((a) => a.jenis === 'kegiatan' && a.akhir >= D.hariIni)
+        .slice(0, 3);
+      const liburTerdekat = daftarAgenda
+        .find((a) => a.jenis === 'libur' && a.akhir >= D.hariIni) || null;
 
       const legenda = ['waqaf', 'waqaf_ibtida', 'washal', 'ibtida'].map((k) => {
         const j = window.JENIS_TANDA[k];
@@ -2096,13 +2123,19 @@
             <div class="kepala-bagian">
               <div>
                 <h2 id="judul-agenda-beranda">Kegiatan terdekat</h2>
-                <p>Jadwal cabang mulai ${esc(formatTglSingkat(D.hariIni))}, termasuk hari libur nasional.</p>
+                <p>Tiga jadwal cabang terdekat mulai ${esc(formatTglSingkat(D.hariIni))}.</p>
               </div>
               <a href="#/kalender" class="tautan-semua">Semua kegiatan</a>
             </div>
             <ul class="daftar-agenda">
-              ${terdekat.map((item) => htmlBarisAgenda(item, false)).join('')}
+              ${kegiatanTerdekat.map((item) => htmlBarisAgenda(item, false)).join('')}
             </ul>
+            ${liburTerdekat ? `
+              <div class="libur-terdekat">
+                <span><strong class="libur-terdekat-label">Libur nasional terdekat:</strong> ${esc(liburTerdekat.judul)}, ${esc(formatRentangTeks(liburTerdekat.mulai, liburTerdekat.akhir))}</span>
+                <button type="button" class="tbl-teks" data-buka-agenda="${esc(liburTerdekat.uid)}">Rincian</button>
+              </div>
+            ` : ''}
           </div>
         </section>
 
@@ -2276,7 +2309,7 @@
     function renderDokumentasiDaftar() {
       document.title = 'Dokumentasi kegiatan - Nama aplikasi';
       const kosong = modeKosong();
-      const kategoriList = ['Semua', 'Pembinaan', 'Pelatihan', 'Rapat'];
+      const kategoriList = ['Semua', 'Pembinaan', 'Tashih', 'Pelatihan', 'Rapat'];
       const tersaring = state.saringAlbum === 'Semua'
         ? ALBUM_CONTOH
         : ALBUM_CONTOH.filter((a) => a.kategori === state.saringAlbum);
@@ -2322,7 +2355,7 @@
         <section class="tajuk-halaman">
           <div class="wadah">
             <h1>Dokumentasi kegiatan</h1>
-            <p>Kumpulan album foto kegiatan pembinaan, pelatihan, dan rapat cabang Sidoarjo. Sebelum foto asli diunggah pengurus, setiap kotak menampilkan bidang warna contoh.</p>
+            <p>Kumpulan album foto kegiatan pembinaan, tashih, pelatihan, dan rapat cabang Sidoarjo. Sebelum foto asli diunggah pengurus, setiap kotak menampilkan bidang warna contoh.</p>
           </div>
         </section>
         <div class="isi-halaman">
@@ -2601,17 +2634,12 @@
                 <h2 class="nav-bulan-judul" id="judul-bulan-aktif">${esc(formatBulanTahun(state.bulanKalender))}</h2>
                 <div class="nav-bulan-tombol">
                   <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-bulan-seb" aria-label="Bulan sebelumnya" ${adaSeb ? '' : 'disabled'}>${IKON.kiri}</button>
+                  <button type="button" class="tbl tbl-garis tbl-bulan-ini" id="tbl-bulan-ini" ${state.bulanKalender === BULAN_AWAL ? 'disabled' : ''}>Bulan ini</button>
                   <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-bulan-ber" aria-label="Bulan berikutnya" ${adaBer ? '' : 'disabled'}>${IKON.kanan}</button>
                 </div>
               </div>
 
-              <div class="pilih-bulan" role="group" aria-label="Pilih bulan">
-                ${DAFTAR_BULAN.map((ym) => `
-                  <button type="button" class="tbl-saring" data-pilih-bulan="${esc(ym)}" aria-pressed="${ym === state.bulanKalender ? 'true' : 'false'}">${esc(formatBulanPendek(ym))}</button>
-                `).join('')}
-              </div>
-
-              <div class="bilah-saring bilah-saring-sekunder" role="group" aria-label="Saring jenis agenda">
+              <div class="bilah-saring" role="group" aria-label="Saring jenis agenda">
                 <button type="button" class="tbl-saring" data-saring-kal="semua" aria-pressed="${state.saringKalender === 'semua' ? 'true' : 'false'}">Semua</button>
                 <button type="button" class="tbl-saring" data-saring-kal="kegiatan" aria-pressed="${state.saringKalender === 'kegiatan' ? 'true' : 'false'}">Kegiatan cabang</button>
                 <button type="button" class="tbl-saring" data-saring-kal="libur" aria-pressed="${state.saringKalender === 'libur' ? 'true' : 'false'}">Hari libur</button>
@@ -3055,13 +3083,12 @@
       if (!panggung) return;
 
       const idx = DAFTAR_BULAN.indexOf(state.bulanKalender);
+      const tblIni = document.getElementById('tbl-bulan-ini');
       if (judul) judul.textContent = formatBulanTahun(state.bulanKalender);
       if (tblSeb) tblSeb.disabled = idx <= 0;
+      if (tblIni) tblIni.disabled = state.bulanKalender === BULAN_AWAL;
       if (tblBer) tblBer.disabled = idx >= DAFTAR_BULAN.length - 1;
 
-      document.querySelectorAll('[data-pilih-bulan]').forEach((btn) => {
-        btn.setAttribute('aria-pressed', btn.dataset.pilihBulan === state.bulanKalender ? 'true' : 'false');
-      });
       document.querySelectorAll('[data-saring-kal]').forEach((btn) => {
         btn.setAttribute('aria-pressed', btn.dataset.saringKal === state.saringKalender ? 'true' : 'false');
       });
@@ -3121,6 +3148,12 @@
       const btnBulan = e.target.closest('[data-pilih-bulan]');
       if (btnBulan) {
         pindahBulanKalender(btnBulan.dataset.pilihBulan);
+        return;
+      }
+
+      const btnBulanIni = e.target.closest('#tbl-bulan-ini');
+      if (btnBulanIni) {
+        pindahBulanKalender(BULAN_AWAL);
         return;
       }
 
