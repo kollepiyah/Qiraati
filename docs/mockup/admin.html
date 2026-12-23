@@ -1,0 +1,4425 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Admin cabang, Nama aplikasi</title>
+  <link rel="stylesheet" href="dasar.css">
+  <style>
+    /* Gaya tambahan khusus halaman admin, hanya memakai variabel dari dasar.css. */
+    :root {
+      --lebar-bilah: 256px;
+      --tinggi-kepala-hp: 56px;
+      --tinggi-nav-hp: 64px;
+      --tutup-dialog: rgba(36, 26, 33, 0.48);
+    }
+
+    html, body {
+      min-height: 100%;
+      overflow-x: clip;
+    }
+
+    a[href], button, summary, select, label[for], input[type="checkbox"], input[type="radio"], [role="button"], [role="tab"] {
+      cursor: pointer;
+    }
+    button:disabled, input:disabled, select:disabled, textarea:disabled {
+      cursor: not-allowed;
+    }
+
+    .tersembunyi {
+      display: none !important;
+    }
+
+    .khusus-pembaca {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    .tautan-lewati {
+      position: fixed;
+      top: -100px;
+      left: 1rem;
+      z-index: 120;
+      background: var(--manggis);
+      color: #fff;
+      padding: 0.75rem 1rem;
+      border-radius: var(--r-kontrol);
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .tautan-lewati:focus {
+      top: 1rem;
+    }
+
+    .ikon {
+      width: 20px;
+      height: 20px;
+      flex: none;
+    }
+
+    /* ======================== LAYAR MASUK ======================== */
+    .layar-masuk {
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      padding: 1.5rem 1rem;
+      background: var(--latar);
+    }
+
+    .kotak-masuk {
+      width: 100%;
+      max-width: 420px;
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-lembar);
+      padding: 1.75rem 1.5rem;
+      display: grid;
+      gap: 1.25rem;
+    }
+
+    .identitas-masuk {
+      display: grid;
+      gap: 0.5rem;
+    }
+
+    .tanda-merek {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .kotak-logo {
+      width: 44px;
+      height: 44px;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--manggis-lembut);
+      color: var(--manggis);
+      display: grid;
+      place-items: center;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      overflow: hidden;
+      flex: none;
+    }
+    .kotak-logo img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .identitas-masuk h1 {
+      font-size: var(--t-judul);
+      line-height: 1.25;
+    }
+    .identitas-masuk p {
+      color: var(--tinta-2);
+      font-size: var(--t-kecil);
+    }
+
+    .rentang-pembuka {
+      width: 88px;
+      transform-origin: left center;
+    }
+
+    .kotak-petunjuk {
+      border: 1px solid var(--garis);
+      background: var(--manggis-lembut);
+      border-radius: var(--r-kontrol);
+      padding: 0.75rem 0.875rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta);
+    }
+
+    .peringatan-isian {
+      border: 1px solid var(--bahaya);
+      background: var(--kartu);
+      border-radius: var(--r-kontrol);
+      padding: 0.75rem 0.875rem;
+      font-size: var(--t-kecil);
+      color: var(--bahaya);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .berhasil-isian {
+      border: 1px solid var(--berhasil);
+      background: var(--kartu);
+      border-radius: var(--r-kontrol);
+      padding: 0.75rem 0.875rem;
+      font-size: var(--t-kecil);
+      color: var(--berhasil);
+      font-weight: 600;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.5rem;
+    }
+
+    .bungkus-sandi {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .bungkus-sandi input {
+      padding-right: 3.25rem;
+    }
+    .tbl-intip {
+      position: absolute;
+      right: 2px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 44px;
+      height: 44px;
+      border: 0;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--tinta-2);
+      display: grid;
+      place-items: center;
+    }
+    .tbl-intip:hover {
+      color: var(--manggis);
+    }
+
+    .form-tumpuk {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .tbl-penuh {
+      width: 100%;
+    }
+
+    .tbl-tautan {
+      background: transparent;
+      border: 0;
+      min-height: 44px;
+      padding: 0 0.5rem;
+      color: var(--manggis);
+      font-weight: 600;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      justify-self: start;
+    }
+    .tbl-tautan:hover {
+      color: var(--manggis-tekan);
+    }
+
+    /* ======================== KERANGKA ADMIN ======================== */
+    .cangkang {
+      min-height: 100dvh;
+      display: flex;
+      background: var(--latar);
+    }
+
+    .bilah-kiri {
+      display: none;
+      width: var(--lebar-bilah);
+      flex: none;
+      background: var(--kartu);
+      border-right: 1px solid var(--garis);
+      position: sticky;
+      top: 0;
+      height: 100dvh;
+      flex-direction: column;
+    }
+
+    .kepala-bilah {
+      padding: 1rem 1rem 0.875rem;
+      border-bottom: 1px solid var(--garis);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .kepala-bilah .nama-app {
+      font-weight: 700;
+      font-size: var(--t-isi);
+      line-height: 1.2;
+      color: var(--tinta);
+    }
+    .kepala-bilah .ket-app {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+
+    .daftar-nav {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0.75rem;
+      display: grid;
+      gap: 1.125rem;
+      align-content: start;
+    }
+
+    .kelompok-nav {
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    .judul-kelompok {
+      padding: 0.25rem 0.625rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta-2);
+    }
+
+    .item-nav {
+      min-height: 44px;
+      width: 100%;
+      border: 1px solid transparent;
+      border-radius: var(--r-kontrol);
+      background: transparent;
+      color: var(--tinta);
+      padding: 0.5rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.625rem;
+      text-align: left;
+      font-weight: 500;
+      position: relative;
+    }
+    .item-nav-kiri {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+      min-width: 0;
+    }
+    .item-nav-kiri span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .item-nav:hover {
+      background: var(--latar);
+      border-color: var(--garis);
+    }
+    .item-nav[aria-current="page"] {
+      background: var(--manggis-lembut);
+      color: var(--manggis);
+      font-weight: 700;
+      border-color: var(--garis);
+    }
+    .item-nav[aria-current="page"]::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 9px;
+      bottom: 9px;
+      width: 4px;
+      border-radius: 0 4px 4px 0;
+      background: var(--manggis);
+    }
+
+    .penanda-draf-nav {
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--manggis);
+      background: var(--kartu);
+      border: 1px solid var(--manggis);
+      border-radius: var(--r-kontrol);
+      padding: 0.0625rem 0.4375rem;
+      flex: none;
+    }
+
+    .kaki-bilah {
+      border-top: 1px solid var(--garis);
+      padding: 0.75rem 1rem;
+      display: grid;
+      gap: 0.5rem;
+    }
+    .info-akun-kaki {
+      display: grid;
+      min-width: 0;
+    }
+    .info-akun-kaki strong {
+      font-size: var(--t-kecil);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .info-akun-kaki span {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    /* Area kanan */
+    .ruang-kanan {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Kepala HP & Tablet */
+    .kepala-hp {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      min-height: var(--tinggi-kepala-hp);
+      background: var(--kartu);
+      border-bottom: 1px solid var(--garis);
+      padding: 0.375rem 0.75rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .kepala-hp-kiri {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      min-width: 0;
+    }
+    .judul-hp {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tbl-menu-hp {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-weight: 600;
+      font-size: var(--t-kecil);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+      flex: none;
+    }
+    .tbl-menu-hp:hover {
+      border-color: var(--manggis);
+    }
+
+    /* Navigasi bawah HP (sembunyi saat di layar waqaf agar bilah alat waqaf leluasa) */
+    .nav-hp {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: var(--kartu);
+      border-top: 1px solid var(--garis);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    .nav-hp button {
+      min-height: 58px;
+      border: 0;
+      background: transparent;
+      color: var(--tinta-2);
+      display: grid;
+      place-content: center;
+      justify-items: center;
+      gap: 0.1875rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      padding: 0.375rem 0.25rem;
+      position: relative;
+    }
+    .nav-hp button[aria-current="page"] {
+      color: var(--manggis);
+    }
+    .nav-hp button[aria-current="page"]::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 22%;
+      right: 22%;
+      height: 3px;
+      background: var(--manggis);
+      border-radius: 0 0 3px 3px;
+    }
+
+    /* Konten utama */
+    .utama {
+      flex: 1;
+      width: 100%;
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 1rem 1rem calc(var(--tinggi-nav-hp) + 1.5rem);
+      min-width: 0;
+    }
+    .utama.mode-waqaf-hp {
+      padding-bottom: 16rem;
+    }
+
+    .kepala-layar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      padding-bottom: 1rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--garis);
+    }
+    .kepala-layar h1 {
+      font-size: var(--t-judul);
+      line-height: 1.25;
+    }
+    .kepala-layar p {
+      color: var(--tinta-2);
+      margin-top: 0.25rem;
+      max-width: 62ch;
+    }
+    .posisi-layar {
+      width: 56px;
+      margin-top: 0.625rem;
+      transform-origin: left center;
+    }
+
+    .aksi-kepala {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    /* Pemberitahuan (live status) */
+    .pemberitahuan {
+      margin-bottom: 1rem;
+      border: 1px solid var(--manggis);
+      background: var(--manggis-lembut);
+      color: var(--tinta);
+      border-radius: var(--r-kontrol);
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .pemberitahuan.berhasil {
+      border-color: var(--berhasil);
+      background: var(--kartu);
+      color: var(--berhasil);
+    }
+    .pemberitahuan.bahaya {
+      border-color: var(--bahaya);
+      background: var(--kartu);
+      color: var(--bahaya);
+    }
+    .pemberitahuan button {
+      min-width: 44px;
+      min-height: 44px;
+      border: 0;
+      background: transparent;
+      color: inherit;
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+
+    /* Catatan penting (tanpa bayangan, garis tipis) */
+    .catatan-penting {
+      border: 1px solid var(--garis);
+      background: var(--kartu);
+      border-radius: var(--r-kontrol);
+      padding: 0.875rem 1rem;
+      margin-bottom: 1.25rem;
+      display: flex;
+      align-items: flex-start;
+      gap: 0.75rem;
+      color: var(--tinta);
+    }
+    .catatan-penting.sorot {
+      background: var(--manggis-lembut);
+      border-color: var(--manggis);
+    }
+    .catatan-penting .ikon {
+      color: var(--manggis);
+      margin-top: 2px;
+    }
+
+    /* Tab pilihan */
+    .bilah-tab {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    .tab-btn {
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    .tab-btn:hover {
+      border-color: var(--manggis);
+    }
+    .tab-btn[aria-selected="true"],
+    .tab-btn[aria-pressed="true"] {
+      background: var(--manggis);
+      border-color: var(--manggis);
+      color: #fff;
+    }
+
+    /* Daftar bergaris pemisah tipis (pengganti kartu seragam bertumpuk) */
+    .wadah-daftar {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      overflow: hidden;
+    }
+
+    .baris-daftar {
+      padding: 1rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem 1rem;
+      border-top: 1px solid var(--garis);
+    }
+    .baris-daftar:first-child {
+      border-top: 0;
+    }
+
+    .isi-baris {
+      flex: 1 1 240px;
+      min-width: 0;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .judul-baris {
+      font-size: var(--t-isi);
+      font-weight: 700;
+      color: var(--tinta);
+      overflow-wrap: anywhere;
+    }
+    .meta-baris {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.375rem 1rem;
+    }
+    .aksi-baris {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
+    }
+
+    .label-status {
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      display: inline-block;
+    }
+    .label-status.terbit { color: var(--berhasil); }
+    .label-status.draf { color: var(--tinta-2); }
+    .label-status.libur { color: var(--libur); }
+    .label-status.aktif { color: var(--berhasil); }
+    .label-status.menunggu { color: var(--manggis); }
+
+    .rentang-tanggal {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta);
+    }
+    .rentang-tanggal .rentang {
+      width: 28px;
+      flex: none;
+    }
+    .rentang-tanggal.libur {
+      color: var(--libur);
+    }
+    .rentang-tanggal.libur .rentang {
+      background: var(--libur);
+    }
+
+    /* Seksi berbatas tipis (untuk formulir & pengaturan) */
+    .bagian {
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      padding: 1.25rem;
+      display: grid;
+      gap: 1rem;
+    }
+    .bagian + .bagian {
+      margin-top: 1.25rem;
+    }
+    .bagian h2 {
+      font-size: var(--t-sub);
+      line-height: 1.3;
+    }
+    .bagian .ket-bagian {
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      margin-top: 0.1875rem;
+    }
+
+    .grid-dua {
+      display: grid;
+      gap: 1rem;
+    }
+
+    .keadaan-kosong {
+      padding: 2rem 1.25rem;
+      text-align: center;
+      color: var(--tinta-2);
+      display: grid;
+      gap: 0.5rem;
+      justify-items: center;
+    }
+    .keadaan-kosong strong {
+      color: var(--tinta);
+    }
+
+    /* ======================== EDITOR TANDA WAQAF ======================== */
+    .susunan-waqaf {
+      display: grid;
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .kolom-mushaf {
+      display: grid;
+      gap: 0.75rem;
+      justify-items: center;
+      min-width: 0;
+    }
+
+    .pemilih-halaman {
+      width: 100%;
+      max-width: 460px;
+      display: grid;
+      grid-template-columns: 44px minmax(0, 1fr) 44px;
+      gap: 0.5rem;
+      align-items: center;
+    }
+    .pemilih-halaman select {
+      min-height: 44px;
+      width: 100%;
+      padding: 0 0.75rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--tinta-2);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-weight: 600;
+    }
+
+    .lompat-halaman {
+      width: 100%;
+      max-width: 460px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+    .lompat-form {
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+    }
+    .lompat-form input {
+      width: 80px;
+      min-height: 44px;
+      padding: 0.375rem 0.5rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--tinta-2);
+      background: var(--kartu);
+    }
+
+    .bingkai-mushaf {
+      width: 100%;
+      max-width: 440px;
+      background: var(--kertas);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      padding: 0.75rem 0.75rem 1.25rem;
+    }
+
+    .meta-mushaf {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+      padding-bottom: 0.5rem;
+      border-bottom: 1px solid var(--garis);
+      margin-bottom: 0.5rem;
+    }
+    .meta-mushaf .arab {
+      font-size: 1.125rem;
+      color: var(--tinta);
+    }
+
+    .kanvas-mushaf {
+      width: 100%;
+      overflow: visible;
+    }
+    .kanvas-mushaf img {
+      user-select: none;
+      -webkit-user-drag: none;
+    }
+
+    .lapisan-kata {
+      position: absolute;
+      inset: 0;
+      z-index: 10;
+    }
+    .kata-kotak {
+      position: absolute;
+      border: 1px solid transparent;
+      border-radius: 3px;
+      background: transparent;
+      padding: 0;
+      margin: 0;
+      min-height: 0;
+    }
+    .kata-kotak:hover {
+      background: rgba(84, 35, 68, 0.1);
+      border-color: rgba(84, 35, 68, 0.35);
+    }
+    .kata-kotak.terpilih {
+      background: rgba(84, 35, 68, 0.22);
+      border-color: var(--manggis);
+    }
+    .kata-kotak:focus-visible {
+      outline: 2px solid var(--manggis);
+      outline-offset: 1px;
+      z-index: 15;
+    }
+
+    /* Perbesar area sentuh tanda waqaf saat menyunting tanpa mengubah posisi garis */
+    .kanvas-mushaf .tanda {
+      z-index: 20;
+      height: 20px;
+      cursor: pointer;
+    }
+    .kanvas-mushaf .tanda span {
+      top: 12px;
+      color: var(--tinta);
+    }
+    .kanvas-mushaf .tanda.tanda-terpilih {
+      outline: 2px dashed var(--manggis);
+      outline-offset: 1px;
+      background: rgba(84, 35, 68, 0.12);
+      border-radius: 4px;
+    }
+
+    .pratinjau-garis {
+      position: absolute;
+      z-index: 25;
+      height: 8px;
+      transform: translateY(-50%);
+      display: flex;
+      align-items: center;
+      pointer-events: none;
+      transform-origin: right center;
+    }
+    .pratinjau-garis i {
+      flex: 1;
+      height: 2px;
+      background: var(--manggis);
+      display: block;
+    }
+    .pratinjau-garis::before,
+    .pratinjau-garis::after {
+      content: '';
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--manggis);
+      flex: none;
+    }
+
+    .panel-waqaf-desktop {
+      display: none;
+    }
+
+    /* Bilah alat bawah HP untuk editor waqaf */
+    .bilah-waqaf-hp {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 35;
+      background: var(--kartu);
+      border-top: 2px solid var(--manggis);
+      padding: 0.625rem 0.75rem calc(0.625rem + env(safe-area-inset-bottom, 0px));
+      display: grid;
+      gap: 0.625rem;
+    }
+
+    .baris-status-alat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .teks-status-alat {
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--tinta);
+      min-width: 0;
+    }
+
+    .kelompok-urung {
+      display: inline-flex;
+      gap: 0.375rem;
+      flex: none;
+    }
+    .tbl-kecil {
+      min-height: 44px;
+      padding: 0 0.75rem;
+      font-size: var(--t-kecil);
+    }
+
+    /* Tombol 4 jenis tanda: teks selalu --tinta agar kontras >= 15:1, warna waqaf di titik + garis bawah */
+    .grid-jenis {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .tbl-jenis {
+      min-height: 46px;
+      padding: 0.5rem 0.625rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--tinta-2);
+      border-bottom: 4px solid var(--warna-jenis);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      text-align: left;
+    }
+    .tbl-jenis:hover {
+      background: var(--latar);
+      border-color: var(--manggis);
+      border-bottom-color: var(--warna-jenis);
+    }
+    .titik-jenis {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--warna-jenis);
+      border: 1px solid rgba(36, 26, 33, 0.25);
+      flex: none;
+    }
+
+    .baris-geser {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      font-size: var(--t-kecil);
+      color: var(--tinta-2);
+    }
+
+    .legenda-waqaf {
+      display: grid;
+      gap: 0.5rem;
+      font-size: var(--t-kecil);
+    }
+    .item-legenda {
+      display: flex;
+      align-items: center;
+      gap: 0.625rem;
+    }
+    .garis-legenda {
+      width: 28px;
+      height: 3px;
+      border-radius: 2px;
+      background: var(--warna-jenis);
+      position: relative;
+      flex: none;
+    }
+    .garis-legenda::before,
+    .garis-legenda::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--warna-jenis);
+      transform: translateY(-50%);
+    }
+    .garis-legenda::before { left: 0; }
+    .garis-legenda::after { right: 0; }
+
+    .ringkasan-draf {
+      border: 1px solid var(--manggis);
+      background: var(--manggis-lembut);
+      border-radius: var(--r-kontrol);
+      padding: 0.875rem 1rem;
+      display: grid;
+      gap: 0.625rem;
+    }
+    .daftar-diff {
+      margin: 0;
+      padding-left: 1.125rem;
+      font-size: var(--t-kecil);
+      display: grid;
+      gap: 0.25rem;
+    }
+
+    /* ======================== KOREKSI HIJRIAH & IDENTITAS ======================== */
+    .stepper-hijri {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.5rem;
+    }
+    .pratinjau-hijri {
+      border: 1px solid var(--garis);
+      background: var(--latar);
+      border-radius: var(--r-kontrol);
+      padding: 1rem;
+      display: grid;
+      gap: 0.25rem;
+    }
+    .tanggal-hijri-besar {
+      font-size: var(--t-judul);
+      font-weight: 700;
+      color: var(--manggis);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.5rem;
+    }
+    .tanggal-hijri-besar .arab {
+      font-size: 1.75rem;
+    }
+
+    .pilihan-warna {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.625rem;
+    }
+    .btn-warna {
+      min-height: 46px;
+      padding: 0.5rem 0.875rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--kartu);
+      color: var(--tinta);
+      font-weight: 600;
+      font-size: var(--t-kecil);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    .btn-warna[aria-pressed="true"] {
+      border: 2px solid var(--manggis);
+      background: var(--manggis-lembut);
+    }
+    .contoh-swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      flex: none;
+    }
+
+    /* ======================== DOKUMENTASI FOTO ======================== */
+    .grid-foto {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+    }
+    .item-foto {
+      border: 1px solid var(--garis);
+      border-radius: var(--r-kontrol);
+      background: var(--kartu);
+      overflow: hidden;
+      display: grid;
+    }
+    .bungkus-img-foto {
+      position: relative;
+      aspect-ratio: 4 / 3;
+      background: var(--latar);
+      border-bottom: 1px solid var(--garis);
+      overflow: hidden;
+    }
+    .bungkus-img-foto img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+    .tanda-sampul {
+      position: absolute;
+      top: 0.5rem;
+      left: 0.5rem;
+      background: var(--manggis);
+      color: #fff;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      padding: 0.1875rem 0.625rem;
+      border-radius: var(--r-kontrol);
+    }
+    .detail-foto {
+      padding: 0.75rem;
+      display: grid;
+      gap: 0.625rem;
+    }
+
+    .pratinjau-foto-artikel {
+      width: 100%;
+      max-width: 420px;
+      aspect-ratio: 16 / 9;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--garis);
+      background: var(--latar);
+      overflow: hidden;
+    }
+    .pratinjau-foto-artikel img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    /* ======================== DRAWER & DIALOG ======================== */
+    .latar-laci,
+    .latar-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 80;
+      background: var(--tutup-dialog);
+      display: flex;
+    }
+
+    .panel-laci {
+      width: min(300px, 86vw);
+      height: 100%;
+      background: var(--kartu);
+      border-right: 1px solid var(--garis);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .latar-dialog {
+      align-items: flex-end;
+      justify-content: center;
+      padding: 0;
+    }
+
+    .lembar-dialog {
+      width: 100%;
+      max-width: 600px;
+      max-height: 90dvh;
+      background: var(--kartu);
+      border: 1px solid var(--garis);
+      border-radius: var(--r-lembar) var(--r-lembar) 0 0;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .kepala-dialog {
+      padding: 1rem 1.25rem;
+      border-bottom: 1px solid var(--garis);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+    .kepala-dialog h2 {
+      font-size: var(--t-sub);
+      line-height: 1.3;
+    }
+    .isi-dialog {
+      padding: 1.25rem;
+      overflow-y: auto;
+      display: grid;
+      gap: 1rem;
+    }
+    .kaki-dialog {
+      padding: 0.875rem 1.25rem calc(0.875rem + env(safe-area-inset-bottom, 0px));
+      border-top: 1px solid var(--garis);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: flex-end;
+      gap: 0.5rem;
+    }
+
+    .pilihan-radio {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+    .pilihan-radio label {
+      min-height: 44px;
+      padding: 0 0.875rem;
+      border-radius: var(--r-kontrol);
+      border: 1px solid var(--tinta-2);
+      background: var(--kartu);
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-weight: 600;
+    }
+    .pilihan-radio input {
+      width: 18px;
+      height: 18px;
+      min-height: 0;
+      accent-color: var(--manggis);
+    }
+
+    /* ======================== TABLET & DESKTOP BREAKPOINTS ======================== */
+    @media (min-width: 640px) {
+      .utama {
+        padding: 1.5rem 1.5rem calc(var(--tinggi-nav-hp) + 2rem);
+      }
+      .grid-dua {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .grid-foto {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .latar-dialog {
+        align-items: center;
+        padding: 1.5rem;
+      }
+      .lembar-dialog {
+        border-radius: var(--r-lembar);
+      }
+      .kaki-dialog {
+        padding-bottom: 1rem;
+      }
+    }
+
+    @media (min-width: 1024px) {
+      .bilah-kiri {
+        display: flex;
+      }
+      .kepala-hp,
+      .nav-hp,
+      .bilah-waqaf-hp {
+        display: none !important;
+      }
+      .utama,
+      .utama.mode-waqaf-hp {
+        padding: 1.75rem 2rem 3rem;
+      }
+      .susunan-waqaf {
+        grid-template-columns: minmax(320px, 460px) minmax(300px, 1fr);
+        gap: 1.75rem;
+      }
+      .panel-waqaf-desktop {
+        display: grid;
+        gap: 1rem;
+        position: sticky;
+        top: 1.25rem;
+      }
+      .grid-foto {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#isi-utama" class="tautan-lewati">Langsung ke isi utama</a>
+
+  <!-- ======================== LAYAR MASUK ======================== -->
+  <main id="layar-masuk" class="layar-masuk">
+    <section class="kotak-masuk" aria-labelledby="judul-masuk">
+      <div class="identitas-masuk">
+        <div class="tanda-merek">
+          <div class="kotak-logo" id="logo-masuk" aria-hidden="true">Logo</div>
+          <div>
+            <h1 id="judul-masuk">Masuk admin cabang</h1>
+            <p id="subjudul-masuk">Nama aplikasi, cabang Sidoarjo</p>
+          </div>
+        </div>
+        <div class="rentang rentang-pembuka" id="garis-masuk" aria-hidden="true"></div>
+      </div>
+
+      <div id="wadah-form-masuk">
+        <div class="kotak-petunjuk">
+          Petunjuk mockup: masukkan kata sandi <strong>contoh</strong> untuk masuk. Kata sandi lain akan menampilkan pesan gagal.
+        </div>
+
+        <form id="form-masuk" class="form-tumpuk" style="margin-top: 1rem;" novalidate>
+          <div id="galat-masuk" class="peringatan-isian tersembunyi" role="alert"></div>
+
+          <div class="isian">
+            <label for="masuk-email">Email admin</label>
+            <input id="masuk-email" name="email" type="email" value="admin1@contoh.id" autocomplete="username" required>
+          </div>
+
+          <div class="isian">
+            <label for="masuk-sandi">Kata sandi</label>
+            <div class="bungkus-sandi">
+              <input id="masuk-sandi" name="sandi" type="password" placeholder="Ketik: contoh" autocomplete="current-password" required>
+              <button type="button" class="tbl-intip" id="btn-intip-sandi" aria-label="Tampilkan kata sandi" aria-pressed="false">
+                <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/>
+                  <circle cx="12" cy="12" r="3"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <button type="submit" class="tbl tbl-utama tbl-penuh">Masuk</button>
+          <button type="button" class="tbl-tautan" id="btn-buka-lupa">Lupa kata sandi?</button>
+        </form>
+      </div>
+
+      <div id="wadah-form-lupa" class="form-tumpuk tersembunyi">
+        <p>Masukkan email admin yang terdaftar. Tautan untuk membuat kata sandi baru akan dikirim ke email tersebut.</p>
+        <div id="pesan-lupa" class="berhasil-isian tersembunyi" role="status"></div>
+        <div id="galat-lupa" class="peringatan-isian tersembunyi" role="alert"></div>
+        <form id="form-lupa" class="form-tumpuk" novalidate>
+          <div class="isian">
+            <label for="lupa-email">Email admin</label>
+            <input id="lupa-email" name="email" type="email" value="admin1@contoh.id" required>
+          </div>
+          <button type="submit" class="tbl tbl-utama tbl-penuh">Kirim tautan atur ulang</button>
+          <button type="button" class="tbl-tautan" id="btn-kembali-masuk">Kembali ke halaman masuk</button>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <!-- ======================== APLIKASI ADMIN ======================== -->
+  <div id="cangkang-admin" class="cangkang tersembunyi">
+    <!-- Sidebar Desktop -->
+    <aside class="bilah-kiri" aria-label="Navigasi admin">
+      <div class="kepala-bilah">
+        <div class="tanda-merek" style="min-width:0;">
+          <div class="kotak-logo" id="logo-bilah" aria-hidden="true">Logo</div>
+          <div style="min-width:0;">
+            <div class="nama-app" id="nama-app-bilah">Nama aplikasi</div>
+            <div class="ket-app">Admin cabang</div>
+          </div>
+        </div>
+      </div>
+
+      <nav class="daftar-nav" id="nav-desktop" aria-label="Menu utama"></nav>
+
+      <div class="kaki-bilah">
+        <div class="info-akun-kaki">
+          <strong id="nama-pengguna-kaki">Admin contoh 1</strong>
+          <span id="email-pengguna-kaki">admin1@contoh.id</span>
+        </div>
+        <button type="button" class="tbl tbl-garis tbl-penuh" id="btn-keluar-desktop">
+          <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+          Keluar
+        </button>
+      </div>
+    </aside>
+
+    <!-- Konten Utama -->
+    <div class="ruang-kanan">
+      <header class="kepala-hp">
+        <div class="kepala-hp-kiri">
+          <button type="button" class="tbl-menu-hp" id="btn-buka-laci" aria-expanded="false" aria-controls="laci-nav">
+            <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="3" y1="6" x2="21" y2="6"/>
+              <line x1="3" y1="12" x2="21" y2="12"/>
+              <line x1="3" y1="18" x2="21" y2="18"/>
+            </svg>
+            Menu
+          </button>
+          <span class="judul-hp" id="judul-kepala-hp">Tanda waqaf</span>
+        </div>
+        <div id="kanan-kepala-hp"></div>
+      </header>
+
+      <main id="isi-utama" class="utama" tabindex="-1"></main>
+
+      <!-- Navigasi bawah HP (otomatis tersembunyi di layar Tanda waqaf) -->
+      <nav class="nav-hp" id="nav-hp" aria-label="Navigasi cepat"></nav>
+    </div>
+  </div>
+
+  <!-- Laci Navigasi HP & Tablet -->
+  <div id="laci-nav" class="latar-laci tersembunyi" role="dialog" aria-modal="true" aria-label="Menu navigasi">
+    <div class="panel-laci" id="panel-laci">
+      <div class="kepala-bilah">
+        <div class="tanda-merek" style="min-width:0;">
+          <div class="kotak-logo" id="logo-laci" aria-hidden="true">Logo</div>
+          <div style="min-width:0;">
+            <div class="nama-app" id="nama-app-laci">Nama aplikasi</div>
+            <div class="ket-app">Admin cabang</div>
+          </div>
+        </div>
+        <button type="button" class="tbl tbl-ikon" id="btn-tutup-laci" aria-label="Tutup menu">
+          <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <nav class="daftar-nav" id="nav-laci" aria-label="Semua menu"></nav>
+      <div class="kaki-bilah">
+        <div class="info-akun-kaki">
+          <strong id="nama-pengguna-laci">Admin contoh 1</strong>
+          <span id="email-pengguna-laci">admin1@contoh.id</span>
+        </div>
+        <button type="button" class="tbl tbl-garis tbl-penuh" id="btn-keluar-laci">Keluar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bilah alat bawah HP khusus Tanda waqaf -->
+  <div id="bilah-waqaf-hp" class="bilah-waqaf-hp tersembunyi" aria-label="Alat penyunting tanda waqaf"></div>
+
+  <!-- Dialog serbaguna (formulir, pratinjau, konfirmasi) -->
+  <div id="wadah-dialog" class="latar-dialog tersembunyi" role="dialog" aria-modal="true" aria-labelledby="judul-dialog">
+    <div class="lembar-dialog" id="lembar-dialog">
+      <div class="kepala-dialog">
+        <h2 id="judul-dialog">Dialog</h2>
+        <button type="button" class="tbl tbl-ikon" id="btn-tutup-dialog" aria-label="Tutup jendela">
+          <svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="isi-dialog" id="isi-dialog"></div>
+      <div class="kaki-dialog" id="kaki-dialog"></div>
+    </div>
+  </div>
+
+  <script src="aset/data.js"></script>
+  <script src="dasar.js"></script>
+  <script src="aset/motion.js"></script>
+  <script>
+    (function () {
+      'use strict';
+
+      /* ======================== PEMBANTU UMUM & ANIMASI ======================== */
+      const mediaKurangiGerak = window.matchMedia('(prefers-reduced-motion: reduce)');
+      function bolehGerak() {
+        return !mediaKurangiGerak.matches && typeof window.Motion !== 'undefined' && typeof window.Motion.animate === 'function';
+      }
+      function animasikan(el, kunci, opsi) {
+        if (!el || !bolehGerak()) return null;
+        try {
+          return window.Motion.animate(el, kunci, opsi);
+        } catch (err) {
+          return null;
+        }
+      }
+
+      function esc(teks) {
+        return String(teks == null ? '' : teks)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+      }
+
+      function salinDalam(obj) {
+        return JSON.parse(JSON.stringify(obj));
+      }
+
+      function buatFotoContohSvg(label, sub) {
+        const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 420" width="640" height="420">
+          <rect width="640" height="420" fill="#f3e9f0"/>
+          <rect x="24" y="24" width="592" height="372" rx="14" fill="#ffffff" stroke="#e2dade" stroke-width="2"/>
+          <circle cx="240" cy="182" r="24" fill="none" stroke="#542344" stroke-width="4"/>
+          <path d="M180 284l84-74 62 54 44-36 90 56" fill="none" stroke="#542344" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+          <text x="320" y="330" text-anchor="middle" font-family="sans-serif" font-size="22" font-weight="700" fill="#241a21">${label}</text>
+          <text x="320" y="360" text-anchor="middle" font-family="sans-serif" font-size="16" fill="#65565f">${sub}</text>
+        </svg>`;
+        return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+      }
+
+      const BULAN_ID = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+      const BULAN_PENUH = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+      const HARI_ID = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+
+      function formatTgl(iso, penuh) {
+        if (!iso) return '';
+        const p = iso.split('-').map(Number);
+        if (p.length !== 3 || p.some(isNaN)) return iso;
+        const namaBulan = penuh ? BULAN_PENUH[p[1] - 1] : BULAN_ID[p[1] - 1];
+        return `${p[2]} ${namaBulan || ''} ${p[0]}`;
+      }
+
+      function geserTanggalIso(iso, hari) {
+        const p = iso.split('-').map(Number);
+        const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2] + hari));
+        const y = dt.getUTCFullYear();
+        const m = String(dt.getUTCMonth() + 1).padStart(2, '0');
+        const d = String(dt.getUTCDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+      }
+
+      function namaHariIso(iso) {
+        const p = iso.split('-').map(Number);
+        const dt = new Date(Date.UTC(p[0], p[1] - 1, p[2]));
+        return HARI_ID[dt.getUTCDay()] || '';
+      }
+
+      /* ======================== IKON SVG SEBARIS ======================== */
+      const IKON = {
+        waqaf: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/><line x1="9" y1="10" x2="15" y2="10"/><circle cx="9" cy="10" r="1" fill="currentColor"/><circle cx="15" cy="10" r="1" fill="currentColor"/></svg>',
+        kalender: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>',
+        qari: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>',
+        artikel: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>',
+        dokumentasi: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="8.5" cy="10.5" r="1.5"/><path d="M21 15l-5-5L5 19"/></svg>',
+        profil: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10.5L12 3l9 7.5"/><path d="M5 9.5V20h14V9.5"/></svg>',
+        identitas: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>',
+        akun: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>',
+        info: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>',
+        urung: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/></svg>',
+        ulang: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 7v6h-6"/><path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3L21 13"/></svg>',
+        kiri: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>',
+        kanan: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>',
+        menu: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>',
+        tambah: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>',
+        tutup: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>',
+        peringatan: '<svg class="ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>'
+      };
+
+      /* ======================== DAFTAR MENU & HALAMAN TERSEDIA ======================== */
+      const GRUP_MENU = [
+        {
+          judul: 'Aplikasi guru',
+          item: [
+            { id: 'waqaf', label: 'Tanda waqaf', ikon: 'waqaf' },
+            { id: 'kalender', label: 'Kalender', ikon: 'kalender' },
+            { id: 'qari', label: 'Qari dan Hijriah', ikon: 'qari' }
+          ]
+        },
+        {
+          judul: 'Isi web',
+          item: [
+            { id: 'artikel', label: 'Artikel', ikon: 'artikel' },
+            { id: 'dokumentasi', label: 'Dokumentasi', ikon: 'dokumentasi' },
+            { id: 'profil', label: 'Profil dan beranda', ikon: 'profil' }
+          ]
+        },
+        {
+          judul: 'Pengelolaan',
+          item: [
+            { id: 'identitas', label: 'Identitas', ikon: 'identitas' },
+            { id: 'akun', label: 'Akun admin', ikon: 'akun' }
+          ]
+        }
+      ];
+
+      const HALAMAN_MOCKUP = [1, 2, 3, 24, 25, 139];
+
+      function surahUntukHalaman(hal) {
+        const daftar = (window.DATA && window.DATA.meta && window.DATA.meta.surah) || [];
+        const cocok = daftar.filter((s) => hal >= s.hal && hal <= s.halAkhir);
+        if (cocok.length) return cocok[0];
+        return { no: 0, nama: 'Halaman ' + hal, arab: '', juz: 1 };
+      }
+
+      function juzUntukHalaman(hal) {
+        const daftar = (window.DATA && window.DATA.meta && window.DATA.meta.juz) || [];
+        const cocok = daftar.find((j) => hal >= j.hal && hal <= j.halAkhir);
+        return cocok ? cocok.juz : 1;
+      }
+
+      /* ======================== KEADAAN APLIKASI (MEMORI SAJA) ======================== */
+      const tandaAwal24 = salinDalam((window.DATA && window.DATA.tanda && window.DATA.tanda[24]) || []);
+      const tandaVersiLama24 = tandaAwal24.slice(0, Math.max(0, tandaAwal24.length - 2));
+
+      const kegiatanAwal = [
+        {
+          id: 901,
+          judul: 'Evaluasi akhir semester lembaga (contoh)',
+          mulai: '2026-12-12',
+          akhir: '2026-12-12',
+          jam: '08.00–11.30',
+          tempat: 'Kantor cabang (contoh)',
+          peserta: 'Koordinator lembaga',
+          jenis: 'kegiatan',
+          catatan: 'Catatan kegiatan yang sudah terlaksana.'
+        },
+        {
+          id: 902,
+          judul: 'Pembinaan guru wilayah barat (contoh)',
+          mulai: '2026-11-28',
+          akhir: '2026-11-28',
+          jam: '08.00–12.00',
+          tempat: 'Balai pertemuan (contoh)',
+          peserta: 'Guru TPQ wilayah barat',
+          jenis: 'kegiatan',
+          catatan: ''
+        },
+        ...salinDalam((window.DATA && window.DATA.kegiatan) || [])
+      ];
+
+      const warnaPilihan = [
+        { id: 'manggis', nama: 'Ungu manggis (bawaan)', nilai: '#542344', tekan: '#3f1833', lembut: '#f3e9f0' },
+        { id: 'cokelat', nama: 'Cokelat tua', nilai: '#4a3026', tekan: '#35211a', lembut: '#f3ece9' },
+        { id: 'arang', nama: 'Abu arang', nilai: '#2f3136', tekan: '#1f2125', lembut: '#edeef0' }
+      ];
+
+      const state = {
+        sudahMasuk: false,
+        pengguna: { nama: 'Admin contoh 1', email: 'admin1@contoh.id' },
+        halamanMenu: 'waqaf',
+        pemberitahuan: null, // { jenis: 'info'|'berhasil'|'bahaya', teks }
+
+        // 1. Waqaf
+        waqaf: {
+          tab: 'sunting', // 'sunting' | 'riwayat'
+          hal: 24,
+          arahPindah: 0,
+          terbit: { 24: salinDalam(tandaAwal24) },
+          draf: { 24: salinDalam(tandaAwal24) },
+          undo: { 24: [] },
+          redo: { 24: [] },
+          pilihKata: null, // { rowIdx, idxA, idxB }
+          offsetY: 0,
+          tandaTerpilihIds: [],
+          tandaBaruId: null,
+          riwayat: [
+            {
+              id: 'rev-3',
+              hal: 24,
+              oleh: 'Admin contoh 1',
+              waktu: '22 Des 2026, 19.40 WIB',
+              ringkas: '2 tanda ditambah di baris 13 dan baris 14',
+              catatan: 'Penyesuaian setelah tashih rutin cabang (contoh).',
+              snapshot: salinDalam(tandaAwal24),
+              aktif: true
+            },
+            {
+              id: 'rev-2',
+              hal: 24,
+              oleh: 'Admin contoh 2',
+              waktu: '18 Des 2026, 14.15 WIB',
+              ringkas: 'Salinan awal 13 tanda dari Ammu',
+              catatan: 'Impor awal untuk pemeriksaan cabang (contoh).',
+              snapshot: salinDalam(tandaVersiLama24),
+              aktif: false
+            },
+            {
+              id: 'rev-1',
+              hal: 24,
+              oleh: 'Admin contoh 1',
+              waktu: '10 Des 2026, 09.00 WIB',
+              ringkas: 'Belum ada tanda (keadaan awal)',
+              catatan: 'Keadaan awal sebelum pemasangan tanda (contoh).',
+              snapshot: [],
+              aktif: false
+            }
+          ]
+        },
+
+        // 2. Kalender
+        kalender: {
+          tab: 'akan-datang', // 'akan-datang' | 'lewat' | 'libur'
+          daftar: kegiatanAwal,
+          berikutId: 1000
+        },
+
+        // 3. Qari & Hijriah
+        qari: {
+          bawaanId: 'Alafasy_128kbps',
+          daftar: [
+            { id: 'Alafasy_128kbps', nama: 'Misyari Rasyid Al-Afasy', bawaan: true },
+            { id: 'Husary_128kbps', nama: 'Mahmud Khalil Al-Husary', bawaan: true },
+            { id: 'Abdurrahmaan_As-Sudais_192kbps', nama: 'Abdurrahman As-Sudais', bawaan: true },
+            { id: 'Ayman_Sowaid_64kbps', nama: 'Ayman Suwaid', bawaan: true },
+            { id: 'Hudhaify_128kbps', nama: 'Ali Al-Hudzaifi', bawaan: true }
+          ]
+        },
+        hijri: {
+          koreksi: 0,
+          terakhirDisimpan: 0
+        },
+
+        // 4. Artikel
+        artikel: {
+          filter: 'semua', // 'semua' | 'terbit' | 'draf'
+          daftar: [
+            {
+              id: 'art-1',
+              judul: 'Persiapan pembinaan guru semester baru (contoh)',
+              tanggal: '2026-12-20',
+              status: 'terbit',
+              ringkas: 'Jadwal singkat pembinaan guru per wilayah dan perlengkapan yang perlu dibawa.',
+              isi: 'Pengurus cabang menyiapkan pembinaan guru per wilayah menjelang awal semester baru.\n\nSetiap koordinator lembaga dimohon memastikan daftar hadir guru paling lambat dua hari sebelum jadwal wilayah masing-masing.',
+              foto: buatFotoContohSvg('Foto artikel contoh 1', 'Ganti lewat tombol pilih berkas')
+            },
+            {
+              id: 'art-2',
+              judul: 'Mengenal empat warna tanda waqaf dan ibtida di mushaf (contoh)',
+              tanggal: '2026-12-14',
+              status: 'terbit',
+              ringkas: 'Panduan ringkas arti garis merah, biru, hijau, dan kuning untuk guru di kelas.',
+              isi: 'Tanda di mushaf aplikasi memakai empat warna tetap agar guru langsung mengenali hukum bacaannya tanpa membaca keterangan panjang.\n\nWarna merah untuk waqaf asli, biru untuk waqaf yang diulang dengan ibtida, hijau untuk washal, dan kuning untuk titik ibtida.',
+              foto: ''
+            },
+            {
+              id: 'art-3',
+              judul: 'Rangkuman rapat koordinator akhir tahun (contoh)',
+              tanggal: '2026-12-22',
+              status: 'draf',
+              ringkas: 'Catatan sementara hasil rapat koordinator sebelum diterbitkan ke halaman web.',
+              isi: 'Draf ringkasan rapat koordinator lembaga cabang Sidoarjo. Masih menunggu pemeriksaan sekretaris sebelum diterbitkan.',
+              foto: ''
+            }
+          ],
+          berikutId: 4
+        },
+
+        // 5. Dokumentasi
+        dokumentasi: {
+          daftar: [
+            {
+              id: 'alb-1',
+              judul: 'Pembinaan guru wilayah barat (contoh)',
+              tanggal: '2026-11-28',
+              kegiatanId: 902,
+              keterangan: 'Dokumentasi pertemuan rutin guru TPQ wilayah barat cabang Sidoarjo (contoh).',
+              sampulId: 'f-1',
+              foto: [
+                { id: 'f-1', src: buatFotoContohSvg('Foto kegiatan contoh 1', 'Suasana pembinaan guru'), keterangan: 'Pembukaan kegiatan di balai pertemuan (contoh).' },
+                { id: 'f-2', src: buatFotoContohSvg('Foto kegiatan contoh 2', 'Sesi simak bacaan'), keterangan: 'Sesi simak bacaan bersama koordinator (contoh).' }
+              ]
+            },
+            {
+              id: 'alb-2',
+              judul: 'Evaluasi akhir semester lembaga (contoh)',
+              tanggal: '2026-12-12',
+              kegiatanId: 901,
+              keterangan: 'Foto ringkas rapat evaluasi akhir semester bersama koordinator lembaga (contoh).',
+              sampulId: 'f-3',
+              foto: [
+                { id: 'f-3', src: buatFotoContohSvg('Foto kegiatan contoh 3', 'Rapat evaluasi semester'), keterangan: 'Diskusi jadwal kegiatan awal tahun (contoh).' }
+              ]
+            }
+          ],
+          berikutAlbumId: 3,
+          berikutFotoId: 10
+        },
+
+        // 6 & 7. Profil, beranda, identitas, kontak (satu sumber)
+        identitas: {
+          namaAplikasi: 'Nama aplikasi',
+          logoUrl: '',
+          warnaId: 'manggis',
+          judulBeranda: 'Nama aplikasi, pendamping guru Qiraati cabang Sidoarjo (contoh)',
+          pembukaBeranda: 'Mushaf 15 baris dengan tanda waqaf resmi cabang, kalender kegiatan, dan informasi pembinaan guru dalam satu tempat (contoh).',
+          profilCabang: 'Cabang Sidoarjo mendampingi lembaga dan guru Qiraati melalui pembinaan berkala, tashih, dan penyelarasan bacaan mushaf bersama (contoh).',
+          alamat: 'Alamat kantor cabang (contoh)',
+          telepon: '0800-0000-0000 (contoh)',
+          emailKontak: 'cabang@contoh.id',
+          jamLayanan: 'Senin sampai Sabtu, 08.00–14.00 WIB (contoh)',
+          pengurus: [
+            { id: 'p-1', nama: 'Ketua contoh', jabatan: 'Ketua cabang' },
+            { id: 'p-2', nama: 'Sekretaris contoh', jabatan: 'Sekretaris cabang' },
+            { id: 'p-3', nama: 'Koordinator tashih contoh', jabatan: 'Koordinator tashih' }
+          ],
+          berikutPengurusId: 4
+        },
+
+        // 8. Akun admin
+        akun: {
+          daftar: [
+            { id: 'adm-1', nama: 'Admin contoh 1', email: 'admin1@contoh.id', status: 'aktif', saya: true },
+            { id: 'adm-2', nama: 'Admin contoh 2', email: 'admin2@contoh.id', status: 'aktif', saya: false },
+            { id: 'adm-3', nama: 'Admin contoh 3', email: 'admin3@contoh.id', status: 'menunggu', saya: false }
+          ],
+          berikutId: 4
+        }
+      };
+
+      /* ======================== LOGIKA TANDA WAQAF & DRAF ======================== */
+      function ambilDaftarTerbit(hal) {
+        return state.waqaf.terbit[hal] || [];
+      }
+      function ambilDaftarDraf(hal) {
+        if (!state.waqaf.draf[hal]) state.waqaf.draf[hal] = salinDalam(ambilDaftarTerbit(hal));
+        return state.waqaf.draf[hal];
+      }
+
+      function hitungBarisDariY(hal, y) {
+        const kotak = (window.DATA && window.DATA.kotakKata && window.DATA.kotakKata[hal]) || [];
+        if (!kotak.length) return null;
+        let dekat = 1;
+        let selisih = Infinity;
+        for (let i = 0; i < kotak.length; i++) {
+          const baris = kotak[i];
+          if (!baris || !baris.length) continue;
+          const yBawah = baris[0][3];
+          const d = Math.abs(yBawah - y);
+          if (d < selisih) {
+            selisih = d;
+            dekat = i + 1;
+          }
+        }
+        return dekat;
+      }
+
+      function hitungDiffHalaman(hal) {
+        const awal = ambilDaftarTerbit(hal);
+        const kini = ambilDaftarDraf(hal);
+        const petaAwal = new Map(awal.map((t) => [t.id, t]));
+        const petaKini = new Map(kini.map((t) => [t.id, t]));
+        const ditambah = [];
+        const diganti = [];
+        const dihapus = [];
+
+        for (const t of kini) {
+          const lama = petaAwal.get(t.id);
+          if (!lama) {
+            ditambah.push(t);
+          } else if (lama.jenis !== t.jenis || Math.abs(lama.y - t.y) > 0.01 || Math.abs(lama.x1 - t.x1) > 0.01 || Math.abs(lama.x2 - t.x2) > 0.01) {
+            diganti.push({ lama, baru: t });
+          }
+        }
+        for (const t of awal) {
+          if (!petaKini.has(t.id)) dihapus.push(t);
+        }
+        return {
+          ditambah,
+          diganti,
+          dihapus,
+          total: ditambah.length + diganti.length + dihapus.length
+        };
+      }
+
+      function totalSemuaDraf() {
+        let total = 0;
+        const semuaHal = new Set([...Object.keys(state.waqaf.terbit), ...Object.keys(state.waqaf.draf)]);
+        for (const k of semuaHal) {
+          total += hitungDiffHalaman(Number(k)).total;
+        }
+        return total;
+      }
+
+      function ringkasDiffTeks(diff) {
+        const bagian = [];
+        if (diff.ditambah.length) bagian.push(`${diff.ditambah.length} ditambah`);
+        if (diff.diganti.length) bagian.push(`${diff.diganti.length} diganti`);
+        if (diff.dihapus.length) bagian.push(`${diff.dihapus.length} dihapus`);
+        return bagian.join(', ');
+      }
+
+      function terapkanTandaBaru(hal, daftarBaru, tandaBaruId) {
+        const saatIni = ambilDaftarDraf(hal);
+        if (!state.waqaf.undo[hal]) state.waqaf.undo[hal] = [];
+        state.waqaf.undo[hal].push(salinDalam(saatIni));
+        if (state.waqaf.undo[hal].length > 50) state.waqaf.undo[hal].shift();
+        state.waqaf.redo[hal] = [];
+        state.waqaf.draf[hal] = salinDalam(daftarBaru);
+        state.waqaf.tandaBaruId = tandaBaruId || null;
+      }
+
+      function aksiUndo() {
+        const hal = state.waqaf.hal;
+        const tumpukan = state.waqaf.undo[hal] || [];
+        if (!tumpukan.length) return;
+        const sebelum = tumpukan.pop();
+        if (!state.waqaf.redo[hal]) state.waqaf.redo[hal] = [];
+        state.waqaf.redo[hal].push(salinDalam(ambilDaftarDraf(hal)));
+        state.waqaf.draf[hal] = sebelum;
+        state.waqaf.pilihKata = null;
+        state.waqaf.offsetY = 0;
+        state.waqaf.tandaTerpilihIds = [];
+        state.waqaf.tandaBaruId = null;
+        renderSemua();
+      }
+
+      function aksiRedo() {
+        const hal = state.waqaf.hal;
+        const tumpukan = state.waqaf.redo[hal] || [];
+        if (!tumpukan.length) return;
+        const sesudah = tumpukan.pop();
+        if (!state.waqaf.undo[hal]) state.waqaf.undo[hal] = [];
+        state.waqaf.undo[hal].push(salinDalam(ambilDaftarDraf(hal)));
+        state.waqaf.draf[hal] = sesudah;
+        state.waqaf.pilihKata = null;
+        state.waqaf.offsetY = 0;
+        state.waqaf.tandaTerpilihIds = [];
+        state.waqaf.tandaBaruId = null;
+        renderSemua();
+      }
+
+      function hitungPratinjauGaris() {
+        const sel = state.waqaf.pilihKata;
+        if (!sel) return null;
+        const kotakHal = (window.DATA && window.DATA.kotakKata && window.DATA.kotakKata[state.waqaf.hal]) || [];
+        const baris = kotakHal[sel.rowIdx];
+        if (!baris || !baris.length) return null;
+        const a = Math.min(sel.idxA, sel.idxB);
+        const b = Math.max(sel.idxA, sel.idxB);
+        let x1 = 100;
+        let x2 = 0;
+        let yBawah = 0;
+        for (let i = a; i <= b; i++) {
+          const k = baris[i];
+          if (!k) continue;
+          if (k[0] < x1) x1 = k[0];
+          if (k[2] > x2) x2 = k[2];
+          if (k[3] > yBawah) yBawah = k[3];
+        }
+        if (x2 <= x1) return null;
+        // Tepi bawah kotak baris dikurangi 0.8 persen (+ geser halus opsional)
+        const y = Math.min(99.5, Math.max(1, yBawah - 0.8 + state.waqaf.offsetY));
+        return {
+          rowIdx: sel.rowIdx,
+          x1: Math.round(x1 * 100) / 100,
+          x2: Math.round(x2 * 100) / 100,
+          y: Math.round(y * 100) / 100
+        };
+      }
+
+      /* ======================== DIALOG & LACI (ACCESSIBLE) ======================== */
+      const elWadahDialog = document.getElementById('wadah-dialog');
+      const elLembarDialog = document.getElementById('lembar-dialog');
+      const elJudulDialog = document.getElementById('judul-dialog');
+      const elIsiDialog = document.getElementById('isi-dialog');
+      const elKakiDialog = document.getElementById('kaki-dialog');
+      const elLaci = document.getElementById('laci-nav');
+      const elPanelLaci = document.getElementById('panel-laci');
+      let pemicuDialog = null;
+      let pemicuLaci = null;
+
+      function bukaDialog({ judul, isiHtml, kakiHtml, saatSiap }) {
+        pemicuDialog = document.activeElement;
+        elJudulDialog.textContent = judul;
+        elIsiDialog.innerHTML = isiHtml;
+        elKakiDialog.innerHTML = kakiHtml || '';
+        elWadahDialog.classList.remove('tersembunyi');
+        document.body.style.overflow = 'hidden';
+        const lebarHp = window.innerWidth < 640;
+        animasikan(elLembarDialog, { y: [lebarHp ? 24 : 10, 0], opacity: [0, 1] }, { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] });
+        if (typeof saatSiap === 'function') saatSiap(elIsiDialog, elKakiDialog);
+        const fokusAwal = elIsiDialog.querySelector('input:not([type="hidden"]), textarea, select, button') || elKakiDialog.querySelector('button') || document.getElementById('btn-tutup-dialog');
+        if (fokusAwal) fokusAwal.focus();
+      }
+
+      function tutupDialog() {
+        if (elWadahDialog.classList.contains('tersembunyi')) return;
+        elWadahDialog.classList.add('tersembunyi');
+        elIsiDialog.innerHTML = '';
+        elKakiDialog.innerHTML = '';
+        if (elLaci.classList.contains('tersembunyi')) document.body.style.overflow = '';
+        if (pemicuDialog && typeof pemicuDialog.focus === 'function' && document.contains(pemicuDialog)) {
+          pemicuDialog.focus();
+        }
+        pemicuDialog = null;
+      }
+
+      function bukaLaci() {
+        pemicuLaci = document.activeElement;
+        elLaci.classList.remove('tersembunyi');
+        document.getElementById('btn-buka-laci').setAttribute('aria-expanded', 'true');
+        document.body.style.overflow = 'hidden';
+        animasikan(elPanelLaci, { x: [-24, 0], opacity: [0.4, 1] }, { duration: 0.2, ease: [0.2, 0.8, 0.2, 1] });
+        document.getElementById('btn-tutup-laci').focus();
+      }
+
+      function tutupLaci() {
+        if (elLaci.classList.contains('tersembunyi')) return;
+        elLaci.classList.add('tersembunyi');
+        document.getElementById('btn-buka-laci').setAttribute('aria-expanded', 'false');
+        if (elWadahDialog.classList.contains('tersembunyi')) document.body.style.overflow = '';
+        if (pemicuLaci && typeof pemicuLaci.focus === 'function' && document.contains(pemicuLaci)) {
+          pemicuLaci.focus();
+        }
+        pemicuLaci = null;
+      }
+
+      document.getElementById('btn-tutup-dialog').addEventListener('click', tutupDialog);
+      elWadahDialog.addEventListener('click', function (e) {
+        if (e.target === elWadahDialog) tutupDialog();
+      });
+      document.getElementById('btn-buka-laci').addEventListener('click', bukaLaci);
+      document.getElementById('btn-tutup-laci').addEventListener('click', tutupLaci);
+      elLaci.addEventListener('click', function (e) {
+        if (e.target === elLaci) tutupLaci();
+      });
+
+      document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+          if (!elWadahDialog.classList.contains('tersembunyi')) {
+            e.preventDefault();
+            tutupDialog();
+            return;
+          }
+          if (!elLaci.classList.contains('tersembunyi')) {
+            e.preventDefault();
+            tutupLaci();
+            return;
+          }
+        }
+        if (state.sudahMasuk && state.halamanMenu === 'waqaf' && elWadahDialog.classList.contains('tersembunyi')) {
+          const tag = (e.target && e.target.tagName) || '';
+          if (!/^(INPUT|TEXTAREA|SELECT)$/.test(tag) && (e.ctrlKey || e.metaKey)) {
+            const k = e.key.toLowerCase();
+            if (k === 'z' && !e.shiftKey) { e.preventDefault(); aksiUndo(); }
+            if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); aksiRedo(); }
+          }
+        }
+      });
+
+      /* ======================== NAVIGASI & PENJAGA DRAF ======================== */
+      function setPemberitahuan(jenis, teks) {
+        state.pemberitahuan = teks ? { jenis, teks } : null;
+      }
+
+      function pindahMenu(tujuan, paksa) {
+        if (tujuan === state.halamanMenu) {
+          tutupLaci();
+          return;
+        }
+        const jmlDraf = totalSemuaDraf();
+        if (!paksa && state.halamanMenu === 'waqaf' && jmlDraf > 0) {
+          tutupLaci();
+          peringatanDrafBelumTerbit(function (buang) {
+            if (buang) buangSemuaDraf();
+            pindahMenu(tujuan, true);
+          }, 'pindah ke menu lain');
+          return;
+        }
+        tutupLaci();
+        state.halamanMenu = tujuan;
+        if (tujuan === 'waqaf') state.waqaf.tab = 'sunting';
+        state.pemberitahuan = null;
+        renderSemua();
+        window.scrollTo({ top: 0, behavior: 'auto' });
+      }
+
+      function keluarAplikasi(paksa) {
+        const jmlDraf = totalSemuaDraf();
+        if (!paksa && jmlDraf > 0) {
+          tutupLaci();
+          peringatanDrafBelumTerbit(function (buang) {
+            if (buang) buangSemuaDraf();
+            keluarAplikasi(true);
+          }, 'keluar dari halaman admin');
+          return;
+        }
+        tutupLaci();
+        state.sudahMasuk = false;
+        state.pemberitahuan = null;
+        tampilkanLayarMasuk();
+      }
+
+      function buangSemuaDraf() {
+        for (const k of Object.keys(state.waqaf.draf)) {
+          const hal = Number(k);
+          state.waqaf.draf[hal] = salinDalam(ambilDaftarTerbit(hal));
+          state.waqaf.undo[hal] = [];
+          state.waqaf.redo[hal] = [];
+        }
+        state.waqaf.pilihKata = null;
+        state.waqaf.tandaTerpilihIds = [];
+      }
+
+      function peringatanDrafBelumTerbit(lanjutkan, tujuanTeks) {
+        const jml = totalSemuaDraf();
+        bukaDialog({
+          judul: 'Draf tanda waqaf belum diterbitkan',
+          isiHtml: `
+            <p>Masih ada <strong>${jml} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru dan Ammu belum menerima perubahan tersebut.</p>
+            <p style="color:var(--tinta-2);font-size:var(--t-kecil);">Anda bisa tetap di sini untuk menerbitkan sekarang, atau ${esc(tujuanTeks)} sambil menyimpan draf sementara di halaman ini.</p>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-utama" id="dlg-tetap">Tetap di tanda waqaf</button>
+            <button type="button" class="tbl tbl-garis" id="dlg-simpan-pindah">Pindah, simpan draf</button>
+            <button type="button" class="tbl tbl-bahaya" id="dlg-buang-pindah">Buang draf dan pindah</button>
+          `,
+          saatSiap: function (_, kaki) {
+            kaki.querySelector('#dlg-tetap').addEventListener('click', tutupDialog);
+            kaki.querySelector('#dlg-simpan-pindah').addEventListener('click', function () {
+              tutupDialog();
+              lanjutkan(false);
+            });
+            kaki.querySelector('#dlg-buang-pindah').addEventListener('click', function () {
+              tutupDialog();
+              lanjutkan(true);
+            });
+          }
+        });
+      }
+
+      /* ======================== TERAPKAN IDENTITAS (NAMA, LOGO, WARNA) ======================== */
+      function terapkanIdentitas() {
+        const id = state.identitas;
+        const w = warnaPilihan.find((x) => x.id === id.warnaId) || warnaPilihan[0];
+        document.documentElement.style.setProperty('--manggis', w.nilai);
+        document.documentElement.style.setProperty('--manggis-tekan', w.tekan);
+        document.documentElement.style.setProperty('--manggis-lembut', w.lembut);
+
+        document.title = `Admin cabang, ${id.namaAplikasi}`;
+        document.getElementById('subjudul-masuk').textContent = `${id.namaAplikasi}, cabang Sidoarjo`;
+        document.getElementById('nama-app-bilah').textContent = id.namaAplikasi;
+        document.getElementById('nama-app-laci').textContent = id.namaAplikasi;
+
+        const isiLogo = id.logoUrl
+          ? `<img src="${esc(id.logoUrl)}" alt="Logo ${esc(id.namaAplikasi)}" width="44" height="44">`
+          : 'Logo';
+        document.getElementById('logo-masuk').innerHTML = isiLogo;
+        document.getElementById('logo-bilah').innerHTML = isiLogo;
+        document.getElementById('logo-laci').innerHTML = isiLogo;
+      }
+
+      /* ======================== RENDER NAVIGASI ======================== */
+      function renderNavigasi() {
+        const jmlDraf = totalSemuaDraf();
+        const htmlGrup = GRUP_MENU.map((g) => {
+          const items = g.item.map((it) => {
+            const aktif = state.halamanMenu === it.id;
+            const drafTag = it.id === 'waqaf' && jmlDraf > 0
+              ? `<span class="penanda-draf-nav" aria-label="${jmlDraf} perubahan draf">${jmlDraf}</span>`
+              : '';
+            return `<button type="button" class="item-nav" data-menu="${it.id}" ${aktif ? 'aria-current="page"' : ''}>
+              <span class="item-nav-kiri">${IKON[it.ikon]}<span>${esc(it.label)}</span></span>
+              ${drafTag}
+            </button>`;
+          }).join('');
+          return `<div class="kelompok-nav">
+            <div class="judul-kelompok">${esc(g.judul)}</div>
+            ${items}
+          </div>`;
+        }).join('');
+
+        document.getElementById('nav-desktop').innerHTML = htmlGrup;
+        document.getElementById('nav-laci').innerHTML = htmlGrup;
+
+        // Navigasi bawah HP: 3 tujuan utama + Menu
+        const navHp = document.getElementById('nav-hp');
+        const sembunyiNavHp = state.halamanMenu === 'waqaf';
+        navHp.classList.toggle('tersembunyi', sembunyiNavHp);
+        const cepat = [
+          { id: 'waqaf', label: 'Waqaf', ikon: 'waqaf' },
+          { id: 'kalender', label: 'Kalender', ikon: 'kalender' },
+          { id: 'artikel', label: 'Artikel', ikon: 'artikel' }
+        ];
+        navHp.innerHTML = cepat.map((c) => `
+          <button type="button" data-menu="${c.id}" ${state.halamanMenu === c.id ? 'aria-current="page"' : ''}>
+            ${IKON[c.ikon]}
+            <span>${esc(c.label)}</span>
+          </button>
+        `).join('') + `
+          <button type="button" id="btn-nav-hp-menu">
+            ${IKON.menu}
+            <span>Lainnya</span>
+          </button>
+        `;
+
+        document.querySelectorAll('[data-menu]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            pindahMenu(btn.dataset.menu);
+          });
+        });
+        const btnLainnya = document.getElementById('btn-nav-hp-menu');
+        if (btnLainnya) btnLainnya.addEventListener('click', bukaLaci);
+
+        // Judul kepala HP
+        const semuaItem = GRUP_MENU.flatMap((g) => g.item);
+        const aktifObj = semuaItem.find((x) => x.id === state.halamanMenu) || semuaItem[0];
+        document.getElementById('judul-kepala-hp').textContent = aktifObj.label;
+
+        const kananHp = document.getElementById('kanan-kepala-hp');
+        if (state.halamanMenu === 'waqaf' && jmlDraf > 0) {
+          kananHp.innerHTML = `<button type="button" class="tbl tbl-utama tbl-kecil" id="btn-terbit-hp-atas">Terbitkan (${jmlDraf})</button>`;
+          document.getElementById('btn-terbit-hp-atas').addEventListener('click', bukaDialogTerbitWaqaf);
+        } else {
+          kananHp.innerHTML = '';
+        }
+
+        document.getElementById('nama-pengguna-kaki').textContent = state.pengguna.nama;
+        document.getElementById('email-pengguna-kaki').textContent = state.pengguna.email;
+        document.getElementById('nama-pengguna-laci').textContent = state.pengguna.nama;
+        document.getElementById('email-pengguna-laci').textContent = state.pengguna.email;
+      }
+
+      /* ======================== RENDER LAYAR UTAMA ======================== */
+      function blokPemberitahuan() {
+        if (!state.pemberitahuan) return '';
+        const p = state.pemberitahuan;
+        const kelas = p.jenis === 'berhasil' ? 'berhasil' : p.jenis === 'bahaya' ? 'bahaya' : '';
+        return `<div class="pemberitahuan ${kelas}" role="status" aria-live="polite">
+          <span>${esc(p.teks)}</span>
+          <button type="button" id="btn-tutup-pemberitahuan" aria-label="Tutup pesan">${IKON.tutup}</button>
+        </div>`;
+      }
+
+      function ikatPemberitahuan() {
+        const btn = document.getElementById('btn-tutup-pemberitahuan');
+        if (btn) {
+          btn.addEventListener('click', function () {
+            state.pemberitahuan = null;
+            renderSemua();
+          });
+        }
+      }
+
+      function renderSemua() {
+        terapkanIdentitas();
+        renderNavigasi();
+
+        const utama = document.getElementById('isi-utama');
+        const bilahHp = document.getElementById('bilah-waqaf-hp');
+        const diWaqafSunting = state.halamanMenu === 'waqaf' && state.waqaf.tab === 'sunting';
+        utama.classList.toggle('mode-waqaf-hp', diWaqafSunting);
+        bilahHp.classList.toggle('tersembunyi', !diWaqafSunting);
+
+        if (state.halamanMenu === 'waqaf') renderWaqaf(utama, bilahHp);
+        else if (state.halamanMenu === 'kalender') renderKalender(utama);
+        else if (state.halamanMenu === 'qari') renderQariHijriah(utama);
+        else if (state.halamanMenu === 'artikel') renderArtikel(utama);
+        else if (state.halamanMenu === 'dokumentasi') renderDokumentasi(utama);
+        else if (state.halamanMenu === 'profil') renderProfil(utama);
+        else if (state.halamanMenu === 'identitas') renderIdentitas(utama);
+        else if (state.halamanMenu === 'akun') renderAkun(utama);
+
+        ikatPemberitahuan();
+
+        // Satu momen gerak khas garis bertitik pada posisi layar
+        const garisPosisi = utama.querySelector('.posisi-layar');
+        if (garisPosisi && !garisPosisi.dataset.digambar) {
+          garisPosisi.dataset.digambar = '1';
+          animasikan(garisPosisi, { scaleX: [0, 1] }, { duration: 0.42, ease: [0.2, 0.8, 0.2, 1] });
+        }
+      }
+
+      /* ======================== 1. LAYAR TANDA WAQAF ======================== */
+      function renderWaqaf(utama, bilahHp) {
+        const w = state.waqaf;
+        const hal = w.hal;
+        const daftarTanda = ambilDaftarDraf(hal);
+        const diff = hitungDiffHalaman(hal);
+        const totalDraf = totalSemuaDraf();
+        const surah = surahUntukHalaman(hal);
+        const juz = juzUntukHalaman(hal);
+        const adaKotak = Boolean(window.DATA && window.DATA.kotakKata && window.DATA.kotakKata[hal]);
+        const idxMockup = HALAMAN_MOCKUP.indexOf(hal);
+
+        const opsiHal = HALAMAN_MOCKUP.map((no) => {
+          const s = surahUntukHalaman(no);
+          const jml = ambilDaftarDraf(no).length;
+          const ketJml = jml > 0 ? `${jml} tanda` : 'belum ada tanda';
+          return `<option value="${no}" ${no === hal ? 'selected' : ''}>Hal. ${no}, ${esc(s.nama)} (${ketJml})</option>`;
+        }).join('');
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Tanda waqaf</h1>
+              <p>Perubahan disimpan sebagai draf dulu. Setelah diterbitkan, tanda akan sampai ke semua guru dan juga ke Ammu.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+            <div class="aksi-kepala">
+              <button type="button" class="tab-btn" data-tab-waqaf="sunting" aria-selected="${w.tab === 'sunting'}">Sunting halaman</button>
+              <button type="button" class="tab-btn" data-tab-waqaf="riwayat" aria-selected="${w.tab === 'riwayat'}">Riwayat (${w.riwayat.length})</button>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          ${w.tab === 'sunting' ? `
+            <div class="susunan-waqaf">
+              <section class="kolom-mushaf" aria-label="Halaman mushaf">
+                <div class="pemilih-halaman">
+                  <button type="button" class="tbl tbl-garis tbl-ikon" id="btn-hal-sebelum" ${idxMockup <= 0 ? 'disabled' : ''} aria-label="Halaman sebelumnya">${IKON.kiri}</button>
+                  <label class="khusus-pembaca" for="pilih-hal-mushaf">Pilih halaman mushaf</label>
+                  <select id="pilih-hal-mushaf">${opsiHal}</select>
+                  <button type="button" class="tbl tbl-garis tbl-ikon" id="btn-hal-berikut" ${idxMockup < 0 || idxMockup >= HALAMAN_MOCKUP.length - 1 ? 'disabled' : ''} aria-label="Halaman berikutnya">${IKON.kanan}</button>
+                </div>
+
+                <div class="lompat-halaman">
+                  <span>Tersedia di mockup: hal. 1, 2, 3, 24, 25, 139</span>
+                  <form class="lompat-form" id="form-lompat-hal">
+                    <label for="input-lompat-hal">Ke hal.</label>
+                    <input id="input-lompat-hal" type="number" min="1" max="604" value="${hal}">
+                    <button type="submit" class="tbl tbl-garis tbl-kecil">Buka</button>
+                  </form>
+                </div>
+
+                ${!adaKotak ? `
+                  <div class="catatan-penting" style="width:100%;max-width:440px;margin-bottom:0;">
+                    ${IKON.info}
+                    <div>
+                      <strong>Halaman ${hal} belum ada tanda</strong>
+                      <p style="font-size:var(--t-kecil);color:var(--tinta-2);margin-top:0.25rem;">Di mockup ini, kotak kata untuk menandai baru dimuat pada halaman 24. Pilih halaman 24 untuk mencoba memasang, mengganti, atau menghapus tanda.</p>
+                    </div>
+                  </div>
+                ` : ''}
+
+                <div class="bingkai-mushaf" id="bingkai-mushaf">
+                  <div class="meta-mushaf">
+                    <span>Juz ${juz}, Hal. ${hal} dari 604</span>
+                    <span>${esc(surah.nama)} <span class="arab">${esc(surah.arab)}</span></span>
+                  </div>
+                  <div class="mushaf kanvas-mushaf" id="kanvas-mushaf">
+                    <img src="aset/halaman/${String(hal).padStart(3, '0')}.webp" width="720" height="1355" fetchpriority="high" alt="Halaman ${hal} mushaf Al-Qur'an, Surah ${esc(surah.nama)}">
+                    <div class="lapisan-kata" id="lapisan-kata"></div>
+                    <div id="wadah-pratinjau-garis"></div>
+                  </div>
+                </div>
+              </section>
+
+              <aside class="panel-waqaf-desktop" id="panel-waqaf-desktop" aria-label="Panel penyunting tanda waqaf"></aside>
+            </div>
+          ` : renderHtmlRiwayatWaqaf()}
+        `;
+
+        utama.querySelectorAll('[data-tab-waqaf]').forEach((b) => {
+          b.addEventListener('click', function () {
+            state.waqaf.tab = b.dataset.tabWaqaf;
+            renderSemua();
+          });
+        });
+
+        if (w.tab === 'sunting') {
+          const pilihHal = document.getElementById('pilih-hal-mushaf');
+          pilihHal.addEventListener('change', function () {
+            gantiHalamanWaqaf(Number(pilihHal.value));
+          });
+          document.getElementById('btn-hal-sebelum').addEventListener('click', function () {
+            if (idxMockup > 0) gantiHalamanWaqaf(HALAMAN_MOCKUP[idxMockup - 1]);
+          });
+          document.getElementById('btn-hal-berikut').addEventListener('click', function () {
+            if (idxMockup >= 0 && idxMockup < HALAMAN_MOCKUP.length - 1) gantiHalamanWaqaf(HALAMAN_MOCKUP[idxMockup + 1]);
+          });
+          document.getElementById('form-lompat-hal').addEventListener('submit', function (e) {
+            e.preventDefault();
+            const v = Math.trunc(Number(document.getElementById('input-lompat-hal').value));
+            if (HALAMAN_MOCKUP.includes(v)) {
+              gantiHalamanWaqaf(v);
+            } else {
+              setPemberitahuan('info', `Halaman ${v || ''} belum disertakan di mockup. Halaman yang bisa dibuka sekarang: 1, 2, 3, 24, 25, dan 139.`);
+              renderSemua();
+            }
+          });
+
+          gambarKanvasMushaf();
+          renderAlatWaqaf(document.getElementById('panel-waqaf-desktop'), bilahHp, diff, totalDraf, adaKotak);
+
+          if (w.arahPindah !== 0) {
+            const bingkai = document.getElementById('bingkai-mushaf');
+            animasikan(bingkai, { x: [w.arahPindah * 24, 0], opacity: [0.4, 1] }, { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] });
+            w.arahPindah = 0;
+          }
+        } else {
+          ikatAksiRiwayat(utama);
+        }
+      }
+
+      function gantiHalamanWaqaf(halBaru) {
+        if (halBaru === state.waqaf.hal) return;
+        state.waqaf.arahPindah = halBaru > state.waqaf.hal ? -1 : 1;
+        state.waqaf.hal = halBaru;
+        state.waqaf.pilihKata = null;
+        state.waqaf.offsetY = 0;
+        state.waqaf.tandaTerpilihIds = [];
+        state.waqaf.tandaBaruId = null;
+        renderSemua();
+      }
+
+      function gambarKanvasMushaf() {
+        const hal = state.waqaf.hal;
+        const kanvas = document.getElementById('kanvas-mushaf');
+        const lapisanKata = document.getElementById('lapisan-kata');
+        const wadahPratinjau = document.getElementById('wadah-pratinjau-garis');
+        if (!kanvas || !lapisanKata) return;
+
+        // 1. Kotak kata dari DATA.kotakKata
+        const kotakHal = (window.DATA && window.DATA.kotakKata && window.DATA.kotakKata[hal]) || [];
+        const sel = state.waqaf.pilihKata;
+        let htmlKata = '';
+        for (let r = 0; r < kotakHal.length; r++) {
+          const baris = kotakHal[r];
+          for (let c = 0; c < baris.length; c++) {
+            const b = baris[c];
+            const aktif = sel && sel.rowIdx === r && c >= Math.min(sel.idxA, sel.idxB) && c <= Math.max(sel.idxA, sel.idxB);
+            const tinggi = Math.max(1.5, b[3] - b[1] - 1.0);
+            htmlKata += `<button type="button" class="kata-kotak ${aktif ? 'terpilih' : ''}" data-r="${r}" data-c="${c}" aria-label="Baris ${r + 1}, kata ${c + 1}" aria-pressed="${aktif ? 'true' : 'false'}" style="left:${b[0]}%;top:${b[1]}%;width:${Math.max(1.2, b[2] - b[0])}%;height:${tinggi}%;"></button>`;
+          }
+        }
+        lapisanKata.innerHTML = htmlKata;
+        lapisanKata.querySelectorAll('.kata-kotak').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            ketukKata(Number(btn.dataset.r), Number(btn.dataset.c), btn);
+          });
+        });
+
+        // 2. Garis tanda terpasang memakai pembantu bersama gambarTanda
+        const daftar = ambilDaftarDraf(hal);
+        const elemenTanda = window.gambarTanda(kanvas, daftar);
+        const terpilihSet = new Set(state.waqaf.tandaTerpilihIds);
+
+        elemenTanda.forEach((el) => {
+          const ids = [el.dataset.id];
+          if (el.dataset.id2) ids.push(el.dataset.id2);
+          const dipilih = ids.some((id) => terpilihSet.has(id));
+          if (dipilih) el.classList.add('tanda-terpilih');
+
+          const infoTanda = ids.map((id) => daftar.find((t) => t.id === id)).filter(Boolean);
+          const namaJenis = infoTanda.map((t) => window.JENIS_TANDA[t.jenis].tombol).join(' dan ');
+          const noBaris = infoTanda[0] ? hitungBarisDariY(hal, infoTanda[0].y) : null;
+          el.setAttribute('role', 'button');
+          el.setAttribute('tabindex', '0');
+          el.setAttribute('aria-label', `Tanda ${namaJenis}${noBaris ? ' di baris ' + noBaris : ''}, tekan untuk ubah atau hapus`);
+
+          const bukaPilih = function (e) {
+            e.stopPropagation();
+            ketukTandaTerpasang(ids, el);
+          };
+          el.addEventListener('click', bukaPilih);
+          el.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              bukaPilih(e);
+            }
+          });
+
+          // Animasi menggambar garis pada batang dalam agar translateY(-50%) .tanda tetap utuh
+          if (state.waqaf.tandaBaruId && ids.includes(state.waqaf.tandaBaruId)) {
+            const batang = el.querySelector('i');
+            if (batang) {
+              batang.style.transformOrigin = 'right center';
+              animasikan(batang, { scaleX: [0, 1] }, { duration: 0.28, ease: [0.2, 0.8, 0.2, 1] });
+            }
+          }
+        });
+        state.waqaf.tandaBaruId = null;
+
+        // 3. Pratinjau garis sebelum jenis dipilih
+        const pratinjau = hitungPratinjauGaris();
+        if (pratinjau) {
+          wadahPratinjau.innerHTML = `<div class="pratinjau-garis" id="garis-pratinjau" style="left:${pratinjau.x1}%;width:${Math.max(2, pratinjau.x2 - pratinjau.x1)}%;top:${pratinjau.y}%;"><i></i></div>`;
+          const batangPratinjau = document.querySelector('#garis-pratinjau i');
+          if (batangPratinjau) {
+            batangPratinjau.style.transformOrigin = 'right center';
+            animasikan(batangPratinjau, { scaleX: [0, 1] }, { duration: 0.22, ease: [0.2, 0.8, 0.2, 1] });
+          }
+        } else {
+          wadahPratinjau.innerHTML = '';
+        }
+      }
+
+      function jagaBarisTerlihatDiHp(elTarget) {
+        if (!elTarget || window.innerWidth >= 1024) return;
+        const rect = elTarget.getBoundingClientRect();
+        const batasBawah = window.innerHeight - 220;
+        if (rect.bottom > batasBawah || rect.top < 72) {
+          elTarget.scrollIntoView({ block: 'center', behavior: bolehGerak() ? 'smooth' : 'auto' });
+        }
+      }
+
+      function ketukKata(rIdx, wIdx, elTombol) {
+        state.waqaf.tandaTerpilihIds = [];
+        state.waqaf.offsetY = 0;
+        const sel = state.waqaf.pilihKata;
+        if (!sel || sel.rowIdx !== rIdx) {
+          state.waqaf.pilihKata = { rowIdx: rIdx, idxA: wIdx, idxB: wIdx };
+        } else if (sel.idxA === wIdx && sel.idxB === wIdx) {
+          state.waqaf.pilihKata = null;
+        } else {
+          state.waqaf.pilihKata = { rowIdx: rIdx, idxA: sel.idxA, idxB: wIdx };
+        }
+        renderSemua();
+        const baruEl = document.querySelector(`.kata-kotak[data-r="${rIdx}"][data-c="${wIdx}"]`) || elTombol;
+        jagaBarisTerlihatDiHp(baruEl);
+      }
+
+      function ketukTandaTerpasang(ids, elTanda) {
+        state.waqaf.pilihKata = null;
+        state.waqaf.offsetY = 0;
+        const sama = state.waqaf.tandaTerpilihIds.length === ids.length && ids.every((x) => state.waqaf.tandaTerpilihIds.includes(x));
+        state.waqaf.tandaTerpilihIds = sama ? [] : ids.slice();
+        renderSemua();
+        if (!sama) jagaBarisTerlihatDiHp(elTanda);
+      }
+
+      function pasangTanda(jenis) {
+        const d = hitungPratinjauGaris();
+        if (!d) return;
+        const hal = state.waqaf.hal;
+        const idBaru = `${jenis}-${d.x1}-${d.y}-${Date.now().toString(36)}`;
+        const daftarBaru = [...ambilDaftarDraf(hal), { id: idBaru, jenis, x1: d.x1, x2: d.x2, y: d.y }];
+        terapkanTandaBaru(hal, daftarBaru, idBaru);
+        state.waqaf.pilihKata = null;
+        state.waqaf.offsetY = 0;
+        renderSemua();
+      }
+
+      function ubahJenisTanda(idTanda, jenisBaru) {
+        const hal = state.waqaf.hal;
+        const daftarBaru = ambilDaftarDraf(hal).map((t) => (t.id === idTanda ? { ...t, jenis: jenisBaru } : t));
+        terapkanTandaBaru(hal, daftarBaru, idTanda);
+        state.waqaf.tandaTerpilihIds = [];
+        renderSemua();
+      }
+
+      function hapusTanda(idTanda) {
+        const hal = state.waqaf.hal;
+        const daftarBaru = ambilDaftarDraf(hal).filter((t) => t.id !== idTanda);
+        terapkanTandaBaru(hal, daftarBaru, null);
+        state.waqaf.tandaTerpilihIds = [];
+        renderSemua();
+      }
+
+      function daftarJenisArray() {
+        return ['waqaf', 'waqaf_ibtida', 'washal', 'ibtida'].map((k) => ({ key: k, ...window.JENIS_TANDA[k] }));
+      }
+
+      function htmlKontrolPilihanWaqaf(adaKotak, ringkasHp) {
+        const hal = state.waqaf.hal;
+        const daftar = ambilDaftarDraf(hal);
+        const pratinjau = hitungPratinjauGaris();
+        const terpilihList = state.waqaf.tandaTerpilihIds.map((id) => daftar.find((t) => t.id === id)).filter(Boolean);
+        const jenisList = daftarJenisArray();
+
+        if (!adaKotak) {
+          return `<p style="font-size:var(--t-kecil);color:var(--tinta-2);">Halaman ${hal} belum memiliki tanda. Pindah ke halaman 24 untuk mencoba penyunting tanda waqaf.</p>`;
+        }
+
+        if (pratinjau) {
+          return `
+            <div style="display:grid;gap:0.625rem;">
+              <div class="grid-jenis">
+                ${jenisList.map((j) => `
+                  <button type="button" class="tbl-jenis" data-pasang-jenis="${j.key}" style="--warna-jenis:${j.warna};" title="${esc(j.ket)}">
+                    <span class="titik-jenis" aria-hidden="true"></span>
+                    <span>${esc(j.tombol)}</span>
+                  </button>
+                `).join('')}
+              </div>
+              <div class="baris-geser">
+                <span>Posisi garis (baris ${pratinjau.rowIdx + 1})</span>
+                <div style="display:flex;gap:0.375rem;">
+                  <button type="button" class="tbl tbl-garis tbl-kecil" data-geser-y="-0.2">Naik</button>
+                  <button type="button" class="tbl tbl-garis tbl-kecil" data-geser-y="0.2">Turun</button>
+                  ${ringkasHp ? '' : '<button type="button" class="tbl tbl-garis tbl-kecil" data-batal-pilih="1">Batal</button>'}
+                </div>
+              </div>
+            </div>
+          `;
+        }
+
+        if (terpilihList.length) {
+          return `
+            <div style="display:grid;gap:0.75rem;">
+              ${terpilihList.map((t) => {
+                const info = window.JENIS_TANDA[t.jenis];
+                const lain = jenisList.filter((j) => j.key !== t.jenis);
+                return `
+                  <div style="display:grid;gap:0.5rem;padding-top:0.25rem;border-top:1px solid var(--garis);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+                      <span style="display:inline-flex;align-items:center;gap:0.5rem;font-weight:700;font-size:var(--t-kecil);">
+                        <span class="titik-jenis" style="--warna-jenis:${info.warna};" aria-hidden="true"></span>
+                        Sedang terpasang: ${esc(info.tombol)}
+                      </span>
+                      <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-tanda="${esc(t.id)}">Hapus</button>
+                    </div>
+                    <div style="display:flex;flex-wrap:wrap;gap:0.375rem;">
+                      ${lain.map((j) => `
+                        <button type="button" class="tbl-jenis" style="flex:1 1 110px;--warna-jenis:${j.warna};" data-ubah-tanda="${esc(t.id)}" data-ke-jenis="${j.key}">
+                          <span class="titik-jenis" aria-hidden="true"></span>
+                          <span>Ubah ke ${esc(j.tombol)}</span>
+                        </button>
+                      `).join('')}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+              ${ringkasHp ? '' : '<div><button type="button" class="tbl tbl-garis tbl-kecil" data-batal-pilih="1">Selesai memilih</button></div>'}
+            </div>
+          `;
+        }
+
+        return `<p style="font-size:var(--t-kecil);color:var(--tinta-2);">Ketuk satu kata untuk menandai satu kata, atau ketuk kata awal lalu kata akhir pada baris yang sama. Ketuk garis yang sudah ada untuk mengganti jenis atau menghapus.</p>`;
+      }
+
+      function renderAlatWaqaf(panelDesktop, bilahHp, diff, totalDraf, adaKotak) {
+        const hal = state.waqaf.hal;
+        const daftar = ambilDaftarDraf(hal);
+        const bisaUndo = (state.waqaf.undo[hal] || []).length > 0;
+        const bisaRedo = (state.waqaf.redo[hal] || []).length > 0;
+        const pratinjau = hitungPratinjauGaris();
+        const adaTerpilih = state.waqaf.tandaTerpilihIds.length > 0;
+
+        let judulStatus = `Hal. ${hal} (${daftar.length} tanda)`;
+        if (pratinjau) judulStatus = 'Pilih salah satu jenis tanda';
+        else if (adaTerpilih) judulStatus = 'Ubah jenis atau hapus tanda';
+
+        // 1. Panel Desktop
+        const daftarDiffHtml = [];
+        diff.ditambah.forEach((t) => {
+          const b = hitungBarisDariY(hal, t.y);
+          daftarDiffHtml.push(`<li>Ditambah: ${esc(window.JENIS_TANDA[t.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+        diff.diganti.forEach((g) => {
+          const b = hitungBarisDariY(hal, g.baru.y);
+          daftarDiffHtml.push(`<li>Diganti: ${esc(window.JENIS_TANDA[g.lama.jenis].tombol)} menjadi ${esc(window.JENIS_TANDA[g.baru.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+        diff.dihapus.forEach((t) => {
+          const b = hitungBarisDariY(hal, t.y);
+          daftarDiffHtml.push(`<li>Dihapus: ${esc(window.JENIS_TANDA[t.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+
+        panelDesktop.innerHTML = `
+          <div class="bagian">
+            <div class="baris-status-alat">
+              <h2>${esc(judulStatus)}</h2>
+              <div class="kelompok-urung">
+                <button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="undo" ${bisaUndo ? '' : 'disabled'} aria-label="Urungkan" title="Urungkan (Ctrl+Z)">${IKON.urung}</button>
+                <button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="redo" ${bisaRedo ? '' : 'disabled'} aria-label="Ulangi" title="Ulangi (Ctrl+Y)">${IKON.ulang}</button>
+              </div>
+            </div>
+            ${htmlKontrolPilihanWaqaf(adaKotak, false)}
+          </div>
+
+          <div class="${totalDraf > 0 ? 'ringkasan-draf' : 'bagian'}">
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;">
+              <h2>${totalDraf > 0 ? `Draf belum terbit (${totalDraf} perubahan)` : 'Status terbitan'}</h2>
+            </div>
+            ${totalDraf > 0 ? `
+              <p style="font-size:var(--t-kecil);">Ringkasan hal. ${hal}: <strong>${esc(ringkasDiffTeks(diff) || 'perubahan di halaman lain')}</strong>.</p>
+              ${daftarDiffHtml.length ? `<ul class="daftar-diff">${daftarDiffHtml.slice(0, 6).join('')}${daftarDiffHtml.length > 6 ? `<li>dan ${daftarDiffHtml.length - 6} perubahan lainnya</li>` : ''}</ul>` : ''}
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Menerbitkan akan langsung mengirim perubahan ini ke semua guru dan juga ke Ammu.</p>
+              <div style="display:flex;flex-wrap:wrap;gap:0.5rem;">
+                <button type="button" class="tbl tbl-utama" data-aksi="terbitkan">Terbitkan</button>
+                <button type="button" class="tbl tbl-bahaya" data-aksi="buang-draf">Buang draf</button>
+              </div>
+            ` : `
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Semua tanda pada halaman ini sama dengan versi yang sedang dipakai guru dan Ammu.</p>
+            `}
+          </div>
+
+          <div class="bagian">
+            <h2>Keterangan empat tanda</h2>
+            <div class="legenda-waqaf">
+              ${daftarJenisArray().map((j) => `
+                <div class="item-legenda">
+                  <span class="garis-legenda" style="--warna-jenis:${j.warna};" aria-hidden="true"></span>
+                  <span><strong>${esc(j.tombol)}:</strong> ${esc(j.ket)}</span>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        `;
+
+        // 2. Bilah alat bawah HP (ringkas, tidak menutupi baris yang disunting)
+        bilahHp.innerHTML = `
+          <div class="baris-status-alat">
+            <span class="teks-status-alat">${esc(judulStatus)}</span>
+            <div class="kelompok-urung">
+              <button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="undo" ${bisaUndo ? '' : 'disabled'} aria-label="Urungkan">${IKON.urung}</button>
+              <button type="button" class="tbl tbl-garis tbl-ikon" data-aksi="redo" ${bisaRedo ? '' : 'disabled'} aria-label="Ulangi">${IKON.ulang}</button>
+              ${(pratinjau || adaTerpilih) ? `<button type="button" class="tbl tbl-garis tbl-kecil" data-batal-pilih="1">Batal</button>` : ''}
+            </div>
+          </div>
+          ${htmlKontrolPilihanWaqaf(adaKotak, true)}
+          ${(!pratinjau && !adaTerpilih && totalDraf > 0) ? `
+            <div style="display:flex;align-items:center;justify-content:space-between;gap:0.5rem;padding-top:0.375rem;border-top:1px solid var(--garis);">
+              <span style="font-size:var(--t-kecil);"><strong>Draf:</strong> ${esc(ringkasDiffTeks(diff) || totalDraf + ' perubahan')}</span>
+              <div style="display:flex;gap:0.375rem;">
+                <button type="button" class="tbl tbl-bahaya tbl-kecil" data-aksi="buang-draf">Buang</button>
+                <button type="button" class="tbl tbl-utama tbl-kecil" data-aksi="terbitkan">Terbitkan</button>
+              </div>
+            </div>
+          ` : ''}
+        `;
+
+        // Ikat event pada kedua wadah (desktop & HP)
+        [panelDesktop, bilahHp].forEach((wadah) => {
+          if (!wadah) return;
+          wadah.querySelectorAll('[data-aksi="undo"]').forEach((b) => b.addEventListener('click', aksiUndo));
+          wadah.querySelectorAll('[data-aksi="redo"]').forEach((b) => b.addEventListener('click', aksiRedo));
+          wadah.querySelectorAll('[data-aksi="terbitkan"]').forEach((b) => b.addEventListener('click', bukaDialogTerbitWaqaf));
+          wadah.querySelectorAll('[data-aksi="buang-draf"]').forEach((b) => b.addEventListener('click', konfirmasiBuangDraf));
+          wadah.querySelectorAll('[data-batal-pilih]').forEach((b) => b.addEventListener('click', function () {
+            state.waqaf.pilihKata = null;
+            state.waqaf.offsetY = 0;
+            state.waqaf.tandaTerpilihIds = [];
+            renderSemua();
+          }));
+          wadah.querySelectorAll('[data-pasang-jenis]').forEach((b) => b.addEventListener('click', function () {
+            pasangTanda(b.dataset.pasangJenis);
+          }));
+          wadah.querySelectorAll('[data-geser-y]').forEach((b) => b.addEventListener('click', function () {
+            state.waqaf.offsetY = Math.round((state.waqaf.offsetY + Number(b.dataset.geserY)) * 100) / 100;
+            renderSemua();
+          }));
+          wadah.querySelectorAll('[data-ubah-tanda]').forEach((b) => b.addEventListener('click', function () {
+            ubahJenisTanda(b.dataset.ubahTanda, b.dataset.keJenis);
+          }));
+          wadah.querySelectorAll('[data-hapus-tanda]').forEach((b) => b.addEventListener('click', function () {
+            hapusTanda(b.dataset.hapusTanda);
+          }));
+        });
+      }
+
+      function konfirmasiBuangDraf() {
+        const jml = totalSemuaDraf();
+        bukaDialog({
+          judul: 'Buang semua draf?',
+          isiHtml: `<p>${jml} perubahan tanda waqaf yang belum diterbitkan akan dibuang dan dikembalikan ke versi yang terakhir terbit.</p>`,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal-buang">Batal</button>
+            <button type="button" class="tbl tbl-bahaya" id="dlg-ya-buang">Buang draf</button>
+          `,
+          saatSiap: function (_, kaki) {
+            kaki.querySelector('#dlg-batal-buang').addEventListener('click', tutupDialog);
+            kaki.querySelector('#dlg-ya-buang').addEventListener('click', function () {
+              buangSemuaDraf();
+              tutupDialog();
+              setPemberitahuan('info', 'Draf dibuang. Halaman kembali ke versi yang terakhir diterbitkan.');
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      function bukaDialogTerbitWaqaf() {
+        const hal = state.waqaf.hal;
+        const diff = hitungDiffHalaman(hal);
+        const total = totalSemuaDraf();
+        const rincian = [];
+        diff.ditambah.forEach((t) => {
+          const b = hitungBarisDariY(hal, t.y);
+          rincian.push(`<li>Ditambah: ${esc(window.JENIS_TANDA[t.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+        diff.diganti.forEach((g) => {
+          const b = hitungBarisDariY(hal, g.baru.y);
+          rincian.push(`<li>Diganti: ${esc(window.JENIS_TANDA[g.lama.jenis].tombol)} menjadi ${esc(window.JENIS_TANDA[g.baru.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+        diff.dihapus.forEach((t) => {
+          const b = hitungBarisDariY(hal, t.y);
+          rincian.push(`<li>Dihapus: ${esc(window.JENIS_TANDA[t.jenis].tombol)}${b ? ' di baris ' + b : ''}</li>`);
+        });
+
+        bukaDialog({
+          judul: 'Terbitkan perubahan tanda waqaf',
+          isiHtml: `
+            <div class="catatan-penting sorot" style="margin-bottom:0;">
+              ${IKON.info}
+              <div>Menerbitkan perubahan ini akan langsung sampai ke aplikasi <strong>semua guru</strong> dan juga disinkronkan ke <strong>Ammu</strong>.</div>
+            </div>
+            <div>
+              <strong>Ringkasan perubahan (${total} tanda di hal. ${hal}):</strong>
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);margin:0.25rem 0 0.5rem;">${esc(ringkasDiffTeks(diff))}</p>
+              ${rincian.length ? `<ul class="daftar-diff">${rincian.join('')}</ul>` : ''}
+            </div>
+            <div class="isian">
+              <label for="catatan-terbit">Catatan riwayat (opsional)</label>
+              <input id="catatan-terbit" type="text" placeholder="Contoh: perbaikan baris 4 sesuai hasil tashih">
+            </div>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal-terbit">Batal</button>
+            <button type="button" class="tbl tbl-utama" id="dlg-ya-terbit">Terbitkan sekarang</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            kaki.querySelector('#dlg-batal-terbit').addEventListener('click', tutupDialog);
+            kaki.querySelector('#dlg-ya-terbit').addEventListener('click', function () {
+              const catatan = (isi.querySelector('#catatan-terbit').value || '').trim();
+              const ringkas = ringkasDiffTeks(diff) || `${total} perubahan`;
+              state.waqaf.terbit[hal] = salinDalam(ambilDaftarDraf(hal));
+              state.waqaf.undo[hal] = [];
+              state.waqaf.redo[hal] = [];
+              state.waqaf.riwayat.forEach((r) => { if (r.hal === hal) r.aktif = false; });
+              state.waqaf.riwayat.unshift({
+                id: 'rev-' + Date.now().toString(36),
+                hal,
+                oleh: state.pengguna.nama,
+                waktu: '23 Des 2026, baru saja',
+                ringkas,
+                catatan: catatan || 'Diterbitkan dari editor cabang.',
+                snapshot: salinDalam(state.waqaf.terbit[hal]),
+                aktif: true
+              });
+              tutupDialog();
+              setPemberitahuan('berhasil', `Perubahan tanda waqaf hal. ${hal} (${ringkas}) telah diterbitkan ke semua guru dan Ammu.`);
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      function renderHtmlRiwayatWaqaf() {
+        const daftar = state.waqaf.riwayat;
+        return `
+          <div class="catatan-penting">
+            ${IKON.info}
+            <div>Mengembalikan versi lama akan memuatnya sebagai <strong>draf baru</strong>, bukan langsung terbit. Anda tetap bisa memeriksa dan menyunting sebelum menerbitkan.</div>
+          </div>
+          <div class="wadah-daftar">
+            ${daftar.map((r) => `
+              <div class="baris-daftar">
+                <div class="isi-baris">
+                  <div class="judul-baris">Halaman ${r.hal}, ${esc(r.ringkas)}</div>
+                  <div class="meta-baris">
+                    <span>Oleh ${esc(r.oleh)}</span>
+                    <span>${esc(r.waktu)}</span>
+                    <span>${r.snapshot.length} tanda tersimpan</span>
+                  </div>
+                  ${r.catatan ? `<p style="font-size:var(--t-kecil);color:var(--tinta-2);margin-top:0.25rem;">${esc(r.catatan)}</p>` : ''}
+                </div>
+                <div class="aksi-baris">
+                  ${r.aktif
+                    ? '<span class="label-status aktif">Versi terbit saat ini</span>'
+                    : `<button type="button" class="tbl tbl-garis tbl-kecil" data-kembalikan-rev="${esc(r.id)}">Kembalikan sebagai draf</button>`
+                  }
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      function ikatAksiRiwayat(utama) {
+        utama.querySelectorAll('[data-kembalikan-rev]').forEach((btn) => {
+          btn.addEventListener('click', function () {
+            const rev = state.waqaf.riwayat.find((r) => r.id === btn.dataset.kembalikanRev);
+            if (!rev) return;
+            terapkanTandaBaru(rev.hal, rev.snapshot, null);
+            state.waqaf.hal = rev.hal;
+            state.waqaf.tab = 'sunting';
+            state.waqaf.pilihKata = null;
+            state.waqaf.tandaTerpilihIds = [];
+            setPemberitahuan('info', `Versi "${rev.ringkas}" dimuat sebagai draf baru di halaman ${rev.hal}. Periksa dulu, lalu tekan Terbitkan bila sudah sesuai.`);
+            renderSemua();
+          });
+        });
+      }
+
+      /* ======================== 2. LAYAR KALENDER ======================== */
+      function renderKalender(utama) {
+        const hariIni = (window.DATA && window.DATA.hariIni) || '2026-12-23';
+        const tab = state.kalender.tab;
+        const semua = state.kalender.daftar.slice().sort((a, b) => a.mulai.localeCompare(b.mulai));
+        const akanDatang = semua.filter((k) => (k.akhir || k.mulai) >= hariIni);
+        const lewat = semua.filter((k) => (k.akhir || k.mulai) < hariIni).reverse();
+        const liburNasional = (window.DATA && window.DATA.libur) || [];
+
+        const tampil = tab === 'akan-datang' ? akanDatang : tab === 'lewat' ? lewat : liburNasional;
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Kalender kegiatan</h1>
+              <p>Kalender ini dipakai bersama oleh web publik dan aplikasi guru. Perubahan yang disimpan langsung tampil di keduanya.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+            <div class="aksi-kepala">
+              <button type="button" class="tbl tbl-utama" id="btn-tambah-kegiatan">${IKON.tambah}Tambah kegiatan</button>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <div class="bilah-tab" role="tablist" aria-label="Saring kalender">
+            <button type="button" class="tab-btn" role="tab" data-tab-kal="akan-datang" aria-selected="${tab === 'akan-datang'}">Akan datang (${akanDatang.length})</button>
+            <button type="button" class="tab-btn" role="tab" data-tab-kal="lewat" aria-selected="${tab === 'lewat'}">Sudah lewat (${lewat.length})</button>
+            <button type="button" class="tab-btn" role="tab" data-tab-kal="libur" aria-selected="${tab === 'libur'}">Libur nasional (${liburNasional.length})</button>
+          </div>
+
+          <div class="wadah-daftar" id="daftar-kalender">
+            ${tampil.length === 0 ? `
+              <div class="keadaan-kosong">
+                <strong>Belum ada kegiatan pada bagian ini</strong>
+                <p>Tekan tombol Tambah kegiatan untuk mencatat jadwal baru cabang.</p>
+              </div>
+            ` : tampil.map((k) => {
+              const rentang = k.akhir && k.akhir !== k.mulai;
+              const apakahLibur = k.jenis === 'libur';
+              const albumTerkait = state.dokumentasi.daftar.find((a) => a.kegiatanId === k.id);
+              return `
+                <div class="baris-daftar">
+                  <div class="isi-baris">
+                    <div class="rentang-tanggal ${apakahLibur ? 'libur' : ''}">
+                      <span>${esc(formatTgl(k.mulai))}</span>
+                      ${rentang ? `<span class="rentang" aria-hidden="true"></span><span>${esc(formatTgl(k.akhir))}</span>` : ''}
+                      ${apakahLibur ? '<span class="label-status libur">Libur</span>' : ''}
+                    </div>
+                    <div class="judul-baris">${esc(k.judul)}</div>
+                    <div class="meta-baris">
+                      ${k.jam ? `<span>Jam ${esc(k.jam)}</span>` : ''}
+                      ${k.tempat ? `<span>Tempat: ${esc(k.tempat)}</span>` : ''}
+                      ${k.peserta ? `<span>Peserta: ${esc(k.peserta)}</span>` : ''}
+                      ${albumTerkait ? `<span>Ada dokumentasi foto</span>` : ''}
+                    </div>
+                    ${k.catatan ? `<p style="font-size:var(--t-kecil);color:var(--tinta-2);margin-top:0.25rem;">${esc(k.catatan)}</p>` : ''}
+                  </div>
+                  ${tab !== 'libur' ? `
+                    <div class="aksi-baris">
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-ubah-keg="${k.id}">Ubah</button>
+                      <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-keg="${k.id}">Hapus</button>
+                    </div>
+                  ` : '<span class="meta-baris">Bawaan kalender nasional</span>'}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        utama.querySelectorAll('[data-tab-kal]').forEach((b) => {
+          b.addEventListener('click', function () {
+            state.kalender.tab = b.dataset.tabKal;
+            renderSemua();
+            animasikan(document.getElementById('daftar-kalender'), { opacity: [0.5, 1], y: [6, 0] }, { duration: 0.18 });
+          });
+        });
+
+        document.getElementById('btn-tambah-kegiatan').addEventListener('click', function () {
+          bukaFormKegiatan(null);
+        });
+
+        utama.querySelectorAll('[data-ubah-keg]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const keg = state.kalender.daftar.find((x) => x.id === Number(b.dataset.ubahKeg));
+            if (keg) bukaFormKegiatan(keg);
+          });
+        });
+
+        utama.querySelectorAll('[data-hapus-keg]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const keg = state.kalender.daftar.find((x) => x.id === Number(b.dataset.hapusKeg));
+            if (!keg) return;
+            bukaDialog({
+              judul: 'Hapus kegiatan ini?',
+              isiHtml: `<p><strong>${esc(keg.judul)}</strong> (${esc(formatTgl(keg.mulai))}) akan langsung dihapus dari kalender web publik dan aplikasi guru.</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-hapus">Hapus kegiatan</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-hapus').addEventListener('click', function () {
+                  state.kalender.daftar = state.kalender.daftar.filter((x) => x.id !== keg.id);
+                  tutupDialog();
+                  setPemberitahuan('berhasil', `Kegiatan "${keg.judul}" telah dihapus dari kalender.`);
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaFormKegiatan(keg) {
+        const hariIni = (window.DATA && window.DATA.hariIni) || '2026-12-23';
+        const d = keg || { judul: '', mulai: hariIni, akhir: hariIni, jam: '', tempat: '', peserta: '', catatan: '', jenis: 'kegiatan' };
+
+        bukaDialog({
+          judul: keg ? 'Ubah kegiatan' : 'Tambah kegiatan',
+          isiHtml: `
+            <form id="form-kegiatan" class="form-tumpuk" novalidate>
+              <div class="isian">
+                <label for="keg-judul">Judul kegiatan (wajib)</label>
+                <input id="keg-judul" name="judul" type="text" value="${esc(d.judul)}" placeholder="Contoh: Pembinaan guru wilayah selatan" required>
+                <span class="galat tersembunyi" id="err-keg-judul"></span>
+              </div>
+
+              <div class="isian">
+                <span class="lbl">Jenis</span>
+                <div class="pilihan-radio">
+                  <label><input type="radio" name="jenis" value="kegiatan" ${d.jenis !== 'libur' ? 'checked' : ''}> Kegiatan cabang</label>
+                  <label><input type="radio" name="jenis" value="libur" ${d.jenis === 'libur' ? 'checked' : ''}> Hari libur</label>
+                </div>
+              </div>
+
+              <div class="grid-dua">
+                <div class="isian">
+                  <label for="keg-mulai">Tanggal mulai (wajib)</label>
+                  <input id="keg-mulai" name="mulai" type="date" value="${esc(d.mulai)}" required>
+                  <span class="galat tersembunyi" id="err-keg-mulai"></span>
+                </div>
+                <div class="isian">
+                  <label for="keg-akhir">Tanggal selesai</label>
+                  <input id="keg-akhir" name="akhir" type="date" value="${esc(d.akhir || d.mulai)}">
+                  <span class="galat tersembunyi" id="err-keg-akhir"></span>
+                </div>
+              </div>
+
+              <div class="grid-dua">
+                <div class="isian">
+                  <label for="keg-jam">Jam (opsional)</label>
+                  <input id="keg-jam" name="jam" type="text" value="${esc(d.jam)}" placeholder="Contoh: 08.00–11.30">
+                </div>
+                <div class="isian">
+                  <label for="keg-tempat">Tempat (opsional)</label>
+                  <input id="keg-tempat" name="tempat" type="text" value="${esc(d.tempat)}" placeholder="Contoh: Kantor cabang (contoh)">
+                </div>
+              </div>
+
+              <div class="isian">
+                <label for="keg-peserta">Peserta (opsional)</label>
+                <input id="keg-peserta" name="peserta" type="text" value="${esc(d.peserta)}" placeholder="Contoh: Semua guru">
+              </div>
+
+              <div class="isian">
+                <label for="keg-catatan">Catatan (opsional)</label>
+                <textarea id="keg-catatan" name="catatan" rows="3" placeholder="Informasi tambahan untuk guru">${esc(d.catatan)}</textarea>
+              </div>
+
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Setelah disimpan, kegiatan langsung tampil di web publik dan aplikasi guru.</p>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="submit" form="form-kegiatan" class="tbl tbl-utama">${keg ? 'Simpan perubahan' : 'Simpan kegiatan'}</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+            const form = isi.querySelector('#form-kegiatan');
+            const inpMulai = isi.querySelector('#keg-mulai');
+            const inpAkhir = isi.querySelector('#keg-akhir');
+            inpMulai.addEventListener('change', function () {
+              if (!inpAkhir.value || inpAkhir.value < inpMulai.value) inpAkhir.value = inpMulai.value;
+            });
+
+            form.addEventListener('submit', function (e) {
+              e.preventDefault();
+              const judul = isi.querySelector('#keg-judul').value.trim();
+              const mulai = inpMulai.value;
+              const akhir = inpAkhir.value || mulai;
+              const jenis = form.querySelector('input[name="jenis"]:checked').value;
+              const jam = isi.querySelector('#keg-jam').value.trim();
+              const tempat = isi.querySelector('#keg-tempat').value.trim();
+              const peserta = isi.querySelector('#keg-peserta').value.trim();
+              const catatan = isi.querySelector('#keg-catatan').value.trim();
+
+              const errJudul = isi.querySelector('#err-keg-judul');
+              const errMulai = isi.querySelector('#err-keg-mulai');
+              const errAkhir = isi.querySelector('#err-keg-akhir');
+              [errJudul, errMulai, errAkhir].forEach((el) => { el.textContent = ''; el.classList.add('tersembunyi'); });
+
+              let gagal = false;
+              if (!judul) {
+                errJudul.textContent = 'Judul kegiatan wajib diisi.';
+                errJudul.classList.remove('tersembunyi');
+                isi.querySelector('#keg-judul').focus();
+                gagal = true;
+              }
+              if (!mulai) {
+                errMulai.textContent = 'Tanggal mulai wajib diisi.';
+                errMulai.classList.remove('tersembunyi');
+                if (!gagal) inpMulai.focus();
+                gagal = true;
+              }
+              if (mulai && akhir && akhir < mulai) {
+                errAkhir.textContent = 'Tanggal selesai tidak boleh sebelum tanggal mulai.';
+                errAkhir.classList.remove('tersembunyi');
+                if (!gagal) inpAkhir.focus();
+                gagal = true;
+              }
+              if (gagal) return;
+
+              if (keg) {
+                Object.assign(keg, { judul, mulai, akhir, jenis, jam, tempat, peserta, catatan });
+                setPemberitahuan('berhasil', `Perubahan "${judul}" disimpan dan langsung tampil di web publik dan aplikasi guru.`);
+              } else {
+                state.kalender.daftar.push({
+                  id: state.kalender.berikutId++,
+                  judul, mulai, akhir, jenis, jam, tempat, peserta, catatan
+                });
+                setPemberitahuan('berhasil', `Kegiatan "${judul}" disimpan dan langsung tampil di web publik dan aplikasi guru.`);
+              }
+              tutupDialog();
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      /* ======================== 3. LAYAR QARI DAN HIJRIAH ======================== */
+      function renderQariHijriah(utama) {
+        const hariIni = (window.DATA && window.DATA.hariIni) || '2026-12-23';
+        const koreksi = state.hijri.koreksi;
+        const tglTerhitung = geserTanggalIso(hariIni, koreksi);
+        const infoDasar = (window.DATA && window.DATA.hari && window.DATA.hari[hariIni]) || { hTgl: 14, hArab: '١٤', hBulan: 7, hTahun: 1448, pasaran: 'Wage' };
+        const infoGeser = (window.DATA && window.DATA.hari && window.DATA.hari[tglTerhitung]) || infoDasar;
+        const namaBulanH = (window.DATA && window.DATA.bulanHijri && window.DATA.bulanHijri[infoGeser.hBulan - 1]) || 'Rajab';
+        const labelKoreksi = koreksi === 0 ? 'Tanpa koreksi (0 hari)' : `${koreksi > 0 ? '+' : ''}${koreksi} hari`;
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Qari dan Hijriah</h1>
+              <p>Atur daftar qari murottal di mushaf guru dan koreksi penanggalan Hijriah sesuai ketetapan rukyat.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <section class="bagian" aria-labelledby="judul-hijriah">
+            <div>
+              <h2 id="judul-hijriah">Koreksi tanggal Hijriah</h2>
+              <p class="ket-bagian">Pilih pergeseran antara -2 sampai +2 hari. Pratinjau tanggal hari ini langsung berubah di bawah.</p>
+            </div>
+
+            <div class="stepper-hijri" role="group" aria-label="Pilih koreksi hari Hijriah">
+              ${[-2, -1, 0, 1, 2].map((n) => `
+                <button type="button" class="tab-btn" style="justify-content:center;" data-koreksi="${n}" aria-pressed="${koreksi === n}">${n > 0 ? '+' + n : n}</button>
+              `).join('')}
+            </div>
+
+            <div class="pratinjau-hijri" id="pratinjau-hijri" aria-live="polite">
+              <span style="font-size:var(--t-kecil);color:var(--tinta-2);">Pratinjau tanggal hari ini (${esc(labelKoreksi)})</span>
+              <div class="tanggal-hijri-besar">
+                <span>${infoGeser.hTgl} ${esc(namaBulanH)} ${infoGeser.hTahun} H</span>
+                <span class="arab">${esc(infoGeser.hArab)}</span>
+              </div>
+              <span style="font-size:var(--t-kecil);color:var(--tinta);">${esc(namaHariIso(hariIni))} ${esc(infoDasar.pasaran)}, ${esc(formatTgl(hariIni, true))}</span>
+            </div>
+
+            <div style="display:flex;flex-wrap:wrap;align-items:center;gap:0.75rem;">
+              <button type="button" class="tbl tbl-utama" id="btn-simpan-hijri">Simpan koreksi Hijriah</button>
+              ${state.hijri.koreksi !== state.hijri.terakhirDisimpan
+                ? '<span style="font-size:var(--t-kecil);color:var(--manggis);font-weight:600;">Belum disimpan</span>'
+                : '<span style="font-size:var(--t-kecil);color:var(--tinta-2);">Sudah sesuai setelan tersimpan</span>'
+              }
+            </div>
+          </section>
+
+          <section class="bagian" aria-labelledby="judul-qari">
+            <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;">
+              <div>
+                <h2 id="judul-qari">Daftar qari murottal</h2>
+                <p class="ket-bagian">Urutan dan qari bawaan yang tampil saat guru memutar audio ayat di mushaf.</p>
+              </div>
+              <button type="button" class="tbl tbl-utama" id="btn-tambah-qari">${IKON.tambah}Tambah qari</button>
+            </div>
+
+            <div class="wadah-daftar">
+              ${state.qari.daftar.map((q, idx) => {
+                const bawaanAktif = state.qari.bawaanId === q.id;
+                return `
+                  <div class="baris-daftar">
+                    <div class="isi-baris">
+                      <div class="judul-baris">${esc(q.nama)}</div>
+                      <div class="meta-baris">
+                        <span>Folder audio: ${esc(q.id)}</span>
+                        ${bawaanAktif ? '<span class="label-status aktif">Qari bawaan</span>' : ''}
+                      </div>
+                    </div>
+                    <div class="aksi-baris">
+                      ${!bawaanAktif ? `<button type="button" class="tbl tbl-garis tbl-kecil" data-qari-bawaan="${esc(q.id)}">Jadikan bawaan</button>` : ''}
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-qari-geser="${idx}" data-arah="-1" ${idx === 0 ? 'disabled' : ''}>Naik</button>
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-qari-geser="${idx}" data-arah="1" ${idx === state.qari.daftar.length - 1 ? 'disabled' : ''}>Turun</button>
+                      ${!q.bawaan ? `<button type="button" class="tbl tbl-bahaya tbl-kecil" data-qari-hapus="${esc(q.id)}">Hapus</button>` : ''}
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          </section>
+        `;
+
+        utama.querySelectorAll('[data-koreksi]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const baru = Number(b.dataset.koreksi);
+            const arah = baru > state.hijri.koreksi ? 1 : -1;
+            state.hijri.koreksi = baru;
+            renderSemua();
+            animasikan(document.getElementById('pratinjau-hijri'), { x: [arah * 12, 0], opacity: [0.45, 1] }, { duration: 0.18 });
+          });
+        });
+
+        document.getElementById('btn-simpan-hijri').addEventListener('click', function () {
+          state.hijri.terakhirDisimpan = state.hijri.koreksi;
+          const k = state.hijri.koreksi;
+          setPemberitahuan('berhasil', `Koreksi Hijriah (${k > 0 ? '+' + k : k} hari) disimpan untuk kalender web dan aplikasi guru.`);
+          renderSemua();
+        });
+
+        document.getElementById('btn-tambah-qari').addEventListener('click', bukaDialogTambahQari);
+
+        utama.querySelectorAll('[data-qari-bawaan]').forEach((b) => {
+          b.addEventListener('click', function () {
+            state.qari.bawaanId = b.dataset.qariBawaan;
+            const q = state.qari.daftar.find((x) => x.id === state.qari.bawaanId);
+            setPemberitahuan('berhasil', `${q ? q.nama : 'Qari'} ditetapkan sebagai qari bawaan.`);
+            renderSemua();
+          });
+        });
+
+        utama.querySelectorAll('[data-qari-geser]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const i = Number(b.dataset.qariGeser);
+            const t = i + Number(b.dataset.arah);
+            if (t < 0 || t >= state.qari.daftar.length) return;
+            const arr = state.qari.daftar;
+            const tmp = arr[i];
+            arr[i] = arr[t];
+            arr[t] = tmp;
+            renderSemua();
+          });
+        });
+
+        utama.querySelectorAll('[data-qari-hapus]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const q = state.qari.daftar.find((x) => x.id === b.dataset.qariHapus);
+            if (!q) return;
+            bukaDialog({
+              judul: 'Hapus qari ini?',
+              isiHtml: `<p><strong>${esc(q.nama)}</strong> akan dihapus dari pilihan murottal guru.</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-hapus">Hapus qari</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-hapus').addEventListener('click', function () {
+                  state.qari.daftar = state.qari.daftar.filter((x) => x.id !== q.id);
+                  if (state.qari.bawaanId === q.id && state.qari.daftar[0]) {
+                    state.qari.bawaanId = state.qari.daftar[0].id;
+                  }
+                  tutupDialog();
+                  setPemberitahuan('berhasil', `Qari "${q.nama}" dihapus.`);
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaDialogTambahQari() {
+        bukaDialog({
+          judul: 'Tambah qari murottal',
+          isiHtml: `
+            <form id="form-qari" class="form-tumpuk" novalidate>
+              <div class="isian">
+                <label for="qari-nama">Nama qari yang tampil (wajib)</label>
+                <input id="qari-nama" type="text" placeholder="Contoh: Abdurrahman Al-Minshawi" required>
+                <span class="galat tersembunyi" id="err-qari-nama"></span>
+              </div>
+              <div class="isian">
+                <label for="qari-id">Nama folder sumber audio (wajib)</label>
+                <input id="qari-id" type="text" placeholder="Contoh: Minshawy_Murattal_128kbps" required>
+                <span class="bantu">Huruf, angka, garis bawah, titik, atau tanda hubung (3 sampai 80 karakter).</span>
+                <span class="galat tersembunyi" id="err-qari-id"></span>
+              </div>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="submit" form="form-qari" class="tbl tbl-utama">Simpan qari</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+            isi.querySelector('#form-qari').addEventListener('submit', function (e) {
+              e.preventDefault();
+              const nama = isi.querySelector('#qari-nama').value.trim();
+              const id = isi.querySelector('#qari-id').value.trim();
+              const errNama = isi.querySelector('#err-qari-nama');
+              const errId = isi.querySelector('#err-qari-id');
+              errNama.classList.add('tersembunyi');
+              errId.classList.add('tersembunyi');
+
+              let gagal = false;
+              if (!nama) {
+                errNama.textContent = 'Nama qari wajib diisi.';
+                errNama.classList.remove('tersembunyi');
+                gagal = true;
+              }
+              if (!/^[A-Za-z0-9][A-Za-z0-9_.-]{2,79}$/.test(id)) {
+                errId.textContent = 'Nama folder tidak sah (gunakan huruf, angka, _ . - dengan panjang 3 sampai 80 karakter).';
+                errId.classList.remove('tersembunyi');
+                gagal = true;
+              } else if (state.qari.daftar.some((q) => q.id === id)) {
+                errId.textContent = 'Qari dengan folder tersebut sudah ada.';
+                errId.classList.remove('tersembunyi');
+                gagal = true;
+              }
+              if (gagal) return;
+
+              state.qari.daftar.push({ id, nama, bawaan: false });
+              tutupDialog();
+              setPemberitahuan('berhasil', `Qari "${nama}" ditambahkan ke daftar murottal.`);
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      /* ======================== 4. LAYAR ARTIKEL ======================== */
+      function renderArtikel(utama) {
+        const filter = state.artikel.filter;
+        const semua = state.artikel.daftar.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        const jmlTerbit = semua.filter((a) => a.status === 'terbit').length;
+        const jmlDraf = semua.filter((a) => a.status === 'draf').length;
+        const tampil = filter === 'semua' ? semua : semua.filter((a) => a.status === filter);
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Artikel web</h1>
+              <p>Tulis pengumuman panjang, materi pembinaan, atau berita cabang. Hanya artikel berstatus terbit yang tampil di web publik.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+            <div class="aksi-kepala">
+              <button type="button" class="tbl tbl-utama" id="btn-tulis-artikel">${IKON.tambah}Tulis artikel</button>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <div class="bilah-tab" role="tablist" aria-label="Saring artikel">
+            <button type="button" class="tab-btn" role="tab" data-filter-art="semua" aria-selected="${filter === 'semua'}">Semua (${semua.length})</button>
+            <button type="button" class="tab-btn" role="tab" data-filter-art="terbit" aria-selected="${filter === 'terbit'}">Terbit (${jmlTerbit})</button>
+            <button type="button" class="tab-btn" role="tab" data-filter-art="draf" aria-selected="${filter === 'draf'}">Draf (${jmlDraf})</button>
+          </div>
+
+          <div class="wadah-daftar">
+            ${tampil.length === 0 ? `
+              <div class="keadaan-kosong">
+                <strong>Belum ada artikel pada saringan ini</strong>
+                <p>Tekan Tulis artikel untuk mulai membuat tulisan baru.</p>
+              </div>
+            ` : tampil.map((a) => `
+              <div class="baris-daftar">
+                <div class="isi-baris">
+                  <div class="meta-baris">
+                    <span class="label-status ${a.status === 'terbit' ? 'terbit' : 'draf'}">${a.status === 'terbit' ? 'Terbit' : 'Draf'}</span>
+                    <span>${esc(formatTgl(a.tanggal))}</span>
+                    <span>${a.foto ? 'Ada foto utama' : 'Tanpa foto'}</span>
+                  </div>
+                  <div class="judul-baris">${esc(a.judul)}</div>
+                  ${a.ringkas ? `<p style="font-size:var(--t-kecil);color:var(--tinta-2);">${esc(a.ringkas)}</p>` : ''}
+                </div>
+                <div class="aksi-baris">
+                  <button type="button" class="tbl tbl-garis tbl-kecil" data-pratinjau-art="${esc(a.id)}">Pratinjau</button>
+                  <button type="button" class="tbl tbl-garis tbl-kecil" data-ubah-art="${esc(a.id)}">Ubah</button>
+                  ${a.status === 'draf'
+                    ? `<button type="button" class="tbl tbl-utama tbl-kecil" data-terbit-art="${esc(a.id)}">Terbitkan</button>`
+                    : `<button type="button" class="tbl tbl-garis tbl-kecil" data-tarik-art="${esc(a.id)}">Tarik kembali</button>`
+                  }
+                  <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-art="${esc(a.id)}">Hapus</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        utama.querySelectorAll('[data-filter-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            state.artikel.filter = b.dataset.filterArt;
+            renderSemua();
+          });
+        });
+
+        document.getElementById('btn-tulis-artikel').addEventListener('click', function () {
+          bukaFormArtikel(null);
+        });
+
+        utama.querySelectorAll('[data-ubah-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const art = state.artikel.daftar.find((x) => x.id === b.dataset.ubahArt);
+            if (art) bukaFormArtikel(art);
+          });
+        });
+
+        utama.querySelectorAll('[data-pratinjau-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const art = state.artikel.daftar.find((x) => x.id === b.dataset.pratinjauArt);
+            if (art) bukaPratinjauArtikel(art);
+          });
+        });
+
+        utama.querySelectorAll('[data-terbit-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const art = state.artikel.daftar.find((x) => x.id === b.dataset.terbitArt);
+            if (!art) return;
+            art.status = 'terbit';
+            setPemberitahuan('berhasil', `Artikel "${art.judul}" diterbitkan ke web publik.`);
+            renderSemua();
+          });
+        });
+
+        utama.querySelectorAll('[data-tarik-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const art = state.artikel.daftar.find((x) => x.id === b.dataset.tarikArt);
+            if (!art) return;
+            art.status = 'draf';
+            setPemberitahuan('info', `Artikel "${art.judul}" ditarik kembali menjadi draf dan tidak tampil di web publik.`);
+            renderSemua();
+          });
+        });
+
+        utama.querySelectorAll('[data-hapus-art]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const art = state.artikel.daftar.find((x) => x.id === b.dataset.hapusArt);
+            if (!art) return;
+            bukaDialog({
+              judul: 'Hapus artikel ini?',
+              isiHtml: `<p>Artikel <strong>${esc(art.judul)}</strong> akan dihapus dari daftar${art.status === 'terbit' ? ' dan tidak lagi tampil di web publik' : ''}.</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-hapus">Hapus artikel</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-hapus').addEventListener('click', function () {
+                  state.artikel.daftar = state.artikel.daftar.filter((x) => x.id !== art.id);
+                  tutupDialog();
+                  setPemberitahuan('berhasil', `Artikel "${art.judul}" telah dihapus.`);
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaFormArtikel(art) {
+        const hariIni = (window.DATA && window.DATA.hariIni) || '2026-12-23';
+        const d = art || { judul: '', tanggal: hariIni, ringkas: '', isi: '', foto: '', status: 'draf' };
+        let fotoSementara = d.foto || '';
+
+        bukaDialog({
+          judul: art ? 'Ubah artikel' : 'Tulis artikel baru',
+          isiHtml: `
+            <form id="form-artikel" class="form-tumpuk" novalidate>
+              <div class="isian">
+                <label for="art-judul">Judul artikel (wajib)</label>
+                <input id="art-judul" type="text" value="${esc(d.judul)}" placeholder="Tulis judul yang singkat dan jelas" required>
+                <span class="galat tersembunyi" id="err-art-judul"></span>
+              </div>
+
+              <div class="isian">
+                <label for="art-tanggal">Tanggal artikel</label>
+                <input id="art-tanggal" type="date" value="${esc(d.tanggal)}">
+              </div>
+
+              <div class="isian">
+                <label for="art-ringkas">Ringkasan singkat</label>
+                <textarea id="art-ringkas" rows="2" placeholder="Satu atau dua kalimat pengantar untuk daftar artikel">${esc(d.ringkas)}</textarea>
+              </div>
+
+              <div class="isian">
+                <label for="art-foto-file">Foto utama (opsional)</label>
+                <input id="art-foto-file" type="file" accept="image/*">
+                <div style="display:flex;flex-wrap:wrap;gap:0.5rem;margin-top:0.25rem;">
+                  <button type="button" class="tbl tbl-garis tbl-kecil" id="btn-foto-art-contoh">Pasang foto contoh</button>
+                  <button type="button" class="tbl tbl-bahaya tbl-kecil ${fotoSementara ? '' : 'tersembunyi'}" id="btn-hapus-foto-art">Hapus foto</button>
+                </div>
+                <div id="wadah-pratinjau-foto-art" style="margin-top:0.5rem;">
+                  ${fotoSementara ? `<div class="pratinjau-foto-artikel"><img src="${esc(fotoSementara)}" alt="Pratinjau foto utama artikel"></div>` : ''}
+                </div>
+              </div>
+
+              <div class="isian">
+                <label for="art-isi">Isi artikel (wajib)</label>
+                <textarea id="art-isi" rows="6" placeholder="Tulis isi artikel di sini">${esc(d.isi)}</textarea>
+                <span class="galat tersembunyi" id="err-art-isi"></span>
+              </div>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="button" class="tbl tbl-garis" id="dlg-pratinjau-form">Pratinjau</button>
+            <button type="button" class="tbl tbl-garis" id="dlg-simpan-draf">Simpan draf</button>
+            <button type="button" class="tbl tbl-utama" id="dlg-simpan-terbit">Simpan dan terbitkan</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            const wadahFoto = isi.querySelector('#wadah-pratinjau-foto-art');
+            const btnHapusFoto = isi.querySelector('#btn-hapus-foto-art');
+            function segarkanFoto() {
+              wadahFoto.innerHTML = fotoSementara
+                ? `<div class="pratinjau-foto-artikel"><img src="${esc(fotoSementara)}" alt="Pratinjau foto utama artikel"></div>`
+                : '';
+              btnHapusFoto.classList.toggle('tersembunyi', !fotoSementara);
+            }
+            isi.querySelector('#art-foto-file').addEventListener('change', function (e) {
+              const f = e.target.files && e.target.files[0];
+              if (!f) return;
+              fotoSementara = URL.createObjectURL(f);
+              segarkanFoto();
+            });
+            isi.querySelector('#btn-foto-art-contoh').addEventListener('click', function () {
+              fotoSementara = buatFotoContohSvg('Foto artikel contoh', 'Pratinjau lokal mockup');
+              segarkanFoto();
+            });
+            btnHapusFoto.addEventListener('click', function () {
+              fotoSementara = '';
+              isi.querySelector('#art-foto-file').value = '';
+              segarkanFoto();
+            });
+
+            function bacaIsian(perluValidasi) {
+              const judul = isi.querySelector('#art-judul').value.trim();
+              const tanggal = isi.querySelector('#art-tanggal').value || hariIni;
+              const ringkas = isi.querySelector('#art-ringkas').value.trim();
+              const teksIsi = isi.querySelector('#art-isi').value.trim();
+              const errJudul = isi.querySelector('#err-art-judul');
+              const errIsi = isi.querySelector('#err-art-isi');
+              errJudul.classList.add('tersembunyi');
+              errIsi.classList.add('tersembunyi');
+              if (perluValidasi) {
+                let gagal = false;
+                if (!judul) {
+                  errJudul.textContent = 'Judul artikel wajib diisi.';
+                  errJudul.classList.remove('tersembunyi');
+                  isi.querySelector('#art-judul').focus();
+                  gagal = true;
+                }
+                if (!teksIsi) {
+                  errIsi.textContent = 'Isi artikel wajib diisi.';
+                  errIsi.classList.remove('tersembunyi');
+                  if (!gagal) isi.querySelector('#art-isi').focus();
+                  gagal = true;
+                }
+                if (gagal) return null;
+              }
+              return { judul: judul || '(Tanpa judul)', tanggal, ringkas, isi: teksIsi, foto: fotoSementara };
+            }
+
+            function simpanArtikel(statusTujuan) {
+              const hasil = bacaIsian(true);
+              if (!hasil) return;
+              if (art) {
+                Object.assign(art, hasil, { status: statusTujuan });
+              } else {
+                state.artikel.daftar.unshift({
+                  id: 'art-' + state.artikel.berikutId++,
+                  ...hasil,
+                  status: statusTujuan
+                });
+              }
+              tutupDialog();
+              setPemberitahuan('berhasil', statusTujuan === 'terbit'
+                ? `Artikel "${hasil.judul}" disimpan dan diterbitkan ke web publik.`
+                : `Artikel "${hasil.judul}" disimpan sebagai draf.`
+              );
+              renderSemua();
+            }
+
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+            kaki.querySelector('#dlg-simpan-draf').addEventListener('click', function () { simpanArtikel('draf'); });
+            kaki.querySelector('#dlg-simpan-terbit').addEventListener('click', function () { simpanArtikel('terbit'); });
+            kaki.querySelector('#dlg-pratinjau-form').addEventListener('click', function () {
+              const sementara = bacaIsian(false);
+              bukaPratinjauArtikel({ ...d, ...sementara, id: art ? art.id : null });
+            });
+          }
+        });
+      }
+
+      function bukaPratinjauArtikel(art) {
+        const paragraf = (art.isi || '').split(/\n+/).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join('');
+        bukaDialog({
+          judul: 'Pratinjau tampilan web',
+          isiHtml: `
+            <article style="display:grid;gap:0.875rem;">
+              <div class="meta-baris">
+                <span class="label-status ${art.status === 'terbit' ? 'terbit' : 'draf'}">${art.status === 'terbit' ? 'Terbit' : 'Draf'}</span>
+                <span>${esc(formatTgl(art.tanggal, true))}</span>
+              </div>
+              <h3 style="font-size:var(--t-judul);line-height:1.25;">${esc(art.judul)}</h3>
+              ${art.ringkas ? `<p style="color:var(--tinta-2);font-weight:500;">${esc(art.ringkas)}</p>` : ''}
+              ${art.foto ? `<div class="pratinjau-foto-artikel" style="max-width:100%;"><img src="${esc(art.foto)}" alt="Foto utama ${esc(art.judul)}"></div>` : ''}
+              <div style="display:grid;gap:0.75rem;">${paragraf || '<p style="color:var(--tinta-2);">Belum ada isi artikel.</p>'}</div>
+            </article>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-tutup-pratinjau">Tutup</button>
+          `,
+          saatSiap: function (_, kaki) {
+            kaki.querySelector('#dlg-tutup-pratinjau').addEventListener('click', tutupDialog);
+          }
+        });
+      }
+
+      /* ======================== 5. LAYAR DOKUMENTASI ======================== */
+      function renderDokumentasi(utama) {
+        const daftar = state.dokumentasi.daftar.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Dokumentasi kegiatan</h1>
+              <p>Kelola album foto kegiatan cabang untuk halaman dokumentasi web publik. Album bisa ditautkan ke kegiatan di kalender.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+            <div class="aksi-kepala">
+              <button type="button" class="tbl tbl-utama" id="btn-buat-album">${IKON.tambah}Buat album</button>
+            </div>
+          </div>
+
+          <div class="catatan-penting sorot">
+            ${IKON.peringatan}
+            <div><strong>Periksa izin foto anak sebelum mengunggah.</strong> Pastikan sudah ada izin dari orang tua atau wali sebelum memasang foto santri atau anak di web publik.</div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <div class="wadah-daftar">
+            ${daftar.length === 0 ? `
+              <div class="keadaan-kosong">
+                <strong>Belum ada album dokumentasi</strong>
+                <p>Tekan Buat album untuk mengunggah foto kegiatan cabang.</p>
+              </div>
+            ` : daftar.map((alb) => {
+              const keg = state.kalender.daftar.find((k) => k.id === alb.kegiatanId);
+              const sampul = alb.foto.find((f) => f.id === alb.sampulId) || alb.foto[0];
+              return `
+                <div class="baris-daftar">
+                  <div style="display:flex;flex-wrap:wrap;gap:1rem;flex:1 1 260px;min-width:0;align-items:flex-start;">
+                    <div style="width:120px;aspect-ratio:4/3;border-radius:var(--r-kontrol);border:1px solid var(--garis);overflow:hidden;background:var(--latar);flex:none;">
+                      ${sampul ? `<img src="${esc(sampul.src)}" alt="Sampul ${esc(alb.judul)}" width="120" height="90" style="width:100%;height:100%;object-fit:cover;display:block;">` : '<div style="width:100%;height:100%;display:grid;place-items:center;font-size:var(--t-kecil);color:var(--tinta-2);">Kosong</div>'}
+                    </div>
+                    <div class="isi-baris">
+                      <div class="judul-baris">${esc(alb.judul)}</div>
+                      <div class="meta-baris">
+                        <span>${esc(formatTgl(alb.tanggal))}</span>
+                        <span>${alb.foto.length} foto</span>
+                        ${keg ? `<span>Tertaut ke kalender: ${esc(keg.judul)}</span>` : '<span>Belum ditautkan ke kalender</span>'}
+                      </div>
+                      ${alb.keterangan ? `<p style="font-size:var(--t-kecil);color:var(--tinta-2);margin-top:0.25rem;">${esc(alb.keterangan)}</p>` : ''}
+                    </div>
+                  </div>
+                  <div class="aksi-baris">
+                    <button type="button" class="tbl tbl-garis tbl-kecil" data-kelola-album="${esc(alb.id)}">Kelola foto dan isi</button>
+                    <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-album="${esc(alb.id)}">Hapus</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+
+        document.getElementById('btn-buat-album').addEventListener('click', function () {
+          bukaEditorAlbum(null);
+        });
+
+        utama.querySelectorAll('[data-kelola-album]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const alb = state.dokumentasi.daftar.find((x) => x.id === b.dataset.kelolaAlbum);
+            if (alb) bukaEditorAlbum(alb);
+          });
+        });
+
+        utama.querySelectorAll('[data-hapus-album]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const alb = state.dokumentasi.daftar.find((x) => x.id === b.dataset.hapusAlbum);
+            if (!alb) return;
+            bukaDialog({
+              judul: 'Hapus album dokumentasi?',
+              isiHtml: `<p>Album <strong>${esc(alb.judul)}</strong> beserta ${alb.foto.length} foto di dalamnya akan dihapus dari web publik.</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-hapus">Hapus album</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-hapus').addEventListener('click', function () {
+                  state.dokumentasi.daftar = state.dokumentasi.daftar.filter((x) => x.id !== alb.id);
+                  tutupDialog();
+                  setPemberitahuan('berhasil', `Album "${alb.judul}" telah dihapus.`);
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaEditorAlbum(alb) {
+        const hariIni = (window.DATA && window.DATA.hariIni) || '2026-12-23';
+        const kerja = alb
+          ? salinDalam(alb)
+          : { id: null, judul: '', tanggal: hariIni, kegiatanId: '', keterangan: '', sampulId: '', foto: [] };
+
+        const opsiKeg = ['<option value="">Tidak ditautkan ke kegiatan kalender</option>']
+          .concat(state.kalender.daftar.map((k) =>
+            `<option value="${k.id}" ${Number(kerja.kegiatanId) === k.id ? 'selected' : ''}>${esc(formatTgl(k.mulai))}, ${esc(k.judul)}</option>`
+          )).join('');
+
+        bukaDialog({
+          judul: alb ? 'Kelola album dokumentasi' : 'Buat album baru',
+          isiHtml: `
+            <form id="form-album" class="form-tumpuk" novalidate>
+              <div class="catatan-penting sorot" style="margin-bottom:0;">
+                ${IKON.peringatan}
+                <div>Pastikan sudah ada izin dari orang tua atau wali sebelum memasang foto anak di album ini.</div>
+              </div>
+
+              <div class="isian">
+                <label for="alb-judul">Judul album (wajib)</label>
+                <input id="alb-judul" type="text" value="${esc(kerja.judul)}" placeholder="Contoh: Pembinaan guru wilayah timur" required>
+                <span class="galat tersembunyi" id="err-alb-judul"></span>
+              </div>
+
+              <div class="grid-dua">
+                <div class="isian">
+                  <label for="alb-tanggal">Tanggal kegiatan</label>
+                  <input id="alb-tanggal" type="date" value="${esc(kerja.tanggal)}">
+                </div>
+                <div class="isian">
+                  <label for="alb-kegiatan">Tautkan ke kegiatan kalender</label>
+                  <select id="alb-kegiatan">${opsiKeg}</select>
+                </div>
+              </div>
+
+              <div class="isian">
+                <label for="alb-ket">Keterangan album</label>
+                <textarea id="alb-ket" rows="2" placeholder="Ringkasan singkat kegiatan">${esc(kerja.keterangan)}</textarea>
+              </div>
+
+              <div class="isian">
+                <label for="alb-unggah">Unggah foto (bisa memilih banyak berkas sekaligus)</label>
+                <input id="alb-unggah" type="file" accept="image/*" multiple>
+                <div>
+                  <button type="button" class="tbl tbl-garis tbl-kecil" id="btn-tambah-foto-contoh">Tambah 2 foto contoh (mockup)</button>
+                </div>
+              </div>
+
+              <div id="wadah-grid-foto" class="grid-foto" style="grid-template-columns:repeat(auto-fill, minmax(210px, 1fr));"></div>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="submit" form="form-album" class="tbl tbl-utama">Simpan album</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            const wadahFoto = isi.querySelector('#wadah-grid-foto');
+
+            function gambarFotoAlbum() {
+              if (!kerja.foto.length) {
+                wadahFoto.innerHTML = '<p style="font-size:var(--t-kecil);color:var(--tinta-2);grid-column:1/-1;">Belum ada foto di album ini. Pilih berkas foto di atas untuk melihat pratinjau lokal.</p>';
+                return;
+              }
+              if (!kerja.foto.some((f) => f.id === kerja.sampulId)) {
+                kerja.sampulId = kerja.foto[0].id;
+              }
+              wadahFoto.innerHTML = kerja.foto.map((f, idx) => {
+                const apakahSampul = kerja.sampulId === f.id;
+                return `
+                  <div class="item-foto">
+                    <div class="bungkus-img-foto">
+                      <img src="${esc(f.src)}" alt="${esc(f.keterangan || 'Foto ' + (idx + 1))}">
+                      ${apakahSampul ? '<span class="tanda-sampul">Sampul</span>' : ''}
+                    </div>
+                    <div class="detail-foto">
+                      <div class="isian">
+                        <label for="ket-foto-${esc(f.id)}">Keterangan foto ${idx + 1}</label>
+                        <input id="ket-foto-${esc(f.id)}" type="text" data-ket-foto="${esc(f.id)}" value="${esc(f.keterangan)}" placeholder="Tulis keterangan singkat">
+                      </div>
+                      <div style="display:flex;flex-wrap:wrap;gap:0.375rem;">
+                        ${!apakahSampul ? `<button type="button" class="tbl tbl-garis tbl-kecil" data-pilih-sampul="${esc(f.id)}">Jadikan sampul</button>` : ''}
+                        <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-foto="${esc(f.id)}">Hapus</button>
+                      </div>
+                    </div>
+                  </div>
+                `;
+              }).join('');
+
+              wadahFoto.querySelectorAll('[data-ket-foto]').forEach((inp) => {
+                inp.addEventListener('input', function () {
+                  const target = kerja.foto.find((x) => x.id === inp.dataset.ketFoto);
+                  if (target) target.keterangan = inp.value;
+                });
+              });
+              wadahFoto.querySelectorAll('[data-pilih-sampul]').forEach((b) => {
+                b.addEventListener('click', function () {
+                  kerja.sampulId = b.dataset.pilihSampul;
+                  gambarFotoAlbum();
+                });
+              });
+              wadahFoto.querySelectorAll('[data-hapus-foto]').forEach((b) => {
+                b.addEventListener('click', function () {
+                  kerja.foto = kerja.foto.filter((x) => x.id !== b.dataset.hapusFoto);
+                  gambarFotoAlbum();
+                });
+              });
+            }
+
+            gambarFotoAlbum();
+
+            isi.querySelector('#alb-unggah').addEventListener('change', function (e) {
+              const berkas = Array.from(e.target.files || []);
+              if (!berkas.length) return;
+              berkas.forEach((file) => {
+                const id = 'f-' + state.dokumentasi.berikutFotoId++;
+                kerja.foto.push({
+                  id,
+                  src: URL.createObjectURL(file),
+                  keterangan: file.name.replace(/\.[^.]+$/, '')
+                });
+              });
+              e.target.value = '';
+              gambarFotoAlbum();
+            });
+
+            isi.querySelector('#btn-tambah-foto-contoh').addEventListener('click', function () {
+              const n1 = state.dokumentasi.berikutFotoId++;
+              const n2 = state.dokumentasi.berikutFotoId++;
+              kerja.foto.push(
+                { id: 'f-' + n1, src: buatFotoContohSvg('Foto unggahan contoh ' + n1, 'Pratinjau lokal mockup'), keterangan: 'Kegiatan bersama guru (contoh).' },
+                { id: 'f-' + n2, src: buatFotoContohSvg('Foto unggahan contoh ' + n2, 'Pratinjau lokal mockup'), keterangan: 'Foto bersama di akhir acara (contoh).' }
+              );
+              gambarFotoAlbum();
+            });
+
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+
+            isi.querySelector('#form-album').addEventListener('submit', function (e) {
+              e.preventDefault();
+              const judul = isi.querySelector('#alb-judul').value.trim();
+              const errJudul = isi.querySelector('#err-alb-judul');
+              errJudul.classList.add('tersembunyi');
+              if (!judul) {
+                errJudul.textContent = 'Judul album wajib diisi.';
+                errJudul.classList.remove('tersembunyi');
+                isi.querySelector('#alb-judul').focus();
+                return;
+              }
+              const tanggal = isi.querySelector('#alb-tanggal').value || hariIni;
+              const kegiatanVal = isi.querySelector('#alb-kegiatan').value;
+              const kegiatanId = kegiatanVal ? Number(kegiatanVal) : null;
+              const keterangan = isi.querySelector('#alb-ket').value.trim();
+
+              if (alb) {
+                Object.assign(alb, { judul, tanggal, kegiatanId, keterangan, sampulId: kerja.sampulId, foto: kerja.foto });
+                setPemberitahuan('berhasil', `Album "${judul}" (${kerja.foto.length} foto) disimpan.`);
+              } else {
+                state.dokumentasi.daftar.unshift({
+                  id: 'alb-' + state.dokumentasi.berikutAlbumId++,
+                  judul, tanggal, kegiatanId, keterangan, sampulId: kerja.sampulId, foto: kerja.foto
+                });
+                setPemberitahuan('berhasil', `Album "${judul}" berhasil dibuat dengan ${kerja.foto.length} foto.`);
+              }
+              tutupDialog();
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      /* ======================== 6. LAYAR PROFIL DAN BERANDA WEB ======================== */
+      function renderProfil(utama) {
+        const d = state.identitas;
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Profil dan beranda web</h1>
+              <p>Atur kalimat pembuka beranda, profil cabang, susunan pengurus, dan kontak yang tampil di web publik.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <form id="form-profil-web" class="form-tumpuk" novalidate>
+            <section class="bagian" aria-labelledby="judul-beranda-web">
+              <div>
+                <h2 id="judul-beranda-web">Kalimat pembuka beranda</h2>
+                <p class="ket-bagian">Tampil di bagian atas halaman depan web publik.</p>
+              </div>
+              <div class="isian">
+                <label for="prof-judul-beranda">Judul pembuka beranda</label>
+                <input id="prof-judul-beranda" type="text" value="${esc(d.judulBeranda)}" required>
+              </div>
+              <div class="isian">
+                <label for="prof-pembuka">Kalimat pengantar singkat</label>
+                <textarea id="prof-pembuka" rows="3">${esc(d.pembukaBeranda)}</textarea>
+              </div>
+              <div style="border:1px solid var(--garis);border-radius:var(--r-kontrol);background:var(--latar);padding:1rem;display:grid;gap:0.5rem;">
+                <span style="font-size:var(--t-kecil);color:var(--tinta-2);font-weight:600;">Pratinjau pembuka beranda</span>
+                <strong id="pratinjau-judul-beranda" style="font-size:var(--t-sub);line-height:1.3;">${esc(d.judulBeranda)}</strong>
+                <p id="pratinjau-pembuka-beranda" style="font-size:var(--t-kecil);color:var(--tinta-2);">${esc(d.pembukaBeranda)}</p>
+              </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-profil-cabang">
+              <div>
+                <h2 id="judul-profil-cabang">Teks profil cabang</h2>
+                <p class="ket-bagian">Penjelasan singkat tentang kegiatan dan layanan cabang Sidoarjo.</p>
+              </div>
+              <div class="isian">
+                <label for="prof-cabang">Uraian profil cabang</label>
+                <textarea id="prof-cabang" rows="4">${esc(d.profilCabang)}</textarea>
+              </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-pengurus">
+              <div style="display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:0.75rem;">
+                <div>
+                  <h2 id="judul-pengurus">Susunan pengurus</h2>
+                  <p class="ket-bagian">Daftar nama dan jabatan pengurus yang ditampilkan di halaman profil web.</p>
+                </div>
+                <button type="button" class="tbl tbl-garis" id="btn-tambah-pengurus">${IKON.tambah}Tambah pengurus</button>
+              </div>
+
+              <div class="wadah-daftar">
+                ${d.pengurus.length === 0 ? `
+                  <div class="keadaan-kosong">
+                    <strong>Belum ada pengurus tercatat</strong>
+                    <p>Tekan Tambah pengurus untuk mengisi susunan pengurus cabang.</p>
+                  </div>
+                ` : d.pengurus.map((p, idx) => `
+                  <div class="baris-daftar">
+                    <div class="isi-baris">
+                      <div class="judul-baris">${esc(p.nama)}</div>
+                      <div class="meta-baris"><span>${esc(p.jabatan)}</span></div>
+                    </div>
+                    <div class="aksi-baris">
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-ubah-pengurus="${esc(p.id)}">Ubah</button>
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-geser-pengurus="${idx}" data-arah="-1" ${idx === 0 ? 'disabled' : ''}>Naik</button>
+                      <button type="button" class="tbl tbl-garis tbl-kecil" data-geser-pengurus="${idx}" data-arah="1" ${idx === d.pengurus.length - 1 ? 'disabled' : ''}>Turun</button>
+                      <button type="button" class="tbl tbl-bahaya tbl-kecil" data-hapus-pengurus="${esc(p.id)}">Hapus</button>
+                    </div>
+                  </div>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-kontak-web">
+              <div>
+                <h2 id="judul-kontak-web">Kontak cabang</h2>
+                <p class="ket-bagian">Data kontak ini juga digunakan di bagian Identitas aplikasi.</p>
+              </div>
+              <div class="isian">
+                <label for="prof-alamat">Alamat kantor cabang</label>
+                <input id="prof-alamat" type="text" value="${esc(d.alamat)}">
+              </div>
+              <div class="grid-dua">
+                <div class="isian">
+                  <label for="prof-telp">Nomor telepon atau WhatsApp</label>
+                  <input id="prof-telp" type="text" value="${esc(d.telepon)}">
+                </div>
+                <div class="isian">
+                  <label for="prof-email">Email cabang</label>
+                  <input id="prof-email" type="email" value="${esc(d.emailKontak)}">
+                </div>
+              </div>
+              <div class="isian">
+                <label for="prof-jam">Jam layanan</label>
+                <input id="prof-jam" type="text" value="${esc(d.jamLayanan)}">
+              </div>
+            </section>
+
+            <div>
+              <button type="submit" class="tbl tbl-utama">Simpan profil dan beranda</button>
+            </div>
+          </form>
+        `;
+
+        const inpJudul = document.getElementById('prof-judul-beranda');
+        const inpPembuka = document.getElementById('prof-pembuka');
+        inpJudul.addEventListener('input', function () {
+          document.getElementById('pratinjau-judul-beranda').textContent = inpJudul.value || '(Judul kosong)';
+        });
+        inpPembuka.addEventListener('input', function () {
+          document.getElementById('pratinjau-pembuka-beranda').textContent = inpPembuka.value;
+        });
+
+        document.getElementById('form-profil-web').addEventListener('submit', function (e) {
+          e.preventDefault();
+          d.judulBeranda = inpJudul.value.trim() || d.judulBeranda;
+          d.pembukaBeranda = inpPembuka.value.trim();
+          d.profilCabang = document.getElementById('prof-cabang').value.trim();
+          d.alamat = document.getElementById('prof-alamat').value.trim();
+          d.telepon = document.getElementById('prof-telp').value.trim();
+          d.emailKontak = document.getElementById('prof-email').value.trim();
+          d.jamLayanan = document.getElementById('prof-jam').value.trim();
+          setPemberitahuan('berhasil', 'Perubahan profil, beranda web, dan kontak cabang telah disimpan.');
+          renderSemua();
+        });
+
+        document.getElementById('btn-tambah-pengurus').addEventListener('click', function () {
+          bukaFormPengurus(null);
+        });
+        utama.querySelectorAll('[data-ubah-pengurus]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const p = d.pengurus.find((x) => x.id === b.dataset.ubahPengurus);
+            if (p) bukaFormPengurus(p);
+          });
+        });
+        utama.querySelectorAll('[data-geser-pengurus]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const i = Number(b.dataset.geserPengurus);
+            const t = i + Number(b.dataset.arah);
+            if (t < 0 || t >= d.pengurus.length) return;
+            const tmp = d.pengurus[i];
+            d.pengurus[i] = d.pengurus[t];
+            d.pengurus[t] = tmp;
+            renderSemua();
+          });
+        });
+        utama.querySelectorAll('[data-hapus-pengurus]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const p = d.pengurus.find((x) => x.id === b.dataset.hapusPengurus);
+            if (!p) return;
+            bukaDialog({
+              judul: 'Hapus pengurus ini?',
+              isiHtml: `<p><strong>${esc(p.nama)}</strong> (${esc(p.jabatan)}) akan dihapus dari susunan pengurus web.</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-hapus">Hapus</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-hapus').addEventListener('click', function () {
+                  d.pengurus = d.pengurus.filter((x) => x.id !== p.id);
+                  tutupDialog();
+                  setPemberitahuan('berhasil', `Pengurus "${p.nama}" telah dihapus.`);
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaFormPengurus(p) {
+        bukaDialog({
+          judul: p ? 'Ubah data pengurus' : 'Tambah pengurus',
+          isiHtml: `
+            <form id="form-pengurus" class="form-tumpuk" novalidate>
+              <div class="isian">
+                <label for="png-nama">Nama pengurus (wajib)</label>
+                <input id="png-nama" type="text" value="${esc(p ? p.nama : '')}" placeholder="Contoh: Bendahara contoh" required>
+                <span class="galat tersembunyi" id="err-png-nama"></span>
+              </div>
+              <div class="isian">
+                <label for="png-jabatan">Jabatan (wajib)</label>
+                <input id="png-jabatan" type="text" value="${esc(p ? p.jabatan : '')}" placeholder="Contoh: Bendahara cabang" required>
+                <span class="galat tersembunyi" id="err-png-jabatan"></span>
+              </div>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="submit" form="form-pengurus" class="tbl tbl-utama">Simpan</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+            isi.querySelector('#form-pengurus').addEventListener('submit', function (e) {
+              e.preventDefault();
+              const nama = isi.querySelector('#png-nama').value.trim();
+              const jabatan = isi.querySelector('#png-jabatan').value.trim();
+              const e1 = isi.querySelector('#err-png-nama');
+              const e2 = isi.querySelector('#err-png-jabatan');
+              e1.classList.add('tersembunyi');
+              e2.classList.add('tersembunyi');
+              let gagal = false;
+              if (!nama) { e1.textContent = 'Nama pengurus wajib diisi.'; e1.classList.remove('tersembunyi'); gagal = true; }
+              if (!jabatan) { e2.textContent = 'Jabatan wajib diisi.'; e2.classList.remove('tersembunyi'); gagal = true; }
+              if (gagal) return;
+
+              if (p) {
+                p.nama = nama;
+                p.jabatan = jabatan;
+              } else {
+                state.identitas.pengurus.push({ id: 'p-' + state.identitas.berikutPengurusId++, nama, jabatan });
+              }
+              tutupDialog();
+              setPemberitahuan('berhasil', `Data pengurus "${nama}" disimpan.`);
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      /* ======================== 7. LAYAR IDENTITAS APLIKASI ======================== */
+      function renderIdentitas(utama) {
+        const d = state.identitas;
+
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Identitas aplikasi</h1>
+              <p>Atur nama aplikasi, logo, warna utama, dan kontak cabang yang dipakai bersama di aplikasi guru dan web.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <form id="form-identitas" class="form-tumpuk" novalidate>
+            <section class="bagian" aria-labelledby="judul-nama-logo">
+              <h2 id="judul-nama-logo">Nama dan logo</h2>
+              <div class="isian">
+                <label for="id-nama">Nama aplikasi</label>
+                <input id="id-nama" type="text" value="${esc(d.namaAplikasi)}" required>
+                <span class="bantu">Nama resmi menunggu persetujuan. Perubahan nama langsung terlihat pada panel ini.</span>
+                <span class="galat tersembunyi" id="err-id-nama"></span>
+              </div>
+
+              <div class="isian">
+                <label for="id-logo-file">Logo aplikasi (opsional)</label>
+                <div style="display:flex;flex-wrap:wrap;align-items:center;gap:1rem;">
+                  <div class="kotak-logo" style="width:64px;height:64px;" id="pratinjau-logo-id">
+                    ${d.logoUrl ? `<img src="${esc(d.logoUrl)}" alt="Pratinjau logo" width="64" height="64">` : 'Logo'}
+                  </div>
+                  <div style="display:grid;gap:0.5rem;flex:1 1 200px;min-width:0;">
+                    <input id="id-logo-file" type="file" accept="image/*">
+                    <div>
+                      <button type="button" class="tbl tbl-garis tbl-kecil" id="btn-reset-logo" ${d.logoUrl ? '' : 'disabled'}>Kembalikan logo awal</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-warna-utama">
+              <div>
+                <h2 id="judul-warna-utama">Warna utama</h2>
+                <p class="ket-bagian">Merah, biru, hijau, dan kuning tidak tersedia karena dipakai khusus untuk empat tanda waqaf.</p>
+              </div>
+              <div class="pilihan-warna" role="group" aria-label="Pilih warna utama">
+                ${warnaPilihan.map((w) => `
+                  <button type="button" class="btn-warna" data-pilih-warna="${w.id}" aria-pressed="${d.warnaId === w.id}">
+                    <span class="contoh-swatch" style="background:${w.nilai};" aria-hidden="true"></span>
+                    <span>${esc(w.nama)}</span>
+                  </button>
+                `).join('')}
+              </div>
+            </section>
+
+            <section class="bagian" aria-labelledby="judul-kontak-id">
+              <div>
+                <h2 id="judul-kontak-id">Kontak cabang</h2>
+                <p class="ket-bagian">Tersambung langsung dengan halaman Profil dan beranda web.</p>
+              </div>
+              <div class="isian">
+                <label for="id-alamat">Alamat cabang</label>
+                <input id="id-alamat" type="text" value="${esc(d.alamat)}">
+              </div>
+              <div class="grid-dua">
+                <div class="isian">
+                  <label for="id-telp">Nomor telepon atau WhatsApp</label>
+                  <input id="id-telp" type="text" value="${esc(d.telepon)}">
+                </div>
+                <div class="isian">
+                  <label for="id-email">Email cabang</label>
+                  <input id="id-email" type="email" value="${esc(d.emailKontak)}">
+                </div>
+              </div>
+            </section>
+
+            <div>
+              <button type="submit" class="tbl tbl-utama">Simpan identitas</button>
+            </div>
+          </form>
+        `;
+
+        utama.querySelectorAll('[data-pilih-warna]').forEach((b) => {
+          b.addEventListener('click', function () {
+            d.warnaId = b.dataset.pilihWarna;
+            terapkanIdentitas();
+            renderSemua();
+          });
+        });
+
+        document.getElementById('id-logo-file').addEventListener('change', function (e) {
+          const f = e.target.files && e.target.files[0];
+          if (!f) return;
+          d.logoUrl = URL.createObjectURL(f);
+          renderSemua();
+        });
+
+        document.getElementById('btn-reset-logo').addEventListener('click', function () {
+          d.logoUrl = '';
+          renderSemua();
+        });
+
+        document.getElementById('form-identitas').addEventListener('submit', function (e) {
+          e.preventDefault();
+          const nama = document.getElementById('id-nama').value.trim();
+          const err = document.getElementById('err-id-nama');
+          err.classList.add('tersembunyi');
+          if (!nama) {
+            err.textContent = 'Nama aplikasi tidak boleh kosong.';
+            err.classList.remove('tersembunyi');
+            document.getElementById('id-nama').focus();
+            return;
+          }
+          d.namaAplikasi = nama;
+          d.alamat = document.getElementById('id-alamat').value.trim();
+          d.telepon = document.getElementById('id-telp').value.trim();
+          d.emailKontak = document.getElementById('id-email').value.trim();
+          setPemberitahuan('berhasil', 'Identitas aplikasi dan kontak cabang disimpan.');
+          renderSemua();
+        });
+      }
+
+      /* ======================== 8. LAYAR AKUN ADMIN ======================== */
+      function renderAkun(utama) {
+        utama.innerHTML = `
+          <div class="kepala-layar">
+            <div>
+              <h1>Akun admin cabang</h1>
+              <p>Semua admin cabang memiliki hak akses yang sama untuk mengelola tanda waqaf, kalender, isi web, dan pengaturan.</p>
+              <div class="rentang posisi-layar" aria-hidden="true"></div>
+            </div>
+            <div class="aksi-kepala">
+              <button type="button" class="tbl tbl-utama" id="btn-undang-admin">${IKON.tambah}Undang admin</button>
+            </div>
+          </div>
+
+          ${blokPemberitahuan()}
+
+          <div class="wadah-daftar">
+            ${state.akun.daftar.map((a) => `
+              <div class="baris-daftar">
+                <div class="isi-baris">
+                  <div class="judul-baris">${esc(a.nama)}${a.saya ? ' (akun Anda sekarang)' : ''}</div>
+                  <div class="meta-baris">
+                    <span>${esc(a.email)}</span>
+                    <span class="label-status ${a.status === 'aktif' ? 'aktif' : 'menunggu'}">${a.status === 'aktif' ? 'Aktif' : 'Undangan terkirim'}</span>
+                  </div>
+                </div>
+                <div class="aksi-baris">
+                  ${a.status === 'menunggu' ? `<button type="button" class="tbl tbl-garis tbl-kecil" data-kirim-ulang="${esc(a.id)}">Kirim ulang</button>` : ''}
+                  ${a.saya
+                    ? '<span style="font-size:var(--t-kecil);color:var(--tinta-2);">Tidak bisa mencabut akun sendiri</span>'
+                    : `<button type="button" class="tbl tbl-bahaya tbl-kecil" data-cabut-admin="${esc(a.id)}">${a.status === 'menunggu' ? 'Batalkan undangan' : 'Cabut akses'}</button>`
+                  }
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        `;
+
+        document.getElementById('btn-undang-admin').addEventListener('click', bukaDialogUndangAdmin);
+
+        utama.querySelectorAll('[data-kirim-ulang]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const adm = state.akun.daftar.find((x) => x.id === b.dataset.kirimUlang);
+            if (!adm) return;
+            setPemberitahuan('berhasil', `Undangan masuk dikirim ulang ke ${adm.email}.`);
+            renderSemua();
+          });
+        });
+
+        utama.querySelectorAll('[data-cabut-admin]').forEach((b) => {
+          b.addEventListener('click', function () {
+            const adm = state.akun.daftar.find((x) => x.id === b.dataset.cabutAdmin);
+            if (!adm) return;
+            const menunggu = adm.status === 'menunggu';
+            bukaDialog({
+              judul: menunggu ? 'Batalkan undangan admin?' : 'Cabut akses admin ini?',
+              isiHtml: `<p>${menunggu
+                ? `Undangan untuk <strong>${esc(adm.nama)}</strong> (${esc(adm.email)}) akan dibatalkan sehingga tautan undangan tidak berlaku lagi.`
+                : `Akses <strong>${esc(adm.nama)}</strong> (${esc(adm.email)}) akan dicabut. Akun ini tidak lagi bisa masuk ke halaman admin cabang.`
+              }</p>`,
+              kakiHtml: `
+                <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+                <button type="button" class="tbl tbl-bahaya" id="dlg-cabut">${menunggu ? 'Batalkan undangan' : 'Cabut akses'}</button>
+              `,
+              saatSiap: function (_, kaki) {
+                kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+                kaki.querySelector('#dlg-cabut').addEventListener('click', function () {
+                  state.akun.daftar = state.akun.daftar.filter((x) => x.id !== adm.id);
+                  tutupDialog();
+                  setPemberitahuan('berhasil', menunggu
+                    ? `Undangan untuk ${adm.email} dibatalkan.`
+                    : `Akses admin ${adm.nama} telah dicabut.`
+                  );
+                  renderSemua();
+                });
+              }
+            });
+          });
+        });
+      }
+
+      function bukaDialogUndangAdmin() {
+        bukaDialog({
+          judul: 'Undang admin cabang lewat email',
+          isiHtml: `
+            <form id="form-undang-admin" class="form-tumpuk" novalidate>
+              <p style="font-size:var(--t-kecil);color:var(--tinta-2);">Admin yang diundang akan mendapat hak penuh yang sama dengan admin lainnya.</p>
+              <div class="isian">
+                <label for="adm-nama">Nama (wajib)</label>
+                <input id="adm-nama" type="text" placeholder="Contoh: Admin contoh 4" required>
+                <span class="galat tersembunyi" id="err-adm-nama"></span>
+              </div>
+              <div class="isian">
+                <label for="adm-email">Alamat email (wajib)</label>
+                <input id="adm-email" type="email" placeholder="Contoh: admin4@contoh.id" required>
+                <span class="galat tersembunyi" id="err-adm-email"></span>
+              </div>
+            </form>
+          `,
+          kakiHtml: `
+            <button type="button" class="tbl tbl-garis" id="dlg-batal">Batal</button>
+            <button type="submit" form="form-undang-admin" class="tbl tbl-utama">Kirim undangan</button>
+          `,
+          saatSiap: function (isi, kaki) {
+            kaki.querySelector('#dlg-batal').addEventListener('click', tutupDialog);
+            isi.querySelector('#form-undang-admin').addEventListener('submit', function (e) {
+              e.preventDefault();
+              const nama = isi.querySelector('#adm-nama').value.trim();
+              const email = isi.querySelector('#adm-email').value.trim().toLowerCase();
+              const eNama = isi.querySelector('#err-adm-nama');
+              const eEmail = isi.querySelector('#err-adm-email');
+              eNama.classList.add('tersembunyi');
+              eEmail.classList.add('tersembunyi');
+
+              let gagal = false;
+              if (!nama) {
+                eNama.textContent = 'Nama admin wajib diisi.';
+                eNama.classList.remove('tersembunyi');
+                gagal = true;
+              }
+              if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+                eEmail.textContent = 'Masukkan alamat email yang sah.';
+                eEmail.classList.remove('tersembunyi');
+                gagal = true;
+              } else if (state.akun.daftar.some((a) => a.email.toLowerCase() === email)) {
+                eEmail.textContent = 'Email ini sudah terdaftar sebagai admin.';
+                eEmail.classList.remove('tersembunyi');
+                gagal = true;
+              }
+              if (gagal) return;
+
+              state.akun.daftar.push({
+                id: 'adm-' + state.akun.berikutId++,
+                nama, email, status: 'menunggu', saya: false
+              });
+              tutupDialog();
+              setPemberitahuan('berhasil', `Undangan admin telah dikirim ke ${email}.`);
+              renderSemua();
+            });
+          }
+        });
+      }
+
+      /* ======================== LOGIKA MASUK & LUPA SANDI ======================== */
+      const elLayarMasuk = document.getElementById('layar-masuk');
+      const elCangkang = document.getElementById('cangkang-admin');
+      const elWadahMasuk = document.getElementById('wadah-form-masuk');
+      const elWadahLupa = document.getElementById('wadah-form-lupa');
+      const elGalatMasuk = document.getElementById('galat-masuk');
+      const elPesanLupa = document.getElementById('pesan-lupa');
+      const elGalatLupa = document.getElementById('galat-lupa');
+
+      function tampilkanLayarMasuk() {
+        elCangkang.classList.add('tersembunyi');
+        document.getElementById('bilah-waqaf-hp').classList.add('tersembunyi');
+        elLayarMasuk.classList.remove('tersembunyi');
+        elWadahMasuk.classList.remove('tersembunyi');
+        elWadahLupa.classList.add('tersembunyi');
+        elGalatMasuk.classList.add('tersembunyi');
+        document.getElementById('masuk-sandi').value = '';
+        terapkanIdentitas();
+        animasikan(document.getElementById('garis-masuk'), { scaleX: [0, 1] }, { duration: 0.55, ease: [0.2, 0.8, 0.2, 1] });
+      }
+
+      function masukKeAdmin(email) {
+        const terdaftar = state.akun.daftar.find((a) => a.email.toLowerCase() === email.toLowerCase());
+        state.pengguna = terdaftar
+          ? { nama: terdaftar.nama, email: terdaftar.email }
+          : { nama: 'Admin contoh 1', email: email || 'admin1@contoh.id' };
+        state.sudahMasuk = true;
+        elLayarMasuk.classList.add('tersembunyi');
+        elCangkang.classList.remove('tersembunyi');
+        renderSemua();
+      }
+
+      document.getElementById('btn-intip-sandi').addEventListener('click', function () {
+        const inp = document.getElementById('masuk-sandi');
+        const tampil = inp.type === 'password';
+        inp.type = tampil ? 'text' : 'password';
+        this.setAttribute('aria-pressed', tampil ? 'true' : 'false');
+        this.setAttribute('aria-label', tampil ? 'Sembunyikan kata sandi' : 'Tampilkan kata sandi');
+      });
+
+      document.getElementById('form-masuk').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('masuk-email').value.trim();
+        const sandi = document.getElementById('masuk-sandi').value;
+        elGalatMasuk.classList.add('tersembunyi');
+
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          elGalatMasuk.textContent = 'Masukkan alamat email admin yang benar.';
+          elGalatMasuk.classList.remove('tersembunyi');
+          document.getElementById('masuk-email').focus();
+          return;
+        }
+        if (sandi !== 'contoh') {
+          elGalatMasuk.textContent = 'Kata sandi salah. Untuk mockup ini, ketik sandi "contoh".';
+          elGalatMasuk.classList.remove('tersembunyi');
+          animasikan(elGalatMasuk, { x: [-6, 6, -4, 4, 0] }, { duration: 0.26 });
+          document.getElementById('masuk-sandi').focus();
+          return;
+        }
+        masukKeAdmin(email);
+      });
+
+      document.getElementById('btn-buka-lupa').addEventListener('click', function () {
+        const emailMasuk = document.getElementById('masuk-email').value.trim();
+        if (emailMasuk) document.getElementById('lupa-email').value = emailMasuk;
+        elPesanLupa.classList.add('tersembunyi');
+        elGalatLupa.classList.add('tersembunyi');
+        elWadahMasuk.classList.add('tersembunyi');
+        elWadahLupa.classList.remove('tersembunyi');
+        animasikan(elWadahLupa, { opacity: [0.4, 1], y: [8, 0] }, { duration: 0.2 });
+        document.getElementById('lupa-email').focus();
+      });
+
+      document.getElementById('btn-kembali-masuk').addEventListener('click', function () {
+        elWadahLupa.classList.add('tersembunyi');
+        elWadahMasuk.classList.remove('tersembunyi');
+        animasikan(elWadahMasuk, { opacity: [0.4, 1], y: [8, 0] }, { duration: 0.2 });
+        document.getElementById('masuk-sandi').focus();
+      });
+
+      document.getElementById('form-lupa').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const email = document.getElementById('lupa-email').value.trim();
+        elPesanLupa.classList.add('tersembunyi');
+        elGalatLupa.classList.add('tersembunyi');
+        if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+          elGalatLupa.textContent = 'Isi alamat email admin yang sah terlebih dahulu.';
+          elGalatLupa.classList.remove('tersembunyi');
+          document.getElementById('lupa-email').focus();
+          return;
+        }
+        elPesanLupa.textContent = `Tautan atur ulang kata sandi telah dikirim ke ${email} (simulasi mockup).`;
+        elPesanLupa.classList.remove('tersembunyi');
+      });
+
+      document.getElementById('btn-keluar-desktop').addEventListener('click', function () { keluarAplikasi(false); });
+      document.getElementById('btn-keluar-laci').addEventListener('click', function () { keluarAplikasi(false); });
+
+      /* ======================== INISIALISASI ======================== */
+      tampilkanLayarMasuk();
+    })();
+  </script>
+</body>
+</html>

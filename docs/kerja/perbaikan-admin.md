@@ -1,0 +1,6 @@
+Hasil diperiksa dan bagus, terutama editor waqaf di HP. Perbaikan di docs/mockup/admin.html:
+1. Tulisan tentang Ammu belum benar. Aturannya: guru mendapat perubahan begitu diterbitkan; Ammu mengambil sendiri secara berkala, paling lama sekitar 1 jam, dan hanya perubahan per tanda. Pemilik Ammu juga bisa punya tanda sendiri di sana, jadi jangan menulis bahwa isi Ammu sama persis dengan versi cabang. Betulkan di keterangan halaman, Status terbitan, dialog Terbitkan, pesan berhasil, dan Riwayat. Contoh: "Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam."
+2. Garis bertitik di bawah setiap judul halaman hanya hiasan. Hapus semuanya. Garis bertitik hanya untuk rentang atau posisi.
+3. Gambar mushaf di editor tampil sebagai kotak putih di atas kertas krem. Satukan latarnya (misalnya mix-blend-mode: multiply), tanpa mengubah ukuran atau letak gambar.
+4. Di HP, tombol Menu di atas dan Lainnya di bawah membuka hal yang sama. Pada layar yang punya navigasi bawah, hapus tombol Menu di atas. Pada layar Tanda waqaf yang tanpa navigasi bawah, tombol Menu tetap ada.
+Keputusan sementara: tiga tombol saat pindah menu dengan draf, tiga pilihan warna, navigasi bawah, dan gaya tombol jenis tanda dipertahankan. Perbarui tangkapan layar yang terpengaruh dan laporkan hasil uji. Aturan berkas dan larangan semula tetap berlaku.
