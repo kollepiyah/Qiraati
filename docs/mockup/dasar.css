@@ -1,0 +1,101 @@
+/* Dasar bersama semua mockup. Halaman mockup hanya boleh memakai variabel di sini. */
+@font-face { font-family: 'Atkinson Hyperlegible Next'; src: url('aset/font/AtkinsonHyperlegibleNext.woff2') format('woff2'); font-weight: 400 700; }
+@font-face { font-family: 'Scheherazade New'; src: url('aset/font/ScheherazadeNew-SemiBold.woff2') format('woff2'); font-weight: 600; }
+@font-face { font-family: 'LPMQ Isep Misbah'; src: url('aset/font/LPMQ.ttf') format('truetype'); }
+
+:root {
+  /* Ungu manggis: sengaja di luar merah/biru/hijau/kuning, sebab empat warna itu milik tanda waqaf. */
+  --manggis: #542344;
+  --manggis-tekan: #3f1833;
+  --manggis-lembut: #f3e9f0;
+  --tinta: #241a21;
+  --tinta-2: #65565f;
+  --garis: #e2dade;
+  --latar: #f7f5f6;
+  --kartu: #ffffff;
+  --kertas: #fcf9f2;      /* hanya untuk halaman mushaf */
+  --libur: #b42318;
+  --bahaya: #b42318;
+  --berhasil: #2f6b2a;
+
+  /* Warna tanda waqaf: SAMA dengan Ammu, jangan dipakai untuk hal lain. */
+  --waqaf: #ef4444;
+  --waqaf-ibtida: #4285f4;
+  --washal: #84cc16;
+  --ibtida: #eab308;
+
+  --huruf: 'Atkinson Hyperlegible Next', system-ui, sans-serif;
+  --arab: 'Scheherazade New', serif;
+  --quran: 'LPMQ Isep Misbah', 'Scheherazade New', serif;
+
+  --t-kecil: 0.875rem;  /* paling kecil untuk teks antarmuka, kecuali isi sel kalender */
+  --t-isi: 1rem;
+  --t-sub: 1.1875rem;
+  --t-judul: 1.5rem;
+  --t-besar: 2rem;
+
+  --r-kontrol: 10px;
+  --r-lembar: 20px;
+  --sentuh: 48px;
+}
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; font: 400 var(--t-isi)/1.5 var(--huruf); color: var(--tinta); background: var(--latar); }
+h1, h2, h3, p { margin: 0; }
+button, input, select, textarea { font: inherit; color: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 3px solid var(--manggis); outline-offset: 2px; }
+.arab { font-family: var(--arab); direction: rtl; font-weight: 600; }
+.quran { font-family: var(--quran); direction: rtl; }
+
+/* Tombol */
+.tbl { min-height: var(--sentuh); padding: 0 1.125rem; border-radius: var(--r-kontrol); border: 1px solid transparent; font-weight: 600; display: inline-flex; align-items: center; justify-content: center; gap: .5rem; background: transparent; }
+.tbl-utama { background: var(--manggis); color: #fff; }
+.tbl-utama:hover { background: var(--manggis-tekan); }
+.tbl-garis { border-color: var(--garis); background: var(--kartu); }
+.tbl-garis:hover { border-color: var(--manggis); }
+.tbl-bahaya { color: var(--bahaya); border-color: var(--garis); background: var(--kartu); }
+.tbl-ikon { width: var(--sentuh); padding: 0; }
+.tbl:disabled { opacity: .45; cursor: not-allowed; }
+
+/* Isian */
+.isian { display: grid; gap: .375rem; }
+.isian > label, .isian > .lbl { font-weight: 600; }
+.isian input, .isian select, .isian textarea { min-height: var(--sentuh); padding: .625rem .75rem; border: 1px solid #a8979f; border-radius: var(--r-kontrol); background: var(--kartu); width: 100%; }
+.isian .bantu { font-size: var(--t-kecil); color: var(--tinta-2); }
+.isian .galat { font-size: var(--t-kecil); color: var(--bahaya); font-weight: 600; }
+
+/* CIRI KHAS: garis bertitik ●──●, diambil dari tanda waqaf. Dipakai hanya untuk menyatakan RENTANG atau POSISI. */
+.rentang { position: relative; height: 2px; background: var(--manggis); border-radius: 2px; }
+.rentang::before, .rentang::after { content: ''; position: absolute; top: 50%; width: 7px; height: 7px; border-radius: 50%; background: inherit; transform: translateY(-50%); }
+.rentang::before { left: 0; }
+.rentang::after { right: 0; }
+
+/* Lapisan tanda waqaf di atas gambar mushaf (ukuran & warna sama dengan Ammu) */
+.mushaf { position: relative; aspect-ratio: 720 / 1355; background: var(--kertas); }
+.mushaf img { display: block; width: 100%; height: 100%; }
+.tanda { position: absolute; height: 8px; transform: translateY(-50%); display: flex; align-items: center; }
+.tanda i { flex: 1; height: 1.6px; background: linear-gradient(90deg, var(--w1) 0 50%, var(--w2) 50% 100%); }
+.tanda::before, .tanda::after { content: ''; width: 4px; height: 4px; border-radius: 50%; background: var(--w1); flex: none; }
+.tanda::after { background: var(--w2); }
+.tanda span { position: absolute; top: 6px; font: italic 700 7px/1 var(--huruf); white-space: nowrap; }
+
+/* Navigasi bawah untuk guru */
+.nav-bawah { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; background: var(--kartu); border-top: 1px solid var(--garis); }
+.nav-bawah a { min-height: 60px; display: grid; place-content: center; justify-items: center; gap: .125rem; font-size: var(--t-kecil); font-weight: 600; color: var(--tinta-2); text-decoration: none; position: relative; }
+.nav-bawah a[aria-current] { color: var(--manggis); }
+.nav-bawah a[aria-current]::before { content: ''; position: absolute; top: -1px; left: 28%; right: 28%; height: 2px; background: var(--manggis); }
+.nav-bawah svg { width: 24px; height: 24px; }
+
+/* Rangka peninjauan: beberapa layar HP berjajar supaya Boss bisa menilai sekaligus */
+.tinjau { padding: 2rem 1.5rem 4rem; }
+.tinjau > header { max-width: 62ch; margin-bottom: 2rem; }
+.tinjau > header h1 { font-size: var(--t-besar); line-height: 1.2; }
+.jajaran { display: flex; flex-wrap: wrap; gap: 2.5rem 2rem; align-items: flex-start; }
+.jajaran > figure { margin: 0; width: 390px; max-width: 100%; }
+.jajaran figcaption { margin-bottom: .75rem; font-weight: 600; }
+.hp { width: 390px; max-width: 100%; height: 844px; background: var(--latar); border: 1px solid #cbbfc5; border-radius: 28px; overflow: hidden; display: flex; flex-direction: column; position: relative; }
+.hp > .isi { flex: 1; overflow-y: auto; }
+@media (max-width: 480px) { .tinjau { padding: 1rem 0 3rem; } .tinjau > header, .jajaran figcaption { padding: 0 1rem; } .hp { border-radius: 0; border-inline: 0; } }
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
