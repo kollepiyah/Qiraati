@@ -1,19 +1,20 @@
 <script lang="ts">
-	import type { AgendaItem } from '#lib/data/konten';
+	import type { AgendaItem, JenisAgenda } from '#lib/data/konten';
 	import {
 		formatBulanTahun,
 		formatHariSingkat,
 		formatRentangTanggal,
-		hitungJumlahHari
+		hitungJumlahHari,
+		labelJenisAgenda
 	} from '#lib/utils/tanggal';
 
 	interface Props {
 		bulanAktif: string;
 		bulanHariIni: string;
 		daftar: AgendaItem[];
-		saring: 'semua' | 'kegiatan' | 'libur';
+		saring: 'semua' | JenisAgenda;
 		tanggalTerpilih: string | null;
-		onsaring: (jenis: 'semua' | 'kegiatan' | 'libur') => void;
+		onsaring: (jenis: 'semua' | JenisAgenda) => void;
 		onpilihAgenda: (item: AgendaItem) => void;
 		onkeBulanIni: () => void;
 	}
@@ -29,10 +30,10 @@
 		onkeBulanIni
 	}: Props = $props();
 
-	const PILIHAN_SARING: ReadonlyArray<{ kode: 'semua' | 'kegiatan' | 'libur'; label: string }> = [
+	const PILIHAN_SARING: ReadonlyArray<{ kode: 'semua' | JenisAgenda; label: string }> = [
 		{ kode: 'semua', label: 'Semua' },
-		{ kode: 'kegiatan', label: 'Kegiatan Cabang' },
-		{ kode: 'libur', label: 'Libur Nasional' }
+		{ kode: 'umum', label: 'Agenda Umum' },
+		{ kode: 'korcam', label: 'Agenda Korcam' }
 	];
 </script>
 
@@ -94,7 +95,7 @@
 							: 'bg-white'}"
 					>
 						<span class="flex flex-col items-start">
-							<span class="angka text-sm font-bold leading-tight {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}">
+							<span class="angka text-sm font-bold leading-tight {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}">
 								{formatHariSingkat(item.mulai)}
 							</span>
 							{#if item.akhir && item.akhir !== item.mulai}
@@ -105,18 +106,18 @@
 						</span>
 
 						<span class="flex min-w-0 flex-col gap-0.5">
-							<span class="inline-flex items-center gap-1.5 text-[11px] font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}">
+							<span class="inline-flex items-center gap-1.5 text-[11px] font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}">
 								{#if item.akhir && item.akhir !== item.mulai}
 									<span
-										class="rentang w-5 {item.jenis === 'libur' ? 'rentang-libur' : 'rentang-terang'}"
+										class="rentang w-5 {item.jenis === 'korcam' ? 'bg-[#1a2332]' : 'rentang-terang'}"
 										aria-hidden="true"
 									></span>
-								{:else if item.jenis === 'libur'}
-									<span class="h-[6.5px] w-[6.5px] rounded-full border-[1.75px] border-[#b42318] bg-white" aria-hidden="true"></span>
+								{:else if item.jenis === 'korcam'}
+									<span class="h-[6.5px] w-[6.5px] rounded-full border-[1.75px] border-[#1a2332] bg-white" aria-hidden="true"></span>
 								{:else}
 									<span class="h-[6.5px] w-[6.5px] rounded-full bg-[#7d4e21]" aria-hidden="true"></span>
 								{/if}
-								<span>{item.jenis === 'libur' ? 'Libur Nasional' : 'Kegiatan Cabang'}</span>
+								<span>{labelJenisAgenda(item.jenis, item.korcam)}</span>
 							</span>
 
 							<span class="text-sm font-bold leading-snug text-[#1a2332] sm:text-[15px]">
@@ -124,12 +125,8 @@
 							</span>
 
 							<span class="angka text-xs text-[#4f5b6d]">
-								{#if item.jenis === 'libur'}
-									{formatRentangTanggal(item.mulai, item.akhir)}
-								{:else}
-									{[item.jam ? `${item.jam} WIB` : '', item.tempat].filter(Boolean).join(' • ') ||
-										formatRentangTanggal(item.mulai, item.akhir)}
-								{/if}
+								{[item.jam ? `${item.jam} WIB` : '', item.tempat].filter(Boolean).join(' • ') ||
+									formatRentangTanggal(item.mulai, item.akhir)}
 							</span>
 						</span>
 					</button>

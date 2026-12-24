@@ -1,6 +1,6 @@
 // Utilitas murni tanggal Masehi, Hijriah (perkiraan dengan koreksi cabang), pasaran Jawa, dan teks agenda.
 
-import { BULAN_HIJRI, type AgendaItem } from '#lib/data/konten';
+import { BULAN_HIJRI, type AgendaItem, type JenisAgenda } from '#lib/data/konten';
 
 const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 const NAMA_BULAN = [
@@ -113,16 +113,24 @@ export function hitungHijriah(iso: string, koreksiHari = 0): { tanggal: number; 
 	}
 }
 
+export function labelJenisAgenda(jenis: JenisAgenda, korcam?: string): string {
+	if (jenis === 'korcam') {
+		const nama = String(korcam || '').trim();
+		return nama ? `Agenda Korcam ${nama}` : 'Agenda Korcam';
+	}
+	return 'Agenda Umum';
+}
+
 export function urutkanAgenda(daftar: AgendaItem[]): AgendaItem[] {
 	return [...daftar].sort(
-		(a, b) => a.mulai.localeCompare(b.mulai) || (a.jenis === 'libur' ? -1 : 1)
+		(a, b) => a.mulai.localeCompare(b.mulai) || (a.jenis === 'umum' ? -1 : 1)
 	);
 }
 
 export function saringAgendaBulan(
 	daftar: AgendaItem[],
 	ym: string,
-	jenis: 'semua' | 'kegiatan' | 'libur' = 'semua'
+	jenis: 'semua' | JenisAgenda = 'semua'
 ): AgendaItem[] {
 	return urutkanAgenda(daftar).filter((a) => {
 		const akhir = a.akhir || a.mulai;
@@ -134,7 +142,11 @@ export function saringAgendaBulan(
 }
 
 export function buatTeksBagikanAgenda(item: AgendaItem, namaSitus: string, domain: string): string {
-	const baris = [item.judul, `Tanggal: ${formatRentangTanggal(item.mulai, item.akhir)}`];
+	const baris = [
+		item.judul,
+		`Kategori: ${labelJenisAgenda(item.jenis, item.korcam)}`,
+		`Tanggal: ${formatRentangTanggal(item.mulai, item.akhir)}`
+	];
 	if (item.jam) baris.push(`Jam: ${item.jam}`);
 	if (item.tempat) baris.push(`Tempat: ${item.tempat}`);
 	if (item.peserta) baris.push(`Peserta: ${item.peserta}`);

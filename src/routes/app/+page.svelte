@@ -10,6 +10,7 @@
 		hitungJumlahHari,
 		hitungPasaran,
 		keIsoLokal,
+		labelJenisAgenda,
 		pecahKotakTanggal,
 		urutkanAgenda
 	} from '#lib/utils/tanggal';
@@ -64,7 +65,7 @@
 </script>
 
 <svelte:head>
-	<title>Beranda Guru - {idt.nama_situs}</title>
+	<title>{idt.nama_navbar || 'i-Qiraati'} - {idt.cabang}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-7">
@@ -189,7 +190,7 @@
 			<div class="min-w-0">
 				<h2 class="text-base font-bold text-[#1a2332]">Kalender Cabang</h2>
 				<p class="mt-0.5 text-sm leading-snug text-[#4f5b6d]">
-					Jadwal pembinaan guru, tashih, tanggal Hijriah, pasaran, dan libur nasional.
+					Jadwal agenda umum cabang, agenda Korcam, tanggal Hijriah, dan pasaran Jawa.
 				</p>
 			</div>
 		</a>
@@ -219,7 +220,7 @@
 							class="flex w-full items-start gap-3.5 px-5 py-3.5 text-left transition hover:bg-[#fcf9f2]"
 						>
 							<div class="w-12 shrink-0 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] py-1.5 text-center">
-								<span class="block text-[11px] font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}">
+								<span class="block text-[11px] font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}">
 									{pecahKotakTanggal(item.mulai).bulan}
 								</span>
 								<span class="angka block text-base font-bold leading-tight text-[#1a2332]">
@@ -238,7 +239,7 @@
 								{#if hitungJumlahHari(item.mulai, item.akhir) > 1}
 									<div class="flex items-center gap-2 pt-0.5">
 										<span
-											class="rentang w-12 {item.jenis === 'libur' ? 'rentang-libur' : 'rentang-terang'}"
+											class="rentang w-12 {item.jenis === 'korcam' ? 'bg-[#1a2332]' : 'rentang-terang'}"
 											aria-hidden="true"
 										></span>
 										<span class="angka text-xs font-semibold text-[#7d4e21]">
@@ -251,11 +252,13 @@
 								{/if}
 							</div>
 
-							{#if item.jenis === 'libur'}
-								<span class="shrink-0 rounded-full bg-[#b42318]/10 px-2.5 py-1 text-xs font-bold text-[#b42318]">
-									Libur
-								</span>
-							{/if}
+							<span
+								class="shrink-0 rounded-full px-2.5 py-1 text-[11px] font-bold {item.jenis === 'korcam'
+									? 'bg-[#1a2332]/10 text-[#1a2332]'
+									: 'bg-[#f2e5d3] text-[#7d4e21]'}"
+							>
+								{labelJenisAgenda(item.jenis, item.korcam)}
+							</span>
 						</button>
 					</li>
 				{/each}

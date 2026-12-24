@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { browser } from '$app/env';
-	import { HARI_REFERENSI, type AgendaItem } from '#lib/data/konten';
+	import { HARI_REFERENSI, type AgendaItem, type JenisAgenda } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { gerakCepat } from '#lib/utils/animasi';
 	import { formatBulanTahun, saringAgendaBulan } from '#lib/utils/tanggal';
@@ -17,7 +17,7 @@
 	const BULAN_AWAL = HARI_REFERENSI.slice(0, 7);
 
 	let bulanAktif = $state(BULAN_AWAL);
-	let saringJenis = $state<'semua' | 'kegiatan' | 'libur'>('semua');
+	let saringJenis = $state<'semua' | JenisAgenda>('semua');
 	let tanggalTerpilih = $state<string>(HARI_REFERENSI);
 	let lembarHpTerbuka = $state(false);
 	let kisiWadahEl = $state<HTMLElement | null>(null);
@@ -87,7 +87,7 @@
 </script>
 
 <svelte:head>
-	<title>Kalender Guru - {idt.nama_situs}</title>
+	<title>Kalender {idt.nama_navbar || 'i-Qiraati'} - {idt.cabang}</title>
 </svelte:head>
 
 <div class="bg-[#f7f2ea] text-[#1a2332] pb-4">
@@ -97,7 +97,7 @@
 	>
 		<div class="mx-auto max-w-[1180px]">
 			<div>
-				<div class="text-xs font-bold text-[#e5bc91]">Aplikasi Guru Cabang Sidoarjo</div>
+				<div class="text-xs font-bold text-[#e5bc91]">{idt.nama_navbar || 'i-Qiraati'} {idt.cabang}</div>
 				<h1 class="font-serif-judul mt-1 text-2xl font-semibold text-white sm:text-3xl">
 					Kalender Kegiatan &amp; Hijriah
 				</h1>

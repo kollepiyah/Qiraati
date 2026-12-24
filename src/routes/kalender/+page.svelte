@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { situs } from '#lib/stores/situs.svelte';
-	import { HARI_REFERENSI } from '#lib/data/konten';
+	import { HARI_REFERENSI, type JenisAgenda } from '#lib/data/konten';
 	import { gerakCepat } from '#lib/utils/animasi';
 	import {
 		formatBulanTahun,
@@ -10,6 +10,7 @@
 		hitungHijriah,
 		hitungJumlahHari,
 		hitungPasaran,
+		labelJenisAgenda,
 		saringAgendaBulan
 	} from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
@@ -18,7 +19,7 @@
 	const BULAN_AWAL = '2026-12';
 
 	let bulanAktif = $state(BULAN_AWAL);
-	let saringJenis = $state<'semua' | 'kegiatan' | 'libur'>('semua');
+	let saringJenis = $state<'semua' | JenisAgenda>('semua');
 	let panggungEl = $state<HTMLElement | null>(null);
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -100,11 +101,11 @@
 
 			<!-- Saring jenis agenda -->
 			<div role="group" aria-label="Saring jenis agenda" class="mb-6 flex flex-wrap gap-2">
-				{#each [['semua', 'Semua'], ['kegiatan', 'Kegiatan cabang'], ['libur', 'Hari libur']] as [kode, label]}
+				{#each [['semua', 'Semua'], ['umum', 'Agenda Umum'], ['korcam', 'Agenda Korcam']] as [kode, label]}
 					<button
 						type="button"
 						aria-pressed={saringJenis === kode}
-						onclick={() => (saringJenis = kode as 'semua' | 'kegiatan' | 'libur')}
+						onclick={() => (saringJenis = kode as 'semua' | JenisAgenda)}
 						class="btn btn-sm {saringJenis === kode ? 'btn-gelap' : 'btn-garis'}"
 					>
 						{label}
@@ -134,18 +135,22 @@
 						{#each daftarBulan as item (item.id)}
 							<li class="grid grid-cols-1 items-center gap-3 border-b border-[#e4dbc9] py-4 md:grid-cols-[235px_1fr_auto] md:gap-6">
 								<div class="space-y-1">
-									<div class="angka text-sm font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#1a2332]'}">
+									<div class="angka text-sm font-bold text-[#1a2332]">
 										{formatRentangTanggal(item.mulai, item.akhir)}
 									</div>
 									{#if item.akhir && item.akhir !== item.mulai}
 										<div class="angka grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs text-[#4f5b6d]" aria-label="Berlangsung {hitungJumlahHari(item.mulai, item.akhir)} hari">
 											<span>{formatHariSingkat(item.mulai)}</span>
-											<span class="rentang rentang-terang {item.jenis === 'libur' ? 'rentang-libur' : ''}" aria-hidden="true"></span>
+											<span class="rentang {item.jenis === 'korcam' ? 'bg-[#1a2332]' : 'rentang-terang'}" aria-hidden="true"></span>
 											<span>{formatHariSingkat(item.akhir)}</span>
 										</div>
 									{/if}
-									<div class="text-xs font-semibold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#4f5b6d]'}">
-										{item.jenis === 'libur' ? 'Hari libur nasional' : item.akhir && item.akhir !== item.mulai ? `Kegiatan cabang, ${hitungJumlahHari(item.mulai, item.akhir)} hari` : 'Kegiatan cabang'}
+									<div class="inline-flex items-center gap-1.5 text-xs font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}">
+										<span>
+											{labelJenisAgenda(item.jenis, item.korcam)}{item.akhir && item.akhir !== item.mulai
+												? `, ${hitungJumlahHari(item.mulai, item.akhir)} hari`
+												: ''}
+										</span>
 									</div>
 								</div>
 

@@ -247,21 +247,20 @@ export interface PengaturanWeb {
 }
 
 export const PENGATURAN_BAWAAN: PengaturanWeb = {
-	versi: '4',
-	diperbarui_pada: '2026-12-24T08:30:00Z',
+	versi: '5',
+	diperbarui_pada: '2026-12-24T11:45:00Z',
 	koreksi_hijriah: 0,
 	identitas: {
-		nama_situs: 'Qiraati - Informasi Qiraati Cabang Sidoarjo',
-		nama_navbar: 'Qiraati',
+		nama_situs: 'i-Qiraati - Informasi Qiraati Cabang Sidoarjo',
+		nama_navbar: 'i-Qiraati',
 		sub_navbar: 'Cabang Sidoarjo',
 		cabang: 'Cabang Sidoarjo',
-		tagline:
-			"Pusat informasi resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo.",
+		tagline: "Pusat informasi Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo.",
 		deskripsi_seo:
-			"Situs resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo (qiraatisidoarjo.com). Profil lima pilar Qiraati, jadwal MMQ, Imtas, tashih calon guru, dokumentasi, kajian, dan aplikasi guru.",
+			"Situs resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Profil lima pilar Qiraati, jadwal MMQ, Imtas, tashih calon guru, dokumentasi, kajian, dan aplikasi i-Qiraati.",
 		domain: 'qiraatisidoarjo.com',
 		logo_url: '/img/logo-sm.png',
-		alamat: 'Sekretariat Koordinator Qiraati Cabang Sidoarjo (lengkapi alamat di halaman Pengurus)',
+		alamat: 'Sekretariat Qiraati Cabang Sidoarjo',
 		jam_layanan: 'Senin sampai Sabtu, 08.00-15.00 WIB',
 		telepon: '',
 		whatsapp: '',
@@ -282,11 +281,11 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		{ id: 'artikel', label: 'Artikel', href: '/artikel', aktif: true }
 	],
 	hero: {
-		eyebrow: 'Qiraati Cabang Sidoarjo',
+		eyebrow: 'Qiraati 5 Jilid Cabang Sidoarjo',
 		judul: 'Anak bisa karena terbiasa,',
 		judul_sorotan: "Hafal Al-Qur'an tanpa menghafal",
 		subjudul:
-			"Pusat informasi resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Memuat profil lima pilar pendidikan, jadwal MMQ, Imtas, tashih guru, dokumentasi, dan aplikasi pendamping mengajar.",
+			"Dalam pandangan Islam, Al-Qur'an bukanlah sekadar rangkaian huruf yang dipaksa masuk ke dalam kepala, melainkan nur (cahaya) yang turun menyapa relung jiwa. Cahaya hanya akan betah menetap di tempat yang bersih, tenang, dan dipenuhi mahabbah, yakni rasa cinta yang tulus tanpa paksaan.",
 		bg_hero_url: '/img/bg-hero-qiraati.webp',
 		foto_hero_url: '/img/foto-kiai-hero.webp',
 		foto_hero_alt: 'Foto KH. Dachlan Salim Zarkasyi dan Ust. H. Bunyamin Dachlan',
@@ -295,19 +294,19 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		foto_hero_blender: true,
 		teks_tombol_utama: 'Buka Aplikasi',
 		teks_tombol_sekunder: 'Lihat Kalender Kegiatan',
-		kartu_aplikasi_judul: 'Aplikasi Guru Qiraati Sidoarjo',
+		kartu_aplikasi_judul: 'i-Qiraati Cabang Sidoarjo',
 		kartu_aplikasi_deskripsi: "Mushaf 15 baris, Al-Qur'an Waqaf Ibtida', dan kalender Hijriah di HP",
 		kartu_aplikasi_tombol: 'Pasang di HP'
 	},
 	pita_berjalan: [
-		'TPQ Pagi & Sore',
+		'TPQ Pagi',
 		'Pra PTPT',
-		'PTPT Tahfizh Pola Lajo',
-		'PPPH Program Hadits',
-		'PKBM Pendamping',
-		'LPD Kaderisasi Guru',
-		"MMQ Majelis Mu'allimil Qur'an",
-		'Imtas & Tashih Cabang'
+		'PTPT',
+		'PPPH',
+		'PKBM',
+		'LPD',
+		"MMQ (Majelis Mu'allimil Qur'an)",
+		'Imtas Cabang'
 	],
 	profil: {
 		eyebrow: 'Profil Koordinator Cabang',
@@ -494,38 +493,38 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 					'Mengelola administrasi dan dokumentasi pentashihan, metodologi, serta buku, menyusun program kerja tahunan, surat-menyurat, syahadah, ijazah, dan pembinaan administrasi lembaga.'
 			}
 		],
-		sambutan_label: 'Koordinator Qiraati Cabang Sidoarjo',
+		sambutan_label: 'Koordinator Cabang Qiraati Sidoarjo',
 		sambutan_judul: 'Menjaga amanah bacaan,',
 		sambutan_sorotan: 'merawat adab mengajar',
 		sambutan_isi:
 			"Assalamu'alaikum warahmatullahi wabarakatuh. Di Qiraati, hubungan yang kita rawat adalah hubungan guru dan santri: menjaga kehormatan Al-Qur'an lewat bacaan yang benar, menjalankan amanah dengan penuh syukur, dan membimbing anak-anak dengan sabar serta prasangka baik. Semoga informasi kegiatan, kajian, dan mushaf pendamping ini membantu seluruh lembaga di Sidoarjo menjaga kesinambungan pembinaan.",
-		sambutan_nama: 'Koordinator Qiraati Cabang Sidoarjo',
+		sambutan_nama: 'Koordinator Cabang Qiraati Sidoarjo',
 		sambutan_jabatan: 'Kode Induk 01.04, Kabupaten Sidoarjo',
 		sambutan_foto_url: ''
 	},
 	teks_bagian: {
-		hero_tautan_pilar: 'Kenali Lima Pilar Qiraati',
-		hero_kalender_label: 'Kalender Cabang Hari Ini',
+		hero_tautan_pilar: 'Lima Pilar Qiraati',
+		hero_kalender_label: 'Kalender Qiraati Cabang Sidoarjo',
 		hero_kegiatan_label: 'Kegiatan terdekat',
 		label_rincian: 'Rincian',
 		profil_tombol_utama: 'Profil & Empat Amanah',
-		pilar_beranda_label: 'Jenjang Pendidikan Qiraati',
+		pilar_beranda_label: 'Tentang Qiraati',
 		pilar_beranda_judul: 'Lima Pilar Program',
 		pilar_beranda_sorotan: 'Qiraati',
 		pilar_beranda_tautan: 'Lihat uraian lengkap di Profil',
 		pilar_lpd_awalan: 'Ditopang',
 		pilar_lpd_tautan: 'Tentang LPD',
 		sambutan_tautan: 'Baca profil lengkap cabang',
-		kabar_label: 'Informasi Resmi Koordinator Cabang',
+		kabar_label: 'Informasi',
 		kabar_judul: 'Agenda &',
-		kabar_sorotan: 'Dokumentasi Cabang',
+		kabar_sorotan: 'Dokumentasi',
 		kabar_subjudul:
-			'Jadwal MMQ, tashih, dan Imtas terdekat beserta dokumentasi kegiatan cabang yang telah terlaksana.',
-		tab_agenda_label: 'Agenda Cabang',
+			'Jadwal agenda umum cabang, agenda Korcam seperti khataman dan MMQ, beserta dokumentasi kegiatan yang telah terlaksana.',
+		tab_agenda_label: 'Agenda',
 		tab_dokumentasi_label: 'Dokumentasi',
 		tautan_kalender_lengkap: 'Kalender lengkap',
 		tautan_semua_album: 'Semua album',
-		label_libur_terdekat: 'Libur nasional terdekat',
+		label_libur_terdekat: '',
 		artikel_label: 'Literasi & Panduan Qiraati',
 		artikel_judul: 'Artikel &',
 		artikel_sorotan: 'Kajian Qiraati',
@@ -536,7 +535,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		label_baca_artikel: 'Baca panduan',
 		faq_label: 'Pertanyaan Umum',
 		faq_judul: 'Seputar Qiraati',
-		faq_sorotan: 'dan aplikasi guru',
+		faq_sorotan: 'dan aplikasi i-Qiraati',
 		footer_kolom_layanan: 'Amanah & Layanan Cabang',
 		footer_kolom_tautan: 'Tautan Cepat',
 		footer_kolom_kontak: 'Kontak Resmi',
@@ -546,13 +545,13 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 	},
 	halaman_lain: {
 		kalender: {
-			label: 'Agenda Resmi Cabang',
-			judul: 'Kalender kegiatan cabang',
+			label: 'Agenda Resmi Cabang & Korcam',
+			judul: 'Kalender kegiatan',
 			subjudul:
-				'Daftar kegiatan cabang dan hari libur nasional per bulan. Kegiatan beberapa hari ditandai garis bertitik dari tanggal mulai hingga selesai.',
-			kartu_aplikasi_judul: 'Kalender lengkap ada di Aplikasi Guru',
+				'Daftar agenda umum cabang dan agenda Korcam (seperti khataman, MMQ, dan pembinaan) per bulan. Kegiatan beberapa hari ditandai garis bertitik dari tanggal mulai hingga selesai.',
+			kartu_aplikasi_judul: 'Kalender lengkap ada di aplikasi i-Qiraati',
 			kartu_aplikasi_isi:
-				'Tampilan kalender bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di Aplikasi Guru.'
+				'Tampilan kalender bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di aplikasi i-Qiraati.'
 		},
 		dokumentasi: {
 			label: 'Arsip Foto Cabang',
@@ -568,15 +567,15 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		kebijakan_privasi: {
 			judul: 'Kebijakan Privasi',
 			subjudul:
-				'Penjelasan ringkas mengenai cara situs dan aplikasi Qiraati Cabang Sidoarjo menghormati privasi guru dan pengunjung.',
+				'Penjelasan ringkas mengenai cara situs dan aplikasi i-Qiraati Cabang Sidoarjo menghormati privasi guru dan pengunjung.',
 			bagian: [
 				{
 					judul: '1. Tanpa akun dan tanpa pengumpulan data pribadi guru',
-					isi: 'Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi guru tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke pihak mana pun.'
+					isi: 'Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi i-Qiraati tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke pihak mana pun.'
 				},
 				{
 					judul: '2. Penyimpanan lokal di perangkat Anda',
-					isi: 'Pada aplikasi guru, penanda halaman terakhir dibaca, daftar tanda ayat, dan pilihan tema baca disimpan hanya di dalam ponsel Anda sendiri agar tetap nyaman digunakan saat tanpa internet.'
+					isi: 'Pada aplikasi i-Qiraati, penanda halaman terakhir dibaca, daftar tanda ayat, dan pilihan tema baca disimpan hanya di dalam ponsel Anda sendiri agar tetap nyaman digunakan saat tanpa internet.'
 				},
 				{
 					judul: '3. Akses pengurus cabang',
@@ -591,23 +590,23 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 	},
 	aplikasi: {
 		label: 'Aplikasi Pendamping Mengajar',
-		label_modal: 'Aplikasi Pendamping Guru',
+		label_modal: 'Aplikasi i-Qiraati',
 		judul: 'Buka dan pasang aplikasi',
-		judul_sorotan: 'Qiraati Sidoarjo di HP',
-		judul_modal: 'Pasang Qiraati Cabang Sidoarjo',
+		judul_sorotan: 'i-Qiraati di HP',
+		judul_modal: 'Pasang i-Qiraati',
 		deskripsi:
-			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi guru agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman saat sinyal lemah.",
+			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi i-Qiraati agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman saat sinyal lemah.",
 		deskripsi_modal:
-			"Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap tersedia langsung di aplikasi guru tanpa perlu akun atau kata sandi. Pasang ke layar utama HP Anda agar mudah dibuka kapan saja.",
+			"Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap tersedia langsung di aplikasi i-Qiraati tanpa perlu akun atau kata sandi. Pasang ke layar utama HP Anda agar mudah dibuka kapan saja.",
 		manfaat: [
 			"Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman yang diselaraskan oleh Amanah Tashih cabang.",
-			'Kalender bulanan lengkap dengan tanggal Hijriah, pasaran Jawa, jadwal MMQ, Imtas, dan kegiatan cabang.',
+			'Kalender bulanan lengkap dengan tanggal Hijriah, pasaran Jawa, agenda umum cabang, dan agenda Korcam.',
 			'Langsung dipakai guru tanpa mendaftar akun, tanpa kata sandi, dan tetap terbaca saat tanpa internet.'
 		],
 		langkah_android: [
 			'Ketuk tombol Pasang ke Layar Utama di bawah saat memakai Chrome di ponsel Android.',
 			'Bila jendela pasang belum muncul, ketuk titik tiga di pojok kanan atas Chrome lalu pilih Tambahkan ke layar utama atau Instal aplikasi.',
-			'Ikon Qiraati Cabang Sidoarjo langsung tampil di layar utama ponsel dan siap dipakai.'
+			'Ikon i-Qiraati langsung tampil di layar utama ponsel dan siap dipakai.'
 		],
 		langkah_iphone: [
 			'Buka qiraatisidoarjo.com menggunakan peramban Safari di iPhone.',
@@ -615,12 +614,12 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			'Pilih Tambahkan ke Layar Utama, lalu ketuk Tambah di pojok kanan atas.'
 		],
 		catatan_bawah:
-			'Aplikasi Android di Google Play Store sedang disiapkan. Sementara ini, guru sudah dapat memasangnya langsung ke layar utama ponsel lewat langkah di atas.',
+			'Aplikasi Android i-Qiraati di Google Play Store sedang disiapkan. Sementara ini, guru sudah dapat memasangnya langsung ke layar utama ponsel lewat langkah di atas.',
 		status_playstore: 'Segera di Play Store'
 	},
 	faq: [
 		{
-			tanya: 'Bagaimana cara guru memasang aplikasi Qiraati Sidoarjo di ponsel?',
+			tanya: 'Bagaimana cara guru memasang aplikasi i-Qiraati di ponsel?',
 			jawab:
 				'Ketuk tombol Buka Aplikasi di bagian bawah beranda atau kaki situs. Di Chrome Android pilih Pasang ke layar utama, sedangkan di Safari iPhone ketuk Bagikan lalu pilih Tambahkan ke Layar Utama.'
 		},
@@ -632,7 +631,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		{
 			tanya: 'Apakah mushaf dan jadwal kegiatan tetap bisa dibuka saat tanpa internet?',
 			jawab:
-				'Bisa. Setelah dibuka atau disimpan ke ponsel melalui aplikasi guru, lembaran mushaf dan jadwal kegiatan terakhir tetap terbaca saat sinyal lemah atau tanpa internet.'
+				'Bisa. Setelah dibuka atau disimpan ke ponsel melalui aplikasi i-Qiraati, lembaran mushaf dan jadwal kegiatan terakhir tetap terbaca saat sinyal lemah atau tanpa internet.'
 		},
 		{
 			tanya: 'Bagaimana alur calon guru untuk memperoleh Syahadah Qiraati?',

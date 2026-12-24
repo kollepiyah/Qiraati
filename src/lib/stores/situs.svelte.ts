@@ -16,7 +16,7 @@ import {
 
 const KUNCI_PENGATURAN = 'qiraati_sidoarjo_pengaturan_v1';
 const KUNCI_RIWAYAT = 'qiraati_sidoarjo_riwayat_v1';
-const KUNCI_AGENDA = 'qiraati_sidoarjo_agenda_v2';
+const KUNCI_AGENDA = 'qiraati_sidoarjo_agenda_v3';
 const KUNCI_ARTIKEL = 'qiraati_sidoarjo_artikel_v2';
 const KUNCI_ALBUM = 'qiraati_sidoarjo_album_v2';
 

@@ -1,7 +1,7 @@
 {
-	"name": "Qiraati - Informasi Qiraati Cabang Sidoarjo",
-	"short_name": "Qiraati Sidoarjo",
-	"description": "Informasi resmi kegiatan, dokumentasi, panduan, dan aplikasi pendamping guru Qiraati Cabang Sidoarjo.",
+	"name": "i-Qiraati - Informasi Qiraati Cabang Sidoarjo",
+	"short_name": "i-Qiraati",
+	"description": "Informasi resmi kegiatan, dokumentasi, panduan, dan aplikasi i-Qiraati Cabang Sidoarjo.",
 	"start_url": "/app",
 	"scope": "/",
 	"display": "standalone",

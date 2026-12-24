@@ -1,5 +1,7 @@
-// Data awal konten publik (agenda, hari libur, album dokumentasi, artikel).
+// Data awal konten publik (agenda umum & Korcam, album dokumentasi, artikel).
 // Memakai istilah baku Qiraati Cabang Sidoarjo dan kelak diambil dari Supabase.
+
+export type JenisAgenda = 'umum' | 'korcam';
 
 export interface AgendaItem {
 	id: string;
@@ -10,7 +12,8 @@ export interface AgendaItem {
 	tempat: string;
 	peserta: string;
 	catatan: string;
-	jenis: 'kegiatan' | 'libur';
+	jenis: JenisAgenda;
+	korcam?: string;
 }
 
 export interface FotoAlbum {
@@ -77,7 +80,7 @@ export const HARI_REFERENSI = '2026-12-24';
 
 export const AGENDA_AWAL: AgendaItem[] = [
 	{
-		id: 'k-1',
+		id: 'kc-1',
 		judul: 'MMQ Guru Qiraati Korcam Waru',
 		mulai: '2026-12-26',
 		akhir: '2026-12-26',
@@ -85,10 +88,11 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		tempat: 'Sekretariat Korcam Waru (menyesuaikan undangan)',
 		peserta: 'Kepala lembaga dan guru bersyahadah Korcam Waru',
 		catatan: 'Membawa mushaf, buku Qiraati 5 Jilid, Ghorib, dan Tajwid.',
-		jenis: 'kegiatan'
+		jenis: 'korcam',
+		korcam: 'Waru'
 	},
 	{
-		id: 'k-2',
+		id: 'u-1',
 		judul: 'Tashih Calon Guru Qiraati Cabang Sidoarjo',
 		mulai: '2026-12-28',
 		akhir: '2026-12-30',
@@ -96,10 +100,10 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
 		peserta: 'Peserta LPD yang lulus Pra Tashih Korcam',
 		catatan: 'Pembagian sesi per kecamatan diinformasikan oleh Amanah Sekretaris.',
-		jenis: 'kegiatan'
+		jenis: 'umum'
 	},
 	{
-		id: 'k-3',
+		id: 'u-2',
 		judul: 'Rapat Koordinasi 15 Korcam Sidoarjo',
 		mulai: '2027-01-05',
 		akhir: '2027-01-05',
@@ -107,21 +111,33 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
 		peserta: 'Empat Amanah Cabang dan pengurus 15 Korcam',
 		catatan: 'Menyelaraskan jadwal MMQ, LPD, dan persiapan Imtas periode Rajab.',
-		jenis: 'kegiatan'
+		jenis: 'umum'
 	},
 	{
-		id: 'k-4',
-		judul: "Pembinaan Waqaf, Ibtida' & Metodologi 5 Jilid",
+		id: 'kc-2',
+		judul: 'Haflah Khataman & Imtihan Santri Korcam Taman',
+		mulai: '2027-01-10',
+		akhir: '2027-01-10',
+		jam: '07.30-12.00',
+		tempat: 'Wilayah Korcam Taman (menyesuaikan undangan)',
+		peserta: 'Santri khatam TPQ, wali santri, dan guru Qiraati Korcam Taman',
+		catatan: 'Acara khataman bersama dan imtihan terbuka santri lulusan Imtas.',
+		jenis: 'korcam',
+		korcam: 'Taman'
+	},
+	{
+		id: 'u-3',
+		judul: "Pembinaan Al-Qur'an Waqaf Ibtida' & Metodologi 5 Jilid",
 		mulai: '2027-01-16',
 		akhir: '2027-01-17',
 		jam: '08.00-15.30',
 		tempat: 'Aula pembinaan cabang (menyesuaikan undangan)',
 		peserta: 'Kepala lembaga dan guru bersyahadah se-Sidoarjo',
-		catatan: 'Tanda waqaf pada mushaf aplikasi guru digunakan sebagai bahan simak bersama.',
-		jenis: 'kegiatan'
+		catatan: "Mushaf Al-Qur'an Waqaf Ibtida' pada aplikasi i-Qiraati digunakan sebagai bahan simak bersama.",
+		jenis: 'umum'
 	},
 	{
-		id: 'k-5',
+		id: 'u-4',
 		judul: 'Imtas (Imtihan Akhir Santri) Periode Rajab',
 		mulai: '2027-01-24',
 		akhir: '2027-01-24',
@@ -129,84 +145,19 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		tempat: 'Lokasi sesuai penetapan Korcab dan Korcam',
 		peserta: 'Santri lulusan Pra Imtas dari TPQ Qiraati',
 		catatan: 'Pastikan data peserta sudah dikonfirmasi melalui Korcam masing-masing.',
-		jenis: 'kegiatan'
+		jenis: 'umum'
 	},
 	{
-		id: 'l-1',
-		judul: 'Hari Raya Natal',
-		mulai: '2026-12-25',
-		akhir: '2026-12-25',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-2',
-		judul: 'Tahun Baru Masehi',
-		mulai: '2027-01-01',
-		akhir: '2027-01-01',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-3',
-		judul: "Isra Mi'raj Nabi Muhammad SAW",
-		mulai: '2027-01-05',
-		akhir: '2027-01-05',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-4',
-		judul: 'Tahun Baru Imlek',
-		mulai: '2027-02-06',
-		akhir: '2027-02-06',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-5',
-		judul: 'Hari Suci Nyepi',
-		mulai: '2027-03-08',
-		akhir: '2027-03-08',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-6',
-		judul: 'Hari Raya Idul Fitri 1448 H',
-		mulai: '2027-03-09',
-		akhir: '2027-03-10',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
-	},
-	{
-		id: 'l-7',
-		judul: 'Wafat Isa Al-Masih',
-		mulai: '2027-03-26',
-		akhir: '2027-03-26',
-		jam: '',
-		tempat: '',
-		peserta: '',
-		catatan: 'Hari libur nasional.',
-		jenis: 'libur'
+		id: 'kc-3',
+		judul: 'Khataman & Seremonial PTPT Korcam Sedati',
+		mulai: '2027-01-31',
+		akhir: '2027-01-31',
+		jam: '08.00-12.00',
+		tempat: 'Wilayah Korcam Sedati (menyesuaikan undangan)',
+		peserta: 'Santri PTPT, wali santri, dan pengajar Korcam Sedati',
+		catatan: 'Khataman dan seremonial kenaikan kelas tahfizh pola lajo.',
+		jenis: 'korcam',
+		korcam: 'Sedati'
 	}
 ];
 
@@ -405,16 +356,16 @@ export const ARTIKEL_AWAL: ArtikelItem[] = [
 	},
 	{
 		slug: 'panduan-aplikasi-guru-dan-kalender-cabang',
-		judul: 'Panduan Memasang Aplikasi Guru dan Menyimpan Jadwal MMQ ke Ponsel',
+		judul: 'Panduan Memasang Aplikasi i-Qiraati dan Menyimpan Jadwal ke Ponsel',
 		kategori: 'Panduan',
 		tanggal: '2026-12-08',
 		waktuBaca: '3 menit baca',
 		ringkasan:
-			'Cara singkat memasang Aplikasi Guru di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan tashih ke grup lembaga.',
+			'Cara singkat memasang aplikasi i-Qiraati di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan khataman ke grup lembaga.',
 		isi: [
-			"Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman dan kalender Hijriah lengkap tersedia di Aplikasi Guru Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.",
+			"Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman dan kalender Hijriah lengkap tersedia di aplikasi i-Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.",
 			'Untuk memasangnya di ponsel Android, ketuk tombol Buka Aplikasi di bagian bawah beranda atau kaki situs saat memakai Chrome lalu pilih Pasang ke layar utama. Di iPhone, buka situs ini lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
-			'Untuk membagikan jadwal MMQ, Tashih, atau Imtas ke grup WhatsApp lembaga, buka menu Kalender, ketuk Rincian pada kegiatan yang dimaksud, lalu pilih Salin rincian atau Simpan ke kalender HP agar pengingat muncul otomatis.'
+			'Untuk membagikan jadwal MMQ, Tashih, Imtas, atau khataman Korcam ke grup WhatsApp lembaga, buka menu Kalender, ketuk Rincian pada kegiatan yang dimaksud, lalu pilih Salin rincian atau Simpan ke kalender HP agar pengingat muncul otomatis.'
 		],
 		ringkasDaftar: [
 			'Di Android: buka di Chrome, ketuk Buka Aplikasi, lalu pilih Pasang ke layar utama.',

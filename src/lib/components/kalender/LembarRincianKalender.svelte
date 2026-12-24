@@ -8,7 +8,8 @@
 		formatTanggalPanjang,
 		hitungHijriah,
 		hitungJumlahHari,
-		hitungPasaran
+		hitungPasaran,
+		labelJenisAgenda
 	} from '#lib/utils/tanggal';
 	import { keAngkaArab } from './helperKalender';
 
@@ -126,32 +127,30 @@
 	<div class="mt-4 space-y-5">
 		{#if daftarAgenda.length === 0}
 			<div class="rounded-2xl border border-dashed border-[#b9ae9c] bg-[#faf7f2] p-4 text-sm text-[#4f5b6d]">
-				<p class="font-semibold text-[#1a2332]">Tidak ada kegiatan atau libur pada tanggal ini.</p>
+				<p class="font-semibold text-[#1a2332]">Tidak ada agenda pada tanggal ini.</p>
 				<p class="mt-1 text-xs leading-relaxed">
-					Ketuk tanggal bertanda titik atau garis bertitik untuk melihat rincian acara cabang dan menyimpannya ke kalender HP.
+					Ketuk tanggal bertanda titik atau garis bertitik untuk melihat rincian agenda umum maupun agenda Korcam.
 				</p>
 			</div>
 		{:else}
 			{#each daftarAgenda as item (item.id)}
 				<article class="space-y-3 border-b border-[#e4dbc9] pb-4 last:border-b-0 last:pb-0">
 					<div class="space-y-1">
-						<div class="inline-flex items-center gap-2 text-xs font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}">
+						<div class="inline-flex items-center gap-2 text-xs font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}">
 							{#if item.akhir && item.akhir !== item.mulai}
 								<span
-									class="rentang w-5 {item.jenis === 'libur' ? 'rentang-libur' : 'rentang-terang'}"
+									class="rentang w-5 {item.jenis === 'korcam' ? 'bg-[#1a2332]' : 'rentang-terang'}"
 									aria-hidden="true"
 								></span>
-							{:else if item.jenis === 'libur'}
-								<span class="h-[7px] w-[7px] rounded-full border-[1.75px] border-[#b42318] bg-white" aria-hidden="true"></span>
+							{:else if item.jenis === 'korcam'}
+								<span class="h-[7px] w-[7px] rounded-full border-[1.75px] border-[#1a2332] bg-white" aria-hidden="true"></span>
 							{:else}
 								<span class="h-[7px] w-[7px] rounded-full bg-[#7d4e21]" aria-hidden="true"></span>
 							{/if}
 							<span>
-								{item.jenis === 'libur'
-									? 'Hari libur nasional'
-									: item.akhir && item.akhir !== item.mulai
-										? `Kegiatan cabang (${hitungJumlahHari(item.mulai, item.akhir)} hari)`
-										: 'Kegiatan cabang'}
+								{labelJenisAgenda(item.jenis, item.korcam)}{item.akhir && item.akhir !== item.mulai
+									? ` (${hitungJumlahHari(item.mulai, item.akhir)} hari)`
+									: ''}
 							</span>
 						</div>
 						<h3 class="font-serif-judul text-base font-semibold leading-snug text-[#1a2332] sm:text-lg">
@@ -166,30 +165,23 @@
 								{formatRentangTanggal(item.mulai, item.akhir)}
 							</dd>
 						</div>
-						{#if item.jenis === 'libur'}
+						{#if item.jam}
 							<div class="grid grid-cols-[78px_1fr] gap-2">
-								<dt class="font-semibold text-[#4f5b6d]">Waktu</dt>
-								<dd class="m-0 text-[#1a2332]">Sehari penuh</dd>
+								<dt class="font-semibold text-[#4f5b6d]">Jam</dt>
+								<dd class="angka m-0 text-[#1a2332]">{item.jam} WIB</dd>
 							</div>
-						{:else}
-							{#if item.jam}
-								<div class="grid grid-cols-[78px_1fr] gap-2">
-									<dt class="font-semibold text-[#4f5b6d]">Jam</dt>
-									<dd class="angka m-0 text-[#1a2332]">{item.jam} WIB</dd>
-								</div>
-							{/if}
-							{#if item.tempat}
-								<div class="grid grid-cols-[78px_1fr] gap-2">
-									<dt class="font-semibold text-[#4f5b6d]">Tempat</dt>
-									<dd class="m-0 text-[#1a2332]">{item.tempat}</dd>
-								</div>
-							{/if}
-							{#if item.peserta}
-								<div class="grid grid-cols-[78px_1fr] gap-2">
-									<dt class="font-semibold text-[#4f5b6d]">Peserta</dt>
-									<dd class="m-0 text-[#1a2332]">{item.peserta}</dd>
-								</div>
-							{/if}
+						{/if}
+						{#if item.tempat}
+							<div class="grid grid-cols-[78px_1fr] gap-2">
+								<dt class="font-semibold text-[#4f5b6d]">Tempat</dt>
+								<dd class="m-0 text-[#1a2332]">{item.tempat}</dd>
+							</div>
+						{/if}
+						{#if item.peserta}
+							<div class="grid grid-cols-[78px_1fr] gap-2">
+								<dt class="font-semibold text-[#4f5b6d]">Peserta</dt>
+								<dd class="m-0 text-[#1a2332]">{item.peserta}</dd>
+							</div>
 						{/if}
 						{#if item.catatan}
 							<div class="grid grid-cols-[78px_1fr] gap-2">

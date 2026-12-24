@@ -1,7 +1,7 @@
 // Fungsi pembantu murni untuk kisi kalender bulanan lengkap guru (7 kolom mulai Minggu,
 // tanggal Hijriah angka Arab-Indik, pasaran Jawa, dan segmen garis bertitik lintas minggu).
 
-import type { AgendaItem } from '#lib/data/konten';
+import type { AgendaItem, JenisAgenda } from '#lib/data/konten';
 import {
 	hitungHijriah,
 	hitungPasaran,
@@ -53,7 +53,6 @@ export interface SelTanggalKalender {
 	hari: number;
 	kolom: number; // 0=Minggu .. 6=Sabtu
 	isMinggu: boolean;
-	isLibur: boolean;
 	isHariIni: boolean;
 	hijriTanggal: number;
 	hijriArab: string;
@@ -67,7 +66,7 @@ export interface SelTanggalKalender {
 export interface SegmenRentangMinggu {
 	id: string;
 	judul: string;
-	jenis: 'kegiatan' | 'libur';
+	jenis: JenisAgenda;
 	kolAwal: number;
 	kolAkhir: number;
 	punyaTitikAwal: boolean;
@@ -79,7 +78,7 @@ export interface SegmenRentangMinggu {
 
 export interface PenandaHarianMinggu {
 	kolom: number;
-	jenisList: Array<'kegiatan' | 'libur'>;
+	jenisList: Array<JenisAgenda>;
 	lajur: number;
 }
 
@@ -117,13 +116,11 @@ export function susunKisiBulan(
 		const hijri = hitungHijriah(iso, koreksiHijriah);
 		const pasaran = hitungPasaran(iso);
 		const agendaHari = agendaTerurut.filter((a) => iso >= a.mulai && iso <= (a.akhir || a.mulai));
-		const isLibur = agendaHari.some((a) => a.jenis === 'libur');
 		selSemua.push({
 			iso,
 			hari: d,
 			kolom: dt.getDay(),
 			isMinggu: dt.getDay() === 0,
-			isLibur,
 			isHariIni: iso === hariIniIso,
 			hijriTanggal: hijri.tanggal,
 			hijriArab: keAngkaArab(hijri.tanggal),
@@ -147,7 +144,7 @@ export function susunKisiBulan(
 		const maxIso = selValid[selValid.length - 1]!.iso;
 
 		const rentang: SegmenRentangMinggu[] = [];
-		const tunggalPerKolom = new Map<number, Array<'kegiatan' | 'libur'>>();
+		const tunggalPerKolom = new Map<number, Array<JenisAgenda>>();
 
 		for (const item of agendaTerurut) {
 			const akhir = item.akhir || item.mulai;
@@ -201,7 +198,7 @@ export function susunKisiBulan(
 
 		const titikTunggal: PenandaHarianMinggu[] = [];
 		for (const [kolom, jenisRaw] of tunggalPerKolom.entries()) {
-			const jenisList = [...jenisRaw].sort((a, b) => (a === 'libur' ? -1 : 1));
+			const jenisList = [...jenisRaw].sort((a, b) => (a === 'umum' ? -1 : 1));
 			titikTunggal.push({
 				kolom,
 				jenisList,

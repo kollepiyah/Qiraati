@@ -57,9 +57,9 @@
 					class="h-10 w-10 shrink-0 object-contain"
 				/>
 				<div class="min-w-0">
-					<p class="font-serif-judul truncate text-base font-bold text-white">Aplikasi Guru</p>
+					<p class="font-serif-judul truncate text-base font-bold text-white">{idt.nama_navbar || 'i-Qiraati'}</p>
 					<p class="truncate text-xs font-medium text-[#e5bc91]">
-						{idt.nama_navbar} {idt.cabang}
+						{idt.cabang}
 					</p>
 				</div>
 			</div>
@@ -133,10 +133,10 @@
 					/>
 					<div class="min-w-0 leading-tight">
 						<span class="font-serif-judul block truncate text-sm font-bold text-white">
-							Aplikasi Guru
+							{idt.nama_navbar || 'i-Qiraati'}
 						</span>
 						<span class="block truncate text-[11px] text-[#e5bc91]">
-							{idt.nama_navbar} {idt.cabang}
+							{idt.cabang}
 						</span>
 					</div>
 				</a>

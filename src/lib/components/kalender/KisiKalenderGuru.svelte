@@ -90,7 +90,7 @@
 
 							<span
 								aria-hidden="true"
-								class="angka mt-0.5 text-[16px] font-bold leading-tight sm:text-[19px] {sel.isMinggu || sel.isLibur
+								class="angka mt-0.5 text-[16px] font-bold leading-tight sm:text-[19px] {sel.isMinggu
 									? 'text-[#b42318]'
 									: sel.isHariIni
 										? 'text-[#7d4e21]'
@@ -123,27 +123,27 @@
 						>
 							{#if r.punyaTitikAwal}
 								<span
-									class="absolute left-0 top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full {r.jenis === 'libur'
-										? 'bg-[#b42318]'
+									class="absolute left-0 top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full {r.jenis === 'korcam'
+										? 'bg-[#1a2332]'
 										: 'bg-[#7d4e21]'}"
 								></span>
 							{/if}
 							<i
-								class="block h-[2px] w-full rounded-full {r.jenis === 'libur'
-									? 'bg-[#b42318]'
+								class="block h-[2px] w-full rounded-full {r.jenis === 'korcam'
+									? 'bg-[#1a2332]'
 									: 'bg-[#7d4e21]'}"
 							></i>
 							{#if r.punyaTitikAkhir}
 								<span
-									class="absolute right-0 top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full {r.jenis === 'libur'
-										? 'bg-[#b42318]'
+									class="absolute right-0 top-1/2 h-[7px] w-[7px] -translate-y-1/2 rounded-full {r.jenis === 'korcam'
+										? 'bg-[#1a2332]'
 										: 'bg-[#7d4e21]'}"
 								></span>
 							{/if}
 							{#if r.punyaTitikAwal}
 								<span
-									class="hidden sm:block absolute bottom-[8px] left-[2px] max-w-[160px] truncate text-[10px] font-bold leading-none {r.jenis === 'libur'
-										? 'text-[#b42318]'
+									class="hidden sm:block absolute bottom-[8px] left-[2px] max-w-[160px] truncate text-[10px] font-bold leading-none {r.jenis === 'korcam'
+										? 'text-[#1a2332]'
 										: 'text-[#7d4e21]'}"
 								>
 									{r.judul}
@@ -158,8 +158,8 @@
 							style="left:calc(({t.kolom + 0.5} / 7) * 100%);bottom:{t.lajur === 1 ? '13px' : '3px'};"
 						>
 							{#each t.jenisList as jenis}
-								{#if jenis === 'libur'}
-									<span class="block h-[7px] w-[7px] rounded-full border-[1.75px] border-[#b42318] bg-white"></span>
+								{#if jenis === 'korcam'}
+									<span class="block h-[7px] w-[7px] rounded-full border-[1.75px] border-[#1a2332] bg-white"></span>
 								{:else}
 									<span class="block h-[7px] w-[7px] rounded-full bg-[#7d4e21]"></span>
 								{/if}
@@ -178,15 +178,15 @@
 	>
 		<span class="inline-flex items-center gap-1.5">
 			<span class="block h-[7px] w-[7px] rounded-full bg-[#7d4e21]" aria-hidden="true"></span>
-			<span>Kegiatan 1 hari</span>
+			<span>Agenda Umum</span>
+		</span>
+		<span class="inline-flex items-center gap-1.5">
+			<span class="block h-[7px] w-[7px] rounded-full border-[1.75px] border-[#1a2332] bg-white" aria-hidden="true"></span>
+			<span>Agenda Korcam</span>
 		</span>
 		<span class="inline-flex items-center gap-1.5">
 			<span class="rentang rentang-terang w-6" aria-hidden="true"></span>
 			<span>Beberapa hari</span>
-		</span>
-		<span class="inline-flex items-center gap-1.5">
-			<span class="block h-[7px] w-[7px] rounded-full border-[1.75px] border-[#b42318] bg-white" aria-hidden="true"></span>
-			<span>Hari libur nasional</span>
 		</span>
 	</div>
 </div>

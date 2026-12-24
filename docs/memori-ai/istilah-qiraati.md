@@ -14,6 +14,12 @@
   5. `PKBM` (Pusat Kegiatan Belajar Masyarakat, pendidikan kesetaraan pendamping)
 - **Penopang mutu guru:** `LPD` (Lembaga Pembinaan Dewasa) sebagai wadah pembinaan calon guru sebelum Pra Tashih Korcam, Tashih Cabang, dan penerimaan Syahadah Qiraati, dilanjutkan `MMQ` (Majelis Mu'allimil Qur'an).
 - **Istilah kegiatan resmi:** `MMQ`, `LPD`, `Pra Tashih`, `Tashih Calon Guru`, `Syahadah Qiraati`, `Imtas` (Imtihan Akhir Santri periode Muharram & Rajab), `Seremonial PTPT`, `Haflah Khataman`, dan `Qiraati 5 Jilid`. Hindari istilah generik seperti `wilayah timur/barat` atau istilah teknis seperti `Web Publik`, `kisi`, `server`, `PWA`, `cache`.
-- **Istilah mushaf waqaf (Boss 24 Des 2026):** Selalu gunakan **`Al-Qur'an Waqaf Ibtida'`** sebagai pengganti istilah `tanda waqaf cabang` di seluruh teks UI publik, aplikasi guru, dan panel admin.
+- **Nama aplikasi & header resmi (Boss 24 Des 2026):** **`i-Qiraati`** dengan sub-judul **`Cabang Sidoarjo`** (`manifest.webmanifest`, `Navbar`, dan `/app`).
+- **Istilah mushaf waqaf (Boss 24 Des 2026):** Selalu gunakan **`Al-Qur'an Waqaf Ibtida'`** sebagai pengganti istilah `tanda waqaf cabang` di seluruh teks UI publik, aplikasi `i-Qiraati`, dan panel admin.
+- **Struktur Beranda & Agenda (Boss 24 Des 2026):**
+  - Hero: eyebrow `Qiraati 5 Jilid Cabang Sidoarjo`, tanpa tautan `Kenali Lima Pilar Qiraati`, label kartu kalender `Kalender Qiraati Cabang Sidoarjo`, kartu nama Kiai menempel rapi di tepi pudar bawah foto.
+  - Bawah Pita Berjalan: langsung **`Tentang Qiraati`** → **Lima Pilar Program Qiraati** + LPD (tanpa blok Profil Cabang & 4 Amanah di Beranda; halaman `/profil` tetap tersedia di menu atas).
+  - Banner Sambutan (`Koordinator Cabang Qiraati Sidoarjo`): tanpa tulisan Bismillah dan tanpa tautan baca profil lengkap.
+  - Seksi **`Informasi` — `Agenda & Dokumentasi`** serta seluruh kalender (`/kalender`, `/app/kalender`, `/admin`): hanya memuat **`Agenda Umum`** dan **`Agenda Korcam`** (seperti khataman, MMQ Korcam, seremonial PTPT) — **tidak mencantumkan hari libur nasional**.
 - **15 Korcam Sidoarjo (Disertasi Dr. Yusuf Muhajir Ilallah 2024, Tabel 3.4 hlm. 156):** Waru (`01.04.01`) sampai Tarik (`01.04.15`), dengan gabungan Krian & Balongbendo, Krembung & Porong, serta Tanggulangin & Jabon.
-- **Arahan Hero & Header (Boss 24 Des 2026):** Judul utama diperkecil agar rapi di layar HP; foto Kiai ditempatkan langsung di bawah judul Hero pada layar HP/panel samping; hapus tombol `Buka Aplikasi` dari header (`Navbar.svelte`), scrollbar kanan disembunyikan (`app.css`), dan logo Bakafrawi di footer memakai versi transparan tanpa teks `Powered by` (seragam dengan `almanshur.id`).
+- **Arahan Header & Footer:** Tombol `Buka Aplikasi` dihapus dari header (`Navbar.svelte`), scrollbar kanan disembunyikan (`app.css`), dan logo Bakafrawi di footer memakai versi transparan tanpa teks `Powered by` (seragam dengan `almanshur.id`).

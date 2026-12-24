@@ -5,6 +5,7 @@ import {
 	hitungHijriah,
 	hitungJumlahHari,
 	hitungPasaran,
+	labelJenisAgenda,
 	saringAgendaBulan
 } from './tanggal';
 import { buatKontenIcs, namaBerkasIcs } from './ics';
@@ -33,28 +34,33 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 		expect(minSatu.tanggal).not.toBe(nol.tanggal);
 	});
 
-	it('menyaring agenda bulan tertentu menurut jenisnya', () => {
-		const desKegiatan = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'kegiatan');
-		const desLibur = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'libur');
-		expect(desKegiatan.every((a) => a.jenis === 'kegiatan')).toBe(true);
-		expect(desLibur.length).toBe(1);
-		expect(desLibur[0]?.judul).toBe('Hari Raya Natal');
+	it('menyaring agenda bulan tertentu menurut Agenda Umum dan Agenda Korcam tanpa libur nasional', () => {
+		const desUmum = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'umum');
+		const desKorcam = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'korcam');
+		expect(desUmum.length).toBeGreaterThan(0);
+		expect(desUmum.every((a) => a.jenis === 'umum')).toBe(true);
+		expect(desKorcam.length).toBeGreaterThan(0);
+		expect(desKorcam.every((a) => a.jenis === 'korcam')).toBe(true);
+		expect(labelJenisAgenda('umum')).toBe('Agenda Umum');
+		expect(labelJenisAgenda('korcam', 'Taman')).toBe('Agenda Korcam Taman');
 	});
 
 	it('menyusun teks bagikan WhatsApp tanpa em dash', () => {
 		const teks = buatTeksBagikanAgenda(
 			AGENDA_AWAL[0]!,
-			'Qiraati - Informasi Qiraati Cabang Sidoarjo',
+			'i-Qiraati - Informasi Qiraati Cabang Sidoarjo',
 			'qiraatisidoarjo.com'
 		);
 		expect(teks).toContain('MMQ Guru Qiraati Korcam Waru');
+		expect(teks).toContain('Agenda Korcam Waru');
 		expect(teks).not.toContain('—');
 	});
 });
 
 describe('Ekspor kalender .ics', () => {
 	it('mengekspor kegiatan beberapa hari berjam sebagai acara seharian dengan jam di keterangan', () => {
-		const ics = buatKontenIcs(AGENDA_AWAL[1]!); // Tashih 28-30 Des 2026
+		const tashih = AGENDA_AWAL.find((a) => a.id === 'u-1')!;
+		const ics = buatKontenIcs(tashih); // Tashih 28-30 Des 2026
 		expect(ics).toContain('DTSTART;VALUE=DATE:20261228');
 		expect(ics).toContain('DTEND;VALUE=DATE:20261231');
 		expect(ics).toContain('DESCRIPTION:Jam: 08.00-15.00');

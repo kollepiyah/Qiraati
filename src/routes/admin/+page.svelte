@@ -4,7 +4,7 @@
 	import type { PengaturanWeb } from '#lib/data/pengaturan';
 	import type { AgendaItem, AlbumDokumentasi, ArtikelItem } from '#lib/data/konten';
 	import { HARI_REFERENSI } from '#lib/data/konten';
-	import { hitungHijriah, hitungPasaran } from '#lib/utils/tanggal';
+	import { hitungHijriah, hitungPasaran, labelJenisAgenda } from '#lib/utils/tanggal';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
 	import KelolaQariAdmin from '#lib/components/admin/KelolaQariAdmin.svelte';
@@ -53,7 +53,8 @@
 		tempat: '',
 		peserta: '',
 		catatan: '',
-		jenis: 'kegiatan'
+		jenis: 'umum',
+		korcam: ''
 	});
 	let galatAgenda = $state('');
 
@@ -189,6 +190,24 @@
 		pesanSimpan = 'Semua perubahan pengaturan web berhasil disimpan dan langsung aktif di situs.';
 	}
 
+	function unduhCadanganJson() {
+		if (!browser) return;
+		const isi = {
+			dieksporPada: new Date().toISOString(),
+			pengaturan: $state.snapshot(form),
+			agenda: $state.snapshot(situs.agenda),
+			artikel: $state.snapshot(situs.artikel),
+			album: $state.snapshot(situs.album)
+		};
+		const blob = new Blob([JSON.stringify(isi, null, 2)], { type: 'application/json' });
+		const urlObj = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = urlObj;
+		a.download = 'suntingan-qiraati.json';
+		a.click();
+		URL.revokeObjectURL(urlObj);
+	}
+
 	function pulihkanVersi(data: PengaturanWeb) {
 		form = structuredClone($state.snapshot(data));
 		adaPerubahan = true;
@@ -209,8 +228,9 @@
 		}
 		const baru: AgendaItem = {
 			...agendaBaru,
-			id: `${agendaBaru.jenis === 'libur' ? 'l' : 'k'}-${Date.now()}`,
-			akhir: agendaBaru.akhir || agendaBaru.mulai
+			id: `${agendaBaru.jenis === 'korcam' ? 'kc' : 'u'}-${Date.now()}`,
+			akhir: agendaBaru.akhir || agendaBaru.mulai,
+			korcam: agendaBaru.jenis === 'korcam' ? (agendaBaru.korcam || '').trim() : undefined
 		};
 		situs.simpanAgenda([baru, ...$state.snapshot(situs.agenda)]);
 		agendaBaru = {
@@ -222,7 +242,8 @@
 			tempat: '',
 			peserta: '',
 			catatan: '',
-			jenis: 'kegiatan'
+			jenis: 'umum',
+			korcam: ''
 		};
 		pesanSimpan = 'Jadwal kegiatan berhasil ditambahkan dan langsung tampil di situs.';
 	}
@@ -318,7 +339,7 @@
 			item: [{ id: 'analitik', label: 'Analitik Pengunjung' }]
 		},
 		{
-			judul: 'Aplikasi Guru',
+			judul: 'Aplikasi i-Qiraati',
 			item: [
 				{ id: 'waqaf', label: "Al-Qur'an Waqaf Ibtida'" },
 				{ id: 'qari', label: 'Qari Murottal' }
@@ -543,19 +564,28 @@
 									Setiap penyimpanan mencadangkan versi sebelumnya. Anda juga bisa mengembalikan ke bawaan awal.
 								</p>
 							</div>
-							<button
-								type="button"
-								onclick={() => {
-									situs.pulihkanPengaturanBawaan();
-									form = structuredClone($state.snapshot(situs.pengaturan));
-									adaPerubahan = false;
-									tampilRiwayat = false;
-									pesanSimpan = 'Pengaturan dikembalikan ke bawaan awal.';
-								}}
-								class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
-							>
-								Kembalikan Bawaan
-							</button>
+							<div class="flex flex-wrap items-center gap-2">
+								<button
+									type="button"
+									onclick={unduhCadanganJson}
+									class="btn btn-sm btn-garis btn-kotak"
+								>
+									Unduh JSON
+								</button>
+								<button
+									type="button"
+									onclick={() => {
+										situs.pulihkanPengaturanBawaan();
+										form = structuredClone($state.snapshot(situs.pengaturan));
+										adaPerubahan = false;
+										tampilRiwayat = false;
+										pesanSimpan = 'Pengaturan dikembalikan ke bawaan awal.';
+									}}
+									class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
+								>
+									Kembalikan Bawaan
+								</button>
+							</div>
 						</div>
 
 						{#if situs.riwayat.length === 0}
@@ -672,13 +702,9 @@
 							<textarea rows="3" bind:value={form.hero.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-sm"></textarea>
 						</label>
 
-						<div class="grid grid-cols-1 gap-4 border-t border-[#e4dbc9] pt-4 sm:grid-cols-2">
+						<div class="grid grid-cols-1 gap-4 border-t border-[#e4dbc9] pt-4 sm:grid-cols-3">
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Teks tautan Lima Pilar di bawah subjudul</span>
-								<input type="text" bind:value={form.teks_bagian.hero_tautan_pilar} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
-							</label>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Label kartu Kalender Hari Ini</span>
+								<span class="text-xs font-bold">Label kartu Kalender Hero</span>
 								<input type="text" bind:value={form.teks_bagian.hero_kalender_label} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
@@ -1355,14 +1381,14 @@
 						<!-- Sakelar Bagian Aktif -->
 						<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
 							{#each [
-								['kartu_hari_ini', 'Kartu Hari Ini (Hero)'],
+								['kartu_hari_ini', 'Kartu Kalender (Hero)'],
 								['pita_berjalan', 'Tulisan Bergerak (Pita Berjalan)'],
-								['profil', 'Profil & 4 Layanan'],
-								['sambutan', 'Banner Sambutan'],
-								['agenda_dokumentasi', 'Agenda & Dokumentasi'],
+								['profil', 'Tentang Qiraati & 5 Pilar Program'],
+								['sambutan', 'Banner Sambutan Koordinator'],
+								['agenda_dokumentasi', 'Informasi: Agenda & Dokumentasi'],
 								['artikel', 'Artikel & Panduan'],
 								['faq', 'Pertanyaan Umum (FAQ)'],
-								['ajakan_aplikasi', 'Banner Pasang Aplikasi'],
+								['ajakan_aplikasi', 'Banner Pasang i-Qiraati'],
 								['lencana_pengunjung', 'Lencana Pengunjung di Footer']
 							] as [kunci, label]}
 								<label class="flex items-center justify-between gap-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] px-3.5 py-3 text-xs font-bold">
@@ -1377,20 +1403,12 @@
 							{/each}
 						</div>
 
-						<!-- Teks Komponen Beranda: Profil, Lima Pilar & Sambutan -->
+						<!-- Teks Komponen Beranda: Tentang Qiraati & Lima Pilar -->
 						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
-							<h3 class="text-sm font-bold text-[#1a2332]">Teks Komponen Profil, Lima Pilar &amp; Sambutan (Beranda)</h3>
+							<h3 class="text-sm font-bold text-[#1a2332]">Teks Komponen Tentang Qiraati &amp; Lima Pilar (Beranda)</h3>
 							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<label class="block space-y-1">
-									<span class="text-xs font-bold">Tombol utama blok Profil</span>
-									<input type="text" bind:value={form.teks_bagian.profil_tombol_utama} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
-								</label>
-								<label class="block space-y-1">
-									<span class="text-xs font-bold">Tautan bawah Sambutan</span>
-									<input type="text" bind:value={form.teks_bagian.sambutan_tautan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
-								</label>
-								<label class="block space-y-1">
-									<span class="text-xs font-bold">Label atas Lima Pilar Beranda</span>
+									<span class="text-xs font-bold">Label atas (mis. Tentang Qiraati)</span>
 									<input type="text" bind:value={form.teks_bagian.pilar_beranda_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
 								</label>
 								<label class="block space-y-1">
@@ -1420,13 +1438,9 @@
 						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
 							<h3 class="text-sm font-bold text-[#1a2332]">Judul &amp; Label Seksi Agenda, Artikel, FAQ, dan Footer</h3>
 							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
-								<label class="block space-y-1">
-									<span class="text-xs font-bold">Label atas Agenda &amp; Dokumentasi</span>
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Label atas seksi Informasi (Agenda &amp; Dokumentasi)</span>
 									<input type="text" bind:value={form.teks_bagian.kabar_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
-								</label>
-								<label class="block space-y-1">
-									<span class="text-xs font-bold">Label libur nasional terdekat</span>
-									<input type="text" bind:value={form.teks_bagian.label_libur_terdekat} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
 								</label>
 								<label class="block space-y-1">
 									<span class="text-xs font-bold">Judul seksi Agenda &amp; Dokumentasi</span>
@@ -1830,7 +1844,7 @@
 							<div>
 								<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Kalender Kegiatan &amp; Koreksi Hijriah</h2>
 								<p class="mt-0.5 text-xs text-[#4f5b6d]">
-									Kalender dipakai bersama oleh situs cabang dan Aplikasi Guru. Jadwal yang disimpan langsung tampil.
+									Kalender dipakai bersama oleh situs cabang dan aplikasi i-Qiraati (hanya Agenda Umum &amp; Agenda Korcam, tanpa libur nasional).
 								</p>
 							</div>
 							<div class="rounded-2xl border border-[#e4dbc9] bg-[#f7f2ea] px-4 py-2.5 text-xs">
@@ -1873,19 +1887,25 @@
 								<input type="text" bind:value={agendaBaru.jam} placeholder="08.00-12.00" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Jenis</span>
+								<span class="text-xs font-bold">Kategori agenda</span>
 								<select bind:value={agendaBaru.jenis} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm">
-									<option value="kegiatan">Kegiatan cabang</option>
-									<option value="libur">Hari libur</option>
+									<option value="umum">Agenda Umum (Cabang)</option>
+									<option value="korcam">Agenda Korcam (Khataman, MMQ Korcam, dll.)</option>
 								</select>
 							</label>
+							{#if agendaBaru.jenis === 'korcam'}
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Nama Korcam penyelenggara (opsional)</span>
+									<input type="text" bind:value={agendaBaru.korcam} placeholder="Contoh: Waru, Taman, Sedati" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
+								</label>
+							{/if}
 							<label class="block space-y-1">
 								<span class="text-xs font-bold">Tempat</span>
-								<input type="text" bind:value={agendaBaru.tempat} placeholder="Aula cabang" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
+								<input type="text" bind:value={agendaBaru.tempat} placeholder="Aula cabang / lokasi Korcam" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
 								<span class="text-xs font-bold">Peserta</span>
-								<input type="text" bind:value={agendaBaru.peserta} placeholder="Semua guru" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
+								<input type="text" bind:value={agendaBaru.peserta} placeholder="Semua guru / santri" class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
 							</label>
 							{#if galatAgenda}
 								<p class="text-xs font-bold text-[#b42318] sm:col-span-2">{galatAgenda}</p>
@@ -1898,9 +1918,16 @@
 						<div class="divide-y divide-[#e4dbc9]">
 							{#each situs.agenda as a (a.id)}
 								<div class="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
-									<div>
-										<span class="font-bold {a.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#1a2332]'}">{a.judul}</span>
-										<span class="angka ml-2 text-[#4f5b6d]">{a.mulai}{a.akhir && a.akhir !== a.mulai ? ` sampai ${a.akhir}` : ''}</span>
+									<div class="flex flex-wrap items-center gap-2">
+										<span
+											class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {a.jenis === 'korcam'
+												? 'bg-[#1a2332]/10 text-[#1a2332]'
+												: 'bg-[#f2e5d3] text-[#7d4e21]'}"
+										>
+											{labelJenisAgenda(a.jenis, a.korcam)}
+										</span>
+										<span class="font-bold text-[#1a2332]">{a.judul}</span>
+										<span class="angka text-[#4f5b6d]">{a.mulai}{a.akhir && a.akhir !== a.mulai ? ` sampai ${a.akhir}` : ''}</span>
 									</div>
 									<button type="button" onclick={() => hapusAgenda(a.id)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
 										Hapus

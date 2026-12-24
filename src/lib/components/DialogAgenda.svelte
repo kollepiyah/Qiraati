@@ -6,7 +6,8 @@
 		buatTeksBagikanAgenda,
 		formatRentangTanggal,
 		hitungHijriah,
-		hitungPasaran
+		hitungPasaran,
+		labelJenisAgenda
 	} from '#lib/utils/tanggal';
 
 	let pesanStatus = $state('');
@@ -91,9 +92,9 @@
 			<div class="mb-4 flex items-start justify-between gap-3">
 				<div>
 					<span
-						class="text-xs font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}"
+						class="text-xs font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}"
 					>
-						{item.jenis === 'libur' ? 'Hari libur nasional' : 'Kegiatan cabang'}
+						{labelJenisAgenda(item.jenis, item.korcam)}
 					</span>
 					<h2 id="judul-dialog-agenda" class="font-serif-judul mt-0.5 text-xl font-semibold text-[#1a2332]">
 						{item.judul}
