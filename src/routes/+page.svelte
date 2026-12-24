@@ -116,7 +116,7 @@
 					width="1350"
 					height="1080"
 					fetchpriority="high"
-					class="h-full w-full object-cover object-[center_18%]"
+					class="hero-bg-masuk h-full w-full object-cover object-[center_18%]"
 				/>
 				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/56 via-[#1a2332]/44 to-[#111824]/92"></div>
 				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/82 via-[#1a2332]/46 to-[#111824]/18"></div>
@@ -131,25 +131,27 @@
 				<!-- Blok 1: Eyebrow + Judul Utama (paling atas di semua layar) -->
 				<div class="order-1 space-y-2.5 sm:space-y-3 lg:col-start-1 lg:col-span-7 lg:row-start-1">
 					{#if hero.eyebrow}
-						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
+						<div class="hero-masuk hero-d1 inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
 							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
 							<span>{hero.eyebrow}</span>
 						</div>
 					{/if}
 
-					<h1
-						id="judul-beranda"
-						class="font-serif-judul max-w-none text-[1.35rem] leading-[1.28] font-semibold text-white sm:max-w-[24ch] sm:text-[2.1rem] sm:leading-[1.18] lg:text-[2.55rem] lg:leading-[1.14]"
-					>
-						<span class="isi-klip block">{hero.judul}</span>
-						<span class="isi-klip mt-1 block pb-0.5 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
-					</h1>
+					{#if hero.judul || hero.judul_sorotan}
+						<h1
+							id="judul-beranda"
+							class="hero-masuk hero-d2 font-serif-judul max-w-none text-[1.35rem] leading-[1.28] font-semibold text-white sm:max-w-[24ch] sm:text-[2.1rem] sm:leading-[1.18] lg:text-[2.55rem] lg:leading-[1.14]"
+						>
+							{#if hero.judul}<span class="isi-klip block">{hero.judul}</span>{/if}
+							{#if hero.judul_sorotan}<span class="isi-klip mt-1 block pb-0.5 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>{/if}
+						</h1>
+					{/if}
 				</div>
 
-				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung tepat di bawah judul; Desktop: di sisi kanan sejajar dasar kartu kalender) -->
+				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung di bawah judul; Desktop: di kanan atas dengan animasi apung gaya almanshur.id) -->
 				<div
 					id="hero-kolom-kanan"
-					class="order-2 flex flex-col items-center justify-end lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-end lg:pb-0.5"
+					class="order-2 flex flex-col items-center justify-start lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-start lg:pt-1"
 				>
 					{#if fotoHero}
 						<div class="relative flex w-full flex-col items-center justify-end">
@@ -164,14 +166,14 @@
 								width="903"
 								height="673"
 								fetchpriority="high"
-								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[410px] lg:max-w-[500px] {hero.foto_hero_blender
+								class="animasi-cutout-hero select-none relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[410px] lg:max-w-[500px] {hero.foto_hero_blender
 									? 'blender-bawah'
 									: ''}"
 							/>
 							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
 								<div
 									id="kartu-nama-kiai"
-									class="kaca-blur relative z-20 w-full max-w-[440px] rounded-2xl border border-[#e5bc91]/30 bg-[#111824]/88 px-4 py-2.5 text-center shadow-[0_14px_30px_-14px_rgba(0,0,0,0.75)] sm:w-auto sm:max-w-[480px] sm:px-5 {hero.foto_hero_blender
+									class="hero-masuk hero-d3 kaca-blur relative z-20 w-full max-w-[440px] rounded-2xl border border-[#e5bc91]/30 bg-[#111824]/88 px-4 py-2.5 text-center shadow-[0_14px_30px_-14px_rgba(0,0,0,0.75)] sm:w-auto sm:max-w-[480px] sm:px-5 {hero.foto_hero_blender
 										? '-mt-11 sm:-mt-14 lg:-mt-16'
 										: 'mt-2'}"
 								>
@@ -227,15 +229,16 @@
 
 				<!-- Blok 3: Subjudul dan Kartu Kalender Hari Ini (di bawah Foto pada HP/panel samping; di kiri bawah judul pada Desktop) -->
 				<div class="order-3 space-y-4 lg:col-start-1 lg:col-span-7 lg:row-start-2">
-					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
-						{hero.subjudul}
-					</p>
+					{#if hero.subjudul}
+						<p class="hero-masuk hero-d3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
+							{hero.subjudul}
+						</p>
+					{/if}
 
 					{#if aktif.kartu_hari_ini}
 						<div
-							data-hero-fade
 							data-spotlight
-							class="kaca-qahwa relative mt-1 max-w-xl rounded-[22px] p-4 sm:p-5"
+							class="hero-masuk hero-d4 kaca-qahwa relative mt-1 max-w-xl rounded-[22px] p-4 sm:p-5"
 						>
 							<div class="border-beam">
 								<span class="beam-atas"></span>
@@ -243,7 +246,9 @@
 
 							<div class="flex flex-wrap items-start justify-between gap-3 {agendaBerikutnya ? 'border-b border-[#e5bc91]/18 pb-3.5' : ''}">
 								<div class="min-w-0">
-									<div class="text-xs font-bold text-[#e5bc91]">{teks.hero_kalender_label}</div>
+									{#if teks.hero_kalender_label}
+										<div class="text-xs font-bold text-[#e5bc91]">{teks.hero_kalender_label}</div>
+									{/if}
 									<div class="font-serif-judul angka mt-0.5 text-lg font-semibold text-white sm:text-xl">
 										{formatTanggalPanjang(hariIniIso)}
 									</div>
@@ -267,7 +272,7 @@
 								<div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
 									<div class="min-w-0 flex-1">
 										<div class="flex flex-wrap items-center gap-2 text-[11px] font-bold text-[#e5bc91]">
-											<span>{teks.hero_kegiatan_label}</span>
+											{#if teks.hero_kegiatan_label}<span>{teks.hero_kegiatan_label}</span>{/if}
 											<span class="rounded-full border border-[#e5bc91]/30 bg-white/[0.06] px-2 py-0.5 text-[10px] font-semibold text-[#f7f2ea]">
 												{labelJenisAgenda(agendaBerikutnya.jenis, agendaBerikutnya.korcam)}
 											</span>
@@ -291,7 +296,7 @@
 										onclick={() => situs.bukaRincianAgenda(agendaBerikutnya)}
 										class="btn btn-sm btn-kaca shrink-0"
 									>
-										{teks.label_rincian}
+										{teks.label_rincian || 'Rincian'}
 									</button>
 								</div>
 							{/if}
@@ -343,20 +348,29 @@
 					<div data-reveal="up" class="space-y-5">
 						<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
 							<div>
-								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
-									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-									<span>{teks.pilar_beranda_label}</span>
-								</div>
-								<h2 id="judul-profil-beranda" class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
-									{teks.pilar_beranda_judul} <em class="font-medium italic text-[#7d4e21]">{teks.pilar_beranda_sorotan}</em>
-								</h2>
+								{#if teks.pilar_beranda_label}
+									<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+										<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+										<span>{teks.pilar_beranda_label}</span>
+									</div>
+								{/if}
+								{#if teks.pilar_beranda_judul || teks.pilar_beranda_sorotan}
+									<h2 id="judul-profil-beranda" class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
+										{teks.pilar_beranda_judul}
+										{#if teks.pilar_beranda_sorotan}
+											<em class="font-medium italic text-[#7d4e21]">{teks.pilar_beranda_sorotan}</em>
+										{/if}
+									</h2>
+								{/if}
 							</div>
-							<a
-								href="/profil#lima-pilar"
-								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
-							>
-								{teks.pilar_beranda_tautan}
-							</a>
+							{#if teks.pilar_beranda_tautan}
+								<a
+									href="/profil#lima-pilar"
+									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
+								>
+									{teks.pilar_beranda_tautan}
+								</a>
+							{/if}
 						</div>
 
 						<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
@@ -367,28 +381,38 @@
 								>
 									<div class="flex items-center justify-between gap-2">
 										<span class="font-serif-judul angka text-sm font-bold text-[#7d4e21]">{pil.nomor}</span>
-										<span class="rounded-md bg-[#efe6d8] px-2 py-0.5 text-[11px] font-bold text-[#7d4e21]">{pil.singkatan}</span>
+										{#if pil.singkatan}
+											<span class="rounded-md bg-[#efe6d8] px-2 py-0.5 text-[11px] font-bold text-[#7d4e21]">{pil.singkatan}</span>
+										{/if}
 									</div>
 									<h3 class="mt-2 text-sm font-bold leading-snug text-[#1a2332] group-hover:text-[#7d4e21] transition-colors">
 										{pil.nama}
 									</h3>
-									<p class="mt-1.5 flex-1 text-xs leading-relaxed text-[#4f5b6d]">{pil.ringkasan}</p>
+									{#if pil.ringkasan}
+										<p class="mt-1.5 flex-1 text-xs leading-relaxed text-[#4f5b6d]">{pil.ringkasan}</p>
+									{/if}
 								</a>
 							{/each}
 						</div>
 
-						<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3.5 text-xs sm:text-sm">
-							<p class="max-w-3xl text-[#334155]">
-								<strong class="text-[#1a2332]">{teks.pilar_lpd_awalan} {profil.lpd.judul}:</strong>
-								{profil.lpd.ringkasan}
-							</p>
-							<a
-								href="/profil#lpd"
-								class="shrink-0 font-bold text-[#7d4e21] underline underline-offset-4 hover:text-[#1a2332]"
-							>
-								{teks.pilar_lpd_tautan}
-							</a>
-						</div>
+						{#if profil.lpd.judul || profil.lpd.ringkasan}
+							<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3.5 text-xs sm:text-sm">
+								<p class="max-w-3xl text-[#334155]">
+									{#if profil.lpd.judul}
+										<strong class="text-[#1a2332]">{teks.pilar_lpd_awalan ? `${teks.pilar_lpd_awalan} ` : ''}{profil.lpd.judul}:</strong>
+									{/if}
+									{profil.lpd.ringkasan}
+								</p>
+								{#if teks.pilar_lpd_tautan}
+									<a
+										href="/profil#lpd"
+										class="shrink-0 font-bold text-[#7d4e21] underline underline-offset-4 hover:text-[#1a2332]"
+									>
+										{teks.pilar_lpd_tautan}
+									</a>
+								{/if}
+							</div>
+						{/if}
 					</div>
 				{/if}
 
@@ -426,24 +450,40 @@
 										/>
 									</div>
 								{/if}
-								<div class="mt-3 text-center">
-									<div class="font-serif-judul text-sm font-bold text-[#e5bc91]">{profil.sambutan_nama}</div>
-									<div class="text-xs text-[#cdd4df]">{profil.sambutan_jabatan}</div>
-								</div>
+								{#if profil.sambutan_nama || profil.sambutan_jabatan}
+									<div class="mt-3 text-center">
+										{#if profil.sambutan_nama}
+											<div class="font-serif-judul text-sm font-bold text-[#e5bc91]">{profil.sambutan_nama}</div>
+										{/if}
+										{#if profil.sambutan_jabatan}
+											<div class="text-xs text-[#cdd4df]">{profil.sambutan_jabatan}</div>
+										{/if}
+									</div>
+								{/if}
 							</div>
 
 							<div class="space-y-4 lg:col-span-9">
-								<div>
-									<div class="text-xs font-bold text-[#e5bc91]">{profil.sambutan_label}</div>
-									<h3 class="font-serif-judul mt-1 text-xl font-semibold text-white sm:text-2xl">
-										{profil.sambutan_judul}
-										<em class="font-medium italic text-[#e5bc91]">{profil.sambutan_sorotan}</em>
-									</h3>
-								</div>
+								{#if profil.sambutan_label || profil.sambutan_judul || profil.sambutan_sorotan}
+									<div>
+										{#if profil.sambutan_label}
+											<div class="text-xs font-bold text-[#e5bc91]">{profil.sambutan_label}</div>
+										{/if}
+										{#if profil.sambutan_judul || profil.sambutan_sorotan}
+											<h3 class="font-serif-judul mt-1 text-xl font-semibold text-white sm:text-2xl">
+												{profil.sambutan_judul}
+												{#if profil.sambutan_sorotan}
+													<em class="font-medium italic text-[#e5bc91]">{profil.sambutan_sorotan}</em>
+												{/if}
+											</h3>
+										{/if}
+									</div>
+								{/if}
 
-								<blockquote class="m-0 rounded-2xl border border-[#e5bc91]/18 border-l-4 border-l-[#c58f5c] bg-white/[0.06] px-4 py-3.5 text-sm leading-relaxed text-[#edf1f7] sm:px-5">
-									{profil.sambutan_isi}
-								</blockquote>
+								{#if profil.sambutan_isi}
+									<blockquote class="m-0 rounded-2xl border border-[#e5bc91]/18 border-l-4 border-l-[#c58f5c] bg-white/[0.06] px-4 py-3.5 text-sm leading-relaxed text-[#edf1f7] sm:px-5">
+										{profil.sambutan_isi}
+									</blockquote>
+								{/if}
 							</div>
 						</div>
 					</div>
@@ -465,15 +505,23 @@
 			<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
 				<div data-reveal="up" class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
 					<div>
-						<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
-							<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-							<span>{teks.kabar_label}</span>
-						</div>
-						<h2 id="judul-kabar-beranda" class="font-serif-judul mt-1.5 text-2xl font-semibold text-white sm:text-3xl lg:text-[2.2rem]">
-							{teks.kabar_judul}
-							<em class="font-medium italic text-[#e5bc91]">{teks.kabar_sorotan}</em>
-						</h2>
-						<p class="mt-1.5 max-w-xl text-sm text-[#cdd4df]">{teks.kabar_subjudul}</p>
+						{#if teks.kabar_label}
+							<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
+								<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+								<span>{teks.kabar_label}</span>
+							</div>
+						{/if}
+						{#if teks.kabar_judul || teks.kabar_sorotan}
+							<h2 id="judul-kabar-beranda" class="font-serif-judul mt-1.5 text-2xl font-semibold text-white sm:text-3xl lg:text-[2.2rem]">
+								{teks.kabar_judul}
+								{#if teks.kabar_sorotan}
+									<em class="font-medium italic text-[#e5bc91]">{teks.kabar_sorotan}</em>
+								{/if}
+							</h2>
+						{/if}
+						{#if teks.kabar_subjudul}
+							<p class="mt-1.5 max-w-xl text-sm text-[#cdd4df]">{teks.kabar_subjudul}</p>
+						{/if}
 					</div>
 
 					<div class="flex flex-wrap items-center gap-3">
@@ -491,7 +539,7 @@
 									? 'bg-[#c58f5c] text-[#161008]'
 									: 'text-[#cdd4df] hover:text-white'}"
 							>
-								{teks.tab_agenda_label}
+								{teks.tab_agenda_label || 'Agenda'}
 							</button>
 							<button
 								type="button"
@@ -502,16 +550,18 @@
 									? 'bg-[#c58f5c] text-[#161008]'
 									: 'text-[#cdd4df] hover:text-white'}"
 							>
-								{teks.tab_dokumentasi_label}
+								{teks.tab_dokumentasi_label || 'Dokumentasi'}
 							</button>
 						</div>
 
-						<a
-							href={tabKabar === 'agenda' ? '/kalender' : '/dokumentasi'}
-							class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
-						>
-							{tabKabar === 'agenda' ? teks.tautan_kalender_lengkap : teks.tautan_semua_album}
-						</a>
+						{#if tabKabar === 'agenda' ? teks.tautan_kalender_lengkap : teks.tautan_semua_album}
+							<a
+								href={tabKabar === 'agenda' ? '/kalender' : '/dokumentasi'}
+								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+							>
+								{tabKabar === 'agenda' ? teks.tautan_kalender_lengkap : teks.tautan_semua_album}
+							</a>
+						{/if}
 					</div>
 				</div>
 
@@ -583,7 +633,7 @@
 												onclick={() => situs.bukaRincianAgenda(item)}
 												class="btn btn-sm btn-kaca"
 											>
-												{teks.label_rincian}
+												{teks.label_rincian || 'Rincian'}
 											</button>
 										</div>
 									</div>
@@ -594,7 +644,7 @@
 						<div class="kaca-qahwa rounded-3xl p-8 text-center">
 							<h3 class="font-serif-judul text-lg text-white">Belum ada dokumentasi kegiatan</h3>
 							<p class="mt-1 text-sm text-[#cdd4df]">
-								Album foto kegiatan akan tampil di sini setelah diterbitkan pengurus cabang.
+								Album foto kegiatan akan tampil di sini setelah diterbitkan Amanah Cabang.
 							</p>
 						</div>
 					{:else}
@@ -649,29 +699,39 @@
 					<div>
 						<div data-reveal="up" class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
 							<div>
-								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
-									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-									<span>{teks.artikel_label}</span>
-								</div>
-								<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
-									{teks.artikel_judul}
-									<em class="font-medium italic text-[#7d4e21]">{teks.artikel_sorotan}</em>
-								</h2>
-								<p class="mt-1.5 max-w-xl text-sm text-[#4f5b6d]">{teks.artikel_subjudul}</p>
+								{#if teks.artikel_label}
+									<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+										<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+										<span>{teks.artikel_label}</span>
+									</div>
+								{/if}
+								{#if teks.artikel_judul || teks.artikel_sorotan}
+									<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
+										{teks.artikel_judul}
+										{#if teks.artikel_sorotan}
+											<em class="font-medium italic text-[#7d4e21]">{teks.artikel_sorotan}</em>
+										{/if}
+									</h2>
+								{/if}
+								{#if teks.artikel_subjudul}
+									<p class="mt-1.5 max-w-xl text-sm text-[#4f5b6d]">{teks.artikel_subjudul}</p>
+								{/if}
 							</div>
-							<a
-								href="/artikel"
-								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
-							>
-								{teks.tautan_semua_artikel}
-							</a>
+							{#if teks.tautan_semua_artikel}
+								<a
+									href="/artikel"
+									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
+								>
+									{teks.tautan_semua_artikel}
+								</a>
+							{/if}
 						</div>
 
 						{#if artikelTerbit.length === 0}
 							<div class="rounded-2xl border border-dashed border-[#b9ae9c] bg-[#f7f2ea] p-8 text-center">
 								<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Belum ada artikel yang diterbitkan</h3>
 								<p class="mt-1 text-sm text-[#4f5b6d]">
-									Panduan praktis akan tampil di sini setelah pengurus menerbitkannya.
+									Panduan praktis akan tampil di sini setelah Amanah Cabang menerbitkannya.
 								</p>
 							</div>
 						{:else}
@@ -694,10 +754,12 @@
 										<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">
 											{art.ringkasan}
 										</p>
-										<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
-											<span class="text-[#4f5b6d]">{teks.label_kartu_artikel}</span>
-											<span class="font-bold text-[#7d4e21]">{teks.label_baca_artikel}</span>
-										</div>
+										{#if teks.label_kartu_artikel || teks.label_baca_artikel}
+											<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
+												<span class="text-[#4f5b6d]">{teks.label_kartu_artikel}</span>
+												<span class="font-bold text-[#7d4e21]">{teks.label_baca_artikel}</span>
+											</div>
+										{/if}
 									</a>
 								{/each}
 							</div>
@@ -708,14 +770,20 @@
 				{#if aktif.faq && p.faq.length > 0}
 					<div data-reveal="up" class="mx-auto max-w-3xl">
 						<div class="mb-6 text-center">
-							<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
-								<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-								<span>{teks.faq_label}</span>
-							</div>
-							<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
-								{teks.faq_judul}
-								<em class="font-medium italic text-[#7d4e21]">{teks.faq_sorotan}</em>
-							</h2>
+							{#if teks.faq_label}
+								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+									<span>{teks.faq_label}</span>
+								</div>
+							{/if}
+							{#if teks.faq_judul || teks.faq_sorotan}
+								<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
+									{teks.faq_judul}
+									{#if teks.faq_sorotan}
+										<em class="font-medium italic text-[#7d4e21]">{teks.faq_sorotan}</em>
+									{/if}
+								</h2>
+							{/if}
 						</div>
 
 						<div class="space-y-3">
@@ -763,28 +831,38 @@
 
 					<div class="relative z-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
 						<div class="lg:col-span-7">
-							<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
-								<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-								<span>{appInfo.label}</span>
-							</div>
-							<h2 class="font-serif-judul mt-2 text-2xl leading-tight font-semibold text-white sm:text-3xl lg:text-[2.25rem]">
-								{appInfo.judul}
-								<em class="font-medium italic text-[#e5bc91]">{appInfo.judul_sorotan}</em>
-							</h2>
-							<p class="mt-3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
-								{appInfo.deskripsi}
-							</p>
+							{#if appInfo.label}
+								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
+									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+									<span>{appInfo.label}</span>
+								</div>
+							{/if}
+							{#if appInfo.judul || appInfo.judul_sorotan}
+								<h2 class="font-serif-judul mt-2 text-2xl leading-tight font-semibold text-white sm:text-3xl lg:text-[2.25rem]">
+									{appInfo.judul}
+									{#if appInfo.judul_sorotan}
+										<em class="font-medium italic text-[#e5bc91]">{appInfo.judul_sorotan}</em>
+									{/if}
+								</h2>
+							{/if}
+							{#if appInfo.deskripsi}
+								<p class="mt-3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
+									{appInfo.deskripsi}
+								</p>
+							{/if}
 
-							<ul class="m-0 my-5 list-none space-y-2.5 p-0 text-sm text-[#edf1f7]">
-								{#each appInfo.manfaat as m}
-									<li class="grid grid-cols-[20px_1fr] items-start gap-2.5">
-										<svg class="mt-1 h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-											<polyline points="20 6 9 17 4 12" />
-										</svg>
-										<span>{m}</span>
-									</li>
-								{/each}
-							</ul>
+							{#if appInfo.manfaat.some((m) => m.trim())}
+								<ul class="m-0 my-5 list-none space-y-2.5 p-0 text-sm text-[#edf1f7]">
+									{#each appInfo.manfaat.filter((m) => m.trim()) as m}
+										<li class="grid grid-cols-[20px_1fr] items-start gap-2.5">
+											<svg class="mt-1 h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+												<polyline points="20 6 9 17 4 12" />
+											</svg>
+											<span>{m}</span>
+										</li>
+									{/each}
+								</ul>
+							{/if}
 
 							<div class="flex flex-wrap items-center gap-3">
 								<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga">
@@ -800,7 +878,7 @@
 									<a href={urlPlayStore} target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-kaca">
 										Unduh di Play Store
 									</a>
-								{:else}
+								{:else if appInfo.status_playstore}
 									<span class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e5bc91]/28 px-4 text-xs sm:text-sm font-semibold text-[#cdd4df]">
 										<svg class="h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
 											<polygon points="5 3 19 12 5 21 5 3" />
@@ -812,44 +890,50 @@
 						</div>
 
 						<!-- Panduan Pasang Android & iPhone -->
-						<div class="rounded-2xl border border-[#e5bc91]/18 bg-white/[0.06] p-4 sm:p-5 lg:col-span-5">
-							<div role="tablist" aria-label="Pilih jenis ponsel" class="mb-4 grid grid-cols-2 gap-1 rounded-full bg-[#0d131d]/65 p-1">
-								<button
-									type="button"
-									role="tab"
-									aria-selected={tabPonsel === 'android'}
-									onclick={() => gantiTabPonsel('android')}
-									class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'android'
-										? 'bg-[#c58f5c] text-[#161008]'
-										: 'text-[#cdd4df] hover:text-white'}"
-								>
-									Android (Chrome)
-								</button>
-								<button
-									type="button"
-									role="tab"
-									aria-selected={tabPonsel === 'iphone'}
-									onclick={() => gantiTabPonsel('iphone')}
-									class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'iphone'
-										? 'bg-[#c58f5c] text-[#161008]'
-										: 'text-[#cdd4df] hover:text-white'}"
-								>
-									iPhone (Safari)
-								</button>
-							</div>
+						{#if appInfo.langkah_android.some((l) => l.trim()) || appInfo.langkah_iphone.some((l) => l.trim()) || appInfo.catatan_bawah}
+							<div class="rounded-2xl border border-[#e5bc91]/18 bg-white/[0.06] p-4 sm:p-5 lg:col-span-5">
+								{#if appInfo.langkah_android.some((l) => l.trim()) || appInfo.langkah_iphone.some((l) => l.trim())}
+									<div role="tablist" aria-label="Pilih jenis ponsel" class="mb-4 grid grid-cols-2 gap-1 rounded-full bg-[#0d131d]/65 p-1">
+										<button
+											type="button"
+											role="tab"
+											aria-selected={tabPonsel === 'android'}
+											onclick={() => gantiTabPonsel('android')}
+											class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'android'
+												? 'bg-[#c58f5c] text-[#161008]'
+												: 'text-[#cdd4df] hover:text-white'}"
+										>
+											Android (Chrome)
+										</button>
+										<button
+											type="button"
+											role="tab"
+											aria-selected={tabPonsel === 'iphone'}
+											onclick={() => gantiTabPonsel('iphone')}
+											class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'iphone'
+												? 'bg-[#c58f5c] text-[#161008]'
+												: 'text-[#cdd4df] hover:text-white'}"
+										>
+											iPhone (Safari)
+										</button>
+									</div>
 
-							<div bind:this={panelPasangEl}>
-								<ol class="m-0 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[#edf1f7]">
-									{#each tabPonsel === 'android' ? appInfo.langkah_android : appInfo.langkah_iphone as l}
-										<li>{l}</li>
-									{/each}
-								</ol>
-							</div>
+									<div bind:this={panelPasangEl}>
+										<ol class="m-0 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[#edf1f7]">
+											{#each (tabPonsel === 'android' ? appInfo.langkah_android : appInfo.langkah_iphone).filter((l) => l.trim()) as l}
+												<li>{l}</li>
+											{/each}
+										</ol>
+									</div>
+								{/if}
 
-							<p class="mt-4 border-t border-[#e5bc91]/16 pt-3 text-xs leading-relaxed text-[#cdd4df]">
-								{appInfo.catatan_bawah}
-							</p>
-						</div>
+								{#if appInfo.catatan_bawah}
+									<p class="mt-4 border-t border-[#e5bc91]/16 pt-3 text-xs leading-relaxed text-[#cdd4df]">
+										{appInfo.catatan_bawah}
+									</p>
+								{/if}
+							</div>
+						{/if}
 					</div>
 				</div>
 			</div>

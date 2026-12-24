@@ -10,6 +10,7 @@
 	let navWadah = $state<HTMLElement | null>(null);
 	let lembarMenu = $state<HTMLElement | null>(null);
 	let pilStyle = $state('opacity:0');
+	let pilSiap = $state(false);
 	let idxLalu = -1;
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -25,12 +26,13 @@
 		if (!navWadah) return;
 		const links = Array.from(navWadah.querySelectorAll<HTMLAnchorElement>('a[data-nav-href]'));
 		const idx = links.findIndex((a) => cocokMenu(a.dataset.navHref || ''));
-		if (idx === -1) {
+		const target = idx >= 0 ? links[idx] : undefined;
+		if (!target || target.offsetWidth === 0) {
 			pilStyle = 'opacity:0';
+			pilSiap = false;
 			idxLalu = -1;
 			return;
 		}
-		const target = links[idx]!;
 		const kiri = target.offsetLeft;
 		const kanan = navWadah.clientWidth - (target.offsetLeft + target.offsetWidth);
 		const maju = idxLalu === -1 ? true : idx >= idxLalu;
@@ -39,14 +41,27 @@
 				? 'transition:none;'
 				: `transition:left ${maju ? '0.46s cubic-bezier(0.215,0.61,0.355,1)' : '0.3s cubic-bezier(0.645,0.045,0.355,1)'},right ${maju ? '0.3s cubic-bezier(0.645,0.045,0.355,1)' : '0.46s cubic-bezier(0.215,0.61,0.355,1)'},opacity 0.2s;`;
 		pilStyle = `left:${kiri}px;right:${kanan}px;opacity:1;${trans}`;
+		pilSiap = true;
 		idxLalu = idx;
 	}
 
 	$effect(() => {
-		// Jalankan ulang pengukuran pil tiap rute berubah
+		// Jalankan ulang pengukuran pil tiap rute berubah, font selesai dimuat, atau lebar berubah
 		void pathKini;
 		void menuAktif.length;
+		const wadah = navWadah;
+		if (!wadah) return;
 		requestAnimationFrame(() => ukurPil(false));
+		let aktifEfek = true;
+		document.fonts?.ready.then(() => {
+			if (aktifEfek) ukurPil(true);
+		});
+		const ro = new ResizeObserver(() => ukurPil(true));
+		ro.observe(wadah);
+		return () => {
+			aktifEfek = false;
+			ro.disconnect();
+		};
 	});
 
 	$effect(() => {
@@ -108,12 +123,16 @@
 				class="h-8 w-8 sm:h-9 sm:w-9 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
 			/>
 			<span class="min-w-0 leading-tight">
-				<span class="font-serif-judul block truncate text-[15px] sm:text-base font-bold text-white group-hover:text-[#e5bc91] transition-colors">
-					{idt.nama_navbar}
-				</span>
-				<span class="block truncate text-[10px] sm:text-[11px] font-semibold text-[#e5bc91]/90">
-					{idt.sub_navbar}
-				</span>
+				{#if idt.nama_navbar}
+					<span class="font-serif-judul block truncate text-[15px] sm:text-base font-bold text-white group-hover:text-[#e5bc91] transition-colors">
+						{idt.nama_navbar}
+					</span>
+				{/if}
+				{#if idt.sub_navbar}
+					<span class="block truncate text-[10px] sm:text-[11px] font-semibold text-[#e5bc91]/90">
+						{idt.sub_navbar}
+					</span>
+				{/if}
 			</span>
 		</a>
 
@@ -134,7 +153,7 @@
 					data-nav-href={item.href}
 					aria-current={cocokMenu(item.href) ? 'page' : undefined}
 					class="relative z-10 inline-flex min-h-[36px] items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap no-underline transition-colors {cocokMenu(item.href)
-						? 'text-[#161008] font-bold'
+						? `${!pilSiap ? 'bg-[#c58f5c] ' : ''}text-[#161008] font-bold`
 						: 'text-[#e6ebf2] hover:text-[#e5bc91]'}"
 				>
 					{item.label}
@@ -191,7 +210,7 @@
 						onclick={() => (menuTerbuka = false)}
 						class="btn btn-md btn-kaca btn-kotak w-full"
 					>
-						Pengurus
+						Amanah
 					</a>
 				</div>
 			</nav>

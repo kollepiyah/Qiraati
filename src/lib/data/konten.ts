@@ -18,7 +18,7 @@ export interface AgendaItem {
 
 export interface FotoAlbum {
 	id: string;
-	url: string; // kosong = tampilkan bidang placeholder jujur sampai pengurus mengunggah foto asli
+	url: string; // kosong = tampilkan bidang placeholder jujur sampai Amanah Cabang mengunggah foto asli
 	warnaContoh: 'tembaga' | 'cokelat' | 'midnight' | 'slate' | 'krem' | 'pasir';
 	rasio: '16-10' | '4-3' | '3-4' | '5-4' | '1-1';
 	lebar?: boolean;
@@ -109,7 +109,7 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		akhir: '2027-01-05',
 		jam: '19.30-21.30',
 		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
-		peserta: 'Empat Amanah Cabang dan pengurus 15 Korcam',
+		peserta: 'Empat Amanah Cabang dan Amanah 15 Korcam',
 		catatan: 'Menyelaraskan jadwal MMQ, LPD, dan persiapan Imtas periode Rajab.',
 		jenis: 'umum'
 	},
@@ -296,7 +296,7 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'slate',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Musyawarah pengurus empat Amanah Cabang bersama para Korcam.'
+				keterangan: 'Musyawarah Empat Amanah Cabang bersama para Korcam.'
 			},
 			{
 				id: 'r2',

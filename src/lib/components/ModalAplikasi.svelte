@@ -85,7 +85,9 @@
 						class="h-11 w-11 shrink-0 object-contain"
 					/>
 					<div>
-						<div class="text-xs font-bold text-[#e5bc91]">{appInfo.label_modal}</div>
+						{#if appInfo.label_modal}
+							<div class="text-xs font-bold text-[#e5bc91]">{appInfo.label_modal}</div>
+						{/if}
 						<h2 id="judul-modal-aplikasi" class="font-serif-judul text-xl font-semibold text-white">
 							{appInfo.judul_modal || `Pasang ${idt.nama_navbar} ${idt.cabang}`}
 						</h2>
@@ -104,45 +106,49 @@
 				</button>
 			</div>
 
-			<p class="mb-4 text-sm leading-relaxed text-[#cdd4df]">
-				{appInfo.deskripsi_modal}
-			</p>
+			{#if appInfo.deskripsi_modal}
+				<p class="mb-4 text-sm leading-relaxed text-[#cdd4df]">
+					{appInfo.deskripsi_modal}
+				</p>
+			{/if}
 
 			<!-- Tab Android / iPhone -->
-			<div class="mb-4 rounded-2xl border border-[#e5bc91]/18 bg-white/[0.05] p-4">
-				<div role="tablist" aria-label="Pilih jenis ponsel" class="mb-3.5 grid grid-cols-2 gap-1 rounded-full bg-[#0d131d]/70 p-1">
-					<button
-						type="button"
-						role="tab"
-						aria-selected={platform === 'android'}
-						onclick={() => gantiPlatform('android')}
-						class="min-h-[40px] rounded-full text-xs font-bold transition {platform === 'android'
-							? 'bg-[#c58f5c] text-[#161008]'
-							: 'text-[#cdd4df] hover:text-white'}"
-					>
-						Android (Chrome)
-					</button>
-					<button
-						type="button"
-						role="tab"
-						aria-selected={platform === 'iphone'}
-						onclick={() => gantiPlatform('iphone')}
-						class="min-h-[40px] rounded-full text-xs font-bold transition {platform === 'iphone'
-							? 'bg-[#c58f5c] text-[#161008]'
-							: 'text-[#cdd4df] hover:text-white'}"
-					>
-						iPhone (Safari)
-					</button>
-				</div>
+			{#if appInfo.langkah_android.some((l) => l.trim()) || appInfo.langkah_iphone.some((l) => l.trim())}
+				<div class="mb-4 rounded-2xl border border-[#e5bc91]/18 bg-white/[0.05] p-4">
+					<div role="tablist" aria-label="Pilih jenis ponsel" class="mb-3.5 grid grid-cols-2 gap-1 rounded-full bg-[#0d131d]/70 p-1">
+						<button
+							type="button"
+							role="tab"
+							aria-selected={platform === 'android'}
+							onclick={() => gantiPlatform('android')}
+							class="min-h-[40px] rounded-full text-xs font-bold transition {platform === 'android'
+								? 'bg-[#c58f5c] text-[#161008]'
+								: 'text-[#cdd4df] hover:text-white'}"
+						>
+							Android (Chrome)
+						</button>
+						<button
+							type="button"
+							role="tab"
+							aria-selected={platform === 'iphone'}
+							onclick={() => gantiPlatform('iphone')}
+							class="min-h-[40px] rounded-full text-xs font-bold transition {platform === 'iphone'
+								? 'bg-[#c58f5c] text-[#161008]'
+								: 'text-[#cdd4df] hover:text-white'}"
+						>
+							iPhone (Safari)
+						</button>
+					</div>
 
-				<div bind:this={panelLangkah}>
-					<ol class="m-0 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#edf1f7]">
-						{#each platform === 'android' ? appInfo.langkah_android : appInfo.langkah_iphone as langkah}
-							<li>{langkah}</li>
-						{/each}
-					</ol>
+					<div bind:this={panelLangkah}>
+						<ol class="m-0 list-decimal space-y-2 pl-5 text-sm leading-relaxed text-[#edf1f7]">
+							{#each (platform === 'android' ? appInfo.langkah_android : appInfo.langkah_iphone).filter((l) => l.trim()) as langkah}
+								<li>{langkah}</li>
+							{/each}
+						</ol>
+					</div>
 				</div>
-			</div>
+			{/if}
 
 			{#if statusPasang}
 				<p role="status" aria-live="polite" class="mb-4 rounded-xl border border-[#e5bc91]/30 bg-[#c58f5c]/15 px-3.5 py-2.5 text-xs font-semibold text-[#f7f2ea]">
@@ -172,7 +178,7 @@
 					<a href={urlPlayStore} target="_blank" rel="noopener noreferrer" class="btn btn-md btn-kaca">
 						Unduh di Play Store
 					</a>
-				{:else}
+				{:else if appInfo.status_playstore}
 					<span class="inline-flex min-h-[40px] items-center rounded-full border border-[#e5bc91]/25 px-3.5 text-xs font-semibold text-[#cdd4df]">
 						{appInfo.status_playstore}
 					</span>

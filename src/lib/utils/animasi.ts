@@ -88,25 +88,15 @@ export function pasangRevealHalaman(akar: HTMLElement): () => void {
 	if (typeof window === 'undefined' || kurangiGerak()) return () => {};
 	const g = pastikanGsap();
 	const ctx = g.context(() => {
+		// Hero menggunakan animasi CSS GPU murni (.hero-masuk, .hero-bg-masuk, .animasi-cutout-hero)
+		// agar gerakan apung foto Kiai tetap 60fps tanpa tertimpa inline transform GSAP.
 		const heroGaris = akar.querySelector('#hero-garis-wilayah');
-		const heroKlip = akar.querySelectorAll('#judul-beranda .isi-klip');
-		const heroFade = akar.querySelectorAll('[data-hero-fade]');
-		const heroKanan = akar.querySelector('#hero-kolom-kanan');
-
-		if (heroKlip.length || heroFade.length) {
-			const tl = g.timeline({ defaults: { ease: 'power3.out', clearProps: 'transform,opacity' } });
-			if (heroGaris) {
-				tl.fromTo(heroGaris, { scaleX: 0.2, transformOrigin: 'left center' }, { scaleX: 1, duration: 0.34 });
-			}
-			if (heroKlip.length) {
-				tl.fromTo(heroKlip, { y: 14, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.42, stagger: 0.07 }, '-=0.2');
-			}
-			if (heroFade.length) {
-				tl.fromTo(heroFade, { y: 12, opacity: 0.85 }, { y: 0, opacity: 1, duration: 0.36, stagger: 0.05 }, '-=0.25');
-			}
-			if (heroKanan) {
-				tl.fromTo(heroKanan, { y: 16, opacity: 0.88 }, { y: 0, opacity: 1, duration: 0.44 }, '-=0.3');
-			}
+		if (heroGaris) {
+			g.fromTo(
+				heroGaris,
+				{ scaleX: 0.2, transformOrigin: 'left center' },
+				{ scaleX: 1, duration: 0.4, ease: 'power3.out', clearProps: 'transform' }
+			);
 		}
 
 		akar.querySelectorAll<HTMLElement>('[data-reveal="up"]').forEach((el) => {

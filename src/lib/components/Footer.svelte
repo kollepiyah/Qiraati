@@ -55,8 +55,12 @@
 					class="h-11 w-11 shrink-0 object-contain"
 				/>
 				<div>
-					<div class="font-serif-judul text-base font-bold text-white">{idt.nama_navbar} {idt.cabang}</div>
-					<div class="text-[11px] font-bold text-[#e5bc91]">{idt.domain}</div>
+					{#if idt.nama_navbar || idt.cabang}
+						<div class="font-serif-judul text-base font-bold text-white">{idt.nama_navbar} {idt.cabang}</div>
+					{/if}
+					{#if idt.domain}
+						<div class="text-[11px] font-bold text-[#e5bc91]">{idt.domain}</div>
+					{/if}
 				</div>
 			</div>
 
@@ -128,32 +132,40 @@
 		</div>
 
 		<!-- Kolom 2: Layanan & Kegiatan Cabang -->
-		<div class="col-span-1 space-y-3 lg:col-span-3">
-			<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
-				{teks.footer_kolom_layanan}
+		{#if profil.layanan.length > 0 || teks.footer_tautan_jadwal}
+			<div class="col-span-1 space-y-3 lg:col-span-3">
+				{#if teks.footer_kolom_layanan}
+					<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
+						{teks.footer_kolom_layanan}
+					</div>
+				{/if}
+				<ul class="m-0 list-none space-y-2 p-0 text-[13px]">
+					{#each profil.layanan as lay (lay.nomor)}
+						<li>
+							<a href="/profil" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
+								<span class="text-[#e5bc91]" aria-hidden="true">›</span>
+								<span>{lay.judul}</span>
+							</a>
+						</li>
+					{/each}
+					{#if teks.footer_tautan_jadwal}
+						<li>
+							<a href="/kalender" class="inline-flex items-center gap-1.5 font-semibold text-[#e5bc91] no-underline transition hover:text-white">
+								<span>{teks.footer_tautan_jadwal}</span>
+							</a>
+						</li>
+					{/if}
+				</ul>
 			</div>
-			<ul class="m-0 list-none space-y-2 p-0 text-[13px]">
-				{#each profil.layanan as lay (lay.nomor)}
-					<li>
-						<a href="/profil" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-							<span class="text-[#e5bc91]" aria-hidden="true">›</span>
-							<span>{lay.judul}</span>
-						</a>
-					</li>
-				{/each}
-				<li>
-					<a href="/kalender" class="inline-flex items-center gap-1.5 font-semibold text-[#e5bc91] no-underline transition hover:text-white">
-						<span>{teks.footer_tautan_jadwal}</span>
-					</a>
-				</li>
-			</ul>
-		</div>
+		{/if}
 
 		<!-- Kolom 3: Tautan Cepat -->
 		<div class="col-span-1 space-y-3 lg:col-span-2">
-			<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
-				{teks.footer_kolom_tautan}
-			</div>
+			{#if teks.footer_kolom_tautan}
+				<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
+					{teks.footer_kolom_tautan}
+				</div>
+			{/if}
 			<ul class="m-0 list-none space-y-2 p-0 text-[13px]">
 				{#each navAktif as item (item.id)}
 					<li>
@@ -169,7 +181,7 @@
 				</li>
 				<li>
 					<a href="/admin" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Masuk Pengurus
+						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Masuk Amanah
 					</a>
 				</li>
 			</ul>
@@ -177,17 +189,21 @@
 
 		<!-- Kolom 4: Kontak Resmi -->
 		<div class="col-span-2 space-y-3 lg:col-span-3">
-			<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
-				{teks.footer_kolom_kontak}
-			</div>
-			<div class="space-y-2.5 text-[13px] text-[#cdd4df]/90">
-				<div class="flex items-start gap-2.5">
-					<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-						<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z" />
-						<circle cx="12" cy="11" r="2.5" />
-					</svg>
-					<span class="leading-relaxed">{idt.alamat}</span>
+			{#if teks.footer_kolom_kontak}
+				<div class="w-fit border-b border-[#e5bc91]/28 pb-1.5 text-[11px] font-bold tracking-wider text-[#e5bc91] uppercase">
+					{teks.footer_kolom_kontak}
 				</div>
+			{/if}
+			<div class="space-y-2.5 text-[13px] text-[#cdd4df]/90">
+				{#if idt.alamat}
+					<div class="flex items-start gap-2.5">
+						<svg class="mt-0.5 h-4 w-4 shrink-0 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+							<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z" />
+							<circle cx="12" cy="11" r="2.5" />
+						</svg>
+						<span class="leading-relaxed">{idt.alamat}</span>
+					</div>
+				{/if}
 
 				{#if idt.telepon}
 					<div class="flex items-center gap-2.5">

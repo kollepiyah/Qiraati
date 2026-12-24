@@ -47,13 +47,17 @@
 <section class="relative overflow-hidden border-b border-[#e5bc91]/18 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-10 text-[#f7f2ea] sm:pt-32 sm:pb-12">
 	<LatarBintang varian="seksi" tampilWatermark={false} />
 	<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-		<div class="text-xs font-bold text-[#e5bc91]">{hal.label}</div>
+		{#if hal.label}
+			<div class="text-xs font-bold text-[#e5bc91]">{hal.label}</div>
+		{/if}
 		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">
 			{hal.judul}
 		</h1>
-		<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
-			{hal.subjudul}
-		</p>
+		{#if hal.subjudul}
+			<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
+				{hal.subjudul}
+			</p>
+		{/if}
 	</div>
 </section>
 
@@ -184,12 +188,16 @@
 
 		<!-- Kartu samping info kalender lengkap di Aplikasi Guru -->
 		<aside class="space-y-4 rounded-[22px] border border-[#e4dbc9] bg-white p-5 lg:col-span-4">
-			<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">
-				{hal.kartu_aplikasi_judul}
-			</h2>
-			<p class="text-sm leading-relaxed text-[#4f5b6d]">
-				{hal.kartu_aplikasi_isi}
-			</p>
+			{#if hal.kartu_aplikasi_judul}
+				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">
+					{hal.kartu_aplikasi_judul}
+				</h2>
+			{/if}
+			{#if hal.kartu_aplikasi_isi}
+				<p class="text-sm leading-relaxed text-[#4f5b6d]">
+					{hal.kartu_aplikasi_isi}
+				</p>
+			{/if}
 			<div class="rounded-2xl border border-[#e4dbc9] bg-[#f7f2ea] p-3.5 text-xs sm:text-sm">
 				<div class="font-bold text-[#7d4e21]">Hari ini ({formatTanggalSingkat(HARI_REFERENSI)})</div>
 				<div class="angka mt-0.5 text-[#1a2332]">{hijriIni.teks}, {pasaranIni}</div>

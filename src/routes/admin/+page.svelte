@@ -29,7 +29,7 @@
 		| 'dokumentasi';
 
 	let sudahMasuk = $state(false);
-	let emailMasuk = $state('pengurus@qiraatisidoarjo.com');
+	let emailMasuk = $state('amanah@qiraatisidoarjo.com');
 	let sandiMasuk = $state('');
 	let galatMasuk = $state('');
 
@@ -140,7 +140,7 @@
 		if (!target) return;
 
 		if (aksi === 'terbitkan') {
-			const hasil = waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Pengurus Cabang');
+			const hasil = waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Amanah Cabang');
 			if (hasil.totalPerubahan > 0) {
 				pesanSimpan = `Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`;
 			}
@@ -168,7 +168,7 @@
 		e.preventDefault();
 		galatMasuk = '';
 		if (!emailMasuk.trim()) {
-			galatMasuk = 'Isi surel pengurus terlebih dahulu.';
+			galatMasuk = 'Isi surel amanah terlebih dahulu.';
 			return;
 		}
 		if (sandiMasuk.trim() !== 'contoh') {
@@ -350,7 +350,7 @@
 			item: [
 				{ id: 'hero', label: 'Hero, Foto & Tulisan Bergerak' },
 				{ id: 'identitas', label: 'Identitas, Menu & Kontak' },
-				{ id: 'profil', label: 'Halaman Profil & Pengurus' },
+				{ id: 'profil', label: 'Halaman Profil & Amanah' },
 				{ id: 'bagian', label: 'Judul Seksi, Komponen, FAQ & Aplikasi' },
 				{ id: 'halaman', label: 'Halaman Lain & Privasi' }
 			]
@@ -365,7 +365,7 @@
 		},
 		{
 			judul: 'Pengelolaan',
-			item: [{ id: 'pengurus', label: 'Akun Pengurus' }]
+			item: [{ id: 'pengurus', label: 'Akun Amanah' }]
 		}
 	];
 
@@ -389,7 +389,7 @@
 				<img src="/img/logo-sm.png" alt="Logo Qiraati" width="44" height="44" class="h-11 w-11 object-contain" />
 				<div>
 					<h1 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Pengelolaan Situs Cabang</h1>
-					<p class="text-xs text-[#4f5b6d]">Qiraati - Informasi Qiraati Cabang Sidoarjo</p>
+					<p class="text-xs text-[#4f5b6d]">i-Qiraati - Informasi Qiraati Cabang Sidoarjo</p>
 				</div>
 			</div>
 
@@ -399,7 +399,7 @@
 
 			<form onsubmit={prosesMasuk} class="mt-5 space-y-4">
 				<label class="block space-y-1.5">
-					<span class="text-xs font-bold text-[#1a2332]">Surel pengurus</span>
+					<span class="text-xs font-bold text-[#1a2332]">Surel amanah</span>
 					<input
 						type="email"
 						bind:value={emailMasuk}
@@ -449,7 +449,7 @@
 			<div class="flex items-center gap-3 border-b border-white/10 px-5 py-5">
 				<img src="/img/logo-sm.png" alt="Logo Qiraati" width="38" height="38" class="h-9 w-9 object-contain" />
 				<div class="min-w-0">
-					<div class="font-serif-judul truncate text-sm font-bold text-white">Pengurus Cabang</div>
+					<div class="font-serif-judul truncate text-sm font-bold text-white">Amanah Cabang</div>
 					<div class="truncate text-[11px] text-[#e5bc91]">qiraatisidoarjo.com</div>
 				</div>
 			</div>
@@ -522,7 +522,7 @@
 										? `${jumlahDrafWaqaf} perubahan tanda waqaf belum terbit`
 										: 'Semua tanda halaman sesuai terbitan cabang'}
 								{:else}
-									{adaPerubahan ? 'Ada perubahan pengaturan belum disimpan' : 'Panel pengurus cabang Sidoarjo'}
+									{adaPerubahan ? 'Ada perubahan pengaturan belum disimpan' : 'Panel Amanah Cabang Sidoarjo'}
 								{/if}
 							</div>
 						</div>
@@ -613,13 +613,13 @@
 				{/if}
 
 				<!-- ============================================================
-				     MENU BARU: TANDA WAQAF, QARI MUROTTAL & AKUN PENGURUS
+				     MENU BARU: TANDA WAQAF, QARI MUROTTAL & AKUN AMANAH
 				     ============================================================ -->
 				{#if menuAktif === 'analitik'}
 					<AnalitikPengunjungAdmin />
 				{:else if menuAktif === 'waqaf'}
 					<EditorWaqafAdmin
-						namaPengurus={emailMasuk || 'Pengurus Cabang'}
+						namaPengurus={emailMasuk || 'Amanah Cabang'}
 						onPesan={(teks) => (pesanSimpan = teks)}
 					/>
 				{:else if menuAktif === 'qari'}
@@ -1035,9 +1035,9 @@
 
 						<!-- Banner Sambutan -->
 						<div class="space-y-4 border-t border-[#e4dbc9] pt-4">
-							<h3 class="text-sm font-bold">Banner Sambutan Pengurus</h3>
+							<h3 class="text-sm font-bold">Banner Sambutan Amanah Cabang</h3>
 							<InputGambar
-								label="Foto Sambutan Pengurus Cabang (opsional)"
+								label="Foto Sambutan Amanah Cabang (opsional)"
 								bantu="Kosongkan untuk menampilkan lambang Qiraati."
 								value={form.profil.sambutan_foto_url}
 								onchange={(v) => {
@@ -2058,7 +2058,7 @@
 			<!-- Navigasi Bawah HP (sembunyi khusus di layar Tanda Waqaf agar bilah alat mushaf leluasa) -->
 			{#if tampilNavBawahHp}
 				<nav
-					aria-label="Navigasi cepat pengurus di ponsel"
+					aria-label="Navigasi cepat amanah di ponsel"
 					class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#e4dbc9] bg-white shadow-[0_-6px_20px_-12px_rgba(26,35,50,0.22)] lg:hidden"
 				>
 					<button
@@ -2137,7 +2137,7 @@
 		<div
 			role="dialog"
 			aria-modal="true"
-			aria-label="Semua menu pengurus"
+			aria-label="Semua menu amanah"
 			class="fixed inset-0 z-[95] flex lg:hidden"
 		>
 			<button
@@ -2151,7 +2151,7 @@
 					<div class="flex items-center gap-2.5">
 						<img src="/img/logo-sm.png" alt="Logo Qiraati" width="32" height="32" class="h-8 w-8 object-contain" />
 						<div>
-							<div class="font-serif-judul text-sm font-bold text-white">Pengurus Cabang</div>
+							<div class="font-serif-judul text-sm font-bold text-white">Amanah Cabang</div>
 							<div class="text-[11px] text-[#e5bc91]">qiraatisidoarjo.com</div>
 						</div>
 					</div>
@@ -2168,7 +2168,7 @@
 					</button>
 				</div>
 
-				<nav aria-label="Daftar menu pengurus" class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+				<nav aria-label="Daftar menu amanah" class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
 					{#each KELOMPOK_MENU as grup}
 						<div>
 							<div class="mb-1.5 px-2.5 text-[11px] font-bold tracking-wider text-[#e5bc91]/85 uppercase">

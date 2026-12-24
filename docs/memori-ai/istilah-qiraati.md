@@ -23,3 +23,10 @@
   - Seksi **`Informasi` — `Agenda & Dokumentasi`** serta seluruh kalender (`/kalender`, `/app/kalender`, `/admin`): hanya memuat **`Agenda Umum`** dan **`Agenda Korcam`** (seperti khataman, MMQ Korcam, seremonial PTPT) — **tidak mencantumkan hari libur nasional**.
 - **15 Korcam Sidoarjo (Disertasi Dr. Yusuf Muhajir Ilallah 2024, Tabel 3.4 hlm. 156):** Waru (`01.04.01`) sampai Tarik (`01.04.15`), dengan gabungan Krian & Balongbendo, Krembung & Porong, serta Tanggulangin & Jabon.
 - **Arahan Header & Footer:** Tombol `Buka Aplikasi` dihapus dari header (`Navbar.svelte`), scrollbar kanan disembunyikan (`app.css`), dan logo Bakafrawi di footer memakai versi transparan tanpa teks `Powered by` (seragam dengan `almanshur.id`).
+- **Istilah Peran Cabang (Boss 24 Des 2026):** Jangan pernah memakai kata `"pengurus"` atau `"kepengurusan"` di teks tampilan UI; selalu gunakan **`"amanah"`** / **`"Amanah Cabang"`**.
+- **Nama Resmi Empat Amanah Cabang Sidoarjo & Frasa Pilihan Boss (24 Des 2026):**
+  - Amanah Tashih: `Ustadzah Hj. Siti Rufaidah`
+  - Amanah Buku: `Ustadzah Hj. Hanif Mufidah`
+  - Amanah Metodologi: `Ustadzah Hj. Mas'adah`
+  - Amanah Sekretaris: `Ustadz Anas Bachtiar`
+  - Frasa pilihan Boss: `Pondok Laju`, `LPD & Imtas Calon Guru`, `Muthola'ah Waqaf Ibtida' & Pelayanan Buku`, dan semboyan `"Menjaga amanah guru, berkhidmah tanpa ragu"`.

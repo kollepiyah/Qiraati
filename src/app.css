@@ -462,6 +462,82 @@
 	}
 }
 
+/* Animasi masuk Hero & foto cutout Kiai (pola GPU compositor almanshur.id) */
+@keyframes hero-teks-masuk {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 22px, 0);
+	}
+	100% {
+		opacity: 1;
+		transform: translate3d(0, 0, 0);
+	}
+}
+
+@keyframes hero-bg-halus {
+	0% {
+		opacity: 0.72;
+		transform: scale(1.06);
+	}
+	100% {
+		opacity: 1;
+		transform: scale(1.01);
+	}
+}
+
+@keyframes cutout-masuk {
+	0% {
+		opacity: 0;
+		transform: translate3d(0, 42px, 0) scale(0.92);
+	}
+	100% {
+		opacity: 1;
+		transform: translate3d(0, 0, 0) scale(1);
+	}
+}
+
+@keyframes cutout-apung {
+	0%,
+	100% {
+		transform: translate3d(0, 0, 0);
+	}
+	50% {
+		transform: translate3d(0, -6px, 0);
+	}
+}
+
+.hero-masuk {
+	animation: hero-teks-masuk 0.75s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-d1 {
+	animation-delay: 0.05s;
+}
+
+.hero-d2 {
+	animation-delay: 0.14s;
+}
+
+.hero-d3 {
+	animation-delay: 0.24s;
+}
+
+.hero-d4 {
+	animation-delay: 0.34s;
+}
+
+.hero-bg-masuk {
+	animation: hero-bg-halus 1.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+	will-change: transform, opacity;
+}
+
+.animasi-cutout-hero {
+	animation:
+		cutout-masuk 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.06s both,
+		cutout-apung 5.5s ease-in-out 1.15s infinite;
+	will-change: transform;
+}
+
 .animasi-pita {
 	animation: pita-geser 34s linear infinite;
 	will-change: transform;
@@ -498,7 +574,10 @@
 	.border-beam span,
 	.animasi-meteor,
 	.animasi-meteor-2,
-	.animasi-bintang {
+	.animasi-bintang,
+	.hero-masuk,
+	.hero-bg-masuk,
+	.animasi-cutout-hero {
 		animation: none !important;
 	}
 }

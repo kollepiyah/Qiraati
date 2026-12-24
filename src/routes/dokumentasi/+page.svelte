@@ -29,13 +29,17 @@
 <section class="relative overflow-hidden border-b border-[#e5bc91]/18 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-10 text-[#f7f2ea] sm:pt-32 sm:pb-12">
 	<LatarBintang varian="seksi" tampilWatermark={false} />
 	<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-		<div class="text-xs font-bold text-[#e5bc91]">{hal.label}</div>
+		{#if hal.label}
+			<div class="text-xs font-bold text-[#e5bc91]">{hal.label}</div>
+		{/if}
 		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">
 			{hal.judul}
 		</h1>
-		<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
-			{hal.subjudul}
-		</p>
+		{#if hal.subjudul}
+			<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
+				{hal.subjudul}
+			</p>
+		{/if}
 	</div>
 </section>
 
@@ -58,7 +62,7 @@
 			<div class="max-w-xl rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
 				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada album pada kategori ini</h2>
 				<p class="mt-1 text-sm text-[#4f5b6d]">
-					Album foto kegiatan akan tampil setelah diunggah pengurus cabang.
+					Album foto kegiatan akan tampil setelah diunggah Amanah Cabang.
 				</p>
 			</div>
 		{:else}

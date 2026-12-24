@@ -1,6 +1,6 @@
 // Satu sumber struktur pengaturan Web Publik Qiraati Cabang Sidoarjo.
 // Semua teks, foto hero, tautan, dan sakelar bagian di web publik dibaca dari sini
-// agar pengurus cabang dapat menyunting seluruh isi situs dari /admin tanpa mengubah kode.
+// agar Amanah Cabang dapat menyunting seluruh isi situs dari /admin tanpa mengubah kode.
 
 export interface IdentitasSitus {
 	nama_situs: string;
@@ -247,8 +247,8 @@ export interface PengaturanWeb {
 }
 
 export const PENGATURAN_BAWAAN: PengaturanWeb = {
-	versi: '5',
-	diperbarui_pada: '2026-12-24T11:45:00Z',
+	versi: '6',
+	diperbarui_pada: '2026-12-24T12:35:00Z',
 	koreksi_hijriah: 0,
 	identitas: {
 		nama_situs: 'i-Qiraati - Informasi Qiraati Cabang Sidoarjo',
@@ -283,7 +283,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 	hero: {
 		eyebrow: 'Qiraati 5 Jilid Cabang Sidoarjo',
 		judul: 'Anak bisa karena terbiasa,',
-		judul_sorotan: "Hafal Al-Qur'an tanpa menghafal",
+		judul_sorotan: "hafal Al-Qur'an tanpa menghafal",
 		subjudul:
 			"Dalam pandangan Islam, Al-Qur'an bukanlah sekadar rangkaian huruf yang dipaksa masuk ke dalam kepala, melainkan nur (cahaya) yang turun menyapa relung jiwa. Cahaya hanya akan betah menetap di tempat yang bersih, tenang, dan dipenuhi mahabbah, yakni rasa cinta yang tulus tanpa paksaan.",
 		bg_hero_url: '/img/bg-hero-qiraati.webp',
@@ -309,14 +309,14 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		'Imtas Cabang'
 	],
 	profil: {
-		eyebrow: 'Profil Koordinator Cabang',
-		judul_halaman: 'Koordinator Qiraati Cabang Sidoarjo',
-		judul: 'Menjaga amanah bacaan,',
-		judul_sorotan: 'membina lembaga Qiraati di Sidoarjo',
+		eyebrow: 'Profil',
+		judul_halaman: 'Qiraati Cabang Sidoarjo',
+		judul: 'Menjaga amanah guru,',
+		judul_sorotan: 'berkhidmah tanpa ragu',
 		kode_cabang: '01.04',
 		wilayah_kerja: 'Kabupaten Sidoarjo',
 		ringkasan:
-			"Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo (kode 01.04) mendampingi lembaga serta guru bersyahadah di seluruh Kabupaten Sidoarjo melalui pembinaan rutin MMQ, kaderisasi guru LPD, pelaksanaan Imtas, dan pengawalan lima pilar program Qiraati.",
+			"Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo mendampingi lembaga serta guru bersyahadah di seluruh Kabupaten Sidoarjo melalui pembinaan rutin MMQ, kaderisasi guru LPD, pelaksanaan Imtas, dan pengawalan lima pilar program Qiraati.",
 		judul_tentang: 'Tentang cabang',
 		uraian_lengkap: [
 			"Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo (kode induk 01.04) bertugas membina dan melayani lembaga Qiraati di wilayah Kabupaten Sidoarjo di bawah bimbingan Koordinator Pusat Semarang (Ust. H. Bunyamin Dachlan). Garis pembinaan ini mengalir tertib mulai dari Koordinator Pusat, empat Amanah Koordinator Cabang, 15 Koordinator Kecamatan (Korcam), kepala lembaga, hingga guru bersyahadah.",
@@ -326,11 +326,11 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		visi: "Hafal Al-Qur'an di usia dini (di bawah usia 9 tahun) melalui pembiasaan membaca yang tartil, ceria, dan bersanad.",
 		label_misi: 'Misi Utama',
 		misi: [
-			"Menyelenggarakan TPQ Pagi dan TPQ Sore untuk mencetak santri mampu membaca Al-Qur'an secara tartil sesuai kaidah tajwid.",
-			'Menyelenggarakan Pra PTPT sebagai tahap pembiasaan tadarrus bin-nazhar untuk mempersiapkan jenjang tahfizh.',
-			"Menyelenggarakan PTPT pola lajo untuk membina santri hafal Al-Qur'an 30 juz di usia di bawah 9 tahun tanpa harus mondok.",
+			"Menyelenggarakan TPQ Pagi untuk mencetak santri mampu membaca Al-Qur'an secara tartil sesuai kaidah tajwid.",
+			'Menyelenggarakan Pra PTPT sebagai tahap pembiasaan tadarrus terarah didampingi program Pondok Laju.',
+			"Menyelenggarakan PTPT untuk mewujudkan santri hafal Al-Qur'an 30 juz di usia di bawah 9 tahun.",
 			'Menyelenggarakan PPPH sebagai pendalaman hadits serta PKBM sebagai pendidikan umum pendamping bagi santri Qiraati.',
-			"Menyelenggarakan LPD (Lembaga Pembinaan Dewasa) dan MMQ untuk mencetak serta menjaga mutu guru Al-Qur'an bersyahadah."
+			"Menyelenggarakan LPD (Lembaga Pembinaan Dewasa) untuk mencetak serta menjaga mutu guru Al-Qur'an bersyahadah."
 		],
 		judul_keterangan: 'Keterangan singkat',
 		sejarah_label: 'Sejarah & Sanad Keilmuan',
@@ -338,10 +338,9 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		sejarah_singkat: [
 			"Metode Qiraati dirintis oleh KH. Dachlan Salim Zarkasyi di Semarang mulai tahun 1963 dengan pendekatan membaca huruf berharakat secara langsung tanpa mengeja. Dari proses pengamatan dan uji coba berulang, tersusunlah buku 10 jilid pada tahun 1968 yang dinamai Qiraati (artinya bacaanku) atas usulan Ust. Achmad Djunaidi dan Ust. Syukri Taufiq, lalu ditashih serta direstui ulama ahli Al-Qur'an KH. Muhammad Arwani Amin al-Hafizh (Kudus).",
 			"Pada 1 Juli 1986, KH. Dachlan Salim Zarkasyi mendirikan TK Al-Qur'an Raudlatul Mujawwidin di Semarang sebagai pelopor pendidikan Al-Qur'an anak usia 4 sampai 6 tahun tanpa mondok. Inovasi itu disusul penyusunan buku Pra TK (1991) dan PGPQ bagi calon guru (1992). Sepeninggal beliau pada 20 Januari 2001, amanah Koordinator Pusat dilanjutkan putra kedelapan beliau, Ust. H. Bunyamin Dachlan.",
-			"Berpijak pada hasil Silanas VI Samarinda (2011), Silanas VII Cirebon (2014), dan Silawil X Jawa Tengah dan Jawa Timur (2021), Qiraati menggulirkan percepatan menuju visi hafal Al-Qur'an di usia dini, termasuk penyederhanaan buku menjadi Qiraati 5 Jilid (2022) dan penguatan lima pilar program. Di Sidoarjo, Koordinator Cabang Sidoarjo membina 15 Koordinator Kecamatan dan tercatat dalam disertasi Dr. Yusuf Muhajir Ilallah (UIN Walisongo, 2024) sebagai cabang dengan kelulusan santri PTPT hafal 30 juz tertinggi secara nasional."
+			"Berpijak pada hasil Silanas VI Samarinda (2011), Silanas VII Cirebon (2014), dan Silawil X Jawa Tengah dan Jawa Timur (2021), Qiraati menggulirkan percepatan menuju visi hafal Al-Qur'an di usia dini, termasuk penyederhanaan buku menjadi Qiraati 5 Jilid (2022) dan penguatan lima pilar program. Di Sidoarjo, Koordinator Cabang Sidoarjo membina 15 Koordinator Kecamatan."
 		],
-		sejarah_catatan:
-			'Disarikan dari buku Materi Amanah Buku Memahami Qiraati dan disertasi Dr. Yusuf Muhajir Ilallah (UIN Walisongo Semarang, 2024).',
+		sejarah_catatan: '',
 		pilar_label: 'Alur Pendidikan Berjenjang',
 		pilar_judul: 'Lima Pilar Program Qiraati',
 		pilar_subjudul:
@@ -363,7 +362,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 				singkatan: 'PRA',
 				nama: 'Pra PTPT',
 				tahap: 'Pilar 2',
-				sasaran: 'Lulusan TPQ berijazah',
+				sasaran: '',
 				ringkasan:
 					'Pembiasaan tadarrus bin-nazhar 5 level (setengah hingga 3 juz sekali duduk) agar bacaan matang sebelum tahap hafalan.',
 				uraian:
@@ -374,7 +373,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 				singkatan: 'PTPT',
 				nama: 'PTPT (Pasca TPQ Program Tahfizh)',
 				tahap: 'Pilar 3',
-				sasaran: 'Lulusan Pra PTPT',
+				sasaran: '',
 				ringkasan:
 					"Program tahfizh Al-Qur'an 30 juz bil-ghaib pola lajo (tanpa harus mondok), terbagi 6 kelas bertingkat dengan evaluasi ketat.",
 				uraian:
@@ -385,7 +384,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 				singkatan: 'PPPH',
 				nama: 'PPPH (Pasca PTPT Program Hadits)',
 				tahap: 'Pilar 4',
-				sasaran: 'Lulusan PTPT',
+				sasaran: '',
 				ringkasan:
 					"Pendalaman hafalan matan hadits, pemahaman keislaman, serta perawatan tartil dan hafalan Al-Qur'an pasca PTPT.",
 				uraian:
@@ -404,7 +403,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			}
 		],
 		lpd: {
-			label: 'Penopang Mutu Guru di Seluruh Pilar',
+			label: 'Penopang seluruh program lima pilar',
 			judul: 'LPD (Lembaga Pembinaan Dewasa)',
 			ringkasan:
 				'Seluruh guru yang mengajar di lima pilar Qiraati wajib bersyahadah. LPD menjadi wadah pembinaan bacaan, ghorib, tajwid, dan metodologi bagi calon guru Qiraati sebelum mengikuti Pra Tashih Kecamatan dan Tashih Cabang.',
@@ -416,7 +415,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		},
 		amanah_judul: 'Empat Amanah Koordinator Cabang Sidoarjo',
 		amanah_subjudul:
-			'Dalam struktur organisasi Qiraati, kepengurusan tingkat cabang tidak memakai istilah ketua maupun bendahara, melainkan empat amanah pembinaan yang saling melengkapi.',
+			'Dalam struktur organisasi Qiraati, susunan tingkat cabang tidak memakai istilah ketua maupun bendahara, melainkan empat amanah pembinaan yang saling melengkapi.',
 		korcam_judul: 'Koordinator Kecamatan (Korcam) Cabang Sidoarjo',
 		korcam_subjudul:
 			'Pembinaan lembaga se-Kabupaten Sidoarjo dijalankan melalui 15 Koordinator Kecamatan. Sebagian kecamatan yang berdekatan bergabung dalam satu wilayah pembinaan.',
@@ -437,9 +436,8 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			{ kode: '01.04.14', nama: 'Sedati' },
 			{ kode: '01.04.15', nama: 'Tarik' }
 		],
-		fokus_label: 'Garis Pembinaan Qiraati',
-		fokus_isi:
-			'Koordinator Pusat Semarang ke Koordinator Cabang Sidoarjo (01.04), membina 15 Koordinator Kecamatan, Kepala Lembaga, dan Guru Bersyahadah.',
+		fokus_label: '',
+		fokus_isi: '',
 		layanan: [
 			{
 				nomor: '01',
@@ -449,19 +447,19 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			},
 			{
 				nomor: '02',
-				judul: 'LPD & Tashih Calon Guru',
+				judul: 'LPD & Imtas Calon Guru',
 				deskripsi:
 					'Kaderisasi calon guru melalui LPD, Pra Tashih Kecamatan, Tashih Cabang, hingga penerbitan Syahadah Qiraati.'
 			},
 			{
 				nomor: '03',
-				judul: 'Imtas & Program Tahfizh PTPT',
+				judul: 'Imtas',
 				deskripsi:
 					'Pelaksanaan Imtihan Akhir Santri periode Muharram dan Rajab serta pengawalan mutu Pra PTPT dan PTPT pola lajo.'
 			},
 			{
 				nomor: '04',
-				judul: "Al-Qur'an Waqaf Ibtida' & Pelayanan Buku",
+				judul: "Muthola'ah Waqaf Ibtida' & Pelayanan Buku",
 				deskripsi:
 					"Penyelarasan Al-Qur'an Waqaf Ibtida' pada aplikasi guru serta pelayanan distribusi buku Qiraati resmi."
 			}
@@ -470,36 +468,36 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		pengurus: [
 			{
 				jabatan: 'Amanah Tashih',
-				nama: 'Nyai Hj. Siti Rufaidah',
+				nama: 'Ustadzah Hj. Siti Rufaidah',
 				tugas:
 					'Menjaga standar bacaan guru Qiraati, pentashihan calon guru, penunjukan kepala lembaga TPQ dan PTPT, pelaksanaan MMQ, Imtas, serta supervisi bacaan dan program tahfizh PTPT.'
 			},
 			{
 				jabatan: 'Amanah Buku',
-				nama: 'Nyai Hj. Hanif Mufidah',
+				nama: 'Ustadzah Hj. Hanif Mufidah',
 				tugas:
 					'Mengelola pelayanan dan distribusi buku Qiraati, menyampaikan visi, misi, serta sejarah Qiraati, dan melaksanakan supervisi perihal buku serta bacaan santri di lembaga.'
 			},
 			{
 				jabatan: 'Amanah Metodologi',
-				nama: "Nyai Hj. Mas'adah",
+				nama: "Ustadzah Hj. Mas'adah",
 				tugas:
 					'Menyampaikan metodologi pengajaran, membina kedisiplinan waktu dan ketepatan kenaikan jilid atau kelas, serta mengawasi jalannya pembelajaran di lembaga.'
 			},
 			{
 				jabatan: 'Amanah Sekretaris',
-				nama: 'Nyai Hj. Fakihatin',
+				nama: 'Ustadz Anas Bachtiar',
 				tugas:
 					'Mengelola administrasi dan dokumentasi pentashihan, metodologi, serta buku, menyusun program kerja tahunan, surat-menyurat, syahadah, ijazah, dan pembinaan administrasi lembaga.'
 			}
 		],
 		sambutan_label: 'Koordinator Cabang Qiraati Sidoarjo',
-		sambutan_judul: 'Menjaga amanah bacaan,',
-		sambutan_sorotan: 'merawat adab mengajar',
+		sambutan_judul: 'Menjaga amanah guru,',
+		sambutan_sorotan: 'berkhidmah tanpa ragu',
 		sambutan_isi:
 			"Assalamu'alaikum warahmatullahi wabarakatuh. Di Qiraati, hubungan yang kita rawat adalah hubungan guru dan santri: menjaga kehormatan Al-Qur'an lewat bacaan yang benar, menjalankan amanah dengan penuh syukur, dan membimbing anak-anak dengan sabar serta prasangka baik. Semoga informasi kegiatan, kajian, dan mushaf pendamping ini membantu seluruh lembaga di Sidoarjo menjaga kesinambungan pembinaan.",
 		sambutan_nama: 'Koordinator Cabang Qiraati Sidoarjo',
-		sambutan_jabatan: 'Kode Induk 01.04, Kabupaten Sidoarjo',
+		sambutan_jabatan: '',
 		sambutan_foto_url: ''
 	},
 	teks_bagian: {
@@ -522,10 +520,10 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			'Jadwal agenda umum cabang, agenda Korcam seperti khataman dan MMQ, beserta dokumentasi kegiatan yang telah terlaksana.',
 		tab_agenda_label: 'Agenda',
 		tab_dokumentasi_label: 'Dokumentasi',
-		tautan_kalender_lengkap: 'Kalender lengkap',
+		tautan_kalender_lengkap: 'Kalender',
 		tautan_semua_album: 'Semua album',
 		label_libur_terdekat: '',
-		artikel_label: 'Literasi & Panduan Qiraati',
+		artikel_label: 'Literasi',
 		artikel_judul: 'Artikel &',
 		artikel_sorotan: 'Kajian Qiraati',
 		artikel_subjudul:
@@ -578,8 +576,8 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 					isi: 'Pada aplikasi i-Qiraati, penanda halaman terakhir dibaca, daftar tanda ayat, dan pilihan tema baca disimpan hanya di dalam ponsel Anda sendiri agar tetap nyaman digunakan saat tanpa internet.'
 				},
 				{
-					judul: '3. Akses pengurus cabang',
-					isi: "Hanya pengurus cabang yang terdaftar resmi yang masuk ke halaman pengelolaan untuk memperbarui jadwal kegiatan, dokumentasi, artikel, dan Al-Qur'an Waqaf Ibtida'."
+					judul: '3. Akses Amanah Cabang',
+					isi: "Hanya Amanah Cabang yang terdaftar resmi yang masuk ke halaman pengelolaan untuk memperbarui jadwal kegiatan, dokumentasi, artikel, dan Al-Qur'an Waqaf Ibtida'."
 				},
 				{
 					judul: '4. Kontak pertanyaan',
@@ -595,7 +593,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		judul_sorotan: 'i-Qiraati di HP',
 		judul_modal: 'Pasang i-Qiraati',
 		deskripsi:
-			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi i-Qiraati agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman saat sinyal lemah.",
+			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi i-Qiraati agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman.",
 		deskripsi_modal:
 			"Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap tersedia langsung di aplikasi i-Qiraati tanpa perlu akun atau kata sandi. Pasang ke layar utama HP Anda agar mudah dibuka kapan saja.",
 		manfaat: [
@@ -670,10 +668,9 @@ export function gabungPengaturan(
 				? timpa.navigasi
 				: structuredClone(dasar.navigasi),
 		hero: { ...dasar.hero, ...(timpa.hero ?? {}) },
-		pita_berjalan:
-			Array.isArray(timpa.pita_berjalan) && timpa.pita_berjalan.length > 0
-				? timpa.pita_berjalan
-				: [...dasar.pita_berjalan],
+		pita_berjalan: Array.isArray(timpa.pita_berjalan)
+			? timpa.pita_berjalan
+			: [...dasar.pita_berjalan],
 		profil: {
 			...dasar.profil,
 			...(timpa.profil ?? {}),
@@ -686,10 +683,9 @@ export function gabungPengaturan(
 			sejarah_singkat: Array.isArray(timpa.profil?.sejarah_singkat)
 				? timpa.profil.sejarah_singkat
 				: [...dasar.profil.sejarah_singkat],
-			pilar:
-				Array.isArray(timpa.profil?.pilar) && timpa.profil.pilar.length > 0
-					? timpa.profil.pilar
-					: structuredClone(dasar.profil.pilar),
+			pilar: Array.isArray(timpa.profil?.pilar)
+				? timpa.profil.pilar
+				: structuredClone(dasar.profil.pilar),
 			lpd: {
 				...dasar.profil.lpd,
 				...(timpa.profil?.lpd ?? {}),
@@ -697,10 +693,9 @@ export function gabungPengaturan(
 					? timpa.profil.lpd.poin
 					: [...dasar.profil.lpd.poin]
 			},
-			korcam:
-				Array.isArray(timpa.profil?.korcam) && timpa.profil.korcam.length > 0
-					? timpa.profil.korcam
-					: structuredClone(dasar.profil.korcam),
+			korcam: Array.isArray(timpa.profil?.korcam)
+				? timpa.profil.korcam
+				: structuredClone(dasar.profil.korcam),
 			layanan: Array.isArray(timpa.profil?.layanan)
 				? timpa.profil.layanan
 				: structuredClone(dasar.profil.layanan),

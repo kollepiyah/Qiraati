@@ -232,7 +232,7 @@ export const QARI_BAWAAN: QariItem[] = [
 export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-1',
-		nama: 'Nyai Hj. Siti Rufaidah',
+		nama: 'Ustadzah Hj. Siti Rufaidah',
 		surel: 'tashih@qiraatisidoarjo.com',
 		peran: 'Amanah Tashih',
 		status: 'aktif',
@@ -240,7 +240,7 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	},
 	{
 		id: 'adm-2',
-		nama: 'Nyai Hj. Hanif Mufidah',
+		nama: 'Ustadzah Hj. Hanif Mufidah',
 		surel: 'buku@qiraatisidoarjo.com',
 		peran: 'Amanah Buku',
 		status: 'aktif',
@@ -248,7 +248,7 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	},
 	{
 		id: 'adm-3',
-		nama: "Nyai Hj. Mas'adah",
+		nama: "Ustadzah Hj. Mas'adah",
 		surel: 'metodologi@qiraatisidoarjo.com',
 		peran: 'Amanah Metodologi',
 		status: 'aktif',
@@ -256,7 +256,7 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	},
 	{
 		id: 'adm-4',
-		nama: 'Nyai Hj. Fakihatin',
+		nama: 'Ustadz Anas Bachtiar',
 		surel: 'sekretariat@qiraatisidoarjo.com',
 		peran: 'Amanah Sekretaris',
 		status: 'aktif',

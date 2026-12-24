@@ -52,13 +52,13 @@
 			peran: peranBaru
 		});
 		if (res.galat || !res.daftar) {
-			galatTambah = res.galat || 'Periksa kembali data pengurus.';
+			galatTambah = res.galat || 'Periksa kembali data amanah.';
 			return;
 		}
 		const emailSimpan = surelBaru.trim().toLowerCase();
 		namaBaru = '';
 		surelBaru = '';
-		simpanDaftar(res.daftar, `Undangan pengurus cabang dicatat untuk ${emailSimpan} (pratinjau lokal).`);
+		simpanDaftar(res.daftar, `Undangan Amanah Cabang dicatat untuk ${emailSimpan} (pratinjau lokal).`);
 	}
 
 	function ubahPeran(id: string, peran: PeranPengurus) {
@@ -89,16 +89,16 @@
 			baru,
 			target.status === 'menunggu'
 				? `Undangan untuk ${target.surel} dibatalkan.`
-				: `Akses pengurus ${target.nama} telah dicabut.`
+				: `Akses amanah ${target.nama} telah dicabut.`
 		);
 	}
 </script>
 
 <section class="space-y-5 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
 	<div>
-		<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Akun Pengurus Cabang</h2>
+		<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Akun Amanah Cabang</h2>
 		<p class="mt-0.5 text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-			Kelola daftar pengurus yang berhak menyunting tanda waqaf, kalender kegiatan, dan isi situs cabang. Pada mode pratinjau lokal ini, perubahan tersimpan sementara di perangkat Anda.
+			Kelola daftar amanah yang berhak menyunting Al-Qur'an Waqaf Ibtida', kalender kegiatan, dan isi situs cabang. Pada mode pratinjau lokal ini, perubahan tersimpan sementara di perangkat Anda.
 		</p>
 	</div>
 
@@ -163,12 +163,12 @@
 		{/each}
 	</div>
 
-	<!-- Form Tambah Pengurus Cabang -->
+	<!-- Form Tambah Amanah Cabang -->
 	<form
 		onsubmit={tambahPengurus}
 		class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4"
 	>
-		<div class="text-sm font-bold text-[#1a2332]">Tambah atau Undang Pengurus</div>
+		<div class="text-sm font-bold text-[#1a2332]">Tambah atau Undang Amanah</div>
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<label class="block space-y-1">
 				<span class="text-xs font-bold text-[#1a2332]">Nama lengkap</span>
@@ -185,7 +185,7 @@
 				<input
 					type="email"
 					bind:value={surelBaru}
-					placeholder="pengurus2@qiraatisidoarjo.com"
+					placeholder="amanah2@qiraatisidoarjo.com"
 					required
 					class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm text-[#1a2332]"
 				/>
@@ -206,7 +206,7 @@
 			<p class="text-xs font-bold text-[#b42318]">{galatTambah}</p>
 		{/if}
 		<div>
-			<button type="submit" class="btn btn-sm btn-gelap btn-kotak">Tambahkan Pengurus</button>
+			<button type="submit" class="btn btn-sm btn-gelap btn-kotak">Tambahkan Amanah</button>
 		</div>
 	</form>
 </section>
@@ -227,10 +227,10 @@
 		></button>
 		<div class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl border border-[#e4dbc9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-6">
 			<h3 id="judul-cabut-pengurus" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
-				{konfirmasiCabut.status === 'menunggu' ? 'Batalkan undangan pengurus?' : 'Cabut akses pengurus ini?'}
+				{konfirmasiCabut.status === 'menunggu' ? 'Batalkan undangan amanah?' : 'Cabut akses amanah ini?'}
 			</h3>
 			<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-				<strong>{konfirmasiCabut.nama}</strong> ({konfirmasiCabut.surel}) tidak akan lagi terdaftar di halaman pengurus cabang.
+				<strong>{konfirmasiCabut.nama}</strong> ({konfirmasiCabut.surel}) tidak akan lagi terdaftar di halaman Amanah Cabang.
 			</p>
 			<div class="flex flex-wrap justify-end gap-2">
 				<button

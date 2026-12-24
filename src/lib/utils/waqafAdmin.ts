@@ -279,10 +279,10 @@ export function terbitkanKeRiwayat(
 	const entriBaru: RiwayatWaqafItem = {
 		id: params.id || `rev-${Date.now().toString(36)}`,
 		halaman: normalisasiHalaman(params.halaman),
-		oleh: params.oleh.trim() || 'Pengurus Cabang',
+		oleh: params.oleh.trim() || 'Amanah Cabang',
 		waktu: waktuTeks,
 		ringkas: params.ringkas.trim() || 'Pembaruan tanda waqaf',
-		catatan: params.catatan.trim() || 'Diterbitkan dari panel pengurus cabang.',
+		catatan: params.catatan.trim() || 'Diterbitkan dari panel Amanah Cabang.',
 		snapshot: bersihkanDaftarTanda(params.snapshot),
 		aktif: true
 	};
@@ -351,10 +351,10 @@ export function validasiPengurusBaru(
 ): { daftar?: AkunPengurusItem[]; galat?: string } {
 	const nama = String(masukan.nama || '').trim();
 	const surel = String(masukan.surel || '').trim().toLowerCase();
-	if (!nama) return { galat: 'Nama pengurus wajib diisi.' };
+	if (!nama) return { galat: 'Nama amanah wajib diisi.' };
 	if (!POLA_SUREL.test(surel)) return { galat: 'Masukkan alamat surel yang sah.' };
 	if (daftarLama.some((p) => p.surel.toLowerCase() === surel)) {
-		return { galat: 'Surel ini sudah terdaftar dalam daftar pengurus.' };
+		return { galat: 'Surel ini sudah terdaftar dalam daftar amanah.' };
 	}
 	return {
 		daftar: [
