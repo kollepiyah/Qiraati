@@ -2,7 +2,7 @@
 
 import { BULAN_HIJRI, type AgendaItem, type JenisAgenda } from '#lib/data/konten';
 
-const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
+const NAMA_HARI = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 const NAMA_BULAN = [
 	'Januari',
 	'Februari',
@@ -45,7 +45,9 @@ export function formatTanggalSingkat(iso: string): string {
 
 export function formatHariSingkat(iso: string): string {
 	const dt = parseIsoLokal(iso);
-	return `${NAMA_HARI[dt.getDay()].slice(0, 3)}, ${dt.getDate()} ${BULAN_PENDEK[dt.getMonth()]}`;
+	const hari = NAMA_HARI[dt.getDay()];
+	const singkat = hari === 'Ahad' ? 'Ahad' : hari.slice(0, 3);
+	return `${singkat}, ${dt.getDate()} ${BULAN_PENDEK[dt.getMonth()]}`;
 }
 
 export function pecahKotakTanggal(iso: string): { bulan: string; hari: string } {

@@ -14,7 +14,7 @@
 
 	let { mingguList, tanggalTerpilih, onpilihTanggal }: Props = $props();
 
-	const HARI_SINGKAT = ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
+	const HARI_SINGKAT = ['Ahad', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
 
 	function labelAksesibilitasSel(sel: SelTanggalKalender): string {
 		const ketAgenda =
@@ -26,7 +26,7 @@
 </script>
 
 <div class="overflow-hidden rounded-[22px] border border-[#e4dbc9] bg-white shadow-[0_10px_28px_-16px_rgba(26,35,50,0.16)]">
-	<!-- Tajuk 7 hari mulai Minggu -->
+	<!-- Tajuk 7 hari mulai Ahad -->
 	<div
 		aria-hidden="true"
 		class="grid grid-cols-7 border-b border-[#e4dbc9] bg-[#f7f2ea]"

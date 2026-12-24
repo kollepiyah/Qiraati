@@ -1597,7 +1597,7 @@
                 <span class="blok-sholat">
                   <span class="sholat-utama angka" style="display:block" id="sholatUtama">Subuh 03:47<span class="wib">WIB</span></span>
                   <span class="hitung-mundur angka" style="display:block">- 07 : 38 : 48</span>
-                  <span class="tanggal-lengkap angka" style="display:block">24 Desember 2026 / 14 Rajab 1448 · Wage</span>
+                  <span class="tanggal-lengkap angka" style="display:block">24 Desember 2026 / 14 Rajab 1448 · Kliwon</span>
                 </span>
               </button>
             </div>
@@ -1806,7 +1806,23 @@
 
           <div class="pita-pemisah" aria-hidden="true"></div>
 
-          <!-- Seksi Artikel & Kajian (setara Headline NU Online) -->
+          <!-- Seksi Agenda Terdekat Cabang (di atas Artikel, tersaring otomatis sesuai Korcam lokasi) -->
+          <section class="blok-konten" aria-label="Agenda terdekat cabang Sidoarjo">
+            <div class="kepala-seksi">
+              <h2 class="judul-seksi">Agenda Terdekat</h2>
+              <button type="button" class="tombol-panah" data-aksi="tab" data-target="kalender" aria-label="Lihat semua agenda">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+            <p class="sub-filter-agenda" id="subAgendaBeranda">Menampilkan Agenda Umum &amp; Korcam Waru sesuai lokasi</p>
+            <div id="daftarAgendaBeranda"></div>
+          </section>
+
+          <div class="pita-pemisah" aria-hidden="true"></div>
+
+          <!-- Seksi Artikel & Kajian (di bawah Agenda Terdekat) -->
           <section class="blok-konten" aria-label="Artikel dan kajian Qiraati">
             <div class="kepala-seksi">
               <h2 class="judul-seksi">Artikel &amp; Kajian</h2>
@@ -1838,22 +1854,6 @@
                 <span>قِرَاءَتِي</span>
               </div>
             </button>
-          </section>
-
-          <div class="pita-pemisah" aria-hidden="true"></div>
-
-          <!-- Seksi Agenda Terdekat Cabang (tampil saat digulir, tersaring otomatis sesuai Korcam lokasi) -->
-          <section class="blok-konten" aria-label="Agenda terdekat cabang Sidoarjo">
-            <div class="kepala-seksi">
-              <h2 class="judul-seksi">Agenda Terdekat</h2>
-              <button type="button" class="tombol-panah" data-aksi="tab" data-target="kalender" aria-label="Lihat semua agenda">
-                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <path d="m9 6 6 6-6 6" />
-                </svg>
-              </button>
-            </div>
-            <p class="sub-filter-agenda" id="subAgendaBeranda">Menampilkan Agenda Umum &amp; Korcam Waru sesuai lokasi</p>
-            <div id="daftarAgendaBeranda"></div>
           </section>
         </div>
 
@@ -1936,7 +1936,7 @@
           <div class="kepala-tab">
             <span class="lencana" id="lencanaKalenderLokasi">Agenda Umum &amp; Korcam Waru</span>
             <h2>Kalender Cabang</h2>
-            <p class="angka">24 Desember 2026 / 14 Rajab 1448 · Wage</p>
+            <p class="angka">24 Desember 2026 / 14 Rajab 1448 · Kliwon</p>
           </div>
           <div style="padding:14px">
             <div class="pita-korcam">

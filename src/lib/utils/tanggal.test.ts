@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
 	buatTeksBagikanAgenda,
+	formatHariSingkat,
 	formatRentangTanggal,
+	formatTanggalPanjang,
 	hitungHijriah,
 	hitungJumlahHari,
 	hitungPasaran,
@@ -18,6 +20,12 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 		expect(hitungJumlahHari('2026-12-28', '2026-12-30')).toBe(3);
 		expect(formatRentangTanggal('2026-12-28', '2026-12-30')).toBe('28 sampai 30 Desember 2026');
 		expect(formatRentangTanggal('2026-12-26', '2026-12-26')).toBe('Sabtu, 26 Desember 2026');
+	});
+
+	it('menggunakan nama hari Ahad (bukan Minggu atau Min)', () => {
+		expect(formatTanggalPanjang('2026-12-27')).toBe('Ahad, 27 Desember 2026');
+		expect(formatHariSingkat('2026-12-27')).toBe('Ahad, 27 Des');
+		expect(formatTanggalPanjang('2026-12-27')).not.toContain('Minggu');
 	});
 
 	it('menghitung pasaran Jawa secara konsisten dari acuan 23 Des 2026 = Wage', () => {
