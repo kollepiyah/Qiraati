@@ -714,6 +714,160 @@
 	height: 0;
 }
 
+/* ============================================================================
+   TEMA QAHWA KHUSUS SHELL /app (Terisolasi dari Web Publik & Panel Admin)
+   ============================================================================ */
+[data-app-guru-shell='true'],
+[data-app-guru-shell='true'][data-app-tema='gelap'] {
+	--app-bg: #131a26;
+	--app-surface: #1b2433;
+	--app-surface-alt: #222e42;
+	--app-divider: #0d131d;
+	--app-line: rgba(229, 188, 145, 0.16);
+	--app-line-strong: rgba(229, 188, 145, 0.32);
+
+	--app-ink: #f7f2ea;
+	--app-muted: #b8c2d1;
+	--app-muted-2: #8f9cb0;
+
+	--app-accent: #c58f5c;
+	--app-accent-terang: #e5bc91;
+	--app-accent-teks: #e5bc91;
+	--app-accent-btn-ink: #171008;
+	--app-accent-soft: rgba(197, 143, 92, 0.16);
+	--app-accent-border: rgba(229, 188, 145, 0.32);
+
+	--app-kanvas-1: #6e4420;
+	--app-kanvas-2: #452911;
+	--app-pola-warna: #e5bc91;
+	--app-pola-op: 0.17;
+	--app-bintang-luar: #e5bc91;
+	--app-bintang-dalam: rgba(229, 188, 145, 0.45);
+
+	--app-bola-1: #2b3648;
+	--app-bola-2: #121822;
+	--app-bola-kilau: 0.11;
+	--app-bola-ring: rgba(229, 188, 145, 0.18);
+	--app-ikon-drop: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.34));
+
+	--app-search-bg: #1f293a;
+	--app-search-border: rgba(229, 188, 145, 0.16);
+	--app-search-ink: #f7f2ea;
+	--app-search-placeholder: #8f9cb0;
+
+	--app-sorot-1: #232f44;
+	--app-sorot-2: #192232;
+	--app-sorot-border: rgba(229, 188, 145, 0.36);
+
+	--app-nav-bg: rgba(20, 27, 40, 0.96);
+	--app-nav-border: rgba(229, 188, 145, 0.18);
+	--app-nav-aktif: #e5bc91;
+	--app-nav-diam: #98a6ba;
+
+	--app-lencana-bg: rgba(197, 143, 92, 0.18);
+	--app-lencana-ink: #f0cfa9;
+	--app-lencana-alt-bg: rgba(255, 255, 255, 0.08);
+	--app-lencana-alt-ink: #d5dde9;
+
+	--app-thumb-1: #3b2a1c;
+	--app-thumb-2: #1f2c40;
+	--app-sheet-bg: #1a2332;
+	--app-sheet-backdrop: rgba(6, 9, 15, 0.72);
+
+	--app-ahad: #f07171;
+	--app-jumat: #3fc28a;
+
+	background-color: var(--app-bg);
+	color: var(--app-ink);
+}
+
+[data-app-guru-shell='true'][data-app-tema='terang'] {
+	--app-bg: #f7f2ea;
+	--app-surface: #ffffff;
+	--app-surface-alt: #fcf9f2;
+	--app-divider: #eee5d7;
+	--app-line: #e4dbc9;
+	--app-line-strong: #c9bca5;
+
+	--app-ink: #1a2332;
+	--app-muted: #4f5b6d;
+	--app-muted-2: #687588;
+
+	--app-accent: #c58f5c;
+	--app-accent-terang: #e5bc91;
+	--app-accent-teks: #7d4e21;
+	--app-accent-btn-ink: #171008;
+	--app-accent-soft: #f2e5d3;
+	--app-accent-border: rgba(197, 143, 92, 0.52);
+
+	--app-kanvas-1: #1a2332;
+	--app-kanvas-2: #26354d;
+	--app-pola-warna: #e5bc91;
+	--app-pola-op: 0.18;
+	--app-bintang-luar: #c58f5c;
+	--app-bintang-dalam: rgba(125, 78, 33, 0.38);
+
+	--app-bola-1: #ffffff;
+	--app-bola-2: #ece1cf;
+	--app-bola-kilau: 0.55;
+	--app-bola-ring: rgba(197, 143, 92, 0.32);
+	--app-ikon-drop: drop-shadow(0 4px 6px rgba(26, 35, 50, 0.18));
+
+	--app-search-bg: #ffffff;
+	--app-search-border: #dfd4c0;
+	--app-search-ink: #1a2332;
+	--app-search-placeholder: #687588;
+
+	--app-sorot-1: #fcf9f2;
+	--app-sorot-2: #f4eadb;
+	--app-sorot-border: rgba(197, 143, 92, 0.56);
+
+	--app-nav-bg: rgba(252, 249, 242, 0.96);
+	--app-nav-border: #e4dbc9;
+	--app-nav-aktif: #7d4e21;
+	--app-nav-diam: #5f6c7f;
+
+	--app-lencana-bg: #f2e5d3;
+	--app-lencana-ink: #7d4e21;
+	--app-lencana-alt-bg: #1a2332;
+	--app-lencana-alt-ink: #f7f2ea;
+
+	--app-thumb-1: #26354d;
+	--app-thumb-2: #6e4420;
+	--app-sheet-bg: #fcf9f2;
+	--app-sheet-backdrop: rgba(17, 24, 36, 0.52);
+
+	--app-ahad: #b42318;
+	--app-jumat: #1d6b43;
+}
+
+/* Adaptasi warna konten artikel di dalam /app agar kontras di mode gelap & terang */
+[data-app-guru-shell='true'] .konten-artikel-app {
+	color: var(--app-ink);
+}
+[data-app-guru-shell='true'] .konten-artikel-app h2,
+[data-app-guru-shell='true'] .konten-artikel-app h4,
+[data-app-guru-shell='true'] .konten-artikel-app strong,
+[data-app-guru-shell='true'] .konten-artikel-app b {
+	color: var(--app-ink);
+}
+[data-app-guru-shell='true'] .konten-artikel-app h3,
+[data-app-guru-shell='true'] .konten-artikel-app a {
+	color: var(--app-accent-teks);
+}
+[data-app-guru-shell='true'] .konten-artikel-app blockquote {
+	background-color: var(--app-surface-alt);
+	border-left-color: var(--app-accent);
+	color: var(--app-ink);
+}
+[data-app-guru-shell='true'] .konten-artikel-app p.arab,
+[data-app-guru-shell='true'] .konten-artikel-app p.gaya-arab,
+[data-app-guru-shell='true'] .konten-artikel-app p[dir='rtl'] {
+	background: var(--app-surface-alt);
+	border-color: var(--app-line);
+	color: var(--app-ink);
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

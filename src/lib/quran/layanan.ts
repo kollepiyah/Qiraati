@@ -90,12 +90,25 @@ export interface ProgresUnduhQuran {
 	label: string;
 }
 
+export interface TafsirAyatLengkap {
+	tahlili: string;
+	wajiz: string;
+}
+
+export interface ItemTafsirTersimpan {
+	surah: number;
+	ayat: number;
+	tahlili: string;
+	wajiz: string;
+}
+
 let _metaMem: MetaQuran | null = null;
 const _juzMem = new Map<number, Map<number, HalamanQuranData>>();
 let _searchMem: BarisTerjemahMentah[] | null = null;
 let _arabMem: IndeksArabItem[] | null = null;
 let _batasMem: Record<string, BatasHalaman> | null = null;
 const _tafsirMem = new Map<number, Record<string, string>>();
+const _tafsirLengkapMem = new Map<number, Record<string, TafsirAyatLengkap>>();
 const _imgUrlMem = new Map<number, string>();
 const _imgInflight = new Map<number, Promise<string>>();
 
@@ -268,8 +281,11 @@ function simpanUrlGambarMem(p: number, url: string): void {
 
 async function ambilDataResmi<T>(fname: string, { paksa = false } = {}): Promise<T> {
 	const q = `?v=${VERSI_DATA_QURAN}`;
-	// Utamakan salinan lokal bila tersedia (termasuk meta.json), lalu sumber resmi Ammu
-	const daftarUrl = [`${LOCAL_DATA_BASE}${fname}${q}`, `${REMOTE_QURAN_BASE}${fname}${q}`];
+	// Hanya meta.json yang dibundel lokal; berkas juz/indeks langsung dari sumber resmi Ammu agar bebas 404
+	const daftarUrl =
+		fname === 'meta.json'
+			? [`${LOCAL_DATA_BASE}${fname}${q}`, `${REMOTE_QURAN_BASE}${fname}${q}`]
+			: [`${REMOTE_QURAN_BASE}${fname}${q}`, `${LOCAL_DATA_BASE}${fname}${q}`];
 	let galatAkhir: unknown = null;
 	for (const url of daftarUrl) {
 		try {
@@ -466,6 +482,103 @@ export async function muatTafsirSurah(surahNo: number): Promise<Record<string, s
 	_tafsirMem.set(n, peta);
 	idbSet(kunci, peta).catch(() => {});
 	return peta;
+}
+
+/**
+ * Memuat Tafsir Tahlili dan Tafsir Wajiz Kemenag RI per surah, tersimpan di perangkat.
+ * Sumber utama api.quran.gading.dev (memuat Wajiz & Tahlili), dengan cadangan equran.id untuk Tahlili.
+ */
+export async function muatTafsirLengkapSurah(
+	surahNo: number
+): Promise<Record<string, TafsirAyatLengkap>> {
+	const n = Number(surahNo);
+	if (!n || n < 1 || n > 114) return {};
+	if (_tafsirLengkapMem.has(n)) return _tafsirLengkapMem.get(n)!;
+
+	const kunci = `tafsir-lengkap-${n}`;
+	const tersimpan = await idbGet<Record<string, TafsirAyatLengkap>>(kunci);
+	if (tersimpan && Object.keys(tersimpan).length > 0) {
+		_tafsirLengkapMem.set(n, tersimpan);
+		return tersimpan;
+	}
+
+	try {
+		const res = await fetch(`https://api.quran.gading.dev/surah/${n}`);
+		if (res.ok) {
+			const json = (await res.json()) as {
+				data?: {
+					verses?: Array<{
+						number?: { inSurah?: number };
+						tafsir?: { id?: { short?: string; long?: string } };
+					}>;
+				};
+			};
+			const peta: Record<string, TafsirAyatLengkap> = {};
+			for (const v of json?.data?.verses || []) {
+				const noAyat = Number(v?.number?.inSurah);
+				if (!noAyat) continue;
+				peta[String(noAyat)] = {
+					wajiz: String(v?.tafsir?.id?.short || '').trim(),
+					tahlili: String(v?.tafsir?.id?.long || '').trim()
+				};
+			}
+			if (Object.keys(peta).length > 0) {
+				_tafsirLengkapMem.set(n, peta);
+				idbSet(kunci, peta).catch(() => {});
+				return peta;
+			}
+		}
+	} catch {
+		// Lanjut ke cadangan equran.id bila layanan utama sementara tidak terjangkau
+	}
+
+	const cadangan = await muatTafsirSurah(n);
+	const petaCadangan: Record<string, TafsirAyatLengkap> = {};
+	for (const [ayat, teks] of Object.entries(cadangan)) {
+		petaCadangan[ayat] = { tahlili: teks, wajiz: '' };
+	}
+	if (Object.keys(petaCadangan).length > 0) {
+		_tafsirLengkapMem.set(n, petaCadangan);
+	}
+	return petaCadangan;
+}
+
+/** Mengambil seluruh tafsir surah yang sudah tersimpan di memori/perangkat untuk pencarian cepat. */
+export async function ambilTafsirTersimpanLokal(): Promise<ItemTafsirTersimpan[]> {
+	const petaSurah = new Map<number, Record<string, TafsirAyatLengkap>>();
+	for (const [s, isi] of _tafsirLengkapMem.entries()) {
+		petaSurah.set(s, isi);
+	}
+	if (browser) {
+		const keys = await idbKeys();
+		const kunciTafsir = keys.filter((k) => k.startsWith('tafsir-lengkap-'));
+		await Promise.all(
+			kunciTafsir.map(async (k) => {
+				const s = Number(k.replace('tafsir-lengkap-', ''));
+				if (!s || petaSurah.has(s)) return;
+				const data = await idbGet<Record<string, TafsirAyatLengkap>>(k);
+				if (data) {
+					_tafsirLengkapMem.set(s, data);
+					petaSurah.set(s, data);
+				}
+			})
+		);
+	}
+	const hasil: ItemTafsirTersimpan[] = [];
+	const urutSurah = [...petaSurah.keys()].sort((a, b) => a - b);
+	for (const surah of urutSurah) {
+		const isi = petaSurah.get(surah) || {};
+		const urutAyat = Object.keys(isi)
+			.map(Number)
+			.filter((a) => a > 0)
+			.sort((a, b) => a - b);
+		for (const ayat of urutAyat) {
+			const entri = isi[String(ayat)];
+			if (!entri) continue;
+			hasil.push({ surah, ayat, tahlili: entri.tahlili, wajiz: entri.wajiz });
+		}
+	}
+	return hasil;
 }
 
 // ── Status & unduh simpanan baca tanpa internet (seluruh mushaf atau per juz) ──

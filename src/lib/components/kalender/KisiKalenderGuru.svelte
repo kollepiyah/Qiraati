@@ -10,9 +10,10 @@
 		mingguList: BarisMingguKalender[];
 		tanggalTerpilih: string | null;
 		onpilihTanggal: (iso: string) => void;
+		gayaAmmu?: boolean;
 	}
 
-	let { mingguList, tanggalTerpilih, onpilihTanggal }: Props = $props();
+	let { mingguList, tanggalTerpilih, onpilihTanggal, gayaAmmu = false }: Props = $props();
 
 	const HARI_SINGKAT = ['Ahad', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'] as const;
 
@@ -25,6 +26,112 @@
 	}
 </script>
 
+{#if gayaAmmu}
+	<!-- Kisi Kalender gaya Ammu HP (kisi-nu) dengan garis tipis & variabel tema --app-* -->
+	<div
+		class="overflow-hidden rounded-[16px]"
+		style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+	>
+		<div
+			aria-hidden="true"
+			class="grid grid-cols-7"
+			style="background-color: var(--app-surface-alt); border-bottom: 1px solid var(--app-line);"
+		>
+			{#each HARI_SINGKAT as hari, idx}
+				<span
+					class="py-2 text-center text-[10.5px] font-extrabold tracking-[0.04em] uppercase"
+					style="color: {idx === 0 ? 'var(--app-ahad)' : idx === 5 ? 'var(--app-jumat)' : 'var(--app-muted)'};"
+				>
+					{hari}
+				</span>
+			{/each}
+		</div>
+
+		<div class="grid grid-cols-7">
+			{#each mingguList as minggu (minggu.indeks)}
+				{#each minggu.potongan as sel, kolIdx (`${minggu.indeks}-${kolIdx}`)}
+					{#if !sel}
+						<div
+							aria-hidden="true"
+							class="h-[62px] opacity-45"
+							style="background-color: var(--app-bg); border-bottom: 1px solid var(--app-line); {kolIdx < 6
+								? 'border-right: 1px solid var(--app-line);'
+								: ''}"
+						></div>
+					{:else}
+						<button
+							type="button"
+							onclick={() => onpilihTanggal(sel.iso)}
+							aria-current={sel.isHariIni ? 'date' : undefined}
+							aria-pressed={tanggalTerpilih === sel.iso}
+							aria-label={labelAksesibilitasSel(sel)}
+							class="relative flex h-[62px] min-w-0 flex-col items-center justify-center px-0.5 pt-3 pb-2.5 text-center transition-colors focus-visible:z-10"
+							style="border-bottom: 1px solid var(--app-line); {kolIdx < 6
+								? 'border-right: 1px solid var(--app-line);'
+								: ''} background-color: {sel.isHariIni
+								? 'var(--app-accent-soft)'
+								: tanggalTerpilih === sel.iso
+									? 'var(--app-surface-alt)'
+									: 'transparent'}; {sel.isHariIni
+								? 'outline: 2px solid var(--app-accent); outline-offset: -2px;'
+								: tanggalTerpilih === sel.iso
+									? 'box-shadow: inset 0 0 0 1.5px var(--app-accent-teks);'
+									: ''}"
+						>
+							<span
+								aria-hidden="true"
+								class="arab absolute top-[4px] left-[5px] text-[10px] leading-none"
+								style="color: {sel.hijriTanggal === 1 ? 'var(--app-accent-teks)' : 'var(--app-muted-2)'};"
+							>
+								{sel.hijriArab}
+							</span>
+
+							<span
+								aria-hidden="true"
+								class="angka text-[15.5px] leading-[1.05] font-extrabold"
+								style="color: {sel.isMinggu
+									? 'var(--app-ahad)'
+									: sel.kolom === 5
+										? 'var(--app-jumat)'
+										: 'var(--app-ink)'};"
+							>
+								{sel.hari}
+							</span>
+
+							<span
+								aria-hidden="true"
+								class="mt-0.5 max-w-full truncate text-[9px] leading-none font-medium"
+								style="color: var(--app-muted);"
+							>
+								{sel.pasaran}
+							</span>
+
+							{#if sel.agenda.length > 0}
+								<span
+									aria-hidden="true"
+									class="absolute bottom-[4px] h-[6px] w-[6px] rounded-full"
+									style="background-color: var(--app-accent);"
+								></span>
+							{/if}
+						</button>
+					{/if}
+				{/each}
+			{/each}
+		</div>
+
+		<div
+			aria-label="Keterangan kalender"
+			class="flex items-center justify-between gap-2 px-3 py-2 text-[11px]"
+			style="background-color: var(--app-surface-alt); border-top: 1px solid var(--app-line); color: var(--app-muted);"
+		>
+			<span class="inline-flex items-center gap-1.5">
+				<span class="h-[6px] w-[6px] rounded-full" style="background-color: var(--app-accent);" aria-hidden="true"></span>
+				<span>Ada agenda kegiatan</span>
+			</span>
+			<span>Ahad merah · Jumat hijau</span>
+		</div>
+	</div>
+{:else}
 <div class="overflow-hidden rounded-[22px] border border-[#e4dbc9] bg-white shadow-[0_10px_28px_-16px_rgba(26,35,50,0.16)]">
 	<!-- Tajuk 7 hari mulai Ahad -->
 	<div
@@ -190,3 +297,4 @@
 		</span>
 	</div>
 </div>
+{/if}
