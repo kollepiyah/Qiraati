@@ -494,19 +494,36 @@
       filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
     }
 
-    .baris-lokasi {
+    .tombol-blok-sholat {
       position: absolute;
       left: 50%;
-      top: 142px;
+      top: 140px;
       transform: translateX(-50%);
-      width: 256px;
+      width: 308px;
+      padding: 2px 6px 4px;
+      border-radius: 14px;
+      text-align: center;
       display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: opacity 0.16s ease;
+    }
+
+    .tombol-blok-sholat:active {
+      opacity: 0.78;
+    }
+
+    .baris-lokasi {
+      display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 4px;
-      font-size: 0.74rem;
+      max-width: 248px;
+      font-size: 0.75rem;
       color: var(--muted);
       white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .baris-lokasi strong {
@@ -514,25 +531,22 @@
       font-weight: 600;
     }
 
-    .btn-ganti {
+    .btn-teks {
       padding: 6px 4px;
       margin: -6px 0;
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 700;
       color: var(--accent-teks);
       text-decoration: none;
     }
 
-    .btn-ganti:hover {
+    .btn-teks:hover {
       text-decoration: underline;
     }
 
     .blok-sholat {
-      position: absolute;
-      left: 50%;
-      top: 166px;
-      transform: translateX(-50%);
-      width: 300px;
+      margin-top: 4px;
+      width: 100%;
       text-align: center;
     }
 
@@ -1291,6 +1305,90 @@
       color: var(--accent-teks);
     }
 
+    .sub-filter-agenda {
+      margin: -4px 0 10px;
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .pita-korcam {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    .pita-korcam strong {
+      color: var(--ink);
+    }
+
+    .sakelar {
+      position: relative;
+      width: 44px;
+      height: 26px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.34);
+      flex-shrink: 0;
+      transition: background-color 0.18s ease;
+    }
+
+    .sakelar::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.25);
+      transition: transform 0.18s ease;
+    }
+
+    .sakelar.nyala {
+      background: var(--accent);
+    }
+
+    .sakelar.nyala::after {
+      transform: translateX(18px);
+    }
+
+    .pilih-kota {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 11px;
+      border-radius: 11px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-alt);
+      color: var(--ink);
+      font-family: inherit;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .btn-garis-penuh {
+      width: 100%;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 11px;
+      border: 1px solid var(--accent-border);
+      background: var(--accent-soft);
+      color: var(--accent-teks);
+      font-size: 0.78rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
     .baris-sholat {
       display: flex;
       align-items: center;
@@ -1359,7 +1457,7 @@
   <div class="toolbar-luar" role="region" aria-label="Pengaturan pratinjau mockup">
     <div class="toolbar-info">
       <strong>Mockup Beranda i-Qiraati (390×844)</strong>
-      <span>Coba klik tab bawah, tombol (Ganti), Jadwal Sholat, Dokumentasi, atau kolom cari.</span>
+      <span>Coba klik jadwal sholat, tab Kalender, pengaturan lokasi di Pengaturan, atau kolom cari.</span>
     </div>
     <div class="toolbar-aksi">
       <div class="seg" role="group" aria-label="Tema pratinjau">
@@ -1477,7 +1575,7 @@
               </g>
             </svg>
 
-            <!-- Cukup logo Qiraati tunggal di tengah-tengah ruang setengah bintang -->
+            <!-- Cukup logo Qiraati tunggal + lokasi otomatis & jadwal sholat ala Ammu (tanpa tombol Ganti) -->
             <div class="isi-bintang">
               <img
                 src="aset/logo.png"
@@ -1488,19 +1586,20 @@
                 class="logo-tengah"
               />
 
-              <div class="baris-lokasi">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-teks)" aria-hidden="true">
-                  <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
-                </svg>
-                <strong id="labelLokasi">Waru, Kabupaten Sidoarjo</strong>
-                <button type="button" class="btn-ganti" id="btnGantiLokasi">(Ganti)</button>
-              </div>
+              <button type="button" class="tombol-blok-sholat" id="btnBlokSholat" aria-label="Buka rincian jadwal sholat hari ini">
+                <span class="baris-lokasi">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-teks)" aria-hidden="true">
+                    <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+                  </svg>
+                  <strong id="labelLokasi">Kepuhkiriman, Waru</strong>
+                </span>
 
-              <div class="blok-sholat">
-                <p class="sholat-utama angka">Subuh 03:47<span class="wib">WIB</span></p>
-                <p class="hitung-mundur angka">- 07 : 38 : 48</p>
-                <p class="tanggal-lengkap angka">24 Desember 2026 / 14 Rajab 1448 · Wage</p>
-              </div>
+                <span class="blok-sholat">
+                  <span class="sholat-utama angka" style="display:block" id="sholatUtama">Subuh 03:47<span class="wib">WIB</span></span>
+                  <span class="hitung-mundur angka" style="display:block">- 07 : 38 : 48</span>
+                  <span class="tanggal-lengkap angka" style="display:block">24 Desember 2026 / 14 Rajab 1448 · Wage</span>
+                </span>
+              </button>
             </div>
           </header>
 
@@ -1743,44 +1842,18 @@
 
           <div class="pita-pemisah" aria-hidden="true"></div>
 
-          <!-- Seksi Agenda Terdekat Cabang (tampil saat digulir) -->
+          <!-- Seksi Agenda Terdekat Cabang (tampil saat digulir, tersaring otomatis sesuai Korcam lokasi) -->
           <section class="blok-konten" aria-label="Agenda terdekat cabang Sidoarjo">
             <div class="kepala-seksi">
-              <h2 class="judul-seksi">Agenda Terdekat Cabang</h2>
+              <h2 class="judul-seksi">Agenda Terdekat</h2>
               <button type="button" class="tombol-panah" data-aksi="tab" data-target="kalender" aria-label="Lihat semua agenda">
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                   <path d="m9 6 6 6-6 6" />
                 </svg>
               </button>
             </div>
-
-            <button type="button" class="kartu-agenda" data-aksi="tab" data-target="kalender">
-              <div class="kotak-tgl">
-                <span class="bln">Des</span>
-                <span class="hr angka">26</span>
-              </div>
-              <div class="agenda-isi">
-                <span class="lencana lencana-alt" style="margin-bottom:4px">Agenda Korcam · Waru</span>
-                <strong>MMQ Guru Qiraati Korcam Waru</strong>
-                <p class="angka">Sabtu, 26 Des 2026 · 08.00–11.30</p>
-              </div>
-            </button>
-
-            <button type="button" class="kartu-agenda" data-aksi="tab" data-target="kalender">
-              <div class="kotak-tgl">
-                <span class="bln">Des</span>
-                <span class="hr angka">28</span>
-              </div>
-              <div class="agenda-isi">
-                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
-                <strong>Tashih Calon Guru Qiraati Cabang Sidoarjo</strong>
-                <p class="angka">28–30 Des 2026 · 08.00–15.00</p>
-                <div class="rentang-agenda">
-                  <span class="garis" aria-hidden="true"></span>
-                  <span class="angka">3 hari</span>
-                </div>
-              </div>
-            </button>
+            <p class="sub-filter-agenda" id="subAgendaBeranda">Menampilkan Agenda Umum &amp; Korcam Waru sesuai lokasi</p>
+            <div id="daftarAgendaBeranda"></div>
           </section>
         </div>
 
@@ -1858,51 +1931,60 @@
           </div>
         </div>
 
-        <!-- ===================== TAB 4: KALENDER (RINGKAS) ===================== -->
+        <!-- ===================== TAB 4: KALENDER (TERFILTER OTOMATIS DARI LOKASI) ===================== -->
         <div id="tab-kalender" class="panel-tab" style="padding:0">
           <div class="kepala-tab">
-            <span class="lencana">Agenda Umum &amp; Korcam</span>
+            <span class="lencana" id="lencanaKalenderLokasi">Agenda Umum &amp; Korcam Waru</span>
             <h2>Kalender Cabang</h2>
             <p class="angka">24 Desember 2026 / 14 Rajab 1448 · Wage</p>
           </div>
           <div style="padding:14px">
-            <div class="kartu-agenda">
-              <div class="kotak-tgl"><span class="bln">Des</span><span class="hr angka">26</span></div>
-              <div class="agenda-isi">
-                <span class="lencana lencana-alt" style="margin-bottom:4px">Agenda Korcam · Waru</span>
-                <strong>MMQ Guru Qiraati Korcam Waru</strong>
-                <p class="angka">Sabtu, 26 Des 2026 · 08.00–11.30</p>
+            <div class="pita-korcam">
+              <span id="infoKalenderLokasi">Sesuai lokasi: <strong>Korcam Waru</strong></span>
+              <div class="seg" style="flex-shrink:0">
+                <button type="button" data-filter-kal="lokasi" class="aktif" style="min-height:30px;padding:0 9px;font-size:0.7rem">Wilayah</button>
+                <button type="button" data-filter-kal="semua" style="min-height:30px;padding:0 9px;font-size:0.7rem">Semua</button>
               </div>
             </div>
-            <div class="kartu-agenda">
-              <div class="kotak-tgl"><span class="bln">Des</span><span class="hr angka">28</span></div>
-              <div class="agenda-isi">
-                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
-                <strong>Tashih Calon Guru Qiraati Cabang Sidoarjo</strong>
-                <p class="angka">28–30 Des 2026 · 08.00–15.00</p>
-                <div class="rentang-agenda"><span class="garis" aria-hidden="true"></span><span class="angka">3 hari</span></div>
-              </div>
-            </div>
-            <div class="kartu-agenda">
-              <div class="kotak-tgl"><span class="bln">Jan</span><span class="hr angka">05</span></div>
-              <div class="agenda-isi">
-                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
-                <strong>Rapat Koordinasi 15 Korcam Sidoarjo</strong>
-                <p class="angka">Selasa, 5 Jan 2027 · 19.30–21.30</p>
-              </div>
-            </div>
+            <div id="daftarAgendaKalender"></div>
             <button type="button" class="btn-tembaga" style="width:100%" data-aksi="tab" data-target="beranda">Kembali ke Beranda</button>
           </div>
         </div>
 
-        <!-- ===================== TAB 5: PENGATURAN ===================== -->
+        <!-- ===================== TAB 5: PENGATURAN (POLA LOKASI ALA AMMU) ===================== -->
         <div id="tab-pengaturan" class="panel-tab" style="padding:0">
           <div class="kepala-tab">
             <span class="lencana">Tanpa Perlu Akun</span>
             <h2>Pengaturan</h2>
-            <p>Sesuaikan tampilan dan kesiapan baca di ponsel Anda.</p>
+            <p>Lokasi otomatis mengatur jadwal sholat dan agenda Korcam di kalender.</p>
           </div>
           <div style="padding:14px">
+            <div class="kartu-set">
+              <div class="baris-set">
+                <div>
+                  <strong>Lokasi otomatis</strong>
+                  <small id="ketLokasiSet">Kepuhkiriman, Waru · otomatis ke Korcam Waru</small>
+                </div>
+                <button type="button" class="sakelar nyala" id="btnSakelarLokasi" role="switch" aria-checked="true" aria-label="Lokasi otomatis"></button>
+              </div>
+              <div class="baris-set" style="flex-direction:column;align-items:stretch;gap:8px">
+                <button type="button" class="btn-garis-penuh" id="btnPerbaruiLokasi">
+                  Perbarui lokasi sekarang (coba simulasi GPS)
+                </button>
+                <label style="display:block">
+                  <span style="display:block;font-size:0.72rem;color:var(--muted);margin-bottom:5px">Atau pilih lokasi / kota</span>
+                  <select id="pilihKotaManual" class="pilih-kota" aria-label="Pilih lokasi atau kota"></select>
+                </label>
+              </div>
+              <div class="baris-set">
+                <div>
+                  <strong>Metode Jadwal Sholat</strong>
+                  <small id="statusMetode">Falakiyah NU · tanpa notifikasi adzan</small>
+                </div>
+                <button type="button" class="btn-tembaga" id="btnGantiMetode" style="min-height:32px;padding:0 11px;font-size:0.72rem">Ubah</button>
+              </div>
+            </div>
+
             <div class="kartu-set">
               <div class="baris-set">
                 <div>
@@ -1913,13 +1995,6 @@
                   <button type="button" data-pilih-tema="gelap" class="aktif" style="min-height:32px;padding:0 10px">Gelap</button>
                   <button type="button" data-pilih-tema="terang" style="min-height:32px;padding:0 10px">Terang</button>
                 </div>
-              </div>
-              <div class="baris-set">
-                <div>
-                  <strong>Metode Jadwal Sholat</strong>
-                  <small id="statusMetode">Falakiyah NU · Kabupaten Sidoarjo</small>
-                </div>
-                <button type="button" class="btn-tembaga" id="btnGantiMetode" style="min-height:32px;padding:0 11px;font-size:0.72rem">Ubah</button>
               </div>
               <div class="baris-set">
                 <div>
@@ -1942,7 +2017,7 @@
                   <strong>Akses Amanah Cabang</strong>
                   <small>Pengelolaan jadwal, artikel, dan Al-Qur'an Waqaf Ibtida'</small>
                 </div>
-                <button type="button" class="btn-ganti" data-aksi="toast" data-pesan="Halaman Amanah Cabang dibuka lewat /admin">Masuk</button>
+                <button type="button" class="btn-teks" data-aksi="toast" data-pesan="Halaman Amanah Cabang dibuka lewat /admin">Masuk</button>
               </div>
             </div>
           </div>
@@ -1995,31 +2070,22 @@
         </div>
       </nav>
 
-      <!-- Sheet pilih lokasi 15 Korcam Sidoarjo -->
-      <div class="lembar-latar" id="sheetLokasi" role="dialog" aria-modal="true" aria-labelledby="judulSheetLokasi">
-        <div class="lembar-isi">
-          <div class="pegangan" aria-hidden="true"></div>
-          <div class="lembar-kepala">
-            <h3 id="judulSheetLokasi">Pilih Wilayah Korcam</h3>
-            <button type="button" class="btn-tutup" data-tutup="sheetLokasi" aria-label="Tutup">&times;</button>
-          </div>
-          <div class="daftar-korcam" id="daftarKorcam"></div>
-        </div>
-      </div>
-
-      <!-- Sheet Jadwal Sholat Hari Ini (tanpa notifikasi adzan) -->
+      <!-- Sheet Jadwal Sholat Hari Ini (tanpa notifikasi adzan, tautan Atur lokasi ke Pengaturan) -->
       <div class="lembar-latar" id="sheetSholat" role="dialog" aria-modal="true" aria-labelledby="judulSheetSholat">
         <div class="lembar-isi">
           <div class="pegangan" aria-hidden="true"></div>
           <div class="lembar-kepala">
             <h3 id="judulSheetSholat">Jadwal Sholat Hari Ini</h3>
-            <button type="button" class="btn-tutup" data-tutup="sheetSholat" aria-label="Tutup">&times;</button>
+            <div style="display:flex;align-items:center;gap:6px">
+              <button type="button" class="btn-teks" id="btnKeAturLokasi">Atur lokasi</button>
+              <button type="button" class="btn-tutup" data-tutup="sheetSholat" aria-label="Tutup">&times;</button>
+            </div>
           </div>
           <p class="catatan-sheet angka">
-            <strong style="color:var(--ink)" id="lokasiSholat">Waru, Kabupaten Sidoarjo</strong> · <span id="metodeSholatSheet">Falakiyah NU</span><br>
+            <strong style="color:var(--ink)" id="lokasiSholat">Kepuhkiriman, Waru, Sidoarjo</strong> · <span id="metodeSholatSheet">Falakiyah NU</span><br>
             Menampilkan jadwal sholat saja, tanpa notifikasi adzan.
           </p>
-          <div class="kartu-set" style="margin-bottom:0">
+          <div class="kartu-set" style="margin-bottom:0" id="daftarWaktuSholat">
             <div class="baris-sholat"><span>Imsak</span><span class="angka">03:37 WIB</span></div>
             <div class="baris-sholat berikutnya"><span>Subuh (Berikutnya)</span><span class="angka">03:47 WIB</span></div>
             <div class="baris-sholat"><span>Terbit</span><span class="angka">05:09 WIB</span></div>
@@ -2062,27 +2128,51 @@
     </main>
 
     <p class="catatan-bawah">
-      Pratinjau rancangan Beranda aplikasi i-Qiraati (tema Qahwa, tanpa login guru, bingkai atas setengah bintang 8 sudut Qiraati, 4 menu cepat: Al-Qur'an, Jadwal Sholat tanpa notifikasi adzan, Kalender, Dokumentasi).
+      Pratinjau rancangan Beranda aplikasi i-Qiraati (tema Qahwa, tanpa login guru, lokasi otomatis ala Ammu yang sekaligus menyaring kalender kegiatan sesuai Korcam wilayah).
     </p>
   </div>
 
   <script>
-    const KORCAM = [
-      { kode: '01.04.01', nama: 'Waru' },
-      { kode: '01.04.02', nama: 'Gedangan' },
-      { kode: '01.04.03', nama: 'Buduran' },
-      { kode: '01.04.04', nama: 'Sidoarjo' },
-      { kode: '01.04.05', nama: 'Candi' },
-      { kode: '01.04.06', nama: 'Taman' },
-      { kode: '01.04.07', nama: 'Sukodono' },
-      { kode: '01.04.08', nama: 'Krian & Balongbendo' },
-      { kode: '01.04.09', nama: 'Prambon' },
-      { kode: '01.04.10', nama: 'Tulangan' },
-      { kode: '01.04.11', nama: 'Wonoayu' },
-      { kode: '01.04.12', nama: 'Krembung & Porong' },
-      { kode: '01.04.13', nama: 'Tanggulangin & Jabon' },
-      { kode: '01.04.14', nama: 'Sedati' },
-      { kode: '01.04.15', nama: 'Tarik' }
+    // Daftar lokasi contoh (mengikuti pola lokasi GPS / pilih kota di Ammu, bukan dialog Korcam)
+    // Kecamatan di Kabupaten Sidoarjo otomatis dipetakan ke Korcam Qiraati untuk menyaring Kalender.
+    const DAFTAR_LOKASI = [
+      { id: 'waru', pendek: 'Kepuhkiriman, Waru', panjang: 'Kepuhkiriman, Waru, Sidoarjo', kecamatan: 'Waru', subuh: '03:47' },
+      { id: 'taman', pendek: 'Sepanjang, Taman', panjang: 'Sepanjang, Taman, Sidoarjo', kecamatan: 'Taman', subuh: '03:47' },
+      { id: 'sedati', pendek: 'Betro, Sedati', panjang: 'Betro, Sedati, Sidoarjo', kecamatan: 'Sedati', subuh: '03:46' },
+      { id: 'buduran', pendek: 'Buduran, Sidoarjo', panjang: 'Buduran, Kabupaten Sidoarjo', kecamatan: 'Buduran', subuh: '03:47' },
+      { id: 'sidoarjo', pendek: 'Sidoarjo Kota', panjang: 'Sidoarjo, Kabupaten Sidoarjo', kecamatan: 'Sidoarjo', subuh: '03:47' },
+      { id: 'surabaya', pendek: 'Wonokromo, Surabaya', panjang: 'Wonokromo, Kota Surabaya', kecamatan: 'Wonokromo', subuh: '03:47' },
+      { id: 'malang', pendek: 'Klojen, Malang', panjang: 'Klojen, Kota Malang', kecamatan: 'Klojen', subuh: '03:48' }
+    ];
+
+    const PETA_KECAMATAN_KORCAM = {
+      waru: 'Waru',
+      gedangan: 'Gedangan',
+      buduran: 'Buduran',
+      sidoarjo: 'Sidoarjo',
+      candi: 'Candi',
+      taman: 'Taman',
+      sukodono: 'Sukodono',
+      krian: 'Krian & Balongbendo',
+      balongbendo: 'Krian & Balongbendo',
+      prambon: 'Prambon',
+      tulangan: 'Tulangan',
+      wonoayu: 'Wonoayu',
+      krembung: 'Krembung & Porong',
+      porong: 'Krembung & Porong',
+      tanggulangin: 'Tanggulangin & Jabon',
+      jabon: 'Tanggulangin & Jabon',
+      sedati: 'Sedati',
+      tarik: 'Tarik'
+    };
+
+    const AGENDA_CABANG = [
+      { id: 'kc-1', bln: 'Des', hr: '26', jenis: 'korcam', korcam: 'Waru', judul: 'MMQ Guru Qiraati Korcam Waru', waktu: 'Sabtu, 26 Des 2026 · 08.00–11.30', hari: 1 },
+      { id: 'u-1', bln: 'Des', hr: '28', jenis: 'umum', judul: 'Tashih Calon Guru Qiraati Cabang Sidoarjo', waktu: '28–30 Des 2026 · 08.00–15.00', hari: 3 },
+      { id: 'u-2', bln: 'Jan', hr: '05', jenis: 'umum', judul: 'Rapat Koordinasi 15 Korcam Sidoarjo', waktu: 'Selasa, 5 Jan 2027 · 19.30–21.30', hari: 1 },
+      { id: 'kc-2', bln: 'Jan', hr: '10', jenis: 'korcam', korcam: 'Taman', judul: 'Haflah Khataman & Imtihan Santri Korcam Taman', waktu: 'Ahad, 10 Jan 2027 · 07.30–12.00', hari: 1 },
+      { id: 'u-3', bln: 'Jan', hr: '16', jenis: 'umum', judul: "Pembinaan Al-Qur'an Waqaf Ibtida' & Metodologi 5 Jilid", waktu: '16–17 Jan 2027 · 08.00–15.30', hari: 2 },
+      { id: 'kc-3', bln: 'Jan', hr: '31', jenis: 'korcam', korcam: 'Sedati', judul: 'Khataman & Seremonial PTPT Korcam Sedati', waktu: 'Ahad, 31 Jan 2027 · 08.00–12.00', hari: 1 }
     ];
 
     const DATA_CARI = [
@@ -2097,12 +2187,87 @@
 
     const params = new URLSearchParams(location.search);
     const root = document.documentElement;
-    let korcamAktif = 'Waru';
+    let idxLokasi = 0;
+    let lokasiOtomatis = true;
+    let filterKalender = 'lokasi';
     let metodeAktif = 'Falakiyah NU';
     let timerToast = null;
 
     if (params.get('bersih') === '1') {
       document.body.classList.add('mode-bersih');
+    }
+
+    function korcamDariLokasi(lok) {
+      return PETA_KECAMATAN_KORCAM[String(lok.kecamatan || '').toLowerCase()] || null;
+    }
+
+    function saringAgenda(mode) {
+      const lok = DAFTAR_LOKASI[idxLokasi];
+      const korcam = korcamDariLokasi(lok);
+      if (mode === 'semua') return AGENDA_CABANG;
+      return AGENDA_CABANG.filter((a) => a.jenis === 'umum' || (korcam && a.korcam === korcam));
+    }
+
+    function buatKartuAgenda(item) {
+      const badge = item.jenis === 'korcam'
+        ? '<span class="lencana lencana-alt" style="margin-bottom:4px">Agenda Korcam · ' + item.korcam + '</span>'
+        : '<span class="lencana" style="margin-bottom:4px">Agenda Umum</span>';
+      const rentang = item.hari > 1
+        ? '<div class="rentang-agenda"><span class="garis" aria-hidden="true"></span><span class="angka">' + item.hari + ' hari</span></div>'
+        : '';
+      return (
+        '<button type="button" class="kartu-agenda" data-aksi="tab" data-target="kalender">' +
+          '<div class="kotak-tgl"><span class="bln">' + item.bln + '</span><span class="hr angka">' + item.hr + '</span></div>' +
+          '<div class="agenda-isi">' + badge + '<strong>' + item.judul + '</strong><p class="angka">' + item.waktu + '</p>' + rentang + '</div>' +
+        '</button>'
+      );
+    }
+
+    function sinkronLokasiDanKalender() {
+      const lok = DAFTAR_LOKASI[idxLokasi];
+      const korcam = korcamDariLokasi(lok);
+
+      document.getElementById('labelLokasi').textContent = lok.pendek;
+      document.getElementById('sholatUtama').innerHTML = 'Subuh ' + lok.subuh + '<span class="wib">WIB</span>';
+      document.getElementById('lokasiSholat').textContent = lok.panjang;
+
+      const ketSet = document.getElementById('ketLokasiSet');
+      if (ketSet) {
+        ketSet.textContent = korcam
+          ? lok.pendek + ' · otomatis ke Korcam ' + korcam
+          : lok.pendek + ' · luar Sidoarjo (Agenda Umum Cabang)';
+      }
+
+      const sel = document.getElementById('pilihKotaManual');
+      if (sel) sel.value = lok.id;
+
+      const subBeranda = document.getElementById('subAgendaBeranda');
+      if (subBeranda) {
+        subBeranda.textContent = korcam
+          ? 'Menampilkan Agenda Umum & Korcam ' + korcam + ' sesuai lokasi'
+          : 'Di luar Sidoarjo · menampilkan Agenda Umum Cabang Sidoarjo';
+      }
+
+      const lencanaKal = document.getElementById('lencanaKalenderLokasi');
+      if (lencanaKal) {
+        lencanaKal.textContent = filterKalender === 'semua'
+          ? 'Agenda Umum & Semua Korcam'
+          : (korcam ? 'Agenda Umum & Korcam ' + korcam : 'Agenda Umum Cabang Sidoarjo');
+      }
+
+      const infoKal = document.getElementById('infoKalenderLokasi');
+      if (infoKal) {
+        if (filterKalender === 'semua') {
+          infoKal.innerHTML = 'Menampilkan <strong>Semua Korcam</strong>';
+        } else if (korcam) {
+          infoKal.innerHTML = 'Sesuai lokasi: <strong>Korcam ' + korcam + '</strong>';
+        } else {
+          infoKal.innerHTML = 'Luar Sidoarjo: <strong>Agenda Umum</strong>';
+        }
+      }
+
+      document.getElementById('daftarAgendaBeranda').innerHTML = saringAgenda('lokasi').slice(0, 3).map(buatKartuAgenda).join('');
+      document.getElementById('daftarAgendaKalender').innerHTML = saringAgenda(filterKalender).map(buatKartuAgenda).join('');
     }
 
     function setTema(tema) {
@@ -2151,7 +2316,7 @@
       el.textContent = pesan;
       el.classList.add('tampil');
       clearTimeout(timerToast);
-      timerToast = setTimeout(() => el.classList.remove('tampil'), 2200);
+      timerToast = setTimeout(() => el.classList.remove('tampil'), 2400);
     }
 
     function bukaSheet(id) {
@@ -2162,31 +2327,19 @@
       document.getElementById(id).classList.remove('buka');
     }
 
-    function renderKorcam() {
-      const wadah = document.getElementById('daftarKorcam');
-      wadah.innerHTML = '';
-      KORCAM.forEach((item) => {
-        const btn = document.createElement('button');
-        btn.type = 'button';
-        btn.className = 'pil-korcam' + (item.nama === korcamAktif ? ' aktif' : '');
-        btn.innerHTML = '<small class="angka">' + item.kode + '</small>' + item.nama;
-        btn.addEventListener('click', () => {
-          korcamAktif = item.nama;
-          document.getElementById('labelLokasi').textContent = item.nama + ', Kab. Sidoarjo';
-          const lokSholat = document.getElementById('lokasiSholat');
-          if (lokSholat) lokSholat.textContent = item.nama + ', Kabupaten Sidoarjo';
-          renderKorcam();
-          tutupSheet('sheetLokasi');
-          tampilToast('Wilayah diganti ke Korcam ' + item.nama);
-        });
-        wadah.appendChild(btn);
-      });
-    }
+    // Isi dropdown pilih lokasi / kota di Pengaturan
+    const selKota = document.getElementById('pilihKotaManual');
+    DAFTAR_LOKASI.forEach((lok) => {
+      const opt = document.createElement('option');
+      opt.value = lok.id;
+      opt.textContent = lok.panjang;
+      selKota.appendChild(opt);
+    });
 
     // Inisialisasi dari query param
     setTema(params.get('tema') || 'gelap');
     setGaya(params.get('gaya') || 'klasik');
-    renderKorcam();
+    sinkronLokasiDanKalender();
 
     // Event listener tombol tema & gaya
     document.querySelectorAll('[data-pilih-tema]').forEach((btn) => {
@@ -2201,6 +2354,17 @@
       btn.addEventListener('click', () => pindahTab(btn.getAttribute('data-tab')));
     });
 
+    // Filter kalender (Wilayah sesuai lokasi vs Semua Korcam)
+    document.querySelectorAll('[data-filter-kal]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        filterKalender = btn.getAttribute('data-filter-kal');
+        document.querySelectorAll('[data-filter-kal]').forEach((b) => {
+          b.classList.toggle('aktif', b.getAttribute('data-filter-kal') === filterKalender);
+        });
+        sinkronLokasiDanKalender();
+      });
+    });
+
     // Aksi tombol di dalam layar
     document.addEventListener('click', (e) => {
       const el = e.target.closest('[data-aksi]');
@@ -2213,9 +2377,40 @@
       }
     });
 
-    document.getElementById('btnGantiLokasi').addEventListener('click', () => bukaSheet('sheetLokasi'));
+    document.getElementById('btnBlokSholat').addEventListener('click', () => bukaSheet('sheetSholat'));
     document.getElementById('btnJadwalSholat').addEventListener('click', () => bukaSheet('sheetSholat'));
     document.getElementById('btnDokumentasi').addEventListener('click', () => bukaSheet('sheetDokumentasi'));
+    document.getElementById('btnKeAturLokasi').addEventListener('click', () => {
+      tutupSheet('sheetSholat');
+      pindahTab('pengaturan');
+    });
+
+    const btnSakelarLokasi = document.getElementById('btnSakelarLokasi');
+    btnSakelarLokasi.addEventListener('click', () => {
+      lokasiOtomatis = !lokasiOtomatis;
+      btnSakelarLokasi.classList.toggle('nyala', lokasiOtomatis);
+      btnSakelarLokasi.setAttribute('aria-checked', String(lokasiOtomatis));
+      tampilToast(lokasiOtomatis ? 'Lokasi otomatis aktif' : 'Lokasi otomatis dimatikan');
+    });
+
+    document.getElementById('btnPerbaruiLokasi').addEventListener('click', () => {
+      idxLokasi = (idxLokasi + 1) % DAFTAR_LOKASI.length;
+      const lok = DAFTAR_LOKASI[idxLokasi];
+      const korcam = korcamDariLokasi(lok);
+      sinkronLokasiDanKalender();
+      tampilToast(korcam ? 'Lokasi: ' + lok.pendek + ' → Korcam ' + korcam : 'Lokasi: ' + lok.pendek + ' (Agenda Umum)');
+    });
+
+    selKota.addEventListener('change', () => {
+      const i = DAFTAR_LOKASI.findIndex((l) => l.id === selKota.value);
+      if (i >= 0) {
+        idxLokasi = i;
+        const lok = DAFTAR_LOKASI[idxLokasi];
+        const korcam = korcamDariLokasi(lok);
+        sinkronLokasiDanKalender();
+        tampilToast(korcam ? 'Lokasi: ' + lok.pendek + ' → Korcam ' + korcam : 'Lokasi: ' + lok.pendek);
+      }
+    });
 
     document.querySelectorAll('[data-tutup]').forEach((btn) => {
       btn.addEventListener('click', () => tutupSheet(btn.getAttribute('data-tutup')));
@@ -2229,7 +2424,7 @@
 
     document.getElementById('btnGantiMetode').addEventListener('click', () => {
       metodeAktif = metodeAktif === 'Falakiyah NU' ? 'Kemenag RI' : 'Falakiyah NU';
-      document.getElementById('statusMetode').textContent = metodeAktif + ' · Kabupaten Sidoarjo';
+      document.getElementById('statusMetode').textContent = metodeAktif + ' · tanpa notifikasi adzan';
       const ms = document.getElementById('metodeSholatSheet');
       if (ms) ms.textContent = metodeAktif;
       tampilToast('Metode jadwal sholat: ' + metodeAktif);
