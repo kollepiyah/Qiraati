@@ -71,12 +71,11 @@
       --bintang-stroke-dalam: rgba(229, 188, 145, 0.45);
       --status-ink: #f7f2ea;
 
-      --ikon-bg: #1f2b3d;
-      --ikon-border: rgba(229, 188, 145, 0.22);
-      --ikon-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
-      --ikon-primer: #e5bc91;
-      --ikon-sekunder: #c58f5c;
-      --ikon-aksen: #f7f2ea;
+      --bola-1: #2b3648;
+      --bola-2: #121822;
+      --bola-kilau: 0.11;
+      --bola-ring: rgba(229, 188, 145, 0.18);
+      --ikon-drop: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.34));
 
       --search-bg: #1f293a;
       --search-border: rgba(229, 188, 145, 0.16);
@@ -136,12 +135,11 @@
       --bintang-stroke-dalam: rgba(125, 78, 33, 0.38);
       --status-ink: #f7f2ea;
 
-      --ikon-bg: #ffffff;
-      --ikon-border: #e4dbc9;
-      --ikon-shadow: 0 8px 18px -12px rgba(26, 35, 50, 0.24);
-      --ikon-primer: #1a2332;
-      --ikon-sekunder: #c58f5c;
-      --ikon-aksen: #7d4e21;
+      --bola-1: #ffffff;
+      --bola-2: #ece1cf;
+      --bola-kilau: 0.55;
+      --bola-ring: rgba(197, 143, 92, 0.32);
+      --ikon-drop: drop-shadow(0 4px 6px rgba(26, 35, 50, 0.18));
 
       --search-bg: #ffffff;
       --search-border: #dfd4c0;
@@ -484,49 +482,16 @@
       pointer-events: auto;
     }
 
-    .lockup-aplikasi {
+    .logo-tengah {
       position: absolute;
       left: 50%;
-      top: 106px;
+      top: 76px;
+      width: 58px;
+      height: 58px;
       transform: translateX(-50%);
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      max-width: 248px;
-      white-space: nowrap;
-      line-height: 1;
-    }
-
-    .lockup-aplikasi img {
-      width: 26px;
-      height: 26px;
       object-fit: contain;
-      flex-shrink: 0;
-      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.24));
-    }
-
-    .lockup-aplikasi h1 {
-      margin: 0;
-      font-family: var(--font-display);
-      font-size: 1.22rem;
-      font-weight: 700;
-      color: var(--ink);
-      letter-spacing: -0.025em;
-    }
-
-    .lockup-pemisah {
-      width: 1px;
-      height: 14px;
-      background: var(--accent-border);
-      flex-shrink: 0;
-    }
-
-    .lockup-aplikasi .sub-cabang {
-      font-size: 0.72rem;
-      font-weight: 700;
-      color: var(--accent-teks);
-      letter-spacing: 0.01em;
+      display: block;
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));
     }
 
     .baris-lokasi {
@@ -634,31 +599,20 @@
       transform: scale(0.94);
     }
 
-    .lingkar-ikon {
-      width: 56px;
-      height: 56px;
-      border-radius: 50%;
-      background: var(--ikon-bg);
-      border: 1px solid var(--ikon-border);
-      box-shadow: var(--ikon-shadow);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      transition: border-color 0.18s ease, background-color 0.18s ease;
-    }
-
-    .item-ikon:hover .lingkar-ikon {
-      border-color: var(--accent);
-    }
-
-    .lingkar-ikon svg {
-      width: 34px;
-      height: 34px;
+    .ikon-3d {
+      width: 54px;
+      height: 54px;
       display: block;
+      filter: var(--ikon-drop);
+      transition: transform 0.18s var(--ease-out);
+    }
+
+    .item-ikon:hover .ikon-3d {
+      transform: translateY(-1.5px);
     }
 
     .label-ikon {
-      font-size: 0.74rem;
+      font-size: 0.75rem;
       font-weight: 600;
       line-height: 1.24;
       color: var(--ink);
@@ -1523,20 +1477,16 @@
               </g>
             </svg>
 
-            <!-- Isi teks & lockup di dalam ruang setengah bintang (puncak segitiga dibiarkan bersih bernapas) -->
+            <!-- Cukup logo Qiraati tunggal di tengah-tengah ruang setengah bintang -->
             <div class="isi-bintang">
-              <div class="lockup-aplikasi">
-                <img
-                  src="aset/logo.png"
-                  alt="Logo Qiraati Cabang Sidoarjo"
-                  width="26"
-                  height="26"
-                  fetchpriority="high"
-                />
-                <h1>i-Qiraati</h1>
-                <span class="lockup-pemisah" aria-hidden="true"></span>
-                <span class="sub-cabang">Cabang Sidoarjo</span>
-              </div>
+              <img
+                src="aset/logo.png"
+                alt="Logo Qiraati"
+                width="58"
+                height="58"
+                fetchpriority="high"
+                class="logo-tengah"
+              />
 
               <div class="baris-lokasi">
                 <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-teks)" aria-hidden="true">
@@ -1554,102 +1504,162 @@
             </div>
           </header>
 
-          <!-- Kisi 4 menu cepat (1 baris) bergaya ilustrasi penuh ala NU Online & pencarian -->
+          <!-- Kisi 4 menu cepat (1 baris) berikon 3D gaya IkonIbadah Ammu & pencarian -->
           <section class="blok-menu" aria-label="Menu cepat aplikasi i-Qiraati">
             <div class="kisi-ikon">
+              <!-- 1. Al-Qur'an 3D (mushaf terbuka di atas rehal, konstruksi 3D IkonIbadah Ammu) -->
               <button type="button" class="item-ikon" data-aksi="tab" data-target="quran">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                    <!-- Rehal kayu penyangga mushaf -->
-                    <path d="M9.5 31.5 19 23.2l11.5 8.3h-3.8l-7.7-5.3-7.7 5.3H9.5Z" fill="#7c4c22" />
-                    <path d="M11.5 31.5 21 23.2l9.5 8.3h-3.4l-6.1-4.9-6.1 4.9h-3.4Z" fill="#a66a35" />
-                    <!-- Sampul mushaf teal-slate gelap -->
-                    <rect x="6" y="10.5" width="28" height="16.5" rx="2.8" fill="#234752" />
-                    <rect x="6" y="24.2" width="28" height="2.8" rx="1.2" fill="#18333c" />
-                    <!-- Halaman kiri & kanan krem terang -->
-                    <path d="M8.5 10.2c0-.9.7-1.6 1.6-1.6h6.4c1.9 0 3.5 1.1 3.5 2.7v13.2c-.8-1-2.2-1.5-3.7-1.5H10.1a1.6 1.6 0 0 1-1.6-1.6V10.2Z" fill="#fbf5ea" />
-                    <path d="M31.5 10.2c0-.9-.7-1.6-1.6-1.6h-6.4c-1.9 0-3.5 1.1-3.5 2.7v13.2c.8-1 2.2-1.5 3.7-1.5h6.2a1.6 1.6 0 0 0 1.6-1.6V10.2Z" fill="#f0e4d0" />
-                    <!-- Lipatan tengah & pita pembatas hangat -->
-                    <line x1="20" y1="11.2" x2="20" y2="24.4" stroke="#c58f5c" stroke-width="1.2" />
-                    <path d="M19.1 22.8h1.8v5.1l-.9-.9-.9.9v-5.1Z" fill="#c86d51" />
-                    <!-- Garis baris mushaf -->
-                    <path d="M11.2 13h5.6M11.2 16h5.6M11.2 19h4.4" stroke="#b57d47" stroke-width="1.25" stroke-linecap="round" />
-                    <path d="M23.2 13h5.6M23.2 16h5.6M24.4 19h4.4" stroke="#b57d47" stroke-width="1.25" stroke-linecap="round" />
-                  </svg>
-                </span>
+                <svg viewBox="0 0 48 48" class="ikon-3d" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="iq-q-latar" cx="35%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="var(--bola-1)" />
+                      <stop offset="1" stop-color="var(--bola-2)" />
+                    </radialGradient>
+                    <linearGradient id="iq-q-sampul" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#2f7d76" />
+                      <stop offset="1" stop-color="#144644" />
+                    </linearGradient>
+                    <linearGradient id="iq-q-kertas" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#fffbeb" />
+                      <stop offset="1" stop-color="#f2dfb7" />
+                    </linearGradient>
+                    <linearGradient id="iq-q-kayu" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#c26a26" />
+                      <stop offset="1" stop-color="#69310c" />
+                    </linearGradient>
+                    <linearGradient id="iq-q-pita" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#e5bc91" />
+                      <stop offset="1" stop-color="#b55233" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="24" cy="24" r="23" fill="url(#iq-q-latar)" stroke="var(--bola-ring)" stroke-width="0.9" />
+                  <ellipse cx="18" cy="12" rx="12" ry="6" fill="#fff" opacity="var(--bola-kilau)" />
+                  <path d="M13 33 L24 38 L35 33 L33 36 L24 41 L15 36 Z" fill="url(#iq-q-kayu)" />
+                  <path d="M11 15 Q17 13 24 16 L24 34 Q17 31 11 33 Z" fill="url(#iq-q-sampul)" />
+                  <path d="M37 15 Q31 13 24 16 L24 34 Q31 31 37 33 Z" fill="url(#iq-q-sampul)" />
+                  <path d="M12.5 16 Q18 14.5 23.3 17 L23.3 32.3 Q18 30 12.5 31.6 Z" fill="url(#iq-q-kertas)" />
+                  <path d="M35.5 16 Q30 14.5 24.7 17 L24.7 32.3 Q30 30 35.5 31.6 Z" fill="url(#iq-q-kertas)" />
+                  <path d="M23.1 28.5 L24.9 28.5 L24.9 35.6 L24 34.4 L23.1 35.6 Z" fill="url(#iq-q-pita)" />
+                  <path d="M15 20 h6 M15 23 h6 M15 26 h6 M27 20 h6 M27 23 h6 M27 26 h6" stroke="#b08d57" stroke-width="0.95" stroke-linecap="round" />
+                </svg>
                 <span class="label-ikon">Al-Qur'an</span>
               </button>
 
+              <!-- 2. Jadwal Sholat 3D (jam bulat bergradien tembaga-emas, konstruksi 3D IkonIbadah Ammu) -->
               <button type="button" class="item-ikon" id="btnJadwalSholat">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                    <!-- Bingkai jam bulat tebal gaya ilustrasi NU Online -->
-                    <circle cx="20" cy="20" r="14.5" fill="#2b5d5e" />
-                    <circle cx="20" cy="20" r="12.2" fill="#e5bc91" opacity="0.45" />
-                    <circle cx="20" cy="20" r="11.2" fill="#fbf6ec" />
-                    <!-- Penanda jam 12, 3, 6, 9 & titik kecil -->
-                    <circle cx="20" cy="11.2" r="1.25" fill="#7d4e21" />
-                    <circle cx="28.8" cy="20" r="1.25" fill="#7d4e21" />
-                    <circle cx="20" cy="28.8" r="1.25" fill="#7d4e21" />
-                    <circle cx="11.2" cy="20" r="1.25" fill="#7d4e21" />
-                    <circle cx="24.4" cy="12.4" r="0.75" fill="#b9ae9c" />
-                    <circle cx="27.6" cy="15.6" r="0.75" fill="#b9ae9c" />
-                    <circle cx="27.6" cy="24.4" r="0.75" fill="#b9ae9c" />
-                    <circle cx="24.4" cy="27.6" r="0.75" fill="#b9ae9c" />
-                    <circle cx="15.6" cy="27.6" r="0.75" fill="#b9ae9c" />
-                    <circle cx="12.4" cy="24.4" r="0.75" fill="#b9ae9c" />
-                    <circle cx="12.4" cy="15.6" r="0.75" fill="#b9ae9c" />
-                    <circle cx="15.6" cy="12.4" r="0.75" fill="#b9ae9c" />
-                    <!-- Jarum jam tegas & jarum menit hangat -->
-                    <path d="M20 20V13.6" stroke="#1a2332" stroke-width="2.1" stroke-linecap="round" />
-                    <path d="M20 20l4.8 3" stroke="#c86d51" stroke-width="1.9" stroke-linecap="round" />
-                    <circle cx="20" cy="20" r="2" fill="#c58f5c" stroke="#1a2332" stroke-width="0.9" />
-                  </svg>
-                </span>
+                <svg viewBox="0 0 48 48" class="ikon-3d" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="iq-s-latar" cx="35%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="var(--bola-1)" />
+                      <stop offset="1" stop-color="var(--bola-2)" />
+                    </radialGradient>
+                    <linearGradient id="iq-s-ring" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#e5bc91" />
+                      <stop offset="1" stop-color="#8c5523" />
+                    </linearGradient>
+                    <linearGradient id="iq-s-muka" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffffff" />
+                      <stop offset="1" stop-color="#ece4d6" />
+                    </linearGradient>
+                    <linearGradient id="iq-s-poros" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#fde68a" />
+                      <stop offset="1" stop-color="#b45309" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="24" cy="24" r="23" fill="url(#iq-s-latar)" stroke="var(--bola-ring)" stroke-width="0.9" />
+                  <ellipse cx="18" cy="12" rx="12" ry="6" fill="#fff" opacity="var(--bola-kilau)" />
+                  <circle cx="24" cy="25" r="15" fill="url(#iq-s-ring)" />
+                  <path d="M13 18 A13.5 13.5 0 0 1 35 18" fill="none" stroke="#fff7e6" stroke-width="1" opacity="0.45" stroke-linecap="round" />
+                  <circle cx="24" cy="25" r="11.8" fill="url(#iq-s-muka)" />
+                  <g stroke="#7d4e21" stroke-width="1.35" stroke-linecap="round">
+                    <path d="M24 15.2 v2 M24 32.8 v2 M14.2 25 h2 M31.8 25 h2" />
+                  </g>
+                  <path d="M24 25 L24 18.4" stroke="#111827" stroke-width="1.9" stroke-linecap="round" />
+                  <path d="M24 25 L29.2 28.1" stroke="#b53b2b" stroke-width="1.7" stroke-linecap="round" />
+                  <circle cx="24" cy="25" r="2" fill="url(#iq-s-poros)" stroke="#111827" stroke-width="0.7" />
+                </svg>
                 <span class="label-ikon">Jadwal Sholat</span>
               </button>
 
+              <!-- 3. Kalender 3D (kalender meja bergradien + ring metalik, konstruksi 3D IkonIbadah Ammu) -->
               <button type="button" class="item-ikon" data-aksi="tab" data-target="kalender">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                    <!-- Bayangan lembar belakang kalender -->
-                    <rect x="8.5" y="12.5" width="24" height="21" rx="4" fill="#d9cab3" />
-                    <!-- Badan utama kertas krem -->
-                    <rect x="7" y="10" width="25" height="22" rx="4" fill="#fbf6ec" />
-                    <!-- Kepala kalender cokelat-tembaga penuh -->
-                    <path d="M7 14a4 4 0 0 1 4-4h17a4 4 0 0 1 4 4v3.2H7V14Z" fill="#b5753d" />
-                    <path d="M7 16h25v1.4H7V16Z" fill="#8f5626" />
-                    <!-- Dua ring gantungan metalik -->
-                    <rect x="12.2" y="6.8" width="2.8" height="6" rx="1.4" fill="#e5bc91" stroke="#7d4e21" stroke-width="0.8" />
-                    <rect x="24" y="6.8" width="2.8" height="6" rx="1.4" fill="#e5bc91" stroke="#7d4e21" stroke-width="0.8" />
-                    <!-- Kisi tanggal + 1 blok disorot + garis rentang -->
-                    <rect x="10.4" y="20" width="4.2" height="3.6" rx="1" fill="#c86d51" />
-                    <rect x="17.2" y="20" width="4.2" height="3.6" rx="1" fill="#34465e" opacity="0.42" />
-                    <rect x="24" y="20" width="4.2" height="3.6" rx="1" fill="#34465e" opacity="0.42" />
-                    <line x1="11.2" y1="27.2" x2="27.4" y2="27.2" stroke="#b5753d" stroke-width="2" stroke-linecap="round" />
-                    <circle cx="11.2" cy="27.2" r="1.8" fill="#7d4e21" />
-                    <circle cx="27.4" cy="27.2" r="1.8" fill="#7d4e21" />
-                  </svg>
-                </span>
+                <svg viewBox="0 0 48 48" class="ikon-3d" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="iq-k-latar" cx="35%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="var(--bola-1)" />
+                      <stop offset="1" stop-color="var(--bola-2)" />
+                    </radialGradient>
+                    <linearGradient id="iq-k-kertas" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffffff" />
+                      <stop offset="1" stop-color="#e8decb" />
+                    </linearGradient>
+                    <linearGradient id="iq-k-kepala" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#df8956" />
+                      <stop offset="1" stop-color="#963f22" />
+                    </linearGradient>
+                    <linearGradient id="iq-k-ring" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffffff" />
+                      <stop offset="1" stop-color="#cbd5e1" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="24" cy="24" r="23" fill="url(#iq-k-latar)" stroke="var(--bola-ring)" stroke-width="0.9" />
+                  <ellipse cx="18" cy="12" rx="12" ry="6" fill="#fff" opacity="var(--bola-kilau)" />
+                  <rect x="11.5" y="14" width="25" height="23" rx="4.5" fill="url(#iq-k-kertas)" />
+                  <path d="M11.5 18.5 a4.5 4.5 0 0 1 4.5 -4.5 h16 a4.5 4.5 0 0 1 4.5 4.5 v3.5 h-25 Z" fill="url(#iq-k-kepala)" />
+                  <rect x="16.8" y="10.8" width="2.8" height="6.2" rx="1.4" fill="url(#iq-k-ring)" />
+                  <rect x="28.4" y="10.8" width="2.8" height="6.2" rx="1.4" fill="url(#iq-k-ring)" />
+                  <path d="M18.6 28.4 l3.6 3.6 L30 24.4" fill="none" stroke="#1f3a52" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+                  <line x1="16" y1="34" x2="32" y2="34" stroke="#c58f5c" stroke-width="1.5" stroke-linecap="round" />
+                  <circle cx="16" cy="34" r="1.4" fill="#7d4e21" />
+                  <circle cx="32" cy="34" r="1.4" fill="#7d4e21" />
+                </svg>
                 <span class="label-ikon">Kalender</span>
               </button>
 
+              <!-- 4. Dokumentasi 3D (tumpukan bingkai foto 3D bergradien + matahari emas + kilau kaca) -->
               <button type="button" class="item-ikon" id="btnDokumentasi">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
-                    <!-- Tumpukan foto belakang sedikit miring -->
-                    <rect x="9.2" y="8.2" width="22.8" height="19.2" rx="3.2" transform="rotate(6 20.6 17.8)" fill="#d6c5ab" />
-                    <!-- Bingkai foto depan krem bersih -->
-                    <rect x="6.8" y="10.4" width="24.2" height="20.4" rx="3.4" fill="#fbf6ec" />
-                    <!-- Kanvas foto: langit midnight, matahari emas, bukit/kubah hangat -->
-                    <rect x="9.1" y="12.7" width="19.6" height="13.8" rx="2" fill="#2c4860" />
-                    <circle cx="14.2" cy="17" r="2.2" fill="#e5bc91" />
-                    <path d="M9.1 26.5v-3.2l4.8-4.1 4.2 3.4 4.8-4.8 5.8 5.4v3.3H9.1Z" fill="#b5753d" />
-                    <path d="M16.2 26.5l5.4-5.2 7.1 5.2H16.2Z" fill="#7d4e21" />
-                    <!-- Keterangan kecil di tepi bawah bingkai polaroid -->
-                    <rect x="11" y="28" width="9.5" height="1.3" rx="0.65" fill="#b9ae9c" />
-                  </svg>
-                </span>
+                <svg viewBox="0 0 48 48" class="ikon-3d" aria-hidden="true">
+                  <defs>
+                    <radialGradient id="iq-d-latar" cx="35%" cy="30%" r="75%">
+                      <stop offset="0" stop-color="var(--bola-1)" />
+                      <stop offset="1" stop-color="var(--bola-2)" />
+                    </radialGradient>
+                    <linearGradient id="iq-d-belakang" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#e8dcc6" />
+                      <stop offset="1" stop-color="#c4b293" />
+                    </linearGradient>
+                    <linearGradient id="iq-d-bingkai" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#ffffff" />
+                      <stop offset="1" stop-color="#eae0ce" />
+                    </linearGradient>
+                    <linearGradient id="iq-d-langit" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#3f638a" />
+                      <stop offset="1" stop-color="#1b2d44" />
+                    </linearGradient>
+                    <radialGradient id="iq-d-mentari" cx="35%" cy="35%" r="70%">
+                      <stop offset="0" stop-color="#fde68a" />
+                      <stop offset="1" stop-color="#d97706" />
+                    </radialGradient>
+                    <linearGradient id="iq-d-bukit1" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#d99b60" />
+                      <stop offset="1" stop-color="#824b1d" />
+                    </linearGradient>
+                    <linearGradient id="iq-d-bukit2" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="0" stop-color="#a3632e" />
+                      <stop offset="1" stop-color="#593010" />
+                    </linearGradient>
+                  </defs>
+                  <circle cx="24" cy="24" r="23" fill="url(#iq-d-latar)" stroke="var(--bola-ring)" stroke-width="0.9" />
+                  <ellipse cx="18" cy="12" rx="12" ry="6" fill="#fff" opacity="var(--bola-kilau)" />
+                  <rect x="13" y="11.5" width="24" height="20.5" rx="3.5" transform="rotate(7 25 21.7)" fill="url(#iq-d-belakang)" />
+                  <rect x="10.2" y="14" width="25.2" height="22" rx="3.5" fill="url(#iq-d-bingkai)" />
+                  <rect x="12.5" y="16.2" width="20.6" height="14.6" rx="2" fill="url(#iq-d-langit)" />
+                  <circle cx="18" cy="20.8" r="2.5" fill="url(#iq-d-mentari)" />
+                  <path d="M12.5 30.8 v-3.2 l5.2 -4.6 l4.4 3.6 l5 -5 l6 5.6 v3.6 Z" fill="url(#iq-d-bukit1)" />
+                  <path d="M19.8 30.8 l6 -5.6 l7.3 5.6 Z" fill="url(#iq-d-bukit2)" />
+                  <path d="M12.5 16.2 h9.5 l-9.5 10 Z" fill="#ffffff" opacity="0.16" />
+                  <rect x="14.5" y="32.7" width="10.5" height="1.5" rx="0.75" fill="#b9ae9c" />
+                </svg>
                 <span class="label-ikon">Dokumentasi</span>
               </button>
             </div>
