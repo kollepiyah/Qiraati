@@ -94,12 +94,12 @@
 <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 sm:px-5">
 	<div
 		data-scrolled={scrolled ? 'true' : 'false'}
-		class="kaca-blur pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-2.5 rounded-2xl border border-[#e5bc91]/22 bg-[#141c28]/88 px-3 sm:px-4 transition-all duration-300 shadow-[0_14px_34px_-16px_rgba(8,12,20,0.68)] {scrolled
+		class="kaca-blur pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-2 rounded-2xl border border-[#e5bc91]/22 bg-[#141c28]/88 px-2.5 sm:px-4 transition-all duration-300 shadow-[0_14px_34px_-16px_rgba(8,12,20,0.68)] {scrolled
 			? 'h-[56px] rounded-full bg-[#101723]/95 border-[#e5bc91]/35'
 			: 'h-[62px] sm:h-[66px]'}"
 	>
 		<!-- Logo & Identitas -->
-		<a href="/" class="group flex min-w-0 items-center gap-2.5 py-1 text-white no-underline">
+		<a href="/" class="group flex min-w-0 items-center gap-2 sm:gap-2.5 py-1 text-white no-underline">
 			<img
 				src={idt.logo_url || '/img/logo-sm.png'}
 				alt="Logo Qiraati Cabang Sidoarjo"
@@ -111,7 +111,7 @@
 				<span class="font-serif-judul block truncate text-[15px] sm:text-base font-bold text-white group-hover:text-[#e5bc91] transition-colors">
 					{idt.nama_navbar}
 				</span>
-				<span class="hidden xs:block sm:block truncate text-[11px] font-semibold text-[#e5bc91]/90">
+				<span class="block truncate text-[10px] sm:text-[11px] font-semibold text-[#e5bc91]/90">
 					{idt.sub_navbar}
 				</span>
 			</span>
@@ -143,13 +143,13 @@
 		</nav>
 
 		<!-- Aksi kanan -->
-		<div class="flex shrink-0 items-center gap-2">
+		<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
 			<button
 				type="button"
 				onclick={() => situs.bukaModalAplikasi()}
-				class="btn btn-sm btn-tembaga"
+				class="btn btn-sm btn-tembaga !px-2.5 text-[12px] sm:!px-3.5 sm:text-[13px]"
 			>
-				<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+				<svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 					<path d="M12 3v12" />
 					<polyline points="7 10 12 15 17 10" />
 					<path d="M5 20h14" />
@@ -162,7 +162,7 @@
 				aria-label="Buka menu navigasi"
 				aria-expanded={menuTerbuka}
 				onclick={() => (menuTerbuka = !menuTerbuka)}
-				class="btn btn-sm btn-kaca lg:hidden !px-3"
+				class="btn btn-sm btn-kaca lg:hidden !px-2.5 sm:!px-3"
 			>
 				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 					{#if menuTerbuka}
@@ -174,7 +174,7 @@
 						<line x1="4" y1="17" x2="20" y2="17" />
 					{/if}
 				</svg>
-				<span class="text-xs">Menu</span>
+				<span class="hidden min-[420px]:inline text-xs">Menu</span>
 			</button>
 		</div>
 	</div>
