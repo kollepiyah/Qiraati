@@ -109,27 +109,30 @@
 <header class="pointer-events-none fixed inset-x-0 top-0 z-50 px-3 pt-2.5 sm:px-5">
 	<div
 		data-scrolled={scrolled ? 'true' : 'false'}
-		class="kaca-blur pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-2 rounded-2xl border border-[#e5bc91]/22 bg-[#141c28]/88 px-2.5 sm:px-4 transition-all duration-300 shadow-[0_14px_34px_-16px_rgba(8,12,20,0.68)] {scrolled
-			? 'h-[56px] rounded-full bg-[#101723]/95 border-[#e5bc91]/35'
-			: 'h-[62px] sm:h-[66px]'}"
+		class="kaca-blur pointer-events-auto mx-auto flex max-w-[1180px] items-center justify-between gap-2 rounded-2xl border border-[#e5bc91]/22 bg-[#141c28]/88 px-3 sm:px-4 transition-all duration-300 shadow-[0_14px_34px_-16px_rgba(8,12,20,0.68)] {scrolled
+			? 'h-[48px] sm:h-[50px] rounded-full bg-[#101723]/95 border-[#e5bc91]/35'
+			: 'h-[52px] sm:h-[56px]'}"
 	>
-		<!-- Logo & Identitas -->
+		<!-- Logo & Identitas sejajar satu baris -->
 		<a href="/" class="group flex min-w-0 items-center gap-2 sm:gap-2.5 py-1 text-white no-underline">
 			<img
 				src={idt.logo_url || '/img/logo-sm.png'}
 				alt="Logo Qiraati Cabang Sidoarjo"
-				width="38"
-				height="38"
-				class="h-8 w-8 sm:h-9 sm:w-9 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
+				width="32"
+				height="32"
+				class="h-7 w-7 sm:h-8 sm:w-8 shrink-0 object-contain transition-transform duration-300 group-hover:scale-105"
 			/>
-			<span class="min-w-0 leading-tight">
+			<span class="flex min-w-0 items-center gap-2 leading-none">
 				{#if idt.nama_navbar}
-					<span class="font-serif-judul block truncate text-[15px] sm:text-base font-bold text-white group-hover:text-[#e5bc91] transition-colors">
+					<span class="font-serif-judul shrink-0 text-[15px] sm:text-base font-bold text-white group-hover:text-[#e5bc91] transition-colors">
 						{idt.nama_navbar}
 					</span>
 				{/if}
+				{#if idt.nama_navbar && idt.sub_navbar}
+					<span aria-hidden="true" class="h-3.5 w-px shrink-0 bg-[#e5bc91]/35"></span>
+				{/if}
 				{#if idt.sub_navbar}
-					<span class="block truncate text-[10px] sm:text-[11px] font-semibold text-[#e5bc91]/90">
+					<span class="truncate text-[11px] sm:text-xs font-semibold text-[#e5bc91]/90">
 						{idt.sub_navbar}
 					</span>
 				{/if}
@@ -152,7 +155,7 @@
 					href={item.href}
 					data-nav-href={item.href}
 					aria-current={cocokMenu(item.href) ? 'page' : undefined}
-					class="relative z-10 inline-flex min-h-[36px] items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap no-underline transition-colors {cocokMenu(item.href)
+					class="relative z-10 inline-flex min-h-[32px] items-center rounded-full px-3.5 text-[13px] font-semibold whitespace-nowrap no-underline transition-colors {cocokMenu(item.href)
 						? `${!pilSiap ? 'bg-[#c58f5c] ' : ''}text-[#161008] font-bold`
 						: 'text-[#e6ebf2] hover:text-[#e5bc91]'}"
 				>
@@ -168,7 +171,7 @@
 				aria-label="Buka menu navigasi"
 				aria-expanded={menuTerbuka}
 				onclick={() => (menuTerbuka = !menuTerbuka)}
-				class="btn btn-sm btn-kaca !px-2.5 sm:!px-3"
+				class="btn btn-sm btn-kaca !min-h-[36px] !px-2.5 sm:!px-3"
 			>
 				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 					{#if menuTerbuka}
