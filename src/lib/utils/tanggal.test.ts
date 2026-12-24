@@ -71,7 +71,7 @@ describe('Pengaturan editable & keamanan tautan', () => {
 		expect(hasil.identitas.nama_navbar).toBe('Qiraati Sidoarjo');
 		expect(hasil.bagian_aktif.faq).toBe(false);
 		expect(hasil.bagian_aktif.profil).toBe(true);
-		expect(hasil.hero.judul_sorotan).toBe('Qiraati Cabang Sidoarjo');
+		expect(hasil.hero.judul_sorotan).toBe(PENGATURAN_BAWAAN.hero.judul_sorotan);
 	});
 
 	it('menolak skema berbahaya pada urlAman dan menormalisasi nomor WhatsApp', () => {

@@ -133,10 +133,10 @@
 
 					<h1
 						id="judul-beranda"
-						class="font-serif-judul max-w-[16ch] text-[2.15rem] leading-[1.12] font-semibold text-white sm:text-[2.85rem] lg:text-[3.3rem]"
+						class="font-serif-judul max-w-[22ch] text-[1.95rem] leading-[1.14] font-semibold text-white sm:text-[2.55rem] lg:text-[2.95rem]"
 					>
 						<span class="isi-klip block">{hero.judul}</span>
-						<span class="isi-klip block pb-1 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
+						<span class="isi-klip mt-1 block pb-1 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
 					</h1>
 
 					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-base">

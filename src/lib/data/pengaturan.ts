@@ -176,9 +176,9 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		{ id: 'artikel', label: 'Artikel', href: '/artikel', aktif: true }
 	],
 	hero: {
-		eyebrow: 'qiraatisidoarjo.com',
-		judul: 'Informasi resmi',
-		judul_sorotan: 'Qiraati Cabang Sidoarjo',
+		eyebrow: 'Qiraati Cabang Sidoarjo',
+		judul: 'Anak bisa karena terbiasa,',
+		judul_sorotan: "Hafal Al-Qur'an tanpa menghafal",
 		subjudul:
 			'Jadwal pembinaan guru, tashih calon guru, dokumentasi kegiatan, dan panduan praktis bagi guru, wali santri, serta masyarakat Kabupaten Sidoarjo.',
 		bg_hero_url: '',
