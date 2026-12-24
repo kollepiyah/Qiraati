@@ -1,0 +1,968 @@
+// Pemuat data resmi Al-Qur'an 15 baris (sumber sama dengan Ammu), tafsir Kemenag,
+// simpanan baca tanpa internet di perangkat, serta tanda waqaf dan daftar qari cabang.
+
+import { browser } from '$app/env';
+import {
+	bersihkanTanda,
+	DAFTAR_QARI,
+	gabungDaftarQari,
+	tandaKoordinat,
+	type HalamanQuranData,
+	type MetaQuran,
+	type QariItem,
+	type TandaKoordinat
+} from './waqaf';
+import {
+	siapkanIndeksArab,
+	type BarisArabMentah,
+	type BarisTerjemahMentah,
+	type BatasHalaman,
+	type IndeksArabItem
+} from './cari';
+
+// Kontrak penyimpanan bersama antara Aplikasi Guru dan Panel Admin cabang
+export const KUNCI_WAQAF_CABANG = 'qiraati_sidoarjo_waqaf_v1';
+export const KUNCI_QARI_CABANG = 'qiraati_sidoarjo_qari_v1';
+
+const KEY_RECENT = 'qiraati_quran_recent_v1';
+const KEY_BOOKMARK = 'qiraati_quran_bookmark_v1';
+const KEY_PREFS = 'qiraati_quran_prefs_v1';
+const KEY_RIWAYAT_CARI = 'qiraati_quran_cari_v1';
+const KEY_SIMPAN_PENUH = 'qiraati_quran_simpan_penuh_v1';
+
+const LOCAL_DATA_BASE = '/data/quran/';
+const REMOTE_QURAN_BASE = 'https://ammu.almanshur.id/data/quran/';
+const VERSI_DATA_QURAN = 3;
+const PREFIKS_USANG = ['boxes-juz-'];
+const GAMBAR_DIPERBARUI: Record<number, Array<[number, number]>> = {
+	3: [
+		[202, 221],
+		[322, 341],
+		[462, 481],
+		[522, 541],
+		[562, 604]
+	]
+};
+
+const IDB_NAME = 'qiraati_quran_simpanan_db';
+const IDB_STORE = 'berkas';
+const KEY_VERSI_IDB = '__versi_data';
+const CACHE_HALAMAN = 'qiraati-quran-halaman-v1';
+const MAKS_URL_GAMBAR = 24;
+
+export interface RiwayatHalaman {
+	halaman: number;
+	surahNama: string;
+	surahArab: string;
+	juz: number;
+	ts: number;
+}
+
+export interface PenandaAyat {
+	key: string;
+	surah: number;
+	ayat: number;
+	halaman: number;
+	surahNama: string;
+	surahArab: string;
+	ts: number;
+}
+
+export interface PengaturanBacaQuran {
+	tampilWaqaf: boolean;
+	qari: string;
+	temaKertas: 'terang' | 'gelap';
+	layarMenyala: boolean;
+}
+
+export interface StatusSimpananQuran {
+	siap: boolean;
+	jumlahJuz: number;
+	jumlahGambar: number;
+	total: number;
+	juzTersimpan: number[];
+}
+
+export interface ProgresUnduhQuran {
+	selesai: number;
+	total: number;
+	persen: number;
+	label: string;
+}
+
+let _metaMem: MetaQuran | null = null;
+const _juzMem = new Map<number, Map<number, HalamanQuranData>>();
+let _searchMem: BarisTerjemahMentah[] | null = null;
+let _arabMem: IndeksArabItem[] | null = null;
+let _batasMem: Record<string, BatasHalaman> | null = null;
+const _tafsirMem = new Map<number, Record<string, string>>();
+const _imgUrlMem = new Map<number, string>();
+const _imgInflight = new Map<number, Promise<string>>();
+
+let _dbPromise: Promise<IDBDatabase | null> | null = null;
+let _versiDicek: Promise<void> | null = null;
+let _unduhSemuaJalan: Promise<StatusSimpananQuran> | null = null;
+const _pendengarUnduh = new Set<(p: ProgresUnduhQuran) => void>();
+
+export function halamanGambarUsang(versiLama: number, versiKini = VERSI_DATA_QURAN): number[] {
+	const hasil = new Set<number>();
+	for (const [v, rentang] of Object.entries(GAMBAR_DIPERBARUI)) {
+		if (Number(v) <= (Number(versiLama) || 0) || Number(v) > versiKini) continue;
+		for (const [a, b] of rentang) {
+			for (let p = a; p <= b; p++) hasil.add(p);
+		}
+	}
+	return [...hasil].sort((x, y) => x - y);
+}
+
+function bukaPenyimpananData(): Promise<IDBDatabase | null> {
+	if (!browser || typeof indexedDB === 'undefined') return Promise.resolve(null);
+	if (_dbPromise) return _dbPromise;
+	_dbPromise = new Promise((resolve) => {
+		try {
+			const req = indexedDB.open(IDB_NAME, 1);
+			req.onupgradeneeded = () => {
+				const db = req.result;
+				if (!db.objectStoreNames.contains(IDB_STORE)) {
+					db.createObjectStore(IDB_STORE);
+				}
+			};
+			req.onsuccess = () => resolve(req.result);
+			req.onerror = () => resolve(null);
+		} catch {
+			resolve(null);
+		}
+	});
+	return _dbPromise;
+}
+
+async function idbGet<T>(key: string): Promise<T | null> {
+	const db = await bukaPenyimpananData();
+	if (!db) return null;
+	return new Promise((resolve) => {
+		try {
+			const tx = db.transaction(IDB_STORE, 'readonly');
+			const req = tx.objectStore(IDB_STORE).get(key);
+			req.onsuccess = () => resolve((req.result as T) ?? null);
+			req.onerror = () => resolve(null);
+		} catch {
+			resolve(null);
+		}
+	});
+}
+
+async function idbSet(key: string, val: unknown): Promise<boolean> {
+	const db = await bukaPenyimpananData();
+	if (!db) return false;
+	return new Promise((resolve) => {
+		try {
+			const tx = db.transaction(IDB_STORE, 'readwrite');
+			tx.objectStore(IDB_STORE).put(val, key);
+			tx.oncomplete = () => resolve(true);
+			tx.onerror = () => resolve(false);
+		} catch {
+			resolve(false);
+		}
+	});
+}
+
+async function idbDel(key: string): Promise<void> {
+	const db = await bukaPenyimpananData();
+	if (!db) return;
+	return new Promise((resolve) => {
+		try {
+			const tx = db.transaction(IDB_STORE, 'readwrite');
+			tx.objectStore(IDB_STORE).delete(key);
+			tx.oncomplete = () => resolve();
+			tx.onerror = () => resolve();
+		} catch {
+			resolve();
+		}
+	});
+}
+
+async function idbKeys(): Promise<string[]> {
+	const db = await bukaPenyimpananData();
+	if (!db) return [];
+	return new Promise((resolve) => {
+		try {
+			const tx = db.transaction(IDB_STORE, 'readonly');
+			const req = tx.objectStore(IDB_STORE).getAllKeys();
+			req.onsuccess = () =>
+				resolve(Array.isArray(req.result) ? req.result.map((k) => String(k)) : []);
+			req.onerror = () => resolve([]);
+		} catch {
+			resolve([]);
+		}
+	});
+}
+
+async function idbClear(): Promise<void> {
+	const db = await bukaPenyimpananData();
+	if (!db) return;
+	return new Promise((resolve) => {
+		try {
+			const tx = db.transaction(IDB_STORE, 'readwrite');
+			tx.objectStore(IDB_STORE).clear();
+			tx.oncomplete = () => resolve();
+			tx.onerror = () => resolve();
+		} catch {
+			resolve();
+		}
+	});
+}
+
+function kunciSimpanHalaman(halaman: number): string {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	return `${REMOTE_QURAN_BASE}pages/${String(p).padStart(3, '0')}.webp`;
+}
+
+async function bukaSimpananHalaman(): Promise<Cache | null> {
+	if (!browser || typeof caches === 'undefined') return null;
+	try {
+		return await caches.open(CACHE_HALAMAN);
+	} catch {
+		return null;
+	}
+}
+
+function pastikanVersiData(): Promise<void> {
+	if (!browser) return Promise.resolve();
+	if (!_versiDicek) {
+		_versiDicek = (async () => {
+			const versiLama = Number((await idbGet<number>(KEY_VERSI_IDB)) || 0);
+			if (versiLama === VERSI_DATA_QURAN) return;
+			const keys = await idbKeys();
+			const usang = keys.filter((k) => PREFIKS_USANG.some((pre) => k.startsWith(pre)));
+			await Promise.all(usang.map((k) => idbDel(k)));
+			const simpanan = await bukaSimpananHalaman();
+			if (simpanan) {
+				await Promise.all(
+					halamanGambarUsang(versiLama).map((p) =>
+						simpanan.delete(kunciSimpanHalaman(p)).catch(() => {})
+					)
+				);
+			}
+			await idbSet(KEY_VERSI_IDB, VERSI_DATA_QURAN);
+		})().catch(() => {});
+	}
+	return _versiDicek;
+}
+
+function simpanUrlGambarMem(p: number, url: string): void {
+	_imgUrlMem.delete(p);
+	_imgUrlMem.set(p, url);
+	// Lepas gambar paling lama di memori agar tidak memberatkan ponsel saat membaca banyak halaman
+	while (_imgUrlMem.size > MAKS_URL_GAMBAR) {
+		const pertama = _imgUrlMem.entries().next().value as [number, string] | undefined;
+		if (!pertama) break;
+		const [tua, urlTua] = pertama;
+		_imgUrlMem.delete(tua);
+		try {
+			URL.revokeObjectURL(urlTua);
+		} catch {
+			// Abaikan
+		}
+	}
+}
+
+async function ambilDataResmi<T>(fname: string, { paksa = false } = {}): Promise<T> {
+	const q = `?v=${VERSI_DATA_QURAN}`;
+	// Utamakan salinan lokal bila tersedia (termasuk meta.json), lalu sumber resmi Ammu
+	const daftarUrl = [`${LOCAL_DATA_BASE}${fname}${q}`, `${REMOTE_QURAN_BASE}${fname}${q}`];
+	let galatAkhir: unknown = null;
+	for (const url of daftarUrl) {
+		try {
+			const res = await fetch(url, paksa ? { cache: 'reload' } : undefined);
+			if (res.ok) {
+				const ct = res.headers.get('content-type') || '';
+				if (!ct.includes('text/html')) {
+					return (await res.json()) as T;
+				}
+			}
+			galatAkhir = new Error('Gagal mengambil data bacaan');
+		} catch (e) {
+			galatAkhir = e;
+		}
+	}
+	throw galatAkhir instanceof Error
+		? galatAkhir
+		: new Error("Gagal mengambil data Al-Qur'an. Periksa sambungan internet Anda.");
+}
+
+async function muatBerkasData<T>(fname: string): Promise<T> {
+	await pastikanVersiData();
+	const tersimpan = await idbGet<T>(fname);
+	if (tersimpan) return tersimpan;
+	const data = await ambilDataResmi<T>(fname);
+	idbSet(fname, data).catch(() => {});
+	return data;
+}
+
+async function ambilGambarHalamanMentah(halaman: number, { paksa = false } = {}): Promise<Blob> {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	const fname = `${String(p).padStart(3, '0')}.webp?v=${VERSI_DATA_QURAN}`;
+	// Utamakan sumber resmi gambar mushaf agar tidak terhambat 404 lokal; fallback lokal tetap dicek
+	const daftarUrl = [`${REMOTE_QURAN_BASE}pages/${fname}`, `${LOCAL_DATA_BASE}pages/${fname}`];
+	let galatAkhir: unknown = null;
+	for (const url of daftarUrl) {
+		try {
+			const res = await fetch(url, paksa ? { cache: 'reload' } : undefined);
+			if (res.ok) {
+				const ct = res.headers.get('content-type') || '';
+				if (!ct.includes('text/html')) {
+					return await res.blob();
+				}
+			}
+			galatAkhir = new Error(`Halaman ${p} belum dapat dimuat`);
+		} catch (e) {
+			galatAkhir = e;
+		}
+	}
+	throw galatAkhir instanceof Error
+		? galatAkhir
+		: new Error(`Halaman ${p} belum dapat dibuka. Periksa sambungan internet Anda.`);
+}
+
+export function ambilMetaCepat(): MetaQuran | null {
+	return _metaMem;
+}
+
+export function ambilGambarCepat(halaman: number): string {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	return _imgUrlMem.get(p) || '';
+}
+
+export function ambilHalamanCepat(halaman: number): HalamanQuranData | null {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	if (!_metaMem) return null;
+	const juzFile = Number(_metaMem.p2j?.[String(p)]) || 1;
+	return _juzMem.get(juzFile)?.get(p) || null;
+}
+
+export async function muatMetaQuran(): Promise<MetaQuran> {
+	if (_metaMem) return _metaMem;
+	_metaMem = await muatBerkasData<MetaQuran>('meta.json');
+	return _metaMem;
+}
+
+export async function muatHalamanQuran(halaman: number): Promise<HalamanQuranData | null> {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	const meta = await muatMetaQuran();
+	const juzFile = Number(meta.p2j?.[String(p)]) || 1;
+	if (!_juzMem.has(juzFile)) {
+		const fname = `pages-juz-${String(juzFile).padStart(2, '0')}.json`;
+		const arr = await muatBerkasData<HalamanQuranData[]>(fname);
+		_juzMem.set(juzFile, new Map(arr.map((pg) => [pg.p, pg])));
+	}
+	return _juzMem.get(juzFile)?.get(p) || null;
+}
+
+/**
+ * Memuat gambar halaman mushaf 1..604 dari memori, simpanan perangkat, atau sumber resmi.
+ */
+export async function muatGambarHalaman(halaman: number): Promise<string> {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	if (_imgUrlMem.has(p)) {
+		const url = _imgUrlMem.get(p)!;
+		simpanUrlGambarMem(p, url);
+		return url;
+	}
+	if (_imgInflight.has(p)) return _imgInflight.get(p)!;
+
+	const tugas = (async () => {
+		await pastikanVersiData();
+		const kunci = kunciSimpanHalaman(p);
+		const simpanan = await bukaSimpananHalaman();
+		if (simpanan) {
+			try {
+				const ada = await simpanan.match(kunci);
+				if (ada) {
+					const blob = await ada.blob();
+					const url = URL.createObjectURL(blob);
+					simpanUrlGambarMem(p, url);
+					return url;
+				}
+			} catch {
+				// Lanjut unduh bila salinan gagal dibaca
+			}
+		}
+		const blob = await ambilGambarHalamanMentah(p);
+		if (simpanan) {
+			try {
+				await simpanan.put(kunci, new Response(blob, { headers: { 'Content-Type': 'image/webp' } }));
+			} catch {
+				// Bila ruang ponsel penuh, tetap tampilkan dari memori
+			}
+		}
+		const url = URL.createObjectURL(blob);
+		simpanUrlGambarMem(p, url);
+		return url;
+	})();
+
+	_imgInflight.set(p, tugas);
+	try {
+		return await tugas;
+	} finally {
+		_imgInflight.delete(p);
+	}
+}
+
+/** Memuat di latar halaman sebelah agar pindah halaman terasa langsung terbuka. */
+export function pramuatHalaman(halaman: number): void {
+	if (!browser) return;
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) return;
+	muatGambarHalaman(p)
+		.then((url) => {
+			if (url && typeof Image !== 'undefined') {
+				const im = new Image();
+				im.src = url;
+			}
+		})
+		.catch(() => {});
+	muatHalamanQuran(p).catch(() => {});
+}
+
+export async function muatIndeksPencarian(): Promise<BarisTerjemahMentah[]> {
+	if (_searchMem) return _searchMem;
+	_searchMem = await muatBerkasData<BarisTerjemahMentah[]>('search.json');
+	return _searchMem;
+}
+
+export async function muatIndeksArab(): Promise<IndeksArabItem[]> {
+	if (!_arabMem) {
+		const mentah = await muatBerkasData<BarisArabMentah[]>('cari-arab.json');
+		_arabMem = siapkanIndeksArab(mentah);
+	}
+	return _arabMem;
+}
+
+export async function muatBatasHalaman(halaman: number): Promise<BatasHalaman | null> {
+	if (!_batasMem) {
+		_batasMem = await muatBerkasData<Record<string, BatasHalaman>>('batas-ayat.json');
+	}
+	return _batasMem?.[String(halaman)] || null;
+}
+
+/** Memuat tafsir Kemenag per surah dari equran.id dan menyimpannya di perangkat. */
+export async function muatTafsirSurah(surahNo: number): Promise<Record<string, string>> {
+	const n = Number(surahNo);
+	if (!n || n < 1 || n > 114) return {};
+	if (_tafsirMem.has(n)) return _tafsirMem.get(n)!;
+	const kunci = `tafsir-${n}`;
+	const tersimpan = await idbGet<Record<string, string>>(kunci);
+	if (tersimpan) {
+		_tafsirMem.set(n, tersimpan);
+		return tersimpan;
+	}
+	const res = await fetch(`https://equran.id/api/v2/tafsir/${n}`);
+	if (!res.ok) throw new Error('Tafsir belum dapat dimuat. Pastikan ponsel terhubung internet.');
+	const data = (await res.json()) as { data?: { tafsir?: Array<{ ayat: number; teks: string }> } };
+	const peta: Record<string, string> = {};
+	for (const t of data?.data?.tafsir || []) {
+		peta[String(t.ayat)] = t.teks || '';
+	}
+	_tafsirMem.set(n, peta);
+	idbSet(kunci, peta).catch(() => {});
+	return peta;
+}
+
+// ── Status & unduh simpanan baca tanpa internet (seluruh mushaf atau per juz) ──
+
+export async function cekStatusOfflineQuran(): Promise<StatusSimpananQuran> {
+	if (!browser) return { siap: false, jumlahJuz: 0, jumlahGambar: 0, total: 604, juzTersimpan: [] };
+	const keys = await idbKeys();
+	const juzSet = new Set<number>();
+	for (const k of keys) {
+		if (k.startsWith('pages-juz-')) {
+			const no = Number(k.slice(10, 12));
+			if (no >= 1 && no <= 30) juzSet.add(no);
+		}
+	}
+
+	let gambarTersimpan = new Set<number>();
+	const simpanan = await bukaSimpananHalaman();
+	if (simpanan) {
+		try {
+			const daftarReq = await simpanan.keys();
+			for (const req of daftarReq) {
+				const cocok = req.url.match(/\/(\d{3})\.webp/);
+				if (cocok) gambarTersimpan.add(Number(cocok[1]));
+			}
+		} catch {
+			gambarTersimpan = new Set();
+		}
+	}
+
+	// Hitung juz yang teks dan seluruh gambar halamannya sudah lengkap tersimpan
+	const juzTersimpan: number[] = [];
+	try {
+		const meta = _metaMem || (await idbGet<MetaQuran>('meta.json'));
+		if (meta?.juz?.length) {
+			for (const j of meta.juz) {
+				if (!juzSet.has(j.juz)) continue;
+				const awal = j.hal;
+				const akhir = j.halAkhir || j.hal;
+				let lengkap = true;
+				for (let p = awal; p <= akhir; p++) {
+					if (!gambarTersimpan.has(p)) {
+						lengkap = false;
+						break;
+					}
+				}
+				if (lengkap) juzTersimpan.push(j.juz);
+			}
+		}
+	} catch {
+		// Abaikan bila meta belum tersimpan
+	}
+
+	const jumlahGambar = gambarTersimpan.size;
+	const siap =
+		juzSet.size >= 30 &&
+		jumlahGambar >= 604 &&
+		(keys.includes('meta.json') || Boolean(_metaMem)) &&
+		localStorage.getItem(KEY_SIMPAN_PENUH) === '1';
+
+	return {
+		siap,
+		jumlahJuz: juzSet.size,
+		jumlahGambar,
+		total: 604,
+		juzTersimpan
+	};
+}
+
+export function sedangMengunduhQuran(): boolean {
+	return Boolean(_unduhSemuaJalan);
+}
+
+/** Mengunduh satu juz lengkap (data ayat dan seluruh gambar halaman juz tersebut). */
+export async function unduhJuzQuran(
+	juzNo: number,
+	onProgress?: (info: ProgresUnduhQuran) => void,
+	{ paksa = false } = {}
+): Promise<StatusSimpananQuran> {
+	const jNo = Math.min(30, Math.max(1, Math.trunc(Number(juzNo) || 1)));
+	const simpanan = await bukaSimpananHalaman();
+	if (!simpanan) {
+		throw new Error('Perangkat ini belum mendukung penyimpanan mushaf tanpa internet.');
+	}
+	await pastikanVersiData();
+	const meta = await muatMetaQuran();
+	await idbSet('meta.json', meta);
+	const infoJuz = meta.juz.find((j) => j.juz === jNo);
+	if (!infoJuz) throw new Error(`Juz ${jNo} tidak ditemukan.`);
+
+	const awal = infoJuz.hal;
+	const akhir = infoJuz.halAkhir || awal;
+	const daftarHal: number[] = [];
+	for (let p = awal; p <= akhir; p++) daftarHal.push(p);
+
+	const total = daftarHal.length + 2;
+	let selesai = 0;
+	const lapor = (label: string) => {
+		onProgress?.({
+			selesai,
+			total,
+			persen: Math.min(100, Math.round((selesai / total) * 100)),
+			label
+		});
+	};
+
+	lapor(`Menyimpan teks Juz ${jNo}...`);
+	const fnameJuz = `pages-juz-${String(jNo).padStart(2, '0')}.json`;
+	const dataJuz = await ambilDataResmi<HalamanQuranData[]>(fnameJuz, { paksa });
+	if (!(await idbSet(fnameJuz, dataJuz))) {
+		throw new Error('Ruang penyimpanan di ponsel penuh.');
+	}
+	_juzMem.set(jNo, new Map(dataJuz.map((pg) => [pg.p, pg])));
+	selesai += 1;
+
+	// Simpan peta batas ayat agar ketuk ayat tetap bekerja tanpa internet
+	if (!(await idbGet('batas-ayat.json'))) {
+		try {
+			const batas = await ambilDataResmi<Record<string, BatasHalaman>>('batas-ayat.json');
+			await idbSet('batas-ayat.json', batas);
+			_batasMem = batas;
+		} catch {
+			// Tidak memblokir penyimpanan mushaf
+		}
+	}
+	selesai += 1;
+	lapor(`Menyimpan halaman Juz ${jNo}...`);
+
+	const adaUrls = new Set(paksa ? [] : (await simpanan.keys()).map((r) => r.url));
+	const BATCH = 6;
+	for (let i = 0; i < daftarHal.length; i += BATCH) {
+		const chunk = daftarHal.slice(i, i + BATCH);
+		await Promise.all(
+			chunk.map(async (pnum) => {
+				const kunci = kunciSimpanHalaman(pnum);
+				if (!adaUrls.has(kunci)) {
+					const blob = await ambilGambarHalamanMentah(pnum, { paksa });
+					try {
+						await simpanan.put(kunci, new Response(blob, { headers: { 'Content-Type': 'image/webp' } }));
+					} catch {
+						throw new Error('Ruang penyimpanan di ponsel penuh.');
+					}
+				}
+				selesai += 1;
+				lapor(`Menyimpan halaman ${pnum} dari Juz ${jNo}...`);
+			})
+		);
+	}
+
+	const status = await cekStatusOfflineQuran();
+	if (status.jumlahJuz >= 30 && status.jumlahGambar >= 604) {
+		try {
+			localStorage.setItem(KEY_SIMPAN_PENUH, '1');
+		} catch {
+			// Abaikan
+		}
+	}
+	lapor(`Juz ${jNo} tersimpan di ponsel.`);
+	return cekStatusOfflineQuran();
+}
+
+/** Mengunduh seluruh 30 Juz dan 604 halaman mushaf agar terbuka penuh tanpa internet. */
+export function unduhSemuaDataQuran(
+	onProgress?: (info: ProgresUnduhQuran) => void,
+	{ paksa = false } = {}
+): Promise<StatusSimpananQuran> {
+	if (typeof onProgress === 'function') _pendengarUnduh.add(onProgress);
+	if (!_unduhSemuaJalan) {
+		_unduhSemuaJalan = jalankanUnduhSemua({ paksa }).finally(() => {
+			_unduhSemuaJalan = null;
+			_pendengarUnduh.clear();
+		});
+	}
+	return _unduhSemuaJalan;
+}
+
+async function jalankanUnduhSemua({ paksa }: { paksa: boolean }): Promise<StatusSimpananQuran> {
+	const daftarBerkas = [
+		'meta.json',
+		...Array.from({ length: 30 }, (_, i) => `pages-juz-${String(i + 1).padStart(2, '0')}.json`),
+		'search.json',
+		'cari-arab.json',
+		'batas-ayat.json'
+	];
+	const total = daftarBerkas.length + 604;
+	let selesai = 0;
+
+	const lapor = (label: string) => {
+		const info: ProgresUnduhQuran = {
+			selesai,
+			total,
+			persen: Math.min(100, Math.round((selesai / total) * 100)),
+			label
+		};
+		for (const fn of _pendengarUnduh) {
+			try {
+				fn(info);
+			} catch {
+				// Abaikan bila tampilan sudah ditutup
+			}
+		}
+	};
+
+	lapor("Menyiapkan penyimpanan Al-Qur'an...");
+	const simpanan = await bukaSimpananHalaman();
+	if (!simpanan) {
+		throw new Error('Perangkat ini belum mendukung penyimpanan mushaf tanpa internet.');
+	}
+	await pastikanVersiData();
+	const adaBerkas = new Set(paksa ? [] : await idbKeys());
+
+	const BATCH_DATA = 4;
+	for (let i = 0; i < daftarBerkas.length; i += BATCH_DATA) {
+		const chunk = daftarBerkas.slice(i, i + BATCH_DATA);
+		await Promise.all(
+			chunk.map(async (fname) => {
+				if (!adaBerkas.has(fname)) {
+					const data = await ambilDataResmi<unknown>(fname, { paksa });
+					if (!(await idbSet(fname, data))) {
+						throw new Error('Ruang penyimpanan di ponsel penuh.');
+					}
+					if (fname === 'meta.json') _metaMem = data as MetaQuran;
+					else if (fname === 'search.json') _searchMem = data as BarisTerjemahMentah[];
+					else if (fname === 'batas-ayat.json') _batasMem = data as Record<string, BatasHalaman>;
+					else if (fname.startsWith('pages-juz-')) {
+						const juzNo = Number(fname.slice(10, 12));
+						if (juzNo && Array.isArray(data)) {
+							_juzMem.set(juzNo, new Map((data as HalamanQuranData[]).map((pg) => [pg.p, pg])));
+						}
+					}
+				}
+				selesai += 1;
+				lapor("Menyimpan indeks dan terjemah Al-Qur'an...");
+			})
+		);
+	}
+
+	const adaUrls = new Set(paksa ? [] : (await simpanan.keys()).map((r) => r.url));
+	const BATCH_IMG = 8;
+	for (let p = 1; p <= 604; p += BATCH_IMG) {
+		const chunk: number[] = [];
+		for (let k = p; k < p + BATCH_IMG && k <= 604; k++) chunk.push(k);
+		await Promise.all(
+			chunk.map(async (pnum) => {
+				const kunci = kunciSimpanHalaman(pnum);
+				if (!adaUrls.has(kunci)) {
+					const blob = await ambilGambarHalamanMentah(pnum, { paksa });
+					try {
+						await simpanan.put(kunci, new Response(blob, { headers: { 'Content-Type': 'image/webp' } }));
+					} catch {
+						throw new Error('Ruang penyimpanan di ponsel penuh.');
+					}
+				}
+				selesai += 1;
+				lapor(`Menyimpan halaman mushaf (${Math.min(604, pnum)} dari 604)...`);
+			})
+		);
+	}
+
+	try {
+		localStorage.setItem(KEY_SIMPAN_PENUH, '1');
+	} catch {
+		// Abaikan
+	}
+	const status = await cekStatusOfflineQuran();
+	if (status.jumlahJuz < 30 || status.jumlahGambar < 604) {
+		throw new Error('Sebagian halaman belum tersimpan. Silakan coba lagi.');
+	}
+	lapor("Seluruh Al-Qur'an tersimpan di ponsel.");
+	return status;
+}
+
+export async function hapusSimpananQuran(): Promise<void> {
+	if (!browser) return;
+	await idbClear();
+	if (typeof caches !== 'undefined') {
+		try {
+			await caches.delete(CACHE_HALAMAN);
+		} catch {
+			// Abaikan
+		}
+	}
+	for (const url of _imgUrlMem.values()) {
+		try {
+			URL.revokeObjectURL(url);
+		} catch {
+			// Abaikan
+		}
+	}
+	_imgUrlMem.clear();
+	_juzMem.clear();
+	_searchMem = null;
+	_arabMem = null;
+	_batasMem = null;
+	try {
+		localStorage.removeItem(KEY_SIMPAN_PENUH);
+	} catch {
+		// Abaikan
+	}
+}
+
+// ── Tanda Waqaf & Daftar Qari terbitan Cabang (terhubung dengan Panel Admin) ──
+
+/** Membaca seluruh peta tanda waqaf terbitan cabang dari penyimpanan lokal bersama. */
+export function bacaPetaWaqafCabang(): Record<string, TandaKoordinat[]> {
+	if (!browser) return {};
+	try {
+		const mentah = localStorage.getItem(KUNCI_WAQAF_CABANG);
+		if (!mentah) return {};
+		const parsed = JSON.parse(mentah) as Record<string, unknown>;
+		if (!parsed || typeof parsed !== 'object') return {};
+		const hasil: Record<string, TandaKoordinat[]> = {};
+		for (const [hal, items] of Object.entries(parsed)) {
+			if (Array.isArray(items)) {
+				const bersih = tandaKoordinat(items);
+				if (bersih.length) hasil[String(hal)] = bersih;
+			}
+		}
+		return hasil;
+	} catch {
+		return {};
+	}
+}
+
+/** Membaca tanda waqaf untuk satu halaman mushaf (1..604). */
+export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) return [];
+	const peta = bacaPetaWaqafCabang();
+	const items = peta[String(p)];
+	if (!items) return [];
+	return items.map(bersihkanTanda).filter((t): t is TandaKoordinat => Boolean(t && 'x1' in t));
+}
+
+/** Membaca daftar qari aktif (bawaan digabung dengan tambahan pengurus cabang). */
+export function bacaDaftarQariAktif(): QariItem[] {
+	if (!browser) return [...DAFTAR_QARI];
+	try {
+		const mentah = localStorage.getItem(KUNCI_QARI_CABANG);
+		if (!mentah) return [...DAFTAR_QARI];
+		const parsed = JSON.parse(mentah) as unknown;
+		if (Array.isArray(parsed)) {
+			return gabungDaftarQari(parsed as Partial<QariItem>[]);
+		}
+		if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { qari?: unknown }).qari)) {
+			return gabungDaftarQari((parsed as { qari: Partial<QariItem>[] }).qari);
+		}
+		return [...DAFTAR_QARI];
+	} catch {
+		return [...DAFTAR_QARI];
+	}
+}
+
+// ── Riwayat Terakhir Dibaca, Penanda Ayat, Riwayat Cari & Pengaturan Baca ──
+
+export function bacaRecentPages(): RiwayatHalaman[] {
+	if (!browser) return [];
+	try {
+		const arr = JSON.parse(localStorage.getItem(KEY_RECENT) || '[]') as unknown;
+		return Array.isArray(arr) ? (arr as RiwayatHalaman[]) : [];
+	} catch {
+		return [];
+	}
+}
+
+export function catatRecentPage(item: Omit<RiwayatHalaman, 'ts'>): void {
+	if (!browser) return;
+	const p = Math.trunc(Number(item.halaman) || 0);
+	if (p < 1 || p > 604) return;
+	const daftar = bacaRecentPages().filter((x) => x.halaman !== p);
+	daftar.unshift({
+		halaman: p,
+		surahNama: item.surahNama || '',
+		surahArab: item.surahArab || '',
+		juz: Number(item.juz) || 1,
+		ts: Date.now()
+	});
+	try {
+		localStorage.setItem(KEY_RECENT, JSON.stringify(daftar.slice(0, 5)));
+	} catch {
+		// Abaikan bila penuh
+	}
+}
+
+export function bacaBookmarks(): PenandaAyat[] {
+	if (!browser) return [];
+	try {
+		const arr = JSON.parse(localStorage.getItem(KEY_BOOKMARK) || '[]') as unknown;
+		return Array.isArray(arr) ? (arr as PenandaAyat[]) : [];
+	} catch {
+		return [];
+	}
+}
+
+export function toggleBookmark(item: {
+	surah: number;
+	ayat: number;
+	halaman: number;
+	surahNama: string;
+	surahArab: string;
+}): { added: boolean; list: PenandaAyat[] } {
+	const key = `${item.surah}:${item.ayat}`;
+	const list = bacaBookmarks();
+	const idx = list.findIndex((b) => b.key === key);
+	let added = false;
+	if (idx >= 0) {
+		list.splice(idx, 1);
+	} else {
+		list.unshift({
+			key,
+			surah: Number(item.surah),
+			ayat: Number(item.ayat),
+			halaman: Number(item.halaman),
+			surahNama: item.surahNama || '',
+			surahArab: item.surahArab || '',
+			ts: Date.now()
+		});
+		added = true;
+	}
+	if (browser) {
+		try {
+			localStorage.setItem(KEY_BOOKMARK, JSON.stringify(list.slice(0, 100)));
+		} catch {
+			// Abaikan bila penuh
+		}
+	}
+	return { added, list };
+}
+
+export function bacaRiwayatCari(): string[] {
+	if (!browser) return [];
+	try {
+		const arr = JSON.parse(localStorage.getItem(KEY_RIWAYAT_CARI) || '[]') as unknown;
+		return Array.isArray(arr) ? arr.filter((x): x is string => typeof x === 'string') : [];
+	} catch {
+		return [];
+	}
+}
+
+export function catatRiwayatCari(teks: string): string[] {
+	const bersih = teks.trim();
+	if (!bersih || bersih.length < 2) return bacaRiwayatCari();
+	const daftar = [bersih, ...bacaRiwayatCari().filter((x) => x.toLowerCase() !== bersih.toLowerCase())].slice(
+		0,
+		8
+	);
+	if (browser) {
+		try {
+			localStorage.setItem(KEY_RIWAYAT_CARI, JSON.stringify(daftar));
+		} catch {
+			// Abaikan
+		}
+	}
+	return daftar;
+}
+
+export function hapusRiwayatCari(teks: string): string[] {
+	const daftar = bacaRiwayatCari().filter((x) => x !== teks);
+	if (browser) {
+		try {
+			localStorage.setItem(KEY_RIWAYAT_CARI, JSON.stringify(daftar));
+		} catch {
+			// Abaikan
+		}
+	}
+	return daftar;
+}
+
+const PREFS_BAWAAN: PengaturanBacaQuran = {
+	tampilWaqaf: true,
+	qari: DAFTAR_QARI[0]!.id,
+	temaKertas: 'terang',
+	layarMenyala: false
+};
+
+export function bacaPrefsQuran(): PengaturanBacaQuran {
+	if (!browser) return { ...PREFS_BAWAAN };
+	try {
+		const mentah = JSON.parse(localStorage.getItem(KEY_PREFS) || '{}') as Partial<PengaturanBacaQuran>;
+		return {
+			tampilWaqaf: typeof mentah.tampilWaqaf === 'boolean' ? mentah.tampilWaqaf : PREFS_BAWAAN.tampilWaqaf,
+			qari: typeof mentah.qari === 'string' && mentah.qari ? mentah.qari : PREFS_BAWAAN.qari,
+			temaKertas: mentah.temaKertas === 'gelap' ? 'gelap' : 'terang',
+			layarMenyala: typeof mentah.layarMenyala === 'boolean' ? mentah.layarMenyala : PREFS_BAWAAN.layarMenyala
+		};
+	} catch {
+		return { ...PREFS_BAWAAN };
+	}
+}
+
+export function simpanPrefsQuran(patch: Partial<PengaturanBacaQuran>): PengaturanBacaQuran {
+	const next: PengaturanBacaQuran = { ...bacaPrefsQuran(), ...patch };
+	if (browser) {
+		try {
+			localStorage.setItem(KEY_PREFS, JSON.stringify(next));
+		} catch {
+			// Abaikan
+		}
+	}
+	return next;
+}
