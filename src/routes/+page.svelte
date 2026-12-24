@@ -101,7 +101,7 @@
 	     ====================================================================== -->
 	<section
 		aria-labelledby="judul-beranda"
-		class="relative overflow-hidden bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-24 pb-12 text-[#f7f2ea] sm:pt-30 sm:pb-18"
+		class="relative overflow-hidden bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-22 pb-10 text-[#f7f2ea] sm:pt-25 sm:pb-12 lg:pt-27 lg:pb-12"
 	>
 		<!-- Slot Foto Latar Hero (diunggah Boss lewat /admin) -->
 		{#if bgHero}
@@ -114,8 +114,8 @@
 					fetchpriority="high"
 					class="h-full w-full object-cover object-[center_18%]"
 				/>
-				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/42 via-[#1a2332]/36 to-[#111824]/92"></div>
-				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/72 via-[#1a2332]/28 to-transparent"></div>
+				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/56 via-[#1a2332]/44 to-[#111824]/92"></div>
+				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/82 via-[#1a2332]/46 to-[#111824]/18"></div>
 			</div>
 		{/if}
 
@@ -123,9 +123,9 @@
 		<LatarBintang varian="hero" tampilWatermark={!fotoHero} />
 
 		<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-			<div class="grid grid-cols-1 items-start gap-y-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-4">
+			<div class="grid grid-cols-1 items-start gap-y-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-3">
 				<!-- Blok 1: Eyebrow + Judul Utama (paling atas di semua layar) -->
-				<div class="order-1 space-y-3 sm:space-y-4 lg:col-start-1 lg:col-span-7 lg:row-start-1">
+				<div class="order-1 space-y-2.5 sm:space-y-3 lg:col-start-1 lg:col-span-7 lg:row-start-1">
 					{#if hero.eyebrow}
 						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
 							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
@@ -142,17 +142,17 @@
 					</h1>
 				</div>
 
-				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung tepat di bawah judul; Desktop: di sisi kanan) -->
+				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung tepat di bawah judul; Desktop: di sisi kanan sejajar dasar kartu kalender) -->
 				<div
 					id="hero-kolom-kanan"
-					class="order-2 flex flex-col items-center justify-end lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-center"
+					class="order-2 flex flex-col items-center justify-end lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-end lg:pb-0.5"
 				>
 					{#if fotoHero}
 						<div class="relative flex w-full flex-col items-center justify-end">
 							<div
 								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
-								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.28) 0%, transparent 72%);"
+								class="pointer-events-none absolute inset-x-4 top-4 bottom-6 rounded-full"
+								style="background: radial-gradient(circle at 50% 54%, rgba(229,188,145,0.28) 0%, transparent 72%);"
 							></div>
 							<img
 								src={fotoHero}
@@ -160,14 +160,21 @@
 								width="903"
 								height="673"
 								fetchpriority="high"
-								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[400px] lg:max-w-[470px] {hero.foto_hero_blender
+								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[410px] lg:max-w-[500px] {hero.foto_hero_blender
 									? 'blender-bawah'
 									: ''}"
 							/>
 							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
-								<div class="relative z-20 mt-2 max-w-[360px] rounded-2xl border border-[#e5bc91]/25 bg-[#111824]/82 px-4 py-2 text-center shadow-lg">
+								<div
+									id="kartu-nama-kiai"
+									class="kaca-blur relative z-20 w-full max-w-[440px] rounded-2xl border border-[#e5bc91]/30 bg-[#111824]/88 px-4 py-2.5 text-center shadow-[0_14px_30px_-14px_rgba(0,0,0,0.75)] sm:w-auto sm:max-w-[480px] sm:px-5 {hero.foto_hero_blender
+										? '-mt-11 sm:-mt-14 lg:-mt-16'
+										: 'mt-2'}"
+								>
 									{#if hero.foto_hero_nama}
-										<div class="font-serif-judul text-xs font-semibold text-white sm:text-sm">{hero.foto_hero_nama}</div>
+										<div class="font-serif-judul text-balance text-xs font-semibold leading-snug text-white sm:text-[13.5px]">
+											{hero.foto_hero_nama}
+										</div>
 									{/if}
 									{#if hero.foto_hero_keterangan}
 										<div class="mt-0.5 text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
@@ -215,15 +222,15 @@
 				</div>
 
 				<!-- Blok 3: Subjudul, tautan 5 Pilar, dan Kartu Kalender Hari Ini (di bawah Foto pada HP/panel samping; di kiri bawah judul pada Desktop) -->
-				<div class="order-3 space-y-4 sm:space-y-5 lg:col-start-1 lg:col-span-7 lg:row-start-2">
+				<div class="order-3 space-y-3.5 sm:space-y-4 lg:col-start-1 lg:col-span-7 lg:row-start-2">
 					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
 						{hero.subjudul}
 					</p>
 
-					<div data-hero-fade class="pt-0.5">
+					<div data-hero-fade>
 						<a
 							href="/profil#lima-pilar"
-							class="inline-flex min-h-[40px] items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+							class="inline-flex min-h-[38px] items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
 						>
 							<span>{teks.hero_tautan_pilar}</span>
 						</a>
@@ -233,7 +240,7 @@
 						<div
 							data-hero-fade
 							data-spotlight
-							class="kaca-qahwa relative mt-2 max-w-xl rounded-[22px] p-4 sm:p-5"
+							class="kaca-qahwa relative mt-1 max-w-xl rounded-[22px] p-4 sm:p-5"
 						>
 							<div class="border-beam">
 								<span class="beam-atas"></span>

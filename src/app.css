@@ -199,15 +199,15 @@
 		-webkit-mask-image: linear-gradient(
 			to bottom,
 			#000 0%,
-			#000 66%,
-			rgba(0, 0, 0, 0.55) 86%,
+			#000 72%,
+			rgba(0, 0, 0, 0.45) 90%,
 			transparent 100%
 		);
 		mask-image: linear-gradient(
 			to bottom,
 			#000 0%,
-			#000 66%,
-			rgba(0, 0, 0, 0.55) 86%,
+			#000 72%,
+			rgba(0, 0, 0, 0.45) 90%,
 			transparent 100%
 		);
 	}
