@@ -123,9 +123,9 @@
 		<LatarBintang varian="hero" tampilWatermark={!fotoHero} />
 
 		<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-			<div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-				<!-- Kolom Kiri Hero: Judul ringkas & rapi di HP, subjudul, tautan tenang, dan strip kalender hari ini -->
-				<div class="order-1 space-y-4 sm:space-y-5 lg:col-span-7">
+			<div class="grid grid-cols-1 items-start gap-y-5 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-4">
+				<!-- Blok 1: Eyebrow + Judul Utama (paling atas di semua layar) -->
+				<div class="order-1 space-y-3 sm:space-y-4 lg:col-start-1 lg:col-span-7 lg:row-start-1">
 					{#if hero.eyebrow}
 						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
 							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
@@ -140,7 +140,82 @@
 						<span class="isi-klip block">{hero.judul}</span>
 						<span class="isi-klip mt-1 block pb-0.5 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
 					</h1>
+				</div>
 
+				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung tepat di bawah judul; Desktop: di sisi kanan) -->
+				<div
+					id="hero-kolom-kanan"
+					class="order-2 flex flex-col items-center justify-end lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-center"
+				>
+					{#if fotoHero}
+						<div class="relative flex w-full flex-col items-center justify-end">
+							<div
+								aria-hidden="true"
+								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
+								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.28) 0%, transparent 72%);"
+							></div>
+							<img
+								src={fotoHero}
+								alt={hero.foto_hero_alt || hero.foto_hero_nama || idt.nama_situs}
+								width="903"
+								height="673"
+								fetchpriority="high"
+								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[400px] lg:max-w-[470px] {hero.foto_hero_blender
+									? 'blender-bawah'
+									: ''}"
+							/>
+							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
+								<div class="relative z-20 mt-2 max-w-[360px] rounded-2xl border border-[#e5bc91]/25 bg-[#111824]/82 px-4 py-2 text-center shadow-lg">
+									{#if hero.foto_hero_nama}
+										<div class="font-serif-judul text-xs font-semibold text-white sm:text-sm">{hero.foto_hero_nama}</div>
+									{/if}
+									{#if hero.foto_hero_keterangan}
+										<div class="mt-0.5 text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
+									{/if}
+								</div>
+							{/if}
+						</div>
+					{:else}
+						<div
+							class="relative mx-auto flex aspect-[4/5] w-full max-w-[240px] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-[#e5bc91]/32 bg-gradient-to-b from-white/[0.08] via-[#1a2332]/75 to-[#0f1622]/90 p-6 text-center shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] sm:max-w-[300px] lg:max-w-[330px]"
+						>
+							<div aria-hidden="true" class="pola-bintang-gelap pointer-events-none absolute inset-0 opacity-45"></div>
+							<div class="relative z-10 flex flex-col items-center gap-3.5">
+								<div class="grid h-20 w-20 place-items-center rounded-full border border-[#e5bc91]/35 bg-[#c58f5c]/14 sm:h-24 sm:w-24">
+									<img
+										src={idt.logo_url || '/img/logo-sm.png'}
+										alt="Lambang Qiraati"
+										width="56"
+										height="56"
+										fetchpriority="high"
+										class="h-12 w-12 object-contain sm:h-14 sm:w-14"
+									/>
+								</div>
+								<div class="space-y-1">
+									<div class="font-serif-judul text-base font-semibold text-white sm:text-lg">
+										Slot Foto Kiai
+									</div>
+									<p class="max-w-[20ch] text-xs leading-relaxed text-[#cdd4df]">
+										Siap dipasang setelah foto dikirim
+									</p>
+								</div>
+								{#if hero.foto_hero_nama}
+									<div class="mt-1 border-t border-[#e5bc91]/20 pt-3">
+										<div class="font-serif-judul text-xs font-semibold text-[#e5bc91] sm:text-sm">
+											{hero.foto_hero_nama}
+										</div>
+										{#if hero.foto_hero_keterangan}
+											<div class="mt-0.5 text-[11px] text-[#cdd4df]/90">{hero.foto_hero_keterangan}</div>
+										{/if}
+									</div>
+								{/if}
+							</div>
+						</div>
+					{/if}
+				</div>
+
+				<!-- Blok 3: Subjudul, tautan 5 Pilar, dan Kartu Kalender Hari Ini (di bawah Foto pada HP/panel samping; di kiri bawah judul pada Desktop) -->
+				<div class="order-3 space-y-4 sm:space-y-5 lg:col-start-1 lg:col-span-7 lg:row-start-2">
 					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
 						{hero.subjudul}
 					</p>
@@ -213,75 +288,6 @@
 									</button>
 								</div>
 							{/if}
-						</div>
-					{/if}
-				</div>
-
-				<!-- Kolom Kanan Hero: Slot Foto Kiai (nanti diisi setelah Boss mengirim foto) -->
-				<div id="hero-kolom-kanan" class="order-2 flex flex-col items-center justify-end lg:col-span-5">
-					{#if fotoHero}
-						<div class="relative flex w-full flex-col items-center justify-end">
-							<div
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
-								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.28) 0%, transparent 72%);"
-							></div>
-							<img
-								src={fotoHero}
-								alt={hero.foto_hero_alt || hero.foto_hero_nama || idt.nama_situs}
-								width="903"
-								height="673"
-								fetchpriority="high"
-								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[400px] lg:max-w-[470px] {hero.foto_hero_blender
-									? 'blender-bawah'
-									: ''}"
-							/>
-							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
-								<div class="relative z-20 mt-2 max-w-[360px] rounded-2xl border border-[#e5bc91]/25 bg-[#111824]/82 px-4 py-2 text-center shadow-lg">
-									{#if hero.foto_hero_nama}
-										<div class="font-serif-judul text-xs font-semibold text-white sm:text-sm">{hero.foto_hero_nama}</div>
-									{/if}
-									{#if hero.foto_hero_keterangan}
-										<div class="mt-0.5 text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
-									{/if}
-								</div>
-							{/if}
-						</div>
-					{:else}
-						<div
-							class="relative mx-auto flex aspect-[4/5] w-full max-w-[240px] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-[#e5bc91]/32 bg-gradient-to-b from-white/[0.08] via-[#1a2332]/75 to-[#0f1622]/90 p-6 text-center shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] sm:max-w-[300px] lg:max-w-[330px]"
-						>
-							<div aria-hidden="true" class="pola-bintang-gelap pointer-events-none absolute inset-0 opacity-45"></div>
-							<div class="relative z-10 flex flex-col items-center gap-3.5">
-								<div class="grid h-20 w-20 place-items-center rounded-full border border-[#e5bc91]/35 bg-[#c58f5c]/14 sm:h-24 sm:w-24">
-									<img
-										src={idt.logo_url || '/img/logo-sm.png'}
-										alt="Lambang Qiraati"
-										width="56"
-										height="56"
-										fetchpriority="high"
-										class="h-12 w-12 object-contain sm:h-14 sm:w-14"
-									/>
-								</div>
-								<div class="space-y-1">
-									<div class="font-serif-judul text-base font-semibold text-white sm:text-lg">
-										Slot Foto Kiai
-									</div>
-									<p class="max-w-[20ch] text-xs leading-relaxed text-[#cdd4df]">
-										Siap dipasang setelah foto dikirim
-									</p>
-								</div>
-								{#if hero.foto_hero_nama}
-									<div class="mt-1 border-t border-[#e5bc91]/20 pt-3">
-										<div class="font-serif-judul text-xs font-semibold text-[#e5bc91] sm:text-sm">
-											{hero.foto_hero_nama}
-										</div>
-										{#if hero.foto_hero_keterangan}
-											<div class="mt-0.5 text-[11px] text-[#cdd4df]/90">{hero.foto_hero_keterangan}</div>
-										{/if}
-									</div>
-								{/if}
-							</div>
 						</div>
 					{/if}
 				</div>
