@@ -10,8 +10,8 @@
   "scripts": {
     "dev": "vite dev",
     "build": "vite build",
-    "preview": "wrangler dev",
-    "deploy": "vite build && wrangler deploy",
+    "preview": "vite preview",
+    "deploy": "vite build && cf deploy",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "vitest run"
   },
