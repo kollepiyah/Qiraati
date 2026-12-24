@@ -864,8 +864,8 @@
 								</ul>
 							{/if}
 
-							<div class="flex flex-wrap items-center gap-3">
-								<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga">
+							<div class="flex flex-col gap-2.5 sm:flex-row sm:flex-wrap sm:items-center">
+								<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga w-full justify-center sm:w-auto">
 									<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 										<path d="M12 3v12" />
 										<polyline points="7 10 12 15 17 10" />
@@ -875,11 +875,11 @@
 								</button>
 
 								{#if urlPlayStore}
-									<a href={urlPlayStore} target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-kaca">
+									<a href={urlPlayStore} target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-kaca w-full justify-center sm:w-auto">
 										Unduh di Play Store
 									</a>
 								{:else if appInfo.status_playstore}
-									<span class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e5bc91]/28 px-4 text-xs sm:text-sm font-semibold text-[#cdd4df]">
+									<span class="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-full border border-[#e5bc91]/28 bg-white/[0.04] px-4 text-xs sm:w-auto sm:text-sm font-semibold text-[#cdd4df]">
 										<svg class="h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
 											<polygon points="5 3 19 12 5 21 5 3" />
 										</svg>

@@ -77,7 +77,7 @@
 		aria-modal="true"
 		aria-labelledby="judul-dialog-agenda"
 		tabindex="-1"
-		class="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-5"
+		class="fixed inset-0 z-[100] flex items-center justify-center p-3.5 sm:p-5"
 	>
 		<button
 			type="button"
@@ -87,16 +87,16 @@
 		></button>
 		<div
 			bind:this={lembarEl}
-			class="relative z-10 max-h-[88dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] bg-white p-5 pb-7 text-[#1a2332] shadow-2xl sm:rounded-[24px] sm:p-6"
+			class="relative z-10 max-h-[86dvh] w-full max-w-[440px] overflow-y-auto rounded-[22px] bg-white p-4 text-[#1a2332] shadow-2xl sm:p-5"
 		>
-			<div class="mb-4 flex items-start justify-between gap-3">
+			<div class="mb-3.5 flex items-start justify-between gap-3">
 				<div>
 					<span
 						class="text-xs font-bold {item.jenis === 'korcam' ? 'text-[#1a2332]' : 'text-[#7d4e21]'}"
 					>
 						{labelJenisAgenda(item.jenis, item.korcam)}
 					</span>
-					<h2 id="judul-dialog-agenda" class="font-serif-judul mt-0.5 text-xl font-semibold text-[#1a2332]">
+					<h2 id="judul-dialog-agenda" class="font-serif-judul mt-0.5 text-lg font-semibold text-[#1a2332] sm:text-xl">
 						{item.judul}
 					</h2>
 				</div>
@@ -104,9 +104,9 @@
 					type="button"
 					aria-label="Tutup rincian kegiatan"
 					onclick={() => situs.tutupRincianAgenda()}
-					class="btn btn-ikon btn-garis"
+					class="btn btn-ikon btn-garis !h-9 !w-9 !min-h-[36px] shrink-0"
 				>
-					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+					<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 						<line x1="6" y1="6" x2="18" y2="18" />
 						<line x1="18" y1="6" x2="6" y2="18" />
 					</svg>
@@ -149,11 +149,11 @@
 				{/if}
 			</dl>
 
-			<div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-[#e4dbc9] pt-4">
-				<button type="button" onclick={salinRincian} class="btn btn-md btn-gelap">
+			<div class="mt-4 grid grid-cols-1 gap-2 border-t border-[#e4dbc9] pt-3.5 sm:grid-cols-2">
+				<button type="button" onclick={salinRincian} class="btn btn-md btn-gelap w-full justify-center">
 					Salin rincian (WhatsApp)
 				</button>
-				<button type="button" onclick={simpanKalender} class="btn btn-md btn-garis">
+				<button type="button" onclick={simpanKalender} class="btn btn-md btn-garis w-full justify-center">
 					Simpan ke kalender HP
 				</button>
 			</div>
