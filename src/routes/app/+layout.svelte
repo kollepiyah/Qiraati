@@ -215,13 +215,3 @@
 		</nav>
 	{/if}
 </div>
-
-<style>
-	/* Sembunyikan Navbar & Footer situs publik dari +layout root selama guru berada di /app */
-	:global(body:has([data-app-guru-shell]) > div > a[href='#konten-utama']),
-	:global(body:has([data-app-guru-shell]) > div > header),
-	:global(body:has([data-app-guru-shell]) > div > footer),
-	:global(body:has([data-app-guru-shell]) > div > div[aria-hidden='true'].fixed.top-0) {
-		display: none !important;
-	}
-</style>

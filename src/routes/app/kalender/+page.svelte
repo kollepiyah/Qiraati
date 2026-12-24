@@ -20,7 +20,6 @@
 	let saringJenis = $state<'semua' | 'kegiatan' | 'libur'>('semua');
 	let tanggalTerpilih = $state<string>(HARI_REFERENSI);
 	let lembarHpTerbuka = $state(false);
-	let tanpaInternet = $state(false);
 	let kisiWadahEl = $state<HTMLElement | null>(null);
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -37,21 +36,12 @@
 		if (!browser) return;
 		situs.muatDariPeramban();
 
-		const perbaruiSambungan = () => {
-			tanpaInternet = typeof navigator !== 'undefined' && navigator.onLine === false;
-		};
-		perbaruiSambungan();
-		window.addEventListener('online', perbaruiSambungan);
-		window.addEventListener('offline', perbaruiSambungan);
-
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape' && lembarHpTerbuka) lembarHpTerbuka = false;
 		};
 		window.addEventListener('keydown', onKey);
 
 		return () => {
-			window.removeEventListener('online', perbaruiSambungan);
-			window.removeEventListener('offline', perbaruiSambungan);
 			window.removeEventListener('keydown', onKey);
 		};
 	});
@@ -100,53 +90,17 @@
 	<title>Kalender Guru - {idt.nama_situs}</title>
 </svelte:head>
 
-<div class="min-h-dvh bg-[#f7f2ea] text-[#1a2332] pb-20 lg:pb-12">
-	<!-- Spanduk status non-teknis saat perangkat tanpa sambungan internet -->
-	{#if tanpaInternet}
-		<div
-			role="status"
-			aria-live="polite"
-			class="spanduk-offline-kalender border-b border-[#c58f5c]/40 bg-[#f2e5d3] px-4 py-2.5 text-xs font-semibold text-[#1a2332]"
-		>
-			<div class="mx-auto flex max-w-[1180px] items-center gap-2">
-				<svg class="h-4 w-4 shrink-0 text-[#7d4e21]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<line x1="2" y1="2" x2="22" y2="22" />
-					<path d="M8.5 16.5a5 5 0 0 1 7 0" />
-					<path d="M5 12.5a10 10 0 0 1 5.17-2.39" />
-					<path d="M14.7 10.1A10 10 0 0 1 19 12.5" />
-					<circle cx="12" cy="20" r="1" />
-				</svg>
-				<span>Sedang tanpa internet, menampilkan jadwal tersimpan</span>
-			</div>
-		</div>
-	{/if}
-
+<div class="bg-[#f7f2ea] text-[#1a2332] pb-4">
 	<!-- Kepala halaman bertema Qahwa (tanpa garis bertitik hiasan di bawah judul) -->
 	<section
-		class="kepala-kalender-guru border-b border-[#e5bc91]/20 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] px-4 pt-6 pb-6 text-[#f7f2ea] sm:px-6 sm:pt-8 {tanpaInternet
-			? 'kepala-setelah-spanduk'
-			: ''}"
+		class="kepala-kalender-guru border-b border-[#e5bc91]/20 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] px-4 pt-6 pb-6 text-[#f7f2ea] sm:px-6 sm:pt-8"
 	>
 		<div class="mx-auto max-w-[1180px]">
-			<div class="flex flex-wrap items-center justify-between gap-3">
-				<div>
-					<div class="text-xs font-bold text-[#e5bc91]">Aplikasi Guru Cabang Sidoarjo</div>
-					<h1 class="font-serif-judul mt-1 text-2xl font-semibold text-white sm:text-3xl">
-						Kalender Kegiatan &amp; Hijriah
-					</h1>
-				</div>
-
-				<!-- Tautan pintas ringan antar bagian aplikasi guru -->
-				<nav aria-label="Tautan aplikasi guru" class="flex flex-wrap items-center gap-2">
-					<a href="/app" class="btn btn-sm btn-kaca !min-h-[38px]">Beranda Guru</a>
-					<a href="/app/quran" class="btn btn-sm btn-kaca !min-h-[38px]">Al-Qur'an</a>
-					<span
-						aria-current="page"
-						class="btn btn-sm btn-tembaga !min-h-[38px] cursor-default"
-					>
-						Kalender
-					</span>
-				</nav>
+			<div>
+				<div class="text-xs font-bold text-[#e5bc91]">Aplikasi Guru Cabang Sidoarjo</div>
+				<h1 class="font-serif-judul mt-1 text-2xl font-semibold text-white sm:text-3xl">
+					Kalender Kegiatan &amp; Hijriah
+				</h1>
 			</div>
 
 			<!-- Navigasi bulan dan rentang Hijriah -->
@@ -267,19 +221,3 @@
 		</div>
 	{/if}
 </div>
-
-<style>
-	/* Beri ruang otomatis sejak render awal bila layout publik masih menampilkan bilah atas tetap.
-	   Begitu layout aplikasi guru terpisah tanpa header fixed, ruang otomatis kembali rapat. */
-	:global(body:has(header.fixed)) .kepala-kalender-guru:not(.kepala-setelah-spanduk),
-	:global(body:has(header.fixed)) .spanduk-offline-kalender {
-		padding-top: 5.75rem;
-	}
-
-	@media (min-width: 640px) {
-		:global(body:has(header.fixed)) .kepala-kalender-guru:not(.kepala-setelah-spanduk),
-		:global(body:has(header.fixed)) .spanduk-offline-kalender {
-			padding-top: 6.5rem;
-		}
-	}
-</style>

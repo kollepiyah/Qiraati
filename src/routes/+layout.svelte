@@ -10,7 +10,7 @@
 	let { children } = $props();
 
 	const pathKini = $derived(page.url.pathname);
-	const modeKhusus = $derived(pathKini.startsWith('/admin'));
+	const modeKhusus = $derived(pathKini.startsWith('/admin') || pathKini.startsWith('/app'));
 
 	$effect(() => {
 		situs.muatDariPeramban();
@@ -45,5 +45,6 @@
 
 	<Footer />
 	<ModalAplikasi />
-	<DialogAgenda />
 {/if}
+
+<DialogAgenda />
