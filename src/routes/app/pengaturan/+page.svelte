@@ -81,8 +81,8 @@
 
 <div class="mx-auto w-full max-w-[680px]">
 	<header
-		class="px-4 pt-4 pb-3.5 text-[#f7f2ea]"
-		style="background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
+		class="px-4 pb-3.5 text-[#f7f2ea]"
+		style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
 	>
 		<span
 			class="inline-block rounded-[6px] px-2 py-0.5 text-[11px] font-bold"

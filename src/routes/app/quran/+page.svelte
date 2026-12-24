@@ -343,72 +343,107 @@
 	<title>Al-Qur'an 15 Baris - {idt.nama_situs}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-3xl space-y-5 px-4 py-5 sm:px-6 sm:py-7">
-	<!-- Bilah atas indeks: Penanda (kiri) | Tab Juz & Surah (tengah) | Cari (kanan) -->
-	<div class="flex items-center justify-between gap-2">
-		<button
-			type="button"
-			aria-label="Penanda ayat tersimpan"
-			aria-pressed={tab === 'bookmark'}
-			onclick={() => ubahTab(tab === 'bookmark' ? 'juz' : 'bookmark')}
-			class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center gap-1.5 rounded-xl border px-3 text-sm font-bold transition {tab ===
-			'bookmark'
-				? 'border-[#c58f5c] bg-[#1a2332] text-[#f7f2ea]'
-				: 'border-[#e4dbc9] bg-white text-[#1a2332] hover:bg-[#fcf9f2]'}"
-		>
-			<svg class="h-4 w-4" viewBox="0 0 24 24" fill={tab === 'bookmark' ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
-			</svg>
-			{#if bookmarks.length > 0}
-				<span class="angka text-xs">{bookmarks.length}</span>
-			{/if}
-		</button>
+<div class="quran-indeks-app min-h-dvh" style="background-color: var(--app-bg); color: var(--app-ink);">
+	<!-- Topbar penuh ala Ammu: Kembali ke Beranda · Segmented [Juz | Surah] · Penanda & Cari -->
+	<header
+		class="sticky top-0 z-30"
+		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+	>
+		<div class="mx-auto flex h-[56px] w-full max-w-3xl items-center justify-between gap-2 px-2.5 sm:px-6">
+			<a
+				href="/app"
+				aria-label="Kembali ke Beranda"
+				class="inline-flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-full no-underline transition-opacity active:opacity-70"
+				style="color: var(--app-ink);"
+			>
+				<svg class="h-[22px] w-[22px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="m15 18-6-6 6-6" />
+				</svg>
+			</a>
 
-		<div
-			role="tablist"
-			aria-label="Daftar Al-Qur'an"
-			class="inline-grid h-[44px] w-52 grid-cols-2 items-center gap-1 rounded-full border border-[#e4dbc9] bg-[#efe6d8] p-1"
-		>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={tab === 'juz'}
-				onclick={() => ubahTab('juz')}
-				class="h-full rounded-full text-sm font-bold transition {tab === 'juz'
-					? 'bg-[#1a2332] text-[#f7f2ea] shadow-sm'
-					: 'text-[#4f5b6d] hover:text-[#1a2332]'}"
+			<div
+				role="tablist"
+				aria-label="Daftar Al-Qur'an"
+				class="inline-grid h-[38px] w-[164px] grid-cols-2 items-center gap-1 rounded-full p-1"
+				style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
 			>
-				Juz
-			</button>
-			<button
-				type="button"
-				role="tab"
-				aria-selected={tab === 'surah'}
-				onclick={() => ubahTab('surah')}
-				class="h-full rounded-full text-sm font-bold transition {tab === 'surah'
-					? 'bg-[#1a2332] text-[#f7f2ea] shadow-sm'
-					: 'text-[#4f5b6d] hover:text-[#1a2332]'}"
-			>
-				Surah
-			</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={tab === 'juz'}
+					onclick={() => ubahTab('juz')}
+					class="h-full rounded-full text-[13px] font-bold transition"
+					style="background-color: {tab === 'juz'
+						? 'var(--app-accent)'
+						: 'transparent'}; color: {tab === 'juz'
+						? 'var(--app-accent-btn-ink)'
+						: 'var(--app-muted)'};"
+				>
+					Juz
+				</button>
+				<button
+					type="button"
+					role="tab"
+					aria-selected={tab === 'surah'}
+					onclick={() => ubahTab('surah')}
+					class="h-full rounded-full text-[13px] font-bold transition"
+					style="background-color: {tab === 'surah'
+						? 'var(--app-accent)'
+						: 'transparent'}; color: {tab === 'surah'
+						? 'var(--app-accent-btn-ink)'
+						: 'var(--app-muted)'};"
+				>
+					Surah
+				</button>
+			</div>
+
+			<div class="flex shrink-0 items-center gap-1">
+				<button
+					type="button"
+					aria-label="Penanda ayat tersimpan"
+					aria-pressed={tab === 'bookmark'}
+					onclick={() => ubahTab(tab === 'bookmark' ? 'juz' : 'bookmark')}
+					class="inline-flex h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold transition"
+					style="background-color: {tab === 'bookmark'
+						? 'var(--app-accent-soft)'
+						: 'transparent'}; border: 1px solid {tab === 'bookmark'
+						? 'var(--app-accent-border)'
+						: 'transparent'}; color: {tab === 'bookmark'
+						? 'var(--app-accent-teks)'
+						: 'var(--app-ink)'};"
+				>
+					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill={tab === 'bookmark' ? 'currentColor' : 'none'} stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+					</svg>
+					{#if bookmarks.length > 0}
+						<span class="angka text-[11px]">{bookmarks.length}</span>
+					{/if}
+				</button>
+
+				<button
+					type="button"
+					aria-label="Cari surah atau ayat"
+					aria-pressed={tab === 'cari'}
+					onclick={() => ubahTab(tab === 'cari' ? 'juz' : 'cari')}
+					class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-xl transition"
+					style="background-color: {tab === 'cari'
+						? 'var(--app-accent-soft)'
+						: 'transparent'}; border: 1px solid {tab === 'cari'
+						? 'var(--app-accent-border)'
+						: 'transparent'}; color: {tab === 'cari'
+						? 'var(--app-accent-teks)'
+						: 'var(--app-ink)'};"
+				>
+					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="11" cy="11" r="8" />
+						<path d="M21 21l-4.35-4.35" />
+					</svg>
+				</button>
+			</div>
 		</div>
+	</header>
 
-		<button
-			type="button"
-			aria-label="Cari surah atau ayat"
-			aria-pressed={tab === 'cari'}
-			onclick={() => ubahTab(tab === 'cari' ? 'juz' : 'cari')}
-			class="inline-flex min-h-[44px] min-w-[44px] items-center justify-center rounded-xl border px-3 text-sm font-bold transition {tab ===
-			'cari'
-				? 'border-[#c58f5c] bg-[#1a2332] text-[#f7f2ea]'
-				: 'border-[#e4dbc9] bg-white text-[#1a2332] hover:bg-[#fcf9f2]'}"
-		>
-			<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<circle cx="11" cy="11" r="8" />
-				<path d="M21 21l-4.35-4.35" />
-			</svg>
-		</button>
-	</div>
+	<div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-4 pb-10 sm:px-6 sm:py-6" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);">
 
 	{#if memuat}
 		<div class="rounded-2xl border border-[#e4dbc9] bg-white px-4 py-12 text-center text-sm text-[#4f5b6d]">
@@ -1094,4 +1129,5 @@
 			{/if}
 		</section>
 	{/if}
+	</div>
 </div>

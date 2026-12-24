@@ -427,9 +427,10 @@
 	{#if mode === 'cari'}
 		<!-- ===================== MODE 1: PENCARIAN TERJEMAH & TAFSIR ===================== -->
 		<header
-			class="sticky top-0 z-20 flex h-[54px] items-center gap-2 px-2.5"
-			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			class="sticky top-0 z-20"
+			style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
+			<div class="flex h-[54px] items-center gap-2 px-2.5">
 			<a
 				href="/app"
 				aria-label="Kembali ke Beranda"
@@ -477,6 +478,7 @@
 						&times;
 					</button>
 				{/if}
+			</div>
 			</div>
 		</header>
 
@@ -658,9 +660,10 @@
 	{:else}
 		<!-- ===================== MODE 2: BACA TERJEMAH & TAFSIR PER AYAT ===================== -->
 		<header
-			class="sticky top-0 z-20 flex h-[54px] items-center gap-1.5 px-2"
-			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			class="sticky top-0 z-20"
+			style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
+			<div class="flex h-[54px] items-center gap-1.5 px-2">
 			<button
 				type="button"
 				onclick={() => (mode = 'cari')}
@@ -704,6 +707,7 @@
 			>
 				aA
 			</button>
+			</div>
 		</header>
 
 		<!-- Bar navigasi ayat -->

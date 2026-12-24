@@ -179,12 +179,12 @@
 	<!-- ================= KEPALA SETENGAH BINTANG 8 SUDUT QIRAATI ================= -->
 	<header
 		class="relative w-full overflow-hidden"
-		style="height: 244px; background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%);"
+		style="padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%);"
 	>
-		<!-- Kanvas pola bintang 8 sudut Qiraati -->
+		<!-- Kanvas pola bintang 8 sudut Qiraati meluas sampai tepi status bar iOS -->
 		<svg
 			class="pointer-events-none absolute inset-0 block h-full w-full"
-			viewBox="0 0 390 244"
+			viewBox="0 0 390 290"
 			preserveAspectRatio="xMidYMid slice"
 			aria-hidden="true"
 		>
@@ -200,95 +200,97 @@
 						<rect x="64" y="64" width="8" height="8" transform="rotate(45 68 68)" />
 					</g>
 				</pattern>
-				<radialGradient id="kilauPuncakBerandaApp" cx="50%" cy="18%" r="60%">
+				<radialGradient id="kilauPuncakBerandaApp" cx="50%" cy="22%" r="60%">
 					<stop offset="0%" stop-color="#e5bc91" stop-opacity="0.22" />
 					<stop offset="100%" stop-color="#e5bc91" stop-opacity="0" />
 				</radialGradient>
 			</defs>
-			<rect width="390" height="244" fill="url(#polaBintangBerandaApp)" />
-			<rect width="390" height="244" fill="url(#kilauPuncakBerandaApp)" />
+			<rect width="390" height="290" fill="url(#polaBintangBerandaApp)" />
+			<rect width="390" height="290" fill="url(#kilauPuncakBerandaApp)" />
 		</svg>
 
-		<!-- Siluet setengah bintang 8 sudut Qiraati + bingkai ganda emas-tembaga -->
-		<svg
-			class="pointer-events-none absolute inset-x-0 bottom-[-2px] z-[2] block h-[246px] w-full"
-			viewBox="0 0 390 246"
-			preserveAspectRatio="none"
-			aria-hidden="true"
-		>
-			<path
-				d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232 L390 246 L0 246 Z"
-				fill="var(--app-bg)"
-			/>
-			<path
-				d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232"
-				fill="none"
-				stroke="var(--app-bintang-luar)"
-				stroke-width="2"
-				stroke-linejoin="miter"
-			/>
-			<path
-				d="M0 238 L8 238 L65.24 178.25 L65.24 102.24 L141.25 102.24 L195 48.49 L248.75 102.24 L324.76 102.24 L324.76 178.25 L382 238 L390 238"
-				fill="none"
-				stroke="var(--app-bintang-dalam)"
-				stroke-width="1"
-				stroke-linejoin="miter"
-			/>
-		</svg>
-
-		<!-- Logo Qiraati tunggal di tengah atas + blok lokasi & jadwal sholat -->
-		<div class="pointer-events-none absolute inset-0 z-[3]">
-			<img
-				src={idt.logo_url || '/img/logo-192.png'}
-				alt="Logo Qiraati"
-				width="58"
-				height="58"
-				fetchpriority="high"
-				class="pointer-events-auto absolute top-[70px] left-1/2 block h-[58px] w-[58px] -translate-x-1/2 object-contain"
-				style="filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));"
-			/>
-
-			<a
-				href="/app/sholat"
-				aria-label="Buka rincian jadwal sholat hari ini"
-				class="pointer-events-auto absolute top-[134px] left-1/2 flex w-[312px] max-w-[92%] -translate-x-1/2 flex-col items-center rounded-[14px] px-1.5 py-0.5 text-center no-underline transition-opacity active:opacity-75"
+		<div class="relative w-full" style="height: 232px;">
+			<!-- Siluet setengah bintang 8 sudut Qiraati + bingkai ganda emas-tembaga -->
+			<svg
+				class="pointer-events-none absolute inset-x-0 bottom-[-2px] z-[2] block h-[246px] w-full"
+				viewBox="0 0 390 246"
+				preserveAspectRatio="none"
+				aria-hidden="true"
 			>
-				<span
-					class="inline-flex max-w-[260px] items-center justify-center gap-1 truncate text-[12px]"
-					style="color: var(--app-muted);"
-				>
-					<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--app-accent-teks)" class="shrink-0" aria-hidden="true">
-						<path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
-					</svg>
-					<strong class="truncate font-semibold" style="color: var(--app-ink);">
-						{appGuru.labelLokasi}
-					</strong>
-				</span>
+				<path
+					d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232 L390 246 L0 246 Z"
+					fill="var(--app-bg)"
+				/>
+				<path
+					d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232"
+					fill="none"
+					stroke="var(--app-bintang-luar)"
+					stroke-width="2"
+					stroke-linejoin="miter"
+				/>
+				<path
+					d="M0 238 L8 238 L65.24 178.25 L65.24 102.24 L141.25 102.24 L195 48.49 L248.75 102.24 L324.76 102.24 L324.76 178.25 L382 238 L390 238"
+					fill="none"
+					stroke="var(--app-bintang-dalam)"
+					stroke-width="1"
+					stroke-linejoin="miter"
+				/>
+			</svg>
 
-				<span class="mt-1 block w-full text-center">
+			<!-- Logo Qiraati tunggal di tengah atas + blok lokasi & jadwal sholat -->
+			<div class="pointer-events-none absolute inset-0 z-[3]">
+				<img
+					src={idt.logo_url || '/img/logo-192.png'}
+					alt="Logo Qiraati"
+					width="58"
+					height="58"
+					fetchpriority="high"
+					class="pointer-events-auto absolute top-[58px] left-1/2 block h-[58px] w-[58px] -translate-x-1/2 object-contain"
+					style="filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.34));"
+				/>
+
+				<a
+					href="/app/sholat"
+					aria-label="Buka rincian jadwal sholat hari ini"
+					class="pointer-events-auto absolute top-[122px] left-1/2 flex w-[312px] max-w-[92%] -translate-x-1/2 flex-col items-center rounded-[14px] px-1.5 py-0.5 text-center no-underline transition-opacity active:opacity-75"
+				>
 					<span
-						class="angka block text-[22.5px] leading-[1.15] font-bold tracking-[-0.02em]"
-						style="color: var(--app-ink);"
-					>
-						{sholatBerikutnyaLabel} {sholatBerikutnyaJam}<span
-							class="ml-1 text-[14px] font-semibold"
-							style="color: var(--app-muted);"
-						>{appGuru.zonaWaktu}</span>
-					</span>
-					<span
-						class="angka mt-0.5 block text-[13px] font-semibold tracking-[0.04em]"
+						class="inline-flex max-w-[260px] items-center justify-center gap-1 truncate text-[12px]"
 						style="color: var(--app-muted);"
 					>
-						{appGuru.teksHitungMundur}
+						<svg width="13" height="13" viewBox="0 0 24 24" fill="var(--app-accent-teks)" class="shrink-0" aria-hidden="true">
+							<path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+						</svg>
+						<strong class="truncate font-semibold" style="color: var(--app-ink);">
+							{appGuru.labelLokasi}
+						</strong>
 					</span>
-					<span
-						class="angka mt-1 block truncate text-[11.7px] font-medium opacity-90"
-						style="color: var(--app-ink);"
-					>
-						{tanggalLengkapBaris}
+
+					<span class="mt-1 block w-full text-center">
+						<span
+							class="angka block text-[22.5px] leading-[1.15] font-bold tracking-[-0.02em]"
+							style="color: var(--app-ink);"
+						>
+							{sholatBerikutnyaLabel} {sholatBerikutnyaJam}<span
+								class="ml-1 text-[14px] font-semibold"
+								style="color: var(--app-muted);"
+							>{appGuru.zonaWaktu}</span>
+						</span>
+						<span
+							class="angka mt-0.5 block text-[13px] font-semibold tracking-[0.04em]"
+							style="color: var(--app-muted);"
+						>
+							{appGuru.teksHitungMundur}
+						</span>
+						<span
+							class="angka mt-1 block truncate text-[11.7px] font-medium opacity-90"
+							style="color: var(--app-ink);"
+						>
+							{tanggalLengkapBaris}
+						</span>
 					</span>
-				</span>
-			</a>
+				</a>
+			</div>
 		</div>
 	</header>
 

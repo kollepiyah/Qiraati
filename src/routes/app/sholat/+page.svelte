@@ -40,9 +40,10 @@
 <div class="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col">
 	<!-- Bilah atas -->
 	<header
-		class="sticky top-0 z-20 flex h-[54px] items-center justify-between gap-2 px-2.5"
-		style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+		class="sticky top-0 z-20"
+		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 	>
+		<div class="flex h-[54px] items-center justify-between gap-2 px-2.5">
 		<a
 			href="/app"
 			aria-label="Kembali ke Beranda"
@@ -69,6 +70,7 @@
 				<path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z" />
 			</svg>
 		</a>
+		</div>
 	</header>
 
 	<div class="flex-1 space-y-3.5 px-3.5 py-4 pb-8">

@@ -69,9 +69,10 @@
 
 <div class="mx-auto flex min-h-dvh w-full max-w-[680px] flex-col">
 	<header
-		class="sticky top-0 z-20 flex h-[54px] items-center justify-between gap-2 px-2.5"
-		style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+		class="sticky top-0 z-20"
+		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 	>
+		<div class="flex h-[54px] items-center justify-between gap-2 px-2.5">
 		<a
 			href="/app/artikel"
 			aria-label="Kembali ke daftar artikel"
@@ -102,6 +103,7 @@
 				<line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
 			</svg>
 		</button>
+		</div>
 	</header>
 
 	{#if !art}

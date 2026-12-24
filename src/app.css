@@ -717,6 +717,18 @@
 /* ============================================================================
    TEMA QAHWA KHUSUS SHELL /app (Terisolasi dari Web Publik & Panel Admin)
    ============================================================================ */
+html[data-app-shell='1'][data-app-tema='gelap'],
+html[data-app-shell='1'][data-app-tema='gelap'] body {
+	background-color: #131a26;
+	color: #f7f2ea;
+}
+
+html[data-app-shell='1'][data-app-tema='terang'],
+html[data-app-shell='1'][data-app-tema='terang'] body {
+	background-color: #f7f2ea;
+	color: #1a2332;
+}
+
 [data-app-guru-shell='true'],
 [data-app-guru-shell='true'][data-app-tema='gelap'] {
 	--app-bg: #131a26;
@@ -866,6 +878,75 @@
 	background: var(--app-surface-alt);
 	border-color: var(--app-line);
 	color: var(--app-ink);
+}
+
+/* Adaptasi warna tema Qahwa (Gelap & Terang) untuk indeks Al-Qur'an penuh (/app/quran) */
+[data-app-guru-shell='true'] .quran-indeks-app .bg-white {
+	background-color: var(--app-surface);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#fcf9f2\],
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#f7f2ea\],
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#efe6d8\] {
+	background-color: var(--app-surface-alt);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#f2e5d3\],
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#f2e5d3\]\/75,
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#f2e5d3\]\/55 {
+	background-color: var(--app-accent-soft);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .border-\[\#e4dbc9\],
+[data-app-guru-shell='true'] .quran-indeks-app .border-\[\#b9ae9c\] {
+	border-color: var(--app-line);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .divide-\[\#e4dbc9\] > :not(:first-child) {
+	border-color: var(--app-line);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .text-\[\#1a2332\] {
+	color: var(--app-ink);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .text-\[\#4f5b6d\] {
+	color: var(--app-muted);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .text-\[\#7d4e21\] {
+	color: var(--app-accent-teks);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .placeholder\:text-\[\#4f5b6d\]::placeholder {
+	color: var(--app-search-placeholder);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .btn-garis {
+	background-color: var(--app-surface);
+	border-color: var(--app-line-strong);
+	color: var(--app-ink);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .btn-gelap {
+	background-color: var(--app-accent);
+	color: var(--app-accent-btn-ink);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .rentang-terang {
+	background-color: var(--app-accent-teks);
+}
+[data-app-guru-shell='true'] .quran-indeks-app mark {
+	background-color: var(--app-accent-soft);
+	color: var(--app-accent-teks);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .hover\:bg-\[\#fcf9f2\]:hover,
+[data-app-guru-shell='true'] .quran-indeks-app .hover\:bg-\[\#f7f2ea\]:hover,
+[data-app-guru-shell='true'] .quran-indeks-app .hover\:bg-\[\#f2e5d3\]:hover,
+[data-app-guru-shell='true'] .quran-indeks-app .hover\:bg-\[\#f2e5d3\]\/55:hover {
+	background-color: var(--app-accent-soft);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .text-\[\#b42318\] {
+	color: var(--app-ahad);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .text-\[\#1d6b43\] {
+	color: var(--app-jumat);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#1d6b43\]\/12,
+[data-app-guru-shell='true'] .quran-indeks-app .bg-\[\#1d6b43\]\/10 {
+	background-color: rgba(63, 194, 138, 0.14);
+}
+[data-app-guru-shell='true'] .quran-indeks-app .border-\[\#1d6b43\]\/40 {
+	border-color: rgba(63, 194, 138, 0.4);
 }
 
 @media (prefers-reduced-motion: reduce) {
