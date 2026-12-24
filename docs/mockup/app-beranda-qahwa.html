@@ -1,0 +1,2208 @@
+<!doctype html>
+<html lang="id" data-tema="gelap" data-gaya="klasik">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Mockup Beranda Aplikasi i-Qiraati (Tema Qahwa)</title>
+  <style>
+    @font-face {
+      font-family: 'Fraunces';
+      src: url('aset/font/Fraunces.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Fraunces';
+      src: url('aset/font/Fraunces-Italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Figtree';
+      src: url('aset/font/Figtree.woff2') format('woff2');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Scheherazade New';
+      src: url('aset/font/ScheherazadeNew-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    :root {
+      --font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+      --font-display: 'Fraunces', Georgia, serif;
+      --font-arab: 'Scheherazade New', serif;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+      /* Nilai default: Mode Gelap (Qahwa Midnight) */
+      --desktop-bg: #0c111a;
+      --desktop-ink: #e8e0d3;
+      --desktop-muted: #9aa7b8;
+      --desktop-card: #151d2b;
+      --desktop-border: rgba(229, 188, 145, 0.22);
+
+      --app-bg: #131a26;
+      --surface: #1b2433;
+      --surface-alt: #222e42;
+      --divider-band: #0d131d;
+      --line: rgba(229, 188, 145, 0.16);
+      --line-strong: rgba(229, 188, 145, 0.32);
+
+      --ink: #f7f2ea;
+      --muted: #b8c2d1;
+      --muted-2: #8f9cb0;
+
+      --accent: #c58f5c;
+      --accent-terang: #e5bc91;
+      --accent-teks: #e5bc91;
+      --accent-btn-ink: #171008;
+      --accent-soft: rgba(197, 143, 92, 0.16);
+      --accent-border: rgba(229, 188, 145, 0.32);
+
+      --kanvas-1: #6e4420;
+      --kanvas-2: #452911;
+      --pola-warna: #e5bc91;
+      --pola-op: 0.17;
+      --bintang-stroke-luar: #e5bc91;
+      --bintang-stroke-dalam: rgba(229, 188, 145, 0.45);
+      --status-ink: #f7f2ea;
+
+      --ikon-bg: #1f2b3d;
+      --ikon-border: rgba(229, 188, 145, 0.22);
+      --ikon-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+      --ikon-primer: #e5bc91;
+      --ikon-sekunder: #c58f5c;
+      --ikon-aksen: #f7f2ea;
+
+      --search-bg: #1f293a;
+      --search-border: rgba(229, 188, 145, 0.16);
+      --search-ink: #f7f2ea;
+      --search-placeholder: #8f9cb0;
+
+      --sorot-bg-1: #232f44;
+      --sorot-bg-2: #192232;
+      --sorot-border: rgba(229, 188, 145, 0.36);
+
+      --nav-bg: rgba(20, 27, 40, 0.96);
+      --nav-border: rgba(229, 188, 145, 0.18);
+      --nav-aktif: #e5bc91;
+      --nav-diam: #98a6ba;
+
+      --lencana-bg: rgba(197, 143, 92, 0.18);
+      --lencana-ink: #f0cfa9;
+      --lencana-alt-bg: rgba(255, 255, 255, 0.08);
+      --lencana-alt-ink: #d5dde9;
+
+      --thumb-1: #3b2a1c;
+      --thumb-2: #1f2c40;
+      --sheet-bg: #1a2332;
+      --sheet-backdrop: rgba(6, 9, 15, 0.72);
+    }
+
+    html[data-tema='terang'] {
+      --desktop-bg: #ebe3d6;
+      --desktop-ink: #1a2332;
+      --desktop-muted: #526072;
+      --desktop-card: #fcf9f2;
+      --desktop-border: #d8ccb8;
+
+      --app-bg: #f7f2ea;
+      --surface: #ffffff;
+      --surface-alt: #fcf9f2;
+      --divider-band: #eee5d7;
+      --line: #e4dbc9;
+      --line-strong: #c9bca5;
+
+      --ink: #1a2332;
+      --muted: #4f5b6d;
+      --muted-2: #687588;
+
+      --accent: #c58f5c;
+      --accent-terang: #e5bc91;
+      --accent-teks: #7d4e21;
+      --accent-btn-ink: #171008;
+      --accent-soft: #f2e5d3;
+      --accent-border: rgba(197, 143, 92, 0.52);
+
+      --kanvas-1: #1a2332;
+      --kanvas-2: #26354d;
+      --pola-warna: #e5bc91;
+      --pola-op: 0.18;
+      --bintang-stroke-luar: #c58f5c;
+      --bintang-stroke-dalam: rgba(125, 78, 33, 0.38);
+      --status-ink: #f7f2ea;
+
+      --ikon-bg: #ffffff;
+      --ikon-border: #e4dbc9;
+      --ikon-shadow: 0 8px 18px -12px rgba(26, 35, 50, 0.24);
+      --ikon-primer: #1a2332;
+      --ikon-sekunder: #c58f5c;
+      --ikon-aksen: #7d4e21;
+
+      --search-bg: #ffffff;
+      --search-border: #dfd4c0;
+      --search-ink: #1a2332;
+      --search-placeholder: #687588;
+
+      --sorot-bg-1: #fcf9f2;
+      --sorot-bg-2: #f4eadb;
+      --sorot-border: rgba(197, 143, 92, 0.56);
+
+      --nav-bg: rgba(252, 249, 242, 0.96);
+      --nav-border: #e4dbc9;
+      --nav-aktif: #7d4e21;
+      --nav-diam: #5f6c7f;
+
+      --lencana-bg: #f2e5d3;
+      --lencana-ink: #7d4e21;
+      --lencana-alt-bg: #1a2332;
+      --lencana-alt-ink: #f7f2ea;
+
+      --thumb-1: #26354d;
+      --thumb-2: #6e4420;
+      --sheet-bg: #fcf9f2;
+      --sheet-backdrop: rgba(17, 24, 36, 0.52);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+    }
+
+    *::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+
+    html,
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      background: var(--desktop-bg);
+      color: var(--desktop-ink);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+    }
+
+    button {
+      font: inherit;
+      color: inherit;
+      background: none;
+      border: 0;
+      cursor: pointer;
+    }
+
+    button:focus-visible,
+    input:focus-visible,
+    a:focus-visible {
+      outline: 2.5px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .angka {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .judul-serif {
+      font-family: var(--font-display);
+      letter-spacing: -0.02em;
+    }
+
+    .arab {
+      font-family: var(--font-arab);
+      direction: rtl;
+      font-weight: 600;
+    }
+
+    /* Toolbar pratinjau desktop di luar bingkai HP */
+    .toolbar-luar {
+      width: min(100% - 2rem, 860px);
+      margin: 18px auto 14px;
+      padding: 12px 16px;
+      border-radius: 16px;
+      background: var(--desktop-card);
+      border: 1px solid var(--desktop-border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .toolbar-info {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 220px;
+    }
+
+    .toolbar-info strong {
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 700;
+    }
+
+    .toolbar-info span {
+      font-size: 0.8125rem;
+      color: var(--desktop-muted);
+    }
+
+    .toolbar-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .seg {
+      display: inline-flex;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(128, 128, 128, 0.12);
+      border: 1px solid var(--desktop-border);
+      gap: 2px;
+    }
+
+    .seg button {
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--desktop-muted);
+      transition: background-color 0.18s ease, color 0.18s ease;
+    }
+
+    .seg button.aktif {
+      background: var(--accent);
+      color: #171008;
+    }
+
+    .tautan-kembali {
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      padding: 0 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--desktop-muted);
+      border: 1px solid var(--desktop-border);
+      text-decoration: none;
+    }
+
+    .tautan-kembali:hover {
+      color: var(--desktop-ink);
+    }
+
+    /* Panggung bingkai ponsel di desktop */
+    .panggung {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 0 16px 28px;
+      width: 100%;
+    }
+
+    .bingkai-hp {
+      width: 390px;
+      height: 844px;
+      max-width: 100%;
+      border-radius: 44px;
+      padding: 0;
+      background: var(--app-bg);
+      color: var(--ink);
+      position: relative;
+      overflow: hidden;
+      border: 9px solid #1e242e;
+      box-sizing: content-box;
+      box-shadow:
+        0 30px 70px -24px rgba(0, 0, 0, 0.55),
+        0 0 0 1px rgba(255, 255, 255, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Mode layar penuh saat di HP nyata atau ?bersih=1 */
+    body.mode-bersih {
+      background: var(--app-bg);
+    }
+
+    body.mode-bersih .toolbar-luar,
+    body.mode-bersih .catatan-bawah {
+      display: none;
+    }
+
+    body.mode-bersih .panggung {
+      padding: 0;
+      display: block;
+    }
+
+    body.mode-bersih .bingkai-hp {
+      width: 100%;
+      height: 100dvh;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      box-sizing: border-box;
+    }
+
+    @media (max-width: 460px) {
+      .toolbar-luar,
+      .catatan-bawah {
+        display: none;
+      }
+      .panggung {
+        padding: 0;
+      }
+      .bingkai-hp {
+        width: 100%;
+        height: 100dvh;
+        border: 0;
+        border-radius: 0;
+        box-shadow: none;
+        box-sizing: border-box;
+      }
+    }
+
+    /* Area gulir di dalam aplikasi */
+    .layar-gulir {
+      flex: 1;
+      overflow-y: auto;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+      background: var(--app-bg);
+      position: relative;
+    }
+
+    /* ============================================================
+       KEPALA SETENGAH BINTANG 8 SUDUT LOGO QIRAATI
+       ============================================================ */
+    .kepala-bintang {
+      position: relative;
+      width: 100%;
+      height: 244px;
+      background: linear-gradient(180deg, var(--kanvas-1) 0%, var(--kanvas-2) 100%);
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+
+    .kanvas-pola {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      display: block;
+    }
+
+    /* Status bar mockup seperti tangkapan layar ponsel */
+    .status-bar {
+      position: relative;
+      z-index: 4;
+      height: 36px;
+      padding: 10px 22px 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--status-ink);
+      letter-spacing: 0.01em;
+    }
+
+    .status-kiri {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .status-kanan {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.72rem;
+    }
+
+    .baterai {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 28px;
+      height: 15px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      font-size: 0.625rem;
+      font-weight: 800;
+      line-height: 1;
+    }
+
+    /* Siluet setengah bintang yang menyatu dengan tubuh layar */
+    .siluet-bintang {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -2px;
+      width: 100%;
+      height: 246px;
+      display: block;
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .isi-bintang {
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      bottom: 0;
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    .isi-bintang > * {
+      pointer-events: auto;
+    }
+
+    .logo-puncak {
+      position: absolute;
+      left: 50%;
+      top: 68px;
+      width: 30px;
+      height: 30px;
+      transform: translateX(-50%);
+      object-fit: contain;
+      display: block;
+      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+    }
+
+    .judul-aplikasi {
+      position: absolute;
+      left: 50%;
+      top: 101px;
+      transform: translateX(-50%);
+      text-align: center;
+      width: 250px;
+      line-height: 1.05;
+    }
+
+    .judul-aplikasi h1 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--ink);
+      letter-spacing: -0.025em;
+    }
+
+    .judul-aplikasi .sub-cabang {
+      display: block;
+      margin-top: 2px;
+      font-size: 0.69rem;
+      font-weight: 700;
+      color: var(--accent-teks);
+      letter-spacing: 0.03em;
+    }
+
+    .baris-lokasi {
+      position: absolute;
+      left: 50%;
+      top: 147px;
+      transform: translateX(-50%);
+      width: 258px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .baris-lokasi strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .btn-ganti {
+      padding: 6px 4px;
+      margin: -6px 0;
+      font-size: 0.74rem;
+      font-weight: 700;
+      color: var(--accent-teks);
+      text-decoration: none;
+    }
+
+    .btn-ganti:hover {
+      text-decoration: underline;
+    }
+
+    .blok-sholat {
+      position: absolute;
+      left: 50%;
+      top: 169px;
+      transform: translateX(-50%);
+      width: 300px;
+      text-align: center;
+    }
+
+    .sholat-utama {
+      margin: 0;
+      font-size: 1.42rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--ink);
+      letter-spacing: -0.02em;
+    }
+
+    .sholat-utama .wib {
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-left: 2px;
+    }
+
+    .hitung-mundur {
+      margin: 2px 0 0;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .tanggal-lengkap {
+      margin: 4px 0 0;
+      font-size: 0.73rem;
+      font-weight: 500;
+      color: var(--ink);
+      opacity: 0.9;
+      white-space: nowrap;
+    }
+
+    /* ============================================================
+       BAGIAN UTAMA BERANDA (MENU 4×2, CARI, SOROTAN, ARTIKEL)
+       ============================================================ */
+    .blok-menu {
+      padding: 11px 14px 13px;
+      background: var(--app-bg);
+    }
+
+    .kisi-ikon {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px 6px;
+    }
+
+    .item-ikon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      min-height: 44px;
+      padding: 2px 2px;
+      text-align: center;
+      border-radius: 14px;
+      transition: transform 0.16s var(--ease-out);
+    }
+
+    .item-ikon:active {
+      transform: scale(0.94);
+    }
+
+    .lingkar-ikon {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: var(--ikon-bg);
+      border: 1px solid var(--ikon-border);
+      box-shadow: var(--ikon-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+
+    .item-ikon:hover .lingkar-ikon {
+      border-color: var(--accent);
+    }
+
+    .lingkar-ikon svg {
+      width: 26px;
+      height: 26px;
+      display: block;
+    }
+
+    .label-ikon {
+      font-size: 0.72rem;
+      font-weight: 600;
+      line-height: 1.24;
+      color: var(--ink);
+      max-width: 82px;
+    }
+
+    /* Kolom pencarian */
+    .kotak-cari {
+      margin-top: 12px;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .kotak-cari svg {
+      position: absolute;
+      left: 14px;
+      width: 17px;
+      height: 17px;
+      color: var(--search-placeholder);
+      pointer-events: none;
+    }
+
+    .kotak-cari input {
+      width: 100%;
+      height: 42px;
+      padding: 0 38px 0 40px;
+      border-radius: 12px;
+      background: var(--search-bg);
+      border: 1px solid var(--search-border);
+      color: var(--search-ink);
+      font-family: inherit;
+      font-size: 0.85rem;
+      outline: none;
+    }
+
+    .kotak-cari input::placeholder {
+      color: var(--search-placeholder);
+    }
+
+    .tombol-hapus-cari {
+      position: absolute;
+      right: 6px;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+      font-size: 1rem;
+    }
+
+    .hasil-cari {
+      margin-top: 10px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      display: none;
+    }
+
+    .hasil-cari.muncul {
+      display: block;
+    }
+
+    .baris-cari {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 14px;
+      border-bottom: 1px solid var(--line);
+      text-align: left;
+      font-size: 0.83rem;
+    }
+
+    .baris-cari:last-child {
+      border-bottom: 0;
+    }
+
+    .baris-cari strong {
+      display: block;
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .baris-cari span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Pemisah blok tebal halus ala NU Online */
+    .pita-pemisah {
+      height: 8px;
+      background: var(--divider-band);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+
+    /* Kartu Lanjutkan Membaca (slot banner utama) */
+    .blok-sorotan {
+      padding: 10px 14px;
+      background: var(--app-bg);
+    }
+
+    .kartu-lanjut {
+      border-radius: 16px;
+      padding: 10px 13px;
+      background: linear-gradient(145deg, var(--sorot-bg-1) 0%, var(--sorot-bg-2) 100%);
+      border: 1px solid var(--sorot-border);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .lanjut-atas {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .lanjut-eyebrow {
+      margin: 0;
+      font-size: 0.71rem;
+      font-weight: 700;
+      color: var(--accent-teks);
+      letter-spacing: 0.01em;
+    }
+
+    .lanjut-tengah {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .lanjut-meta {
+      min-width: 0;
+    }
+
+    .lanjut-meta h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.2;
+    }
+
+    .lanjut-meta p {
+      margin: 2px 0 0;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .lanjut-arab {
+      font-size: 1.4rem;
+      line-height: 1.2;
+      color: var(--accent-teks);
+      flex-shrink: 0;
+    }
+
+    .lanjut-bawah {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .jalur-rentang {
+      flex: 1;
+      position: relative;
+      height: 10px;
+      display: flex;
+      align-items: center;
+    }
+
+    .jalur-rentang::before {
+      content: '';
+      width: 100%;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--line-strong);
+      opacity: 0.55;
+    }
+
+    .rentang {
+      position: absolute;
+      left: 0;
+      height: 2px;
+      border-radius: 2px;
+      background: var(--accent-teks);
+      display: block;
+    }
+
+    .rentang::before,
+    .rentang::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: inherit;
+      transform: translateY(-50%);
+    }
+
+    .rentang::before {
+      left: 0;
+    }
+
+    .rentang::after {
+      right: 0;
+    }
+
+    .btn-tembaga {
+      min-height: 36px;
+      padding: 0 14px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: var(--accent-btn-ink);
+      font-size: 0.78rem;
+      font-weight: 700;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-tembaga:active {
+      transform: scale(0.96);
+    }
+
+    /* Seksi Artikel & Kajian + Agenda */
+    .blok-konten {
+      padding: 11px 14px 10px;
+      background: var(--app-bg);
+    }
+
+    .kepala-seksi {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+
+    .judul-seksi {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: var(--ink);
+    }
+
+    .judul-seksi::before {
+      content: '';
+      width: 3.5px;
+      height: 18px;
+      border-radius: 4px;
+      background: var(--accent);
+    }
+
+    .tombol-panah {
+      min-width: 44px;
+      min-height: 44px;
+      margin: -10px -10px -10px 0;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--muted);
+    }
+
+    .kartu-artikel {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0;
+      border-top: 1px solid var(--line);
+      text-align: left;
+      width: 100%;
+    }
+
+    .kartu-artikel:first-of-type {
+      border-top: 0;
+      padding-top: 2px;
+    }
+
+    .artikel-teks {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .lencana {
+      display: inline-block;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.67rem;
+      font-weight: 700;
+      background: var(--lencana-bg);
+      color: var(--lencana-ink);
+      margin-bottom: 6px;
+    }
+
+    .lencana-alt {
+      background: var(--lencana-alt-bg);
+      color: var(--lencana-alt-ink);
+    }
+
+    .artikel-teks h3 {
+      margin: 0;
+      font-size: 0.9rem;
+      font-weight: 700;
+      line-height: 1.38;
+      color: var(--ink);
+      display: -webkit-box;
+      -webkit-line-clamp: 3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .artikel-meta {
+      margin: 6px 0 0;
+      font-size: 0.72rem;
+      color: var(--muted);
+    }
+
+    .artikel-thumb {
+      width: 86px;
+      height: 68px;
+      border-radius: 11px;
+      flex-shrink: 0;
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(140deg, var(--thumb-1) 0%, var(--thumb-2) 100%);
+      border: 1px solid var(--accent-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .artikel-thumb span {
+      position: relative;
+      z-index: 2;
+      font-family: var(--font-arab);
+      font-size: 1.15rem;
+      color: #f2d4b0;
+      line-height: 1;
+    }
+
+    .artikel-thumb img {
+      width: 44px;
+      height: 44px;
+      object-fit: contain;
+      opacity: 0.88;
+      position: relative;
+      z-index: 2;
+    }
+
+    /* Daftar agenda ringkas di bawah artikel */
+    .kartu-agenda {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      padding: 12px;
+      border-radius: 14px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      margin-bottom: 10px;
+      width: 100%;
+      text-align: left;
+    }
+
+    .kotak-tgl {
+      width: 46px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: var(--surface-alt);
+      border: 1px solid var(--line);
+      padding: 6px 2px;
+      text-align: center;
+    }
+
+    .kotak-tgl .bln {
+      display: block;
+      font-size: 0.65rem;
+      font-weight: 700;
+      color: var(--accent-teks);
+      text-transform: uppercase;
+    }
+
+    .kotak-tgl .hr {
+      display: block;
+      font-size: 1.05rem;
+      font-weight: 800;
+      line-height: 1.15;
+      color: var(--ink);
+    }
+
+    .agenda-isi {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .agenda-isi strong {
+      display: block;
+      font-size: 0.85rem;
+      line-height: 1.32;
+      color: var(--ink);
+    }
+
+    .agenda-isi p {
+      margin: 3px 0 0;
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .rentang-agenda {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .rentang-agenda .garis {
+      position: relative;
+      width: 52px;
+      height: 2px;
+      background: var(--accent-teks);
+      border-radius: 2px;
+    }
+
+    .rentang-agenda .garis::before,
+    .rentang-agenda .garis::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: inherit;
+      transform: translateY(-50%);
+    }
+
+    .rentang-agenda .garis::before {
+      left: 0;
+    }
+
+    .rentang-agenda .garis::after {
+      right: 0;
+    }
+
+    .rentang-agenda span {
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--accent-teks);
+    }
+
+    /* ============================================================
+       TAB SEKUNDER PRATINJAU (AL-QUR'AN, ARTIKEL, KALENDER, PENGATURAN)
+       ============================================================ */
+    .panel-tab {
+      display: none;
+      padding: 16px 14px 20px;
+    }
+
+    .panel-tab.aktif {
+      display: block;
+    }
+
+    .kepala-tab {
+      padding: 14px 16px 12px;
+      background: linear-gradient(180deg, var(--kanvas-1) 0%, var(--kanvas-2) 100%);
+      color: #f7f2ea;
+      border-bottom: 1px solid var(--accent-border);
+    }
+
+    .kepala-tab h2 {
+      margin: 6px 0 2px;
+      font-family: var(--font-display);
+      font-size: 1.32rem;
+      font-weight: 700;
+      color: #f7f2ea;
+    }
+
+    .kepala-tab p {
+      margin: 0;
+      font-size: 0.78rem;
+      color: rgba(247, 242, 234, 0.8);
+    }
+
+    .kartu-set {
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+
+    .baris-set {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 13px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.85rem;
+    }
+
+    .baris-set:last-child {
+      border-bottom: 0;
+    }
+
+    .baris-set small {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* ============================================================
+       NAVIGASI BAWAH 5 TAB
+       ============================================================ */
+    .nav-bawah {
+      position: absolute;
+      inset-inline: 0;
+      bottom: 0;
+      z-index: 20;
+      background: var(--nav-bg);
+      border-top: 1px solid var(--nav-border);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    .nav-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      height: 64px;
+    }
+
+    .tab-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      min-height: 44px;
+      color: var(--nav-diam);
+      font-size: 0.67rem;
+      font-weight: 600;
+      transition: color 0.16s ease;
+    }
+
+    .tab-btn.aktif {
+      color: var(--nav-aktif);
+      font-weight: 700;
+    }
+
+    .tab-btn.aktif::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      width: 28px;
+      height: 2.5px;
+      border-radius: 0 0 4px 4px;
+      background: var(--accent);
+    }
+
+    .tab-btn svg {
+      width: 21px;
+      height: 21px;
+    }
+
+    /* ============================================================
+       BOTTOM SHEET (GANTI KORCAM / MENU LAINNYA / RINCIAN)
+       ============================================================ */
+    .lembar-latar {
+      position: absolute;
+      inset: 0;
+      z-index: 40;
+      background: var(--sheet-backdrop);
+      display: none;
+      align-items: flex-end;
+    }
+
+    .lembar-latar.buka {
+      display: flex;
+    }
+
+    .lembar-isi {
+      width: 100%;
+      max-height: 76%;
+      background: var(--sheet-bg);
+      border-top: 1px solid var(--accent-border);
+      border-radius: 24px 24px 0 0;
+      padding: 10px 16px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      overflow-y: auto;
+    }
+
+    .pegangan {
+      width: 40px;
+      height: 4px;
+      border-radius: 999px;
+      background: var(--line-strong);
+      margin: 2px auto 6px;
+      flex-shrink: 0;
+    }
+
+    .lembar-kepala {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .lembar-kepala h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: 1.12rem;
+      color: var(--ink);
+    }
+
+    .btn-tutup {
+      min-width: 40px;
+      min-height: 40px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(128, 128, 128, 0.14);
+      color: var(--ink);
+      font-size: 1.05rem;
+    }
+
+    .daftar-korcam {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .pil-korcam {
+      min-height: 44px;
+      padding: 8px 10px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      text-align: left;
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .pil-korcam small {
+      display: block;
+      font-size: 0.67rem;
+      color: var(--muted);
+      font-weight: 500;
+    }
+
+    .pil-korcam.aktif {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent-teks);
+    }
+
+    .toast-mini {
+      position: absolute;
+      left: 50%;
+      bottom: 78px;
+      transform: translateX(-50%);
+      z-index: 50;
+      padding: 9px 14px;
+      border-radius: 999px;
+      background: #1a2332;
+      color: #f7f2ea;
+      border: 1px solid rgba(229, 188, 145, 0.35);
+      font-size: 0.76rem;
+      font-weight: 600;
+      white-space: nowrap;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .toast-mini.tampil {
+      opacity: 1;
+    }
+
+    .catatan-bawah {
+      margin-top: 14px;
+      max-width: 540px;
+      text-align: center;
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--desktop-muted);
+    }
+  </style>
+</head>
+<body>
+  <!-- Toolbar khusus desktop untuk membandingkan Mode Gelap/Terang & sudut Bintang -->
+  <div class="toolbar-luar" role="region" aria-label="Pengaturan pratinjau mockup">
+    <div class="toolbar-info">
+      <strong>Mockup Beranda i-Qiraati (390×844)</strong>
+      <span>Coba klik tab bawah, tombol (Ganti), kolom cari, atau menu Lainnya.</span>
+    </div>
+    <div class="toolbar-aksi">
+      <div class="seg" role="group" aria-label="Tema pratinjau">
+        <button type="button" data-pilih-tema="gelap" class="aktif">Gelap</button>
+        <button type="button" data-pilih-tema="terang">Terang</button>
+      </div>
+      <div class="seg" role="group" aria-label="Gaya sudut setengah bintang">
+        <button type="button" data-pilih-gaya="klasik" class="aktif">Bintang Klasik</button>
+        <button type="button" data-pilih-gaya="halus">Bintang Halus</button>
+      </div>
+      <a href="index.html" class="tautan-kembali">Daftar Mockup</a>
+    </div>
+  </div>
+
+  <div class="panggung">
+    <main class="bingkai-hp" aria-label="Pratinjau aplikasi i-Qiraati">
+      <div class="layar-gulir" id="layarGulir">
+        <!-- ===================== TAB 1: BERANDA ===================== -->
+        <div id="tab-beranda">
+          <header class="kepala-bintang">
+            <!-- Kanvas pola bintang 8 sudut Qiraati -->
+            <svg class="kanvas-pola" viewBox="0 0 390 244" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+              <defs>
+                <pattern id="polaBintangQiraati" width="68" height="68" patternUnits="userSpaceOnUse">
+                  <g fill="none" stroke="var(--pola-warna)" stroke-width="1.15" opacity="var(--pola-op)">
+                    <!-- Bintang 8 sudut (Rub el Hizb) utama -->
+                    <rect x="20" y="20" width="28" height="28" />
+                    <rect x="20" y="20" width="28" height="28" transform="rotate(45 34 34)" />
+                    <!-- Ring dalam halus -->
+                    <circle cx="34" cy="34" r="6.5" stroke-width="0.9" />
+                    <!-- Titik sudut penghubung -->
+                    <rect x="-4" y="-4" width="8" height="8" transform="rotate(45 0 0)" />
+                    <rect x="64" y="-4" width="8" height="8" transform="rotate(45 68 0)" />
+                    <rect x="-4" y="64" width="8" height="8" transform="rotate(45 0 68)" />
+                    <rect x="64" y="64" width="8" height="8" transform="rotate(45 68 68)" />
+                  </g>
+                </pattern>
+                <radialGradient id="kilauPuncak" cx="50%" cy="18%" r="60%">
+                  <stop offset="0%" stop-color="#e5bc91" stop-opacity="0.22" />
+                  <stop offset="100%" stop-color="#e5bc91" stop-opacity="0" />
+                </radialGradient>
+              </defs>
+              <rect width="390" height="244" fill="url(#polaBintangQiraati)" />
+              <rect width="390" height="244" fill="url(#kilauPuncak)" />
+            </svg>
+
+            <!-- Bar status ponsel mockup -->
+            <div class="status-bar" aria-hidden="true">
+              <span class="status-kiri angka">
+                <span>20.08</span>
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="currentColor">
+                  <path d="M21 3 3 10.5l7.5 3L13.5 21 21 3Z" />
+                </svg>
+              </span>
+              <span class="status-kanan">
+                <svg width="13" height="10" viewBox="0 0 18 12" fill="currentColor">
+                  <rect x="1" y="8" width="2.5" height="4" rx="0.8" />
+                  <rect x="5" y="5.5" width="2.5" height="6.5" rx="0.8" />
+                  <rect x="9" y="3" width="2.5" height="9" rx="0.8" />
+                  <rect x="13" y="0.5" width="2.5" height="11.5" rx="0.8" opacity="0.45" />
+                </svg>
+                <span class="angka" style="font-weight:700">5G</span>
+                <span class="baterai angka">84</span>
+              </span>
+            </div>
+
+            <!-- Siluet Setengah Bintang 8 Sudut Qiraati + Bingkai Ganda Emas-Tembaga -->
+            <svg class="siluet-bintang" viewBox="0 0 390 246" preserveAspectRatio="none" aria-hidden="true">
+              <!-- Isi tubuh bintang klasik (sudut tajam khas logo Qiraati) -->
+              <g id="bintang-klasik">
+                <path
+                  d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232 L390 246 L0 246 Z"
+                  fill="var(--app-bg)"
+                />
+                <!-- Garis bingkai luar emas-tembaga -->
+                <path
+                  d="M0 232 L3 232 L59.24 175.76 L59.24 96.24 L138.76 96.24 L195 40 L251.24 96.24 L330.76 96.24 L330.76 175.76 L387 232 L390 232"
+                  fill="none"
+                  stroke="var(--bintang-stroke-luar)"
+                  stroke-width="2"
+                  stroke-linejoin="miter"
+                />
+                <!-- Garis bingkai dalam sejajar 6px seperti logo Qiraati -->
+                <path
+                  d="M0 238 L8 238 L65.24 178.25 L65.24 102.24 L141.25 102.24 L195 48.49 L248.75 102.24 L324.76 102.24 L324.76 178.25 L382 238 L390 238"
+                  fill="none"
+                  stroke="var(--bintang-stroke-dalam)"
+                  stroke-width="1"
+                  stroke-linejoin="miter"
+                />
+              </g>
+
+              <!-- Varian sudut halus (quadratic curve lembut) -->
+              <g id="bintang-halus" style="display:none">
+                <path
+                  d="M0 232 L0.5 232 Q3 232 5 230 L56.8 178.2 Q59.24 175.76 59.24 172.3 L59.24 102.24 Q59.24 96.24 65.24 96.24 L134.5 96.24 Q138.76 96.24 141.8 93.2 L190.05 44.95 Q195 40 199.95 44.95 L248.2 93.2 Q251.24 96.24 255.5 96.24 L324.76 96.24 Q330.76 96.24 330.76 102.24 L330.76 172.3 Q330.76 175.76 333.2 178.2 L385 230 Q387 232 389.5 232 L390 232 L390 246 L0 246 Z"
+                  fill="var(--app-bg)"
+                />
+                <path
+                  d="M0 232 L0.5 232 Q3 232 5 230 L56.8 178.2 Q59.24 175.76 59.24 172.3 L59.24 102.24 Q59.24 96.24 65.24 96.24 L134.5 96.24 Q138.76 96.24 141.8 93.2 L190.05 44.95 Q195 40 199.95 44.95 L248.2 93.2 Q251.24 96.24 255.5 96.24 L324.76 96.24 Q330.76 96.24 330.76 102.24 L330.76 172.3 Q330.76 175.76 333.2 178.2 L385 230 Q387 232 389.5 232 L390 232"
+                  fill="none"
+                  stroke="var(--bintang-stroke-luar)"
+                  stroke-width="2"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+                <path
+                  d="M0 238 L6 238 Q8.5 238 10.5 236 L62.8 180.7 Q65.24 178.25 65.24 174.8 L65.24 108.24 Q65.24 102.24 71.24 102.24 L137 102.24 Q141.25 102.24 144.3 99.2 L190.05 53.44 Q195 48.49 199.95 53.44 L245.7 99.2 Q248.75 102.24 253 102.24 L318.76 102.24 Q324.76 102.24 324.76 108.24 L324.76 174.8 Q324.76 178.25 327.2 180.7 L379.5 236 Q381.5 238 384 238 L390 238"
+                  fill="none"
+                  stroke="var(--bintang-stroke-dalam)"
+                  stroke-width="1"
+                  stroke-linejoin="round"
+                  stroke-linecap="round"
+                />
+              </g>
+            </svg>
+
+            <!-- Isi teks & logo di dalam ruang setengah bintang -->
+            <div class="isi-bintang">
+              <img
+                src="aset/logo.png"
+                alt="Logo Qiraati Cabang Sidoarjo"
+                width="30"
+                height="30"
+                fetchpriority="high"
+                class="logo-puncak"
+              />
+
+              <div class="judul-aplikasi">
+                <h1>i-Qiraati</h1>
+                <span class="sub-cabang">Cabang Sidoarjo</span>
+              </div>
+
+              <div class="baris-lokasi">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="var(--accent-teks)" aria-hidden="true">
+                  <path d="M12 2a7 7 0 0 0-7 7c0 5.25 7 13 7 13s7-7.75 7-13a7 7 0 0 0-7-7Zm0 9.5a2.5 2.5 0 1 1 0-5 2.5 2.5 0 0 1 0 5Z" />
+                </svg>
+                <strong id="labelLokasi">Waru, Kabupaten Sidoarjo</strong>
+                <button type="button" class="btn-ganti" id="btnGantiLokasi">(Ganti)</button>
+              </div>
+
+              <div class="blok-sholat">
+                <p class="sholat-utama angka">Subuh 03:47<span class="wib">WIB</span></p>
+                <p class="hitung-mundur angka">- 07 : 38 : 48</p>
+                <p class="tanggal-lengkap angka">24 Desember 2026 / 14 Rajab 1448 · Wage</p>
+              </div>
+            </div>
+          </header>
+
+          <!-- Kisi 8 ikon menu cepat (4×2) & pencarian -->
+          <section class="blok-menu" aria-label="Menu cepat aplikasi i-Qiraati">
+            <div class="kisi-ikon">
+              <button type="button" class="item-ikon" data-aksi="tab" data-target="quran">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H13v16.5H6.5A2.5 2.5 0 0 0 4 23V7.5Z" fill="var(--ikon-sekunder)" opacity="0.28" />
+                    <path d="M24 7.5A2.5 2.5 0 0 0 21.5 5H15v16.5h6.5a2.5 2.5 0 0 1 2.5 1.5V7.5Z" fill="var(--ikon-sekunder)" opacity="0.28" />
+                    <path d="M4.5 7.5A2.5 2.5 0 0 1 7 5h5a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H7a2.5 2.5 0 0 0-2.5 2V7.5Z" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linejoin="round" />
+                    <path d="M23.5 7.5A2.5 2.5 0 0 0 21 5h-5a2 2 0 0 0-2 2v14.5a1.5 1.5 0 0 1 1.5-1.5H21a2.5 2.5 0 0 1 2.5 2V7.5Z" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linejoin="round" />
+                    <path d="M8 10h3M8 13.5h3M17 10h3M17 13.5h3" stroke="var(--ikon-sekunder)" stroke-width="1.5" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Al-Qur'an</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Jadwal Sholat Falakiyah NU · 5 waktu + Imsak & Dhuha">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <circle cx="14" cy="14" r="9.5" fill="var(--ikon-sekunder)" opacity="0.2" stroke="var(--ikon-primer)" stroke-width="1.7" />
+                    <path d="M14 8.5V14l3.8 2.2" stroke="var(--ikon-primer)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+                    <circle cx="14" cy="14" r="1.4" fill="var(--ikon-sekunder)" />
+                    <path d="M14 6.2v1M14 20.8v1M6.2 14h1M20.8 14h1" stroke="var(--ikon-sekunder)" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Jadwal Sholat</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Arah Kiblat 294° Barat Laut dari Kabupaten Sidoarjo">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="8.2" y="8.2" width="11.6" height="11.6" stroke="var(--ikon-sekunder)" stroke-width="1.4" opacity="0.65" />
+                    <rect x="8.2" y="8.2" width="11.6" height="11.6" transform="rotate(45 14 14)" stroke="var(--ikon-sekunder)" stroke-width="1.4" opacity="0.65" />
+                    <rect x="10.2" y="10.5" width="7.6" height="7" rx="1" fill="var(--ikon-primer)" />
+                    <rect x="10.2" y="12.1" width="7.6" height="1.5" fill="var(--ikon-sekunder)" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Kiblat</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Wirid, doa harian, dan bacaan pembinaan santri">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <path d="M13 18.5v-7.2a1.3 1.3 0 0 0-2.6 0v4.3l-1.7-1.6a1.3 1.3 0 0 0-1.9 1.8l3.5 4.4A3.8 3.8 0 0 0 13.2 21.5h.3v-3Z" fill="var(--ikon-sekunder)" opacity="0.24" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M15 18.5v-7.2a1.3 1.3 0 0 1 2.6 0v4.3l1.7-1.6a1.3 1.3 0 0 1 1.9 1.8l-3.5 4.4a3.8 3.8 0 0 1-2.9 1.3h-.3v-3Z" fill="var(--ikon-sekunder)" opacity="0.24" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linejoin="round" />
+                    <path d="M14 6.5v1.6M10.2 8l.9 1.3M17.8 8l-.9 1.3" stroke="var(--ikon-sekunder)" stroke-width="1.4" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Wirid &amp; Doa</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="tab" data-target="kalender">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="4.8" y="6.8" width="18.4" height="16.4" rx="3" fill="var(--ikon-sekunder)" opacity="0.18" stroke="var(--ikon-primer)" stroke-width="1.7" />
+                    <path d="M4.8 11.4h18.4M9.5 4.8v3.6M18.5 4.8v3.6" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" />
+                    <circle cx="9.8" cy="15.4" r="1.4" fill="var(--ikon-sekunder)" />
+                    <circle cx="14" cy="15.4" r="1.4" fill="var(--ikon-primer)" opacity="0.7" />
+                    <circle cx="18.2" cy="15.4" r="1.4" fill="var(--ikon-primer)" opacity="0.7" />
+                    <line x1="9.8" y1="19.1" x2="18.2" y2="19.1" stroke="var(--ikon-sekunder)" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Kalender</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Album dokumentasi MMQ, Tashih, & kegiatan cabang">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="4.5" y="6.8" width="19" height="14.4" rx="3" fill="var(--ikon-sekunder)" opacity="0.18" stroke="var(--ikon-primer)" stroke-width="1.7" />
+                    <circle cx="10" cy="11.6" r="1.9" fill="var(--ikon-sekunder)" />
+                    <path d="m6.5 19.2 4.8-4.5 3.2 2.9 3.6-4.1 4.2 5.7" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Dokumentasi</span>
+              </button>
+
+              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Lima Pilar Qiraati: TPQ Pagi, Pra PTPT, PTPT, PPPH, PKBM + LPD">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <path d="M5 10.5 14 5.5l9 5" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
+                    <path d="M5.5 22h17" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" />
+                    <path d="M7.5 12v8M10.75 12v8M14 12v8M17.25 12v8M20.5 12v8" stroke="var(--ikon-sekunder)" stroke-width="1.8" stroke-linecap="round" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Lima Pilar</span>
+              </button>
+
+              <button type="button" class="item-ikon" id="btnLainnya">
+                <span class="lingkar-ikon">
+                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
+                    <rect x="6.5" y="6.5" width="6" height="6" rx="2" fill="var(--ikon-sekunder)" />
+                    <rect x="15.5" y="6.5" width="6" height="6" rx="2" fill="var(--ikon-primer)" opacity="0.82" />
+                    <rect x="6.5" y="15.5" width="6" height="6" rx="2" fill="var(--ikon-primer)" opacity="0.82" />
+                    <rect x="15.5" y="15.5" width="6" height="6" rx="2" fill="var(--ikon-sekunder)" />
+                  </svg>
+                </span>
+                <span class="label-ikon">Lainnya</span>
+              </button>
+            </div>
+
+            <div class="kotak-cari">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <circle cx="11" cy="11" r="7.5" />
+                <path d="m20 20-3.8-3.8" />
+              </svg>
+              <input
+                type="search"
+                id="inputCari"
+                placeholder="Cari surah, agenda, artikel, wirid..."
+                aria-label="Cari surah, agenda, artikel, atau wirid"
+                autocomplete="off"
+              />
+              <button type="button" class="tombol-hapus-cari" id="btnHapusCari" aria-label="Hapus pencarian">&times;</button>
+            </div>
+            <div class="hasil-cari" id="hasilCari" role="region" aria-label="Hasil pencarian"></div>
+          </section>
+
+          <div class="pita-pemisah" aria-hidden="true"></div>
+
+          <!-- Slot Sorotan Utama: Lanjutkan Membaca Mushaf -->
+          <section class="blok-sorotan" aria-label="Lanjutkan membaca mushaf">
+            <div class="kartu-lanjut">
+              <div class="lanjut-atas">
+                <p class="lanjut-eyebrow">Lanjutkan Membaca · Al-Qur'an Waqaf Ibtida'</p>
+              </div>
+              <div class="lanjut-tengah">
+                <div class="lanjut-meta">
+                  <h2>Al-Baqarah</h2>
+                  <p class="angka">Juz 1 · Halaman 24 dari 604</p>
+                </div>
+                <span class="lanjut-arab arab" aria-hidden="true">البقرة</span>
+              </div>
+              <div class="lanjut-bawah">
+                <div class="jalur-rentang" aria-hidden="true">
+                  <span class="rentang" style="width: 24%;"></span>
+                </div>
+                <button type="button" class="btn-tembaga" data-aksi="tab" data-target="quran">Lanjut</button>
+              </div>
+            </div>
+          </section>
+
+          <div class="pita-pemisah" aria-hidden="true"></div>
+
+          <!-- Seksi Artikel & Kajian (setara Headline NU Online) -->
+          <section class="blok-konten" aria-label="Artikel dan kajian Qiraati">
+            <div class="kepala-seksi">
+              <h2 class="judul-seksi">Artikel &amp; Kajian</h2>
+              <button type="button" class="tombol-panah" data-aksi="tab" data-target="artikel" aria-label="Lihat semua artikel">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+
+            <button type="button" class="kartu-artikel" data-aksi="tab" data-target="artikel">
+              <div class="artikel-teks">
+                <span class="lencana">Kajian</span>
+                <h3>Hafal Al-Qur'an Tanpa Menghafal: Ruh Pendidikan Anak Usia Dini dalam Metode Qiraati</h3>
+                <p class="artikel-meta angka">20 Des 2026 · 4 menit baca</p>
+              </div>
+              <div class="artikel-thumb" aria-hidden="true">
+                <img src="aset/logo.png" alt="" width="44" height="44" />
+              </div>
+            </button>
+
+            <button type="button" class="kartu-artikel" data-aksi="tab" data-target="artikel">
+              <div class="artikel-teks">
+                <span class="lencana lencana-alt">Panduan</span>
+                <h3>Mengenal Lima Pilar Program Qiraati dan Peran LPD bagi Calon Guru</h3>
+                <p class="artikel-meta angka">14 Des 2026 · 4 menit baca</p>
+              </div>
+              <div class="artikel-thumb" aria-hidden="true">
+                <span>قِرَاءَتِي</span>
+              </div>
+            </button>
+          </section>
+
+          <div class="pita-pemisah" aria-hidden="true"></div>
+
+          <!-- Seksi Agenda Terdekat Cabang (tampil saat digulir) -->
+          <section class="blok-konten" aria-label="Agenda terdekat cabang Sidoarjo">
+            <div class="kepala-seksi">
+              <h2 class="judul-seksi">Agenda Terdekat Cabang</h2>
+              <button type="button" class="tombol-panah" data-aksi="tab" data-target="kalender" aria-label="Lihat semua agenda">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m9 6 6 6-6 6" />
+                </svg>
+              </button>
+            </div>
+
+            <button type="button" class="kartu-agenda" data-aksi="tab" data-target="kalender">
+              <div class="kotak-tgl">
+                <span class="bln">Des</span>
+                <span class="hr angka">26</span>
+              </div>
+              <div class="agenda-isi">
+                <span class="lencana lencana-alt" style="margin-bottom:4px">Agenda Korcam · Waru</span>
+                <strong>MMQ Guru Qiraati Korcam Waru</strong>
+                <p class="angka">Sabtu, 26 Des 2026 · 08.00–11.30</p>
+              </div>
+            </button>
+
+            <button type="button" class="kartu-agenda" data-aksi="tab" data-target="kalender">
+              <div class="kotak-tgl">
+                <span class="bln">Des</span>
+                <span class="hr angka">28</span>
+              </div>
+              <div class="agenda-isi">
+                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
+                <strong>Tashih Calon Guru Qiraati Cabang Sidoarjo</strong>
+                <p class="angka">28–30 Des 2026 · 08.00–15.00</p>
+                <div class="rentang-agenda">
+                  <span class="garis" aria-hidden="true"></span>
+                  <span class="angka">3 hari</span>
+                </div>
+              </div>
+            </button>
+          </section>
+        </div>
+
+        <!-- ===================== TAB 2: AL-QUR'AN (RINGKAS) ===================== -->
+        <div id="tab-quran" class="panel-tab" style="padding:0">
+          <div class="kepala-tab">
+            <span class="lencana">Mushaf 15 Baris · 604 Halaman</span>
+            <h2>Al-Qur'an Waqaf Ibtida'</h2>
+            <p>Pratinjau navigasi tab Al-Qur'an di dalam bingkai aplikasi i-Qiraati.</p>
+          </div>
+          <div style="padding:14px">
+            <div class="kartu-lanjut" style="margin-bottom:14px">
+              <p class="lanjut-eyebrow">Terakhir dibaca</p>
+              <div class="lanjut-tengah">
+                <div class="lanjut-meta">
+                  <h2>Al-Baqarah</h2>
+                  <p class="angka">Juz 1 · Halaman 24 dari 604</p>
+                </div>
+                <span class="lanjut-arab arab">البقرة</span>
+              </div>
+            </div>
+            <div class="kartu-set">
+              <div class="baris-set">
+                <div><strong>1. Al-Fatihah</strong><small class="angka">Juz 1 · Halaman 1</small></div>
+                <span class="arab" style="font-size:1.3rem;color:var(--accent-teks)">الفاتحة</span>
+              </div>
+              <div class="baris-set">
+                <div><strong>2. Al-Baqarah</strong><small class="angka">Juz 1–3 · Halaman 2–49</small></div>
+                <span class="arab" style="font-size:1.3rem;color:var(--accent-teks)">البقرة</span>
+              </div>
+              <div class="baris-set">
+                <div><strong>3. Ali 'Imran</strong><small class="angka">Juz 3–4 · Halaman 50–76</small></div>
+                <span class="arab" style="font-size:1.3rem;color:var(--accent-teks)">آل عمران</span>
+              </div>
+            </div>
+            <button type="button" class="btn-tembaga" style="width:100%" data-aksi="tab" data-target="beranda">Kembali ke Beranda</button>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 3: ARTIKEL (RINGKAS) ===================== -->
+        <div id="tab-artikel" class="panel-tab" style="padding:0">
+          <div class="kepala-tab">
+            <span class="lencana">Literasi Cabang</span>
+            <h2>Artikel &amp; Kajian</h2>
+            <p>Kajian metode Qiraati, lima pilar program, dan panduan bagi guru.</p>
+          </div>
+          <div style="padding:14px">
+            <div class="kartu-set" style="padding:0 14px">
+              <div class="kartu-artikel" style="border-top:0">
+                <div class="artikel-teks">
+                  <span class="lencana">Kajian</span>
+                  <h3>Hafal Al-Qur'an Tanpa Menghafal: Ruh Pendidikan Anak Usia Dini dalam Metode Qiraati</h3>
+                  <p class="artikel-meta angka">20 Des 2026 · 4 menit baca</p>
+                </div>
+                <div class="artikel-thumb" aria-hidden="true"><img src="aset/logo.png" alt="" width="44" height="44" /></div>
+              </div>
+              <div class="kartu-artikel">
+                <div class="artikel-teks">
+                  <span class="lencana lencana-alt">Panduan</span>
+                  <h3>Mengenal Lima Pilar Program Qiraati dan Peran LPD bagi Calon Guru</h3>
+                  <p class="artikel-meta angka">14 Des 2026 · 4 menit baca</p>
+                </div>
+                <div class="artikel-thumb" aria-hidden="true"><span>قِرَاءَتِي</span></div>
+              </div>
+              <div class="kartu-artikel">
+                <div class="artikel-teks">
+                  <span class="lencana lencana-alt">Panduan</span>
+                  <h3>Panduan Memasang Aplikasi i-Qiraati dan Menyimpan Jadwal ke Ponsel</h3>
+                  <p class="artikel-meta angka">8 Des 2026 · 3 menit baca</p>
+                </div>
+                <div class="artikel-thumb" aria-hidden="true"><span>مُصْحَف</span></div>
+              </div>
+            </div>
+            <button type="button" class="btn-tembaga" style="width:100%" data-aksi="tab" data-target="beranda">Kembali ke Beranda</button>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 4: KALENDER (RINGKAS) ===================== -->
+        <div id="tab-kalender" class="panel-tab" style="padding:0">
+          <div class="kepala-tab">
+            <span class="lencana">Agenda Umum &amp; Korcam</span>
+            <h2>Kalender Cabang</h2>
+            <p class="angka">24 Desember 2026 / 14 Rajab 1448 · Wage</p>
+          </div>
+          <div style="padding:14px">
+            <div class="kartu-agenda">
+              <div class="kotak-tgl"><span class="bln">Des</span><span class="hr angka">26</span></div>
+              <div class="agenda-isi">
+                <span class="lencana lencana-alt" style="margin-bottom:4px">Agenda Korcam · Waru</span>
+                <strong>MMQ Guru Qiraati Korcam Waru</strong>
+                <p class="angka">Sabtu, 26 Des 2026 · 08.00–11.30</p>
+              </div>
+            </div>
+            <div class="kartu-agenda">
+              <div class="kotak-tgl"><span class="bln">Des</span><span class="hr angka">28</span></div>
+              <div class="agenda-isi">
+                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
+                <strong>Tashih Calon Guru Qiraati Cabang Sidoarjo</strong>
+                <p class="angka">28–30 Des 2026 · 08.00–15.00</p>
+                <div class="rentang-agenda"><span class="garis" aria-hidden="true"></span><span class="angka">3 hari</span></div>
+              </div>
+            </div>
+            <div class="kartu-agenda">
+              <div class="kotak-tgl"><span class="bln">Jan</span><span class="hr angka">05</span></div>
+              <div class="agenda-isi">
+                <span class="lencana" style="margin-bottom:4px">Agenda Umum</span>
+                <strong>Rapat Koordinasi 15 Korcam Sidoarjo</strong>
+                <p class="angka">Selasa, 5 Jan 2027 · 19.30–21.30</p>
+              </div>
+            </div>
+            <button type="button" class="btn-tembaga" style="width:100%" data-aksi="tab" data-target="beranda">Kembali ke Beranda</button>
+          </div>
+        </div>
+
+        <!-- ===================== TAB 5: PENGATURAN ===================== -->
+        <div id="tab-pengaturan" class="panel-tab" style="padding:0">
+          <div class="kepala-tab">
+            <span class="lencana">Tanpa Perlu Akun</span>
+            <h2>Pengaturan</h2>
+            <p>Sesuaikan tampilan dan kesiapan baca di ponsel Anda.</p>
+          </div>
+          <div style="padding:14px">
+            <div class="kartu-set">
+              <div class="baris-set">
+                <div>
+                  <strong>Tampilan Warna</strong>
+                  <small id="statusTemaSet">Mode Gelap (Qahwa Midnight)</small>
+                </div>
+                <div class="seg" style="flex-shrink:0">
+                  <button type="button" data-pilih-tema="gelap" class="aktif" style="min-height:32px;padding:0 10px">Gelap</button>
+                  <button type="button" data-pilih-tema="terang" style="min-height:32px;padding:0 10px">Terang</button>
+                </div>
+              </div>
+              <div class="baris-set">
+                <div>
+                  <strong>Metode Jadwal Sholat</strong>
+                  <small id="statusMetode">Falakiyah NU · Kabupaten Sidoarjo</small>
+                </div>
+                <button type="button" class="btn-tembaga" id="btnGantiMetode" style="min-height:32px;padding:0 11px;font-size:0.72rem">Ubah</button>
+              </div>
+              <div class="baris-set">
+                <div>
+                  <strong>Kesiapan Tanpa Internet</strong>
+                  <small class="angka">24 dari 604 halaman tersimpan di ponsel</small>
+                </div>
+                <button type="button" class="btn-tembaga" data-aksi="toast" data-pesan="Seluruh mushaf 15 baris siap disimpan ke ponsel" style="min-height:32px;padding:0 11px;font-size:0.72rem">Simpan</button>
+              </div>
+            </div>
+
+            <div class="kartu-set">
+              <div class="baris-set">
+                <div>
+                  <strong>Tentang i-Qiraati</strong>
+                  <small>Koordinator Cabang Qiraati Sidoarjo (01.04)</small>
+                </div>
+              </div>
+              <div class="baris-set">
+                <div>
+                  <strong>Akses Amanah Cabang</strong>
+                  <small>Pengelolaan jadwal, artikel, dan Al-Qur'an Waqaf Ibtida'</small>
+                </div>
+                <button type="button" class="btn-ganti" data-aksi="toast" data-pesan="Halaman Amanah Cabang dibuka lewat /admin">Masuk</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigasi bawah 5 tab -->
+      <nav class="nav-bawah" aria-label="Navigasi utama aplikasi i-Qiraati">
+        <div class="nav-grid">
+          <button type="button" class="tab-btn aktif" data-tab="beranda" aria-current="page">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 10.5 12 3l9 7.5" />
+              <path d="M5 9.5V20a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V9.5" />
+            </svg>
+            <span>Beranda</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="quran">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 17V5.5Z" />
+              <path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 17V5.5Z" />
+            </svg>
+            <span>Al-Qur'an</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="artikel">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M4 5.5A1.5 1.5 0 0 1 5.5 4h11A1.5 1.5 0 0 1 18 5.5V20H5.5A1.5 1.5 0 0 1 4 18.5v-13Z" />
+              <path d="M18 8h1.5A1.5 1.5 0 0 1 21 9.5v9A1.5 1.5 0 0 1 19.5 20H18" />
+              <path d="M8 8.5h6M8 12h6M8 15.5h4" />
+            </svg>
+            <span>Artikel</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="kalender">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2.5" />
+              <path d="M16 2v4M8 2v4M3 10h18" />
+            </svg>
+            <span>Kalender</span>
+          </button>
+
+          <button type="button" class="tab-btn" data-tab="pengaturan">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09c-.66 0-1.25.4-1.51 1Z" />
+            </svg>
+            <span>Pengaturan</span>
+          </button>
+        </div>
+      </nav>
+
+      <!-- Sheet pilih lokasi 15 Korcam Sidoarjo -->
+      <div class="lembar-latar" id="sheetLokasi" role="dialog" aria-modal="true" aria-labelledby="judulSheetLokasi">
+        <div class="lembar-isi">
+          <div class="pegangan" aria-hidden="true"></div>
+          <div class="lembar-kepala">
+            <h3 id="judulSheetLokasi">Pilih Wilayah Korcam</h3>
+            <button type="button" class="btn-tutup" data-tutup="sheetLokasi" aria-label="Tutup">&times;</button>
+          </div>
+          <div class="daftar-korcam" id="daftarKorcam"></div>
+        </div>
+      </div>
+
+      <!-- Sheet Menu Lainnya -->
+      <div class="lembar-latar" id="sheetLainnya" role="dialog" aria-modal="true" aria-labelledby="judulSheetLainnya">
+        <div class="lembar-isi">
+          <div class="pegangan" aria-hidden="true"></div>
+          <div class="lembar-kepala">
+            <h3 id="judulSheetLainnya">Layanan Lainnya</h3>
+            <button type="button" class="btn-tutup" data-tutup="sheetLainnya" aria-label="Tutup">&times;</button>
+          </div>
+          <div class="kartu-set" style="margin-bottom:0">
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Profil cabang & 4 Amanah Cabang Sidoarjo">
+              <div><strong>Profil &amp; Empat Amanah</strong><small>Susunan Amanah Tashih, Buku, Metodologi, Sekretaris</small></div>
+            </button>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Daftar 15 Korcam Sidoarjo (01.04.01 – 01.04.15)">
+              <div><strong>15 Wilayah Korcam</strong><small>Waru hingga Tarik se-Kabupaten Sidoarjo</small></div>
+            </button>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Alur LPD, Pra Tashih, Tashih Cabang, & Syahadah Qiraati">
+              <div><strong>LPD &amp; Kaderisasi Guru</strong><small>Pembinaan calon guru bersyahadah</small></div>
+            </button>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Portal informasi utama qiraatisidoarjo.com">
+              <div><strong>Situs Informasi Cabang</strong><small>Buka beranda portal web qiraatisidoarjo.com</small></div>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Toast pemberitahuan ringkas -->
+      <div class="toast-mini" id="toastMini" role="status" aria-live="polite"></div>
+    </main>
+
+    <p class="catatan-bawah">
+      Pratinjau rancangan Beranda aplikasi i-Qiraati (tema Qahwa, tanpa login guru, bingkai atas setengah bintang 8 sudut Qiraati).
+      Konten jadwal sholat, artikel, dan agenda diambil dari data cabang; belum dihubungkan ke halaman aplikasi utama.
+    </p>
+  </div>
+
+  <script>
+    const KORCAM = [
+      { kode: '01.04.01', nama: 'Waru' },
+      { kode: '01.04.02', nama: 'Gedangan' },
+      { kode: '01.04.03', nama: 'Buduran' },
+      { kode: '01.04.04', nama: 'Sidoarjo' },
+      { kode: '01.04.05', nama: 'Candi' },
+      { kode: '01.04.06', nama: 'Taman' },
+      { kode: '01.04.07', nama: 'Sukodono' },
+      { kode: '01.04.08', nama: 'Krian & Balongbendo' },
+      { kode: '01.04.09', nama: 'Prambon' },
+      { kode: '01.04.10', nama: 'Tulangan' },
+      { kode: '01.04.11', nama: 'Wonoayu' },
+      { kode: '01.04.12', nama: 'Krembung & Porong' },
+      { kode: '01.04.13', nama: 'Tanggulangin & Jabon' },
+      { kode: '01.04.14', nama: 'Sedati' },
+      { kode: '01.04.15', nama: 'Tarik' }
+    ];
+
+    const DATA_CARI = [
+      { judul: 'Al-Fatihah', sub: "Al-Qur'an · Juz 1, halaman 1", tab: 'quran' },
+      { judul: 'Al-Baqarah', sub: "Al-Qur'an · Juz 1–3, halaman 2–49", tab: 'quran' },
+      { judul: 'MMQ Guru Qiraati Korcam Waru', sub: 'Agenda Korcam · 26 Des 2026', tab: 'kalender' },
+      { judul: 'Tashih Calon Guru Qiraati Cabang Sidoarjo', sub: 'Agenda Umum · 28–30 Des 2026', tab: 'kalender' },
+      { judul: "Hafal Al-Qur'an Tanpa Menghafal", sub: 'Artikel Kajian · 20 Des 2026', tab: 'artikel' },
+      { judul: 'Mengenal Lima Pilar Program Qiraati', sub: 'Artikel Panduan · 14 Des 2026', tab: 'artikel' },
+      { judul: 'Panduan Memasang Aplikasi i-Qiraati', sub: 'Artikel Panduan · 8 Des 2026', tab: 'artikel' }
+    ];
+
+    const params = new URLSearchParams(location.search);
+    const root = document.documentElement;
+    let korcamAktif = 'Waru';
+    let metodeAktif = 'Falakiyah NU';
+    let timerToast = null;
+
+    if (params.get('bersih') === '1') {
+      document.body.classList.add('mode-bersih');
+    }
+
+    function setTema(tema) {
+      const sah = tema === 'terang' ? 'terang' : 'gelap';
+      root.setAttribute('data-tema', sah);
+      document.querySelectorAll('[data-pilih-tema]').forEach((btn) => {
+        btn.classList.toggle('aktif', btn.getAttribute('data-pilih-tema') === sah);
+      });
+      const st = document.getElementById('statusTemaSet');
+      if (st) {
+        st.textContent = sah === 'terang' ? 'Mode Terang (Qahwa Krem)' : 'Mode Gelap (Qahwa Midnight)';
+      }
+    }
+
+    function setGaya(gaya) {
+      const sah = gaya === 'halus' ? 'halus' : 'klasik';
+      root.setAttribute('data-gaya', sah);
+      document.getElementById('bintang-klasik').style.display = sah === 'klasik' ? '' : 'none';
+      document.getElementById('bintang-halus').style.display = sah === 'halus' ? '' : 'none';
+      document.querySelectorAll('[data-pilih-gaya]').forEach((btn) => {
+        btn.classList.toggle('aktif', btn.getAttribute('data-pilih-gaya') === sah);
+      });
+    }
+
+    function pindahTab(nama) {
+      ['beranda', 'quran', 'artikel', 'kalender', 'pengaturan'].forEach((id) => {
+        const el = document.getElementById('tab-' + id);
+        if (!el) return;
+        if (id === 'beranda') {
+          el.style.display = nama === 'beranda' ? 'block' : 'none';
+        } else {
+          el.classList.toggle('aktif', id === nama);
+        }
+      });
+      document.querySelectorAll('.tab-btn').forEach((btn) => {
+        const aktif = btn.getAttribute('data-tab') === nama;
+        btn.classList.toggle('aktif', aktif);
+        if (aktif) btn.setAttribute('aria-current', 'page');
+        else btn.removeAttribute('aria-current');
+      });
+      document.getElementById('layarGulir').scrollTop = 0;
+    }
+
+    function tampilToast(pesan) {
+      const el = document.getElementById('toastMini');
+      el.textContent = pesan;
+      el.classList.add('tampil');
+      clearTimeout(timerToast);
+      timerToast = setTimeout(() => el.classList.remove('tampil'), 2200);
+    }
+
+    function bukaSheet(id) {
+      document.getElementById(id).classList.add('buka');
+    }
+
+    function tutupSheet(id) {
+      document.getElementById(id).classList.remove('buka');
+    }
+
+    function renderKorcam() {
+      const wadah = document.getElementById('daftarKorcam');
+      wadah.innerHTML = '';
+      KORCAM.forEach((item) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'pil-korcam' + (item.nama === korcamAktif ? ' aktif' : '');
+        btn.innerHTML = '<small class="angka">' + item.kode + '</small>' + item.nama;
+        btn.addEventListener('click', () => {
+          korcamAktif = item.nama;
+          document.getElementById('labelLokasi').textContent = item.nama + ', Kab. Sidoarjo';
+          renderKorcam();
+          tutupSheet('sheetLokasi');
+          tampilToast('Wilayah diganti ke Korcam ' + item.nama);
+        });
+        wadah.appendChild(btn);
+      });
+    }
+
+    // Inisialisasi dari query param
+    setTema(params.get('tema') || 'gelap');
+    setGaya(params.get('gaya') || 'klasik');
+    renderKorcam();
+
+    // Event listener tombol tema & gaya
+    document.querySelectorAll('[data-pilih-tema]').forEach((btn) => {
+      btn.addEventListener('click', () => setTema(btn.getAttribute('data-pilih-tema')));
+    });
+    document.querySelectorAll('[data-pilih-gaya]').forEach((btn) => {
+      btn.addEventListener('click', () => setGaya(btn.getAttribute('data-pilih-gaya')));
+    });
+
+    // Event listener tab bawah
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => pindahTab(btn.getAttribute('data-tab')));
+    });
+
+    // Aksi tombol di dalam layar
+    document.addEventListener('click', (e) => {
+      const el = e.target.closest('[data-aksi]');
+      if (!el) return;
+      const aksi = el.getAttribute('data-aksi');
+      if (aksi === 'tab') {
+        pindahTab(el.getAttribute('data-target'));
+      } else if (aksi === 'toast') {
+        tampilToast(el.getAttribute('data-pesan') || '');
+      }
+    });
+
+    document.getElementById('btnGantiLokasi').addEventListener('click', () => bukaSheet('sheetLokasi'));
+    document.getElementById('btnLainnya').addEventListener('click', () => bukaSheet('sheetLainnya'));
+
+    document.querySelectorAll('[data-tutup]').forEach((btn) => {
+      btn.addEventListener('click', () => tutupSheet(btn.getAttribute('data-tutup')));
+    });
+
+    document.querySelectorAll('.lembar-latar').forEach((latar) => {
+      latar.addEventListener('click', (e) => {
+        if (e.target === latar) latar.classList.remove('buka');
+      });
+    });
+
+    document.getElementById('btnGantiMetode').addEventListener('click', () => {
+      metodeAktif = metodeAktif === 'Falakiyah NU' ? 'Kemenag RI' : 'Falakiyah NU';
+      document.getElementById('statusMetode').textContent = metodeAktif + ' · Kabupaten Sidoarjo';
+      tampilToast('Metode jadwal sholat: ' + metodeAktif);
+    });
+
+    // Pencarian langsung
+    const inputCari = document.getElementById('inputCari');
+    const hasilCari = document.getElementById('hasilCari');
+    const btnHapusCari = document.getElementById('btnHapusCari');
+
+    function perbaruiCari() {
+      const q = inputCari.value.trim().toLowerCase();
+      btnHapusCari.style.display = q ? 'inline-flex' : 'none';
+      if (!q) {
+        hasilCari.classList.remove('muncul');
+        hasilCari.innerHTML = '';
+        return;
+      }
+      const cocok = DATA_CARI.filter((d) =>
+        (d.judul + ' ' + d.sub).toLowerCase().includes(q)
+      );
+      hasilCari.innerHTML = '';
+      if (cocok.length === 0) {
+        const kosong = document.createElement('div');
+        kosong.className = 'baris-cari';
+        kosong.innerHTML = '<div><strong>Tidak ditemukan</strong><span>Coba kata kunci seperti Al-Baqarah, MMQ, atau Lima Pilar.</span></div>';
+        hasilCari.appendChild(kosong);
+      } else {
+        cocok.forEach((item) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'baris-cari';
+          btn.innerHTML = '<div><strong>' + item.judul + '</strong><span>' + item.sub + '</span></div>';
+          btn.addEventListener('click', () => pindahTab(item.tab));
+          hasilCari.appendChild(btn);
+        });
+      }
+      hasilCari.classList.add('muncul');
+    }
+
+    inputCari.addEventListener('input', perbaruiCari);
+    btnHapusCari.addEventListener('click', () => {
+      inputCari.value = '';
+      perbaruiCari();
+      inputCari.focus();
+    });
+  </script>
+</body>
+</html>
