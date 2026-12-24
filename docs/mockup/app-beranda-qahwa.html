@@ -484,52 +484,57 @@
       pointer-events: auto;
     }
 
-    .logo-puncak {
+    .lockup-aplikasi {
       position: absolute;
       left: 50%;
-      top: 68px;
-      width: 30px;
-      height: 30px;
+      top: 106px;
       transform: translateX(-50%);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 248px;
+      white-space: nowrap;
+      line-height: 1;
+    }
+
+    .lockup-aplikasi img {
+      width: 26px;
+      height: 26px;
       object-fit: contain;
-      display: block;
-      filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.28));
+      flex-shrink: 0;
+      filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.24));
     }
 
-    .judul-aplikasi {
-      position: absolute;
-      left: 50%;
-      top: 101px;
-      transform: translateX(-50%);
-      text-align: center;
-      width: 250px;
-      line-height: 1.05;
-    }
-
-    .judul-aplikasi h1 {
+    .lockup-aplikasi h1 {
       margin: 0;
       font-family: var(--font-display);
-      font-size: 1.38rem;
+      font-size: 1.22rem;
       font-weight: 700;
       color: var(--ink);
       letter-spacing: -0.025em;
     }
 
-    .judul-aplikasi .sub-cabang {
-      display: block;
-      margin-top: 2px;
-      font-size: 0.69rem;
+    .lockup-pemisah {
+      width: 1px;
+      height: 14px;
+      background: var(--accent-border);
+      flex-shrink: 0;
+    }
+
+    .lockup-aplikasi .sub-cabang {
+      font-size: 0.72rem;
       font-weight: 700;
       color: var(--accent-teks);
-      letter-spacing: 0.03em;
+      letter-spacing: 0.01em;
     }
 
     .baris-lokasi {
       position: absolute;
       left: 50%;
-      top: 147px;
+      top: 142px;
       transform: translateX(-50%);
-      width: 258px;
+      width: 256px;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -560,7 +565,7 @@
     .blok-sholat {
       position: absolute;
       left: 50%;
-      top: 169px;
+      top: 166px;
       transform: translateX(-50%);
       width: 300px;
       text-align: center;
@@ -600,24 +605,24 @@
     }
 
     /* ============================================================
-       BAGIAN UTAMA BERANDA (MENU 4×2, CARI, SOROTAN, ARTIKEL)
+       BAGIAN UTAMA BERANDA (MENU 4×1, CARI, SOROTAN, ARTIKEL)
        ============================================================ */
     .blok-menu {
-      padding: 11px 14px 13px;
+      padding: 14px 14px 15px;
       background: var(--app-bg);
     }
 
     .kisi-ikon {
       display: grid;
       grid-template-columns: repeat(4, minmax(0, 1fr));
-      gap: 10px 6px;
+      gap: 8px 6px;
     }
 
     .item-ikon {
       display: flex;
       flex-direction: column;
       align-items: center;
-      gap: 5px;
+      gap: 7px;
       min-height: 44px;
       padding: 2px 2px;
       text-align: center;
@@ -630,8 +635,8 @@
     }
 
     .lingkar-ikon {
-      width: 48px;
-      height: 48px;
+      width: 56px;
+      height: 56px;
       border-radius: 50%;
       background: var(--ikon-bg);
       border: 1px solid var(--ikon-border);
@@ -647,22 +652,22 @@
     }
 
     .lingkar-ikon svg {
-      width: 26px;
-      height: 26px;
+      width: 34px;
+      height: 34px;
       display: block;
     }
 
     .label-ikon {
-      font-size: 0.72rem;
+      font-size: 0.74rem;
       font-weight: 600;
       line-height: 1.24;
       color: var(--ink);
-      max-width: 82px;
+      max-width: 84px;
     }
 
     /* Kolom pencarian */
     .kotak-cari {
-      margin-top: 12px;
+      margin-top: 15px;
       position: relative;
       display: flex;
       align-items: center;
@@ -1332,6 +1337,36 @@
       color: var(--accent-teks);
     }
 
+    .baris-sholat {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      font-size: 0.86rem;
+    }
+
+    .baris-sholat:last-child {
+      border-bottom: 0;
+    }
+
+    .baris-sholat.berikutnya {
+      background: var(--accent-soft);
+      color: var(--accent-teks);
+      font-weight: 700;
+    }
+
+    .catatan-sheet {
+      margin: 0;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      font-size: 0.76rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
     .toast-mini {
       position: absolute;
       left: 50%;
@@ -1370,7 +1405,7 @@
   <div class="toolbar-luar" role="region" aria-label="Pengaturan pratinjau mockup">
     <div class="toolbar-info">
       <strong>Mockup Beranda i-Qiraati (390×844)</strong>
-      <span>Coba klik tab bawah, tombol (Ganti), kolom cari, atau menu Lainnya.</span>
+      <span>Coba klik tab bawah, tombol (Ganti), Jadwal Sholat, Dokumentasi, atau kolom cari.</span>
     </div>
     <div class="toolbar-aksi">
       <div class="seg" role="group" aria-label="Tema pratinjau">
@@ -1488,19 +1523,18 @@
               </g>
             </svg>
 
-            <!-- Isi teks & logo di dalam ruang setengah bintang -->
+            <!-- Isi teks & lockup di dalam ruang setengah bintang (puncak segitiga dibiarkan bersih bernapas) -->
             <div class="isi-bintang">
-              <img
-                src="aset/logo.png"
-                alt="Logo Qiraati Cabang Sidoarjo"
-                width="30"
-                height="30"
-                fetchpriority="high"
-                class="logo-puncak"
-              />
-
-              <div class="judul-aplikasi">
+              <div class="lockup-aplikasi">
+                <img
+                  src="aset/logo.png"
+                  alt="Logo Qiraati Cabang Sidoarjo"
+                  width="26"
+                  height="26"
+                  fetchpriority="high"
+                />
                 <h1>i-Qiraati</h1>
+                <span class="lockup-pemisah" aria-hidden="true"></span>
                 <span class="sub-cabang">Cabang Sidoarjo</span>
               </div>
 
@@ -1520,103 +1554,103 @@
             </div>
           </header>
 
-          <!-- Kisi 8 ikon menu cepat (4×2) & pencarian -->
+          <!-- Kisi 4 menu cepat (1 baris) bergaya ilustrasi penuh ala NU Online & pencarian -->
           <section class="blok-menu" aria-label="Menu cepat aplikasi i-Qiraati">
             <div class="kisi-ikon">
               <button type="button" class="item-ikon" data-aksi="tab" data-target="quran">
                 <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <path d="M4 7.5A2.5 2.5 0 0 1 6.5 5H13v16.5H6.5A2.5 2.5 0 0 0 4 23V7.5Z" fill="var(--ikon-sekunder)" opacity="0.28" />
-                    <path d="M24 7.5A2.5 2.5 0 0 0 21.5 5H15v16.5h6.5a2.5 2.5 0 0 1 2.5 1.5V7.5Z" fill="var(--ikon-sekunder)" opacity="0.28" />
-                    <path d="M4.5 7.5A2.5 2.5 0 0 1 7 5h5a2 2 0 0 1 2 2v14.5a1.5 1.5 0 0 0-1.5-1.5H7a2.5 2.5 0 0 0-2.5 2V7.5Z" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linejoin="round" />
-                    <path d="M23.5 7.5A2.5 2.5 0 0 0 21 5h-5a2 2 0 0 0-2 2v14.5a1.5 1.5 0 0 1 1.5-1.5H21a2.5 2.5 0 0 1 2.5 2V7.5Z" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linejoin="round" />
-                    <path d="M8 10h3M8 13.5h3M17 10h3M17 13.5h3" stroke="var(--ikon-sekunder)" stroke-width="1.5" stroke-linecap="round" />
+                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <!-- Rehal kayu penyangga mushaf -->
+                    <path d="M9.5 31.5 19 23.2l11.5 8.3h-3.8l-7.7-5.3-7.7 5.3H9.5Z" fill="#7c4c22" />
+                    <path d="M11.5 31.5 21 23.2l9.5 8.3h-3.4l-6.1-4.9-6.1 4.9h-3.4Z" fill="#a66a35" />
+                    <!-- Sampul mushaf teal-slate gelap -->
+                    <rect x="6" y="10.5" width="28" height="16.5" rx="2.8" fill="#234752" />
+                    <rect x="6" y="24.2" width="28" height="2.8" rx="1.2" fill="#18333c" />
+                    <!-- Halaman kiri & kanan krem terang -->
+                    <path d="M8.5 10.2c0-.9.7-1.6 1.6-1.6h6.4c1.9 0 3.5 1.1 3.5 2.7v13.2c-.8-1-2.2-1.5-3.7-1.5H10.1a1.6 1.6 0 0 1-1.6-1.6V10.2Z" fill="#fbf5ea" />
+                    <path d="M31.5 10.2c0-.9-.7-1.6-1.6-1.6h-6.4c-1.9 0-3.5 1.1-3.5 2.7v13.2c.8-1 2.2-1.5 3.7-1.5h6.2a1.6 1.6 0 0 0 1.6-1.6V10.2Z" fill="#f0e4d0" />
+                    <!-- Lipatan tengah & pita pembatas hangat -->
+                    <line x1="20" y1="11.2" x2="20" y2="24.4" stroke="#c58f5c" stroke-width="1.2" />
+                    <path d="M19.1 22.8h1.8v5.1l-.9-.9-.9.9v-5.1Z" fill="#c86d51" />
+                    <!-- Garis baris mushaf -->
+                    <path d="M11.2 13h5.6M11.2 16h5.6M11.2 19h4.4" stroke="#b57d47" stroke-width="1.25" stroke-linecap="round" />
+                    <path d="M23.2 13h5.6M23.2 16h5.6M24.4 19h4.4" stroke="#b57d47" stroke-width="1.25" stroke-linecap="round" />
                   </svg>
                 </span>
                 <span class="label-ikon">Al-Qur'an</span>
               </button>
 
-              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Jadwal Sholat Falakiyah NU · 5 waktu + Imsak & Dhuha">
+              <button type="button" class="item-ikon" id="btnJadwalSholat">
                 <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <circle cx="14" cy="14" r="9.5" fill="var(--ikon-sekunder)" opacity="0.2" stroke="var(--ikon-primer)" stroke-width="1.7" />
-                    <path d="M14 8.5V14l3.8 2.2" stroke="var(--ikon-primer)" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
-                    <circle cx="14" cy="14" r="1.4" fill="var(--ikon-sekunder)" />
-                    <path d="M14 6.2v1M14 20.8v1M6.2 14h1M20.8 14h1" stroke="var(--ikon-sekunder)" stroke-width="1.4" stroke-linecap="round" />
+                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <!-- Bingkai jam bulat tebal gaya ilustrasi NU Online -->
+                    <circle cx="20" cy="20" r="14.5" fill="#2b5d5e" />
+                    <circle cx="20" cy="20" r="12.2" fill="#e5bc91" opacity="0.45" />
+                    <circle cx="20" cy="20" r="11.2" fill="#fbf6ec" />
+                    <!-- Penanda jam 12, 3, 6, 9 & titik kecil -->
+                    <circle cx="20" cy="11.2" r="1.25" fill="#7d4e21" />
+                    <circle cx="28.8" cy="20" r="1.25" fill="#7d4e21" />
+                    <circle cx="20" cy="28.8" r="1.25" fill="#7d4e21" />
+                    <circle cx="11.2" cy="20" r="1.25" fill="#7d4e21" />
+                    <circle cx="24.4" cy="12.4" r="0.75" fill="#b9ae9c" />
+                    <circle cx="27.6" cy="15.6" r="0.75" fill="#b9ae9c" />
+                    <circle cx="27.6" cy="24.4" r="0.75" fill="#b9ae9c" />
+                    <circle cx="24.4" cy="27.6" r="0.75" fill="#b9ae9c" />
+                    <circle cx="15.6" cy="27.6" r="0.75" fill="#b9ae9c" />
+                    <circle cx="12.4" cy="24.4" r="0.75" fill="#b9ae9c" />
+                    <circle cx="12.4" cy="15.6" r="0.75" fill="#b9ae9c" />
+                    <circle cx="15.6" cy="12.4" r="0.75" fill="#b9ae9c" />
+                    <!-- Jarum jam tegas & jarum menit hangat -->
+                    <path d="M20 20V13.6" stroke="#1a2332" stroke-width="2.1" stroke-linecap="round" />
+                    <path d="M20 20l4.8 3" stroke="#c86d51" stroke-width="1.9" stroke-linecap="round" />
+                    <circle cx="20" cy="20" r="2" fill="#c58f5c" stroke="#1a2332" stroke-width="0.9" />
                   </svg>
                 </span>
                 <span class="label-ikon">Jadwal Sholat</span>
               </button>
 
-              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Arah Kiblat 294° Barat Laut dari Kabupaten Sidoarjo">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="8.2" y="8.2" width="11.6" height="11.6" stroke="var(--ikon-sekunder)" stroke-width="1.4" opacity="0.65" />
-                    <rect x="8.2" y="8.2" width="11.6" height="11.6" transform="rotate(45 14 14)" stroke="var(--ikon-sekunder)" stroke-width="1.4" opacity="0.65" />
-                    <rect x="10.2" y="10.5" width="7.6" height="7" rx="1" fill="var(--ikon-primer)" />
-                    <rect x="10.2" y="12.1" width="7.6" height="1.5" fill="var(--ikon-sekunder)" />
-                  </svg>
-                </span>
-                <span class="label-ikon">Kiblat</span>
-              </button>
-
-              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Wirid, doa harian, dan bacaan pembinaan santri">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <path d="M13 18.5v-7.2a1.3 1.3 0 0 0-2.6 0v4.3l-1.7-1.6a1.3 1.3 0 0 0-1.9 1.8l3.5 4.4A3.8 3.8 0 0 0 13.2 21.5h.3v-3Z" fill="var(--ikon-sekunder)" opacity="0.24" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linejoin="round" />
-                    <path d="M15 18.5v-7.2a1.3 1.3 0 0 1 2.6 0v4.3l1.7-1.6a1.3 1.3 0 0 1 1.9 1.8l-3.5 4.4a3.8 3.8 0 0 1-2.9 1.3h-.3v-3Z" fill="var(--ikon-sekunder)" opacity="0.24" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linejoin="round" />
-                    <path d="M14 6.5v1.6M10.2 8l.9 1.3M17.8 8l-.9 1.3" stroke="var(--ikon-sekunder)" stroke-width="1.4" stroke-linecap="round" />
-                  </svg>
-                </span>
-                <span class="label-ikon">Wirid &amp; Doa</span>
-              </button>
-
               <button type="button" class="item-ikon" data-aksi="tab" data-target="kalender">
                 <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="4.8" y="6.8" width="18.4" height="16.4" rx="3" fill="var(--ikon-sekunder)" opacity="0.18" stroke="var(--ikon-primer)" stroke-width="1.7" />
-                    <path d="M4.8 11.4h18.4M9.5 4.8v3.6M18.5 4.8v3.6" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" />
-                    <circle cx="9.8" cy="15.4" r="1.4" fill="var(--ikon-sekunder)" />
-                    <circle cx="14" cy="15.4" r="1.4" fill="var(--ikon-primer)" opacity="0.7" />
-                    <circle cx="18.2" cy="15.4" r="1.4" fill="var(--ikon-primer)" opacity="0.7" />
-                    <line x1="9.8" y1="19.1" x2="18.2" y2="19.1" stroke="var(--ikon-sekunder)" stroke-width="1.8" stroke-linecap="round" />
+                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <!-- Bayangan lembar belakang kalender -->
+                    <rect x="8.5" y="12.5" width="24" height="21" rx="4" fill="#d9cab3" />
+                    <!-- Badan utama kertas krem -->
+                    <rect x="7" y="10" width="25" height="22" rx="4" fill="#fbf6ec" />
+                    <!-- Kepala kalender cokelat-tembaga penuh -->
+                    <path d="M7 14a4 4 0 0 1 4-4h17a4 4 0 0 1 4 4v3.2H7V14Z" fill="#b5753d" />
+                    <path d="M7 16h25v1.4H7V16Z" fill="#8f5626" />
+                    <!-- Dua ring gantungan metalik -->
+                    <rect x="12.2" y="6.8" width="2.8" height="6" rx="1.4" fill="#e5bc91" stroke="#7d4e21" stroke-width="0.8" />
+                    <rect x="24" y="6.8" width="2.8" height="6" rx="1.4" fill="#e5bc91" stroke="#7d4e21" stroke-width="0.8" />
+                    <!-- Kisi tanggal + 1 blok disorot + garis rentang -->
+                    <rect x="10.4" y="20" width="4.2" height="3.6" rx="1" fill="#c86d51" />
+                    <rect x="17.2" y="20" width="4.2" height="3.6" rx="1" fill="#34465e" opacity="0.42" />
+                    <rect x="24" y="20" width="4.2" height="3.6" rx="1" fill="#34465e" opacity="0.42" />
+                    <line x1="11.2" y1="27.2" x2="27.4" y2="27.2" stroke="#b5753d" stroke-width="2" stroke-linecap="round" />
+                    <circle cx="11.2" cy="27.2" r="1.8" fill="#7d4e21" />
+                    <circle cx="27.4" cy="27.2" r="1.8" fill="#7d4e21" />
                   </svg>
                 </span>
                 <span class="label-ikon">Kalender</span>
               </button>
 
-              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Album dokumentasi MMQ, Tashih, & kegiatan cabang">
+              <button type="button" class="item-ikon" id="btnDokumentasi">
                 <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="4.5" y="6.8" width="19" height="14.4" rx="3" fill="var(--ikon-sekunder)" opacity="0.18" stroke="var(--ikon-primer)" stroke-width="1.7" />
-                    <circle cx="10" cy="11.6" r="1.9" fill="var(--ikon-sekunder)" />
-                    <path d="m6.5 19.2 4.8-4.5 3.2 2.9 3.6-4.1 4.2 5.7" stroke="var(--ikon-primer)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
+                  <svg viewBox="0 0 40 40" fill="none" aria-hidden="true">
+                    <!-- Tumpukan foto belakang sedikit miring -->
+                    <rect x="9.2" y="8.2" width="22.8" height="19.2" rx="3.2" transform="rotate(6 20.6 17.8)" fill="#d6c5ab" />
+                    <!-- Bingkai foto depan krem bersih -->
+                    <rect x="6.8" y="10.4" width="24.2" height="20.4" rx="3.4" fill="#fbf6ec" />
+                    <!-- Kanvas foto: langit midnight, matahari emas, bukit/kubah hangat -->
+                    <rect x="9.1" y="12.7" width="19.6" height="13.8" rx="2" fill="#2c4860" />
+                    <circle cx="14.2" cy="17" r="2.2" fill="#e5bc91" />
+                    <path d="M9.1 26.5v-3.2l4.8-4.1 4.2 3.4 4.8-4.8 5.8 5.4v3.3H9.1Z" fill="#b5753d" />
+                    <path d="M16.2 26.5l5.4-5.2 7.1 5.2H16.2Z" fill="#7d4e21" />
+                    <!-- Keterangan kecil di tepi bawah bingkai polaroid -->
+                    <rect x="11" y="28" width="9.5" height="1.3" rx="0.65" fill="#b9ae9c" />
                   </svg>
                 </span>
                 <span class="label-ikon">Dokumentasi</span>
-              </button>
-
-              <button type="button" class="item-ikon" data-aksi="toast" data-pesan="Lima Pilar Qiraati: TPQ Pagi, Pra PTPT, PTPT, PPPH, PKBM + LPD">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <path d="M5 10.5 14 5.5l9 5" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" />
-                    <path d="M5.5 22h17" stroke="var(--ikon-primer)" stroke-width="1.7" stroke-linecap="round" />
-                    <path d="M7.5 12v8M10.75 12v8M14 12v8M17.25 12v8M20.5 12v8" stroke="var(--ikon-sekunder)" stroke-width="1.8" stroke-linecap="round" />
-                  </svg>
-                </span>
-                <span class="label-ikon">Lima Pilar</span>
-              </button>
-
-              <button type="button" class="item-ikon" id="btnLainnya">
-                <span class="lingkar-ikon">
-                  <svg viewBox="0 0 28 28" fill="none" aria-hidden="true">
-                    <rect x="6.5" y="6.5" width="6" height="6" rx="2" fill="var(--ikon-sekunder)" />
-                    <rect x="15.5" y="6.5" width="6" height="6" rx="2" fill="var(--ikon-primer)" opacity="0.82" />
-                    <rect x="6.5" y="15.5" width="6" height="6" rx="2" fill="var(--ikon-primer)" opacity="0.82" />
-                    <rect x="15.5" y="15.5" width="6" height="6" rx="2" fill="var(--ikon-sekunder)" />
-                  </svg>
-                </span>
-                <span class="label-ikon">Lainnya</span>
               </button>
             </div>
 
@@ -1628,8 +1662,8 @@
               <input
                 type="search"
                 id="inputCari"
-                placeholder="Cari surah, agenda, artikel, wirid..."
-                aria-label="Cari surah, agenda, artikel, atau wirid"
+                placeholder="Cari surah, agenda, artikel, dokumentasi..."
+                aria-label="Cari surah, agenda, artikel, atau dokumentasi"
                 autocomplete="off"
               />
               <button type="button" class="tombol-hapus-cari" id="btnHapusCari" aria-label="Hapus pencarian">&times;</button>
@@ -1963,26 +1997,51 @@
         </div>
       </div>
 
-      <!-- Sheet Menu Lainnya -->
-      <div class="lembar-latar" id="sheetLainnya" role="dialog" aria-modal="true" aria-labelledby="judulSheetLainnya">
+      <!-- Sheet Jadwal Sholat Hari Ini (tanpa notifikasi adzan) -->
+      <div class="lembar-latar" id="sheetSholat" role="dialog" aria-modal="true" aria-labelledby="judulSheetSholat">
         <div class="lembar-isi">
           <div class="pegangan" aria-hidden="true"></div>
           <div class="lembar-kepala">
-            <h3 id="judulSheetLainnya">Layanan Lainnya</h3>
-            <button type="button" class="btn-tutup" data-tutup="sheetLainnya" aria-label="Tutup">&times;</button>
+            <h3 id="judulSheetSholat">Jadwal Sholat Hari Ini</h3>
+            <button type="button" class="btn-tutup" data-tutup="sheetSholat" aria-label="Tutup">&times;</button>
+          </div>
+          <p class="catatan-sheet angka">
+            <strong style="color:var(--ink)" id="lokasiSholat">Waru, Kabupaten Sidoarjo</strong> · <span id="metodeSholatSheet">Falakiyah NU</span><br>
+            Menampilkan jadwal sholat saja, tanpa notifikasi adzan.
+          </p>
+          <div class="kartu-set" style="margin-bottom:0">
+            <div class="baris-sholat"><span>Imsak</span><span class="angka">03:37 WIB</span></div>
+            <div class="baris-sholat berikutnya"><span>Subuh (Berikutnya)</span><span class="angka">03:47 WIB</span></div>
+            <div class="baris-sholat"><span>Terbit</span><span class="angka">05:09 WIB</span></div>
+            <div class="baris-sholat"><span>Dhuha</span><span class="angka">05:37 WIB</span></div>
+            <div class="baris-sholat"><span>Dzuhur</span><span class="angka">11:36 WIB</span></div>
+            <div class="baris-sholat"><span>Ashar</span><span class="angka">15:02 WIB</span></div>
+            <div class="baris-sholat"><span>Maghrib</span><span class="angka">17:48 WIB</span></div>
+            <div class="baris-sholat"><span>Isya</span><span class="angka">19:03 WIB</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Sheet Dokumentasi Kegiatan Cabang -->
+      <div class="lembar-latar" id="sheetDokumentasi" role="dialog" aria-modal="true" aria-labelledby="judulSheetDokumentasi">
+        <div class="lembar-isi">
+          <div class="pegangan" aria-hidden="true"></div>
+          <div class="lembar-kepala">
+            <h3 id="judulSheetDokumentasi">Dokumentasi Cabang</h3>
+            <button type="button" class="btn-tutup" data-tutup="sheetDokumentasi" aria-label="Tutup">&times;</button>
           </div>
           <div class="kartu-set" style="margin-bottom:0">
-            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Profil cabang & 4 Amanah Cabang Sidoarjo">
-              <div><strong>Profil &amp; Empat Amanah</strong><small>Susunan Amanah Tashih, Buku, Metodologi, Sekretaris</small></div>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Album MMQ Guru Qiraati Cabang Sidoarjo (4 foto)">
+              <div><strong>MMQ Guru Qiraati Cabang Sidoarjo</strong><small class="angka">Pembinaan · 19 Des 2026 · 4 foto</small></div>
             </button>
-            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Daftar 15 Korcam Sidoarjo (01.04.01 – 01.04.15)">
-              <div><strong>15 Wilayah Korcam</strong><small>Waru hingga Tarik se-Kabupaten Sidoarjo</small></div>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Album Tashih Calon Guru & Penyerahan Syahadah (3 foto)">
+              <div><strong>Tashih Calon Guru &amp; Penyerahan Syahadah</strong><small class="angka">Tashih · 7–9 Des 2026 · 3 foto</small></div>
             </button>
-            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Alur LPD, Pra Tashih, Tashih Cabang, & Syahadah Qiraati">
-              <div><strong>LPD &amp; Kaderisasi Guru</strong><small>Pembinaan calon guru bersyahadah</small></div>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Album Pembinaan Al-Qur'an Waqaf Ibtida' (3 foto)">
+              <div><strong>Pembinaan Al-Qur'an Waqaf Ibtida'</strong><small class="angka">Pelatihan · 21–22 Nov 2026 · 3 foto</small></div>
             </button>
-            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Portal informasi utama qiraatisidoarjo.com">
-              <div><strong>Situs Informasi Cabang</strong><small>Buka beranda portal web qiraatisidoarjo.com</small></div>
+            <button type="button" class="baris-set" style="width:100%;text-align:left" data-aksi="toast" data-pesan="Album Rapat Koordinasi 15 Korcam Sidoarjo (2 foto)">
+              <div><strong>Rapat Koordinasi 15 Korcam Sidoarjo</strong><small class="angka">Rapat · 12 Nov 2026 · 2 foto</small></div>
             </button>
           </div>
         </div>
@@ -1993,8 +2052,7 @@
     </main>
 
     <p class="catatan-bawah">
-      Pratinjau rancangan Beranda aplikasi i-Qiraati (tema Qahwa, tanpa login guru, bingkai atas setengah bintang 8 sudut Qiraati).
-      Konten jadwal sholat, artikel, dan agenda diambil dari data cabang; belum dihubungkan ke halaman aplikasi utama.
+      Pratinjau rancangan Beranda aplikasi i-Qiraati (tema Qahwa, tanpa login guru, bingkai atas setengah bintang 8 sudut Qiraati, 4 menu cepat: Al-Qur'an, Jadwal Sholat tanpa notifikasi adzan, Kalender, Dokumentasi).
     </p>
   </div>
 
@@ -2022,9 +2080,9 @@
       { judul: 'Al-Baqarah', sub: "Al-Qur'an · Juz 1–3, halaman 2–49", tab: 'quran' },
       { judul: 'MMQ Guru Qiraati Korcam Waru', sub: 'Agenda Korcam · 26 Des 2026', tab: 'kalender' },
       { judul: 'Tashih Calon Guru Qiraati Cabang Sidoarjo', sub: 'Agenda Umum · 28–30 Des 2026', tab: 'kalender' },
+      { judul: 'Album MMQ Guru Qiraati Cabang Sidoarjo', sub: 'Dokumentasi · 19 Des 2026', sheet: 'sheetDokumentasi' },
       { judul: "Hafal Al-Qur'an Tanpa Menghafal", sub: 'Artikel Kajian · 20 Des 2026', tab: 'artikel' },
-      { judul: 'Mengenal Lima Pilar Program Qiraati', sub: 'Artikel Panduan · 14 Des 2026', tab: 'artikel' },
-      { judul: 'Panduan Memasang Aplikasi i-Qiraati', sub: 'Artikel Panduan · 8 Des 2026', tab: 'artikel' }
+      { judul: 'Mengenal Lima Pilar Program Qiraati', sub: 'Artikel Panduan · 14 Des 2026', tab: 'artikel' }
     ];
 
     const params = new URLSearchParams(location.search);
@@ -2105,6 +2163,8 @@
         btn.addEventListener('click', () => {
           korcamAktif = item.nama;
           document.getElementById('labelLokasi').textContent = item.nama + ', Kab. Sidoarjo';
+          const lokSholat = document.getElementById('lokasiSholat');
+          if (lokSholat) lokSholat.textContent = item.nama + ', Kabupaten Sidoarjo';
           renderKorcam();
           tutupSheet('sheetLokasi');
           tampilToast('Wilayah diganti ke Korcam ' + item.nama);
@@ -2144,7 +2204,8 @@
     });
 
     document.getElementById('btnGantiLokasi').addEventListener('click', () => bukaSheet('sheetLokasi'));
-    document.getElementById('btnLainnya').addEventListener('click', () => bukaSheet('sheetLainnya'));
+    document.getElementById('btnJadwalSholat').addEventListener('click', () => bukaSheet('sheetSholat'));
+    document.getElementById('btnDokumentasi').addEventListener('click', () => bukaSheet('sheetDokumentasi'));
 
     document.querySelectorAll('[data-tutup]').forEach((btn) => {
       btn.addEventListener('click', () => tutupSheet(btn.getAttribute('data-tutup')));
@@ -2159,6 +2220,8 @@
     document.getElementById('btnGantiMetode').addEventListener('click', () => {
       metodeAktif = metodeAktif === 'Falakiyah NU' ? 'Kemenag RI' : 'Falakiyah NU';
       document.getElementById('statusMetode').textContent = metodeAktif + ' · Kabupaten Sidoarjo';
+      const ms = document.getElementById('metodeSholatSheet');
+      if (ms) ms.textContent = metodeAktif;
       tampilToast('Metode jadwal sholat: ' + metodeAktif);
     });
 
@@ -2190,7 +2253,10 @@
           btn.type = 'button';
           btn.className = 'baris-cari';
           btn.innerHTML = '<div><strong>' + item.judul + '</strong><span>' + item.sub + '</span></div>';
-          btn.addEventListener('click', () => pindahTab(item.tab));
+          btn.addEventListener('click', () => {
+            if (item.sheet) bukaSheet(item.sheet);
+            else pindahTab(item.tab);
+          });
           hasilCari.appendChild(btn);
         });
       }
