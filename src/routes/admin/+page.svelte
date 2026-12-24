@@ -5,8 +5,15 @@
 	import { HARI_REFERENSI } from '#lib/data/konten';
 	import { hitungHijriah, hitungPasaran } from '#lib/utils/tanggal';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
+	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
+	import KelolaQariAdmin from '#lib/components/admin/KelolaQariAdmin.svelte';
+	import KelolaPengurusAdmin from '#lib/components/admin/KelolaPengurusAdmin.svelte';
+	import { waqafAdmin } from '#lib/components/admin/waqafState.svelte';
 
 	type MenuAdmin =
+		| 'waqaf'
+		| 'qari'
+		| 'pengurus'
 		| 'identitas'
 		| 'hero'
 		| 'profil'
@@ -24,6 +31,7 @@
 	let menuHpTerbuka = $state(false);
 	let tampilRiwayat = $state(false);
 	let pesanSimpan = $state('');
+	let tujuanTertunda = $state<{ jenis: 'menu'; target: MenuAdmin } | { jenis: 'keluar' } | null>(null);
 
 	// Salinan kerja form pengaturan agar tidak langsung menimpa sebelum tombol Simpan ditekan
 	let form = $state<PengaturanWeb>(structuredClone($state.snapshot(situs.pengaturan)));
@@ -64,13 +72,72 @@
 
 	const pratinjauHijri = $derived(hitungHijriah(HARI_REFERENSI, form.koreksi_hijriah));
 	const pasaranRef = $derived(hitungPasaran(HARI_REFERENSI));
+	const jumlahDrafWaqaf = $derived(waqafAdmin.ringkasanSemuaDraf().totalPerubahan);
+	const tampilNavBawahHp = $derived(menuAktif !== 'waqaf');
+	const perluSimpanPengaturanWeb = $derived(
+		menuAktif === 'hero' ||
+			menuAktif === 'identitas' ||
+			menuAktif === 'profil' ||
+			menuAktif === 'bagian' ||
+			menuAktif === 'kalender'
+	);
 
 	$effect(() => {
 		situs.muatDariPeramban();
+		waqafAdmin.muatDariPeramban();
 		if (situs.sudahMuatLokal && !adaPerubahan) {
 			form = structuredClone($state.snapshot(situs.pengaturan));
 		}
 	});
+
+	function mintaPindahMenu(tujuan: MenuAdmin) {
+		if (tujuan === menuAktif) {
+			menuHpTerbuka = false;
+			return;
+		}
+		if (menuAktif === 'waqaf' && jumlahDrafWaqaf > 0) {
+			menuHpTerbuka = false;
+			tujuanTertunda = { jenis: 'menu', target: tujuan };
+			return;
+		}
+		menuAktif = tujuan;
+		menuHpTerbuka = false;
+		pesanSimpan = '';
+	}
+
+	function mintaKeluar() {
+		if (jumlahDrafWaqaf > 0) {
+			menuHpTerbuka = false;
+			tujuanTertunda = { jenis: 'keluar' };
+			return;
+		}
+		menuHpTerbuka = false;
+		sudahMasuk = false;
+	}
+
+	function selesaikanTujuanTertunda(aksi: 'simpan_draf' | 'terbitkan' | 'abaikan') {
+		const target = tujuanTertunda;
+		tujuanTertunda = null;
+		if (!target) return;
+
+		if (aksi === 'terbitkan') {
+			const hasil = waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Pengurus Cabang');
+			if (hasil.totalPerubahan > 0) {
+				pesanSimpan = `Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`;
+			}
+		} else if (aksi === 'abaikan') {
+			waqafAdmin.buangSemuaDraf();
+			pesanSimpan = 'Perubahan draf tanda waqaf diabaikan.';
+		} else {
+			pesanSimpan = 'Draf tanda waqaf tetap disimpan sementara sampai Anda menerbitkannya.';
+		}
+
+		if (target.jenis === 'keluar') {
+			sudahMasuk = false;
+		} else {
+			menuAktif = target.target;
+		}
+	}
 
 	function tandaiUbah() {
 		adaPerubahan = true;
@@ -227,6 +294,13 @@
 
 	const KELOMPOK_MENU: { judul: string; item: { id: MenuAdmin; label: string }[] }[] = [
 		{
+			judul: 'Aplikasi Guru',
+			item: [
+				{ id: 'waqaf', label: 'Tanda Waqaf' },
+				{ id: 'qari', label: 'Qari Murottal' }
+			]
+		},
+		{
 			judul: 'Pengaturan Isi Web',
 			item: [
 				{ id: 'hero', label: 'Hero, Foto & Pita Berjalan' },
@@ -242,8 +316,20 @@
 				{ id: 'artikel', label: 'Artikel & Panduan' },
 				{ id: 'dokumentasi', label: 'Dokumentasi Album' }
 			]
+		},
+		{
+			judul: 'Pengelolaan',
+			item: [{ id: 'pengurus', label: 'Akun Pengurus' }]
 		}
 	];
+
+	function labelMenuAktif(id: MenuAdmin): string {
+		for (const g of KELOMPOK_MENU) {
+			const cocok = g.item.find((it) => it.id === id);
+			if (cocok) return cocok.label;
+		}
+		return 'Pengaturan Cabang';
+	}
 </script>
 
 <svelte:head>
@@ -333,12 +419,21 @@
 								<li>
 									<button
 										type="button"
-										onclick={() => (menuAktif = item.id)}
-										class="flex min-h-[42px] w-full items-center rounded-xl px-3 text-left text-[13px] font-semibold transition {menuAktif === item.id
+										onclick={() => mintaPindahMenu(item.id)}
+										class="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-[13px] font-semibold transition {menuAktif === item.id
 											? 'bg-[#c58f5c] text-[#161008] font-bold'
 											: 'text-[#cdd4df] hover:bg-white/10 hover:text-white'}"
 									>
-										{item.label}
+										<span class="truncate">{item.label}</span>
+										{#if item.id === 'waqaf' && jumlahDrafWaqaf > 0}
+											<span
+												class="angka shrink-0 rounded-full px-2 py-0.5 text-[10px] font-bold {menuAktif === 'waqaf'
+													? 'bg-[#141c28] text-[#f7f2ea]'
+													: 'bg-[#c58f5c] text-[#161008]'}"
+											>
+												{jumlahDrafWaqaf}
+											</span>
+										{/if}
 									</button>
 								</li>
 							{/each}
@@ -348,8 +443,9 @@
 			</nav>
 
 			<div class="space-y-2 border-t border-white/10 p-4">
+				<a href="/app/kalender" class="btn btn-sm btn-kaca btn-kotak w-full">Kalender Guru</a>
 				<a href="/" class="btn btn-sm btn-kaca btn-kotak w-full">Lihat Web Publik</a>
-				<button type="button" onclick={() => (sudahMasuk = false)} class="btn btn-sm btn-kaca btn-kotak w-full">
+				<button type="button" onclick={mintaKeluar} class="btn btn-sm btn-kaca btn-kotak w-full">
 					Keluar
 				</button>
 			</div>
@@ -357,68 +453,56 @@
 
 		<!-- Area Kerja Utama -->
 		<div class="flex min-w-0 flex-col">
-			<!-- Header Sticky Admin -->
-			<header class="sticky top-0 z-30 border-b border-[#e4dbc9] bg-white/95 px-4 py-3 backdrop-blur-sm sm:px-6">
-				<div class="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-2.5">
-					<div class="flex items-center gap-2.5">
-						<button
-							type="button"
-							onclick={() => (menuHpTerbuka = !menuHpTerbuka)}
-							class="btn btn-sm btn-garis btn-kotak lg:hidden"
-						>
-							Menu
-						</button>
-						<div>
-							<div class="font-serif-judul text-base font-bold text-[#1a2332] sm:text-lg">
-								Pengaturan Web Publik
+			<!-- Header Sticky Admin (di HP, tombol Menu di atas hanya tampil saat navigasi bawah sembunyi di Tanda Waqaf) -->
+			<header class="sticky top-0 z-30 border-b border-[#e4dbc9] bg-white/95 px-4 py-2.5 backdrop-blur-sm sm:px-6 sm:py-3">
+				<div class="mx-auto flex max-w-5xl items-center justify-between gap-2">
+					<div class="flex min-w-0 items-center gap-2.5">
+						{#if !tampilNavBawahHp}
+							<button
+								type="button"
+								onclick={() => (menuHpTerbuka = !menuHpTerbuka)}
+								class="btn btn-sm btn-garis btn-kotak !min-h-[38px] !px-3 shrink-0 lg:hidden"
+							>
+								Menu
+							</button>
+						{/if}
+						<div class="min-w-0">
+							<div class="font-serif-judul truncate text-base font-bold text-[#1a2332] sm:text-lg">
+								{labelMenuAktif(menuAktif)}
 							</div>
-							<div class="text-[11px] text-[#4f5b6d]">
-								{adaPerubahan ? 'Ada perubahan belum disimpan' : 'Semua tulisan web tersambung ke satu sumber'}
+							<div class="truncate text-[11px] text-[#4f5b6d]">
+								{#if menuAktif === 'waqaf'}
+									{jumlahDrafWaqaf > 0
+										? `${jumlahDrafWaqaf} perubahan tanda waqaf belum terbit`
+										: 'Semua tanda halaman sesuai terbitan cabang'}
+								{:else}
+									{adaPerubahan ? 'Ada perubahan pengaturan belum disimpan' : 'Panel pengurus cabang Sidoarjo'}
+								{/if}
 							</div>
 						</div>
 					</div>
 
-					<div class="flex flex-wrap items-center gap-2">
-						<a href="/" class="btn btn-sm btn-garis btn-kotak">Lihat Web</a>
-						<button
-							type="button"
-							onclick={() => (tampilRiwayat = !tampilRiwayat)}
-							class="btn btn-sm btn-garis btn-kotak"
-						>
-							Riwayat ({situs.riwayat.length})
-						</button>
-						<button type="button" onclick={simpanSemua} class="btn btn-sm btn-tembaga btn-kotak">
-							Simpan Perubahan
-						</button>
+					<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
+						<a href="/" class="btn btn-sm btn-garis btn-kotak !min-h-[38px] {menuAktif === 'waqaf' ? 'hidden sm:inline-flex' : ''}">
+							Lihat Web
+						</a>
+						{#if perluSimpanPengaturanWeb}
+							<button
+								type="button"
+								onclick={() => (tampilRiwayat = !tampilRiwayat)}
+								class="btn btn-sm btn-garis btn-kotak !min-h-[38px] hidden sm:inline-flex"
+							>
+								Riwayat ({situs.riwayat.length})
+							</button>
+							<button type="button" onclick={simpanSemua} class="btn btn-sm btn-tembaga btn-kotak !min-h-[38px] !px-3">
+								Simpan
+							</button>
+						{/if}
 					</div>
 				</div>
-
-				{#if menuHpTerbuka}
-					<div class="mt-3 space-y-3 border-t border-[#e4dbc9] pt-3 lg:hidden">
-						{#each KELOMPOK_MENU as grup}
-							<div>
-								<div class="mb-1.5 text-[11px] font-bold text-[#7d4e21] uppercase">{grup.judul}</div>
-								<div class="flex flex-wrap gap-1.5">
-									{#each grup.item as item}
-										<button
-											type="button"
-											onclick={() => {
-												menuAktif = item.id;
-												menuHpTerbuka = false;
-											}}
-											class="btn btn-sm btn-kotak !min-h-[36px] {menuAktif === item.id ? 'btn-gelap' : 'btn-garis'}"
-										>
-											{item.label}
-										</button>
-									{/each}
-								</div>
-							</div>
-						{/each}
-					</div>
-				{/if}
 			</header>
 
-			<div class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 sm:px-6">
+			<div class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 sm:px-6 {tampilNavBawahHp ? 'pb-24 lg:pb-8' : ''}">
 				{#if pesanSimpan}
 					<div role="status" class="rounded-2xl border border-[#1d6b43]/30 bg-[#ecfdf5] px-4 py-3 text-xs font-bold text-[#1d6b43]">
 						{pesanSimpan}
@@ -474,9 +558,22 @@
 				{/if}
 
 				<!-- ============================================================
+				     MENU BARU: TANDA WAQAF, QARI MUROTTAL & AKUN PENGURUS
+				     ============================================================ -->
+				{#if menuAktif === 'waqaf'}
+					<EditorWaqafAdmin
+						namaPengurus={emailMasuk || 'Pengurus Cabang'}
+						onPesan={(teks) => (pesanSimpan = teks)}
+					/>
+				{:else if menuAktif === 'qari'}
+					<KelolaQariAdmin onPesan={(teks) => (pesanSimpan = teks)} />
+				{:else if menuAktif === 'pengurus'}
+					<KelolaPengurusAdmin onPesan={(teks) => (pesanSimpan = teks)} />
+
+				<!-- ============================================================
 				     MENU 1: HERO, FOTO UTAMA (MUSHAF TERBUKA) & PITA BERJALAN
 				     ============================================================ -->
-				{#if menuAktif === 'hero'}
+				{:else if menuAktif === 'hero'}
 					<section class="space-y-5 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
 						<div>
 							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Hero Beranda, Foto &amp; Gambar Mushaf Terbuka</h2>
@@ -1145,6 +1242,220 @@
 					</section>
 				{/if}
 			</div>
+
+			<!-- Navigasi Bawah HP (sembunyi khusus di layar Tanda Waqaf agar bilah alat mushaf leluasa) -->
+			{#if tampilNavBawahHp}
+				<nav
+					aria-label="Navigasi cepat pengurus di ponsel"
+					class="fixed inset-x-0 bottom-0 z-30 grid grid-cols-4 border-t border-[#e4dbc9] bg-white shadow-[0_-6px_20px_-12px_rgba(26,35,50,0.22)] lg:hidden"
+				>
+					<button
+						type="button"
+						onclick={() => mintaPindahMenu('waqaf')}
+						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#4f5b6d]"
+					>
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20" />
+							<path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z" />
+						</svg>
+						<span>Waqaf{jumlahDrafWaqaf > 0 ? ` (${jumlahDrafWaqaf})` : ''}</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => mintaPindahMenu('kalender')}
+						aria-current={menuAktif === 'kalender' ? 'page' : undefined}
+						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold {menuAktif === 'kalender'
+							? 'text-[#7d4e21]'
+							: 'text-[#4f5b6d]'}"
+					>
+						{#if menuAktif === 'kalender'}
+							<span class="absolute inset-x-4 top-0 h-[3px] rounded-b bg-[#c58f5c]" aria-hidden="true"></span>
+						{/if}
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="3" y="4" width="18" height="18" rx="2" />
+							<line x1="16" y1="2" x2="16" y2="6" />
+							<line x1="8" y1="2" x2="8" y2="6" />
+							<line x1="3" y1="10" x2="21" y2="10" />
+						</svg>
+						<span>Kalender</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => mintaPindahMenu('hero')}
+						aria-current={menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'
+							? 'page'
+							: undefined}
+						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold {menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'
+							? 'text-[#7d4e21]'
+							: 'text-[#4f5b6d]'}"
+					>
+						{#if menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'}
+							<span class="absolute inset-x-4 top-0 h-[3px] rounded-b bg-[#c58f5c]" aria-hidden="true"></span>
+						{/if}
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="3" y="3" width="18" height="18" rx="2" />
+							<line x1="3" y1="9" x2="21" y2="9" />
+							<line x1="9" y1="21" x2="9" y2="9" />
+						</svg>
+						<span>Isi Web</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => (menuHpTerbuka = true)}
+						aria-expanded={menuHpTerbuka}
+						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold text-[#4f5b6d]"
+					>
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="4" y1="6" x2="20" y2="6" />
+							<line x1="4" y1="12" x2="20" y2="12" />
+							<line x1="4" y1="18" x2="20" y2="18" />
+						</svg>
+						<span>Lainnya</span>
+					</button>
+				</nav>
+			{/if}
 		</div>
 	</div>
+
+	<!-- Laci Menu Lengkap HP & Tablet -->
+	{#if menuHpTerbuka}
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Semua menu pengurus"
+			class="fixed inset-0 z-[95] flex lg:hidden"
+		>
+			<button
+				type="button"
+				aria-label="Tutup laci menu"
+				onclick={() => (menuHpTerbuka = false)}
+				class="fixed inset-0 border-0 bg-[#0b1019]/60 p-0"
+			></button>
+			<div class="relative z-10 flex h-full w-[min(300px,86vw)] flex-col bg-[#141c28] text-[#f7f2ea] shadow-2xl">
+				<div class="flex items-center justify-between border-b border-white/10 px-4 py-4">
+					<div class="flex items-center gap-2.5">
+						<img src="/img/logo-sm.png" alt="Logo Qiraati" width="32" height="32" class="h-8 w-8 object-contain" />
+						<div>
+							<div class="font-serif-judul text-sm font-bold text-white">Pengurus Cabang</div>
+							<div class="text-[11px] text-[#e5bc91]">qiraatisidoarjo.com</div>
+						</div>
+					</div>
+					<button
+						type="button"
+						aria-label="Tutup menu"
+						onclick={() => (menuHpTerbuka = false)}
+						class="btn btn-ikon btn-kaca !h-9 !min-h-[36px] !w-9"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<line x1="6" y1="6" x2="18" y2="18" />
+							<line x1="18" y1="6" x2="6" y2="18" />
+						</svg>
+					</button>
+				</div>
+
+				<nav aria-label="Daftar menu pengurus" class="flex-1 space-y-5 overflow-y-auto px-3 py-4">
+					{#each KELOMPOK_MENU as grup}
+						<div>
+							<div class="mb-1.5 px-2.5 text-[11px] font-bold tracking-wider text-[#e5bc91]/85 uppercase">
+								{grup.judul}
+							</div>
+							<ul class="m-0 list-none space-y-1 p-0">
+								{#each grup.item as item}
+									<li>
+										<button
+											type="button"
+											onclick={() => mintaPindahMenu(item.id)}
+											class="flex min-h-[42px] w-full items-center justify-between gap-2 rounded-xl px-3 text-left text-[13px] font-semibold transition {menuAktif === item.id
+												? 'bg-[#c58f5c] font-bold text-[#161008]'
+												: 'text-[#cdd4df] hover:bg-white/10 hover:text-white'}"
+										>
+											<span class="truncate">{item.label}</span>
+											{#if item.id === 'waqaf' && jumlahDrafWaqaf > 0}
+												<span class="angka rounded-full bg-[#141c28] px-2 py-0.5 text-[10px] font-bold text-[#f7f2ea]">
+													{jumlahDrafWaqaf}
+												</span>
+											{/if}
+										</button>
+									</li>
+								{/each}
+							</ul>
+						</div>
+					{/each}
+				</nav>
+
+				<div class="space-y-2 border-t border-white/10 p-4">
+					<a href="/app/kalender" class="btn btn-sm btn-kaca btn-kotak w-full">Kalender Guru</a>
+					<button type="button" onclick={mintaKeluar} class="btn btn-sm btn-kaca btn-kotak w-full">
+						Keluar
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- Dialog Peringatan 3 Pilihan Saat Ada Draf Tanda Waqaf Belum Terbit -->
+	{#if tujuanTertunda}
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="judul-dialog-draf-pindah"
+			class="fixed inset-0 z-[105] flex items-end justify-center sm:items-center sm:p-4"
+		>
+			<button
+				type="button"
+				aria-label="Tetap di Tanda Waqaf"
+				onclick={() => (tujuanTertunda = null)}
+				class="fixed inset-0 border-0 bg-[#0b1019]/60 p-0"
+			></button>
+			<div class="relative z-10 w-full max-w-lg space-y-4 rounded-t-3xl border border-[#e4dbc9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-6">
+				<div class="flex items-start justify-between gap-3">
+					<h3 id="judul-dialog-draf-pindah" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
+						Draf tanda waqaf belum diterbitkan
+					</h3>
+					<button
+						type="button"
+						aria-label="Tetap di halaman ini"
+						onclick={() => (tujuanTertunda = null)}
+						class="btn btn-ikon btn-garis !h-9 !min-h-[36px] !w-9"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+							<line x1="6" y1="6" x2="18" y2="18" />
+							<line x1="18" y1="6" x2="6" y2="18" />
+						</svg>
+					</button>
+				</div>
+
+				<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
+					Masih ada <strong class="text-[#1a2332]">{jumlahDrafWaqaf} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru belum menerimanya dan Ammu belum mengambil perubahan tersebut.
+				</p>
+
+				<div class="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:justify-end">
+					<button
+						type="button"
+						onclick={() => selesaikanTujuanTertunda('terbitkan')}
+						class="btn btn-sm btn-gelap btn-kotak"
+					>
+						Terbitkan sekarang
+					</button>
+					<button
+						type="button"
+						onclick={() => selesaikanTujuanTertunda('simpan_draf')}
+						class="btn btn-sm btn-tembaga btn-kotak"
+					>
+						Simpan draf dulu
+					</button>
+					<button
+						type="button"
+						onclick={() => selesaikanTujuanTertunda('abaikan')}
+						class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
+					>
+						Abaikan perubahan
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
 {/if}
