@@ -92,14 +92,14 @@ export function hitungPasaran(iso: string): string {
 }
 
 /**
- * Menghitung tanggal Hijriah dengan dukungan koreksi cabang (-2 s.d. +2 hari).
- * Memakai kalender Islamic Umm al-Qura bawaan Intl dan fallback aritmetika tabular bila tidak tersedia.
+ * Menghitung tanggal Hijriah selaras Almanak Falakiyah NU (hisab civil / imkanur rukyah)
+ * dengan dukungan koreksi cabang (-2 s.d. +2 hari) saat penetapan rukyat hilal.
  */
 export function hitungHijriah(iso: string, koreksiHari = 0): { tanggal: number; bulan: string; tahun: number; teks: string } {
 	const dt = parseIsoLokal(iso);
 	dt.setDate(dt.getDate() + Math.max(-2, Math.min(2, Math.trunc(koreksiHari || 0))));
 	try {
-		const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-umalqura', {
+		const fmt = new Intl.DateTimeFormat('en-u-ca-islamic-civil', {
 			day: 'numeric',
 			month: 'numeric',
 			year: 'numeric'

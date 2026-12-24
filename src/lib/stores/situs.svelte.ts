@@ -108,17 +108,17 @@ class SitusStore {
 	}
 
 	simpanAgenda(daftar: AgendaItem[]): void {
-		this.agenda = structuredClone(daftar);
+		this.agenda = structuredClone($state.snapshot(daftar));
 		tulisLokal(KUNCI_AGENDA, $state.snapshot(this.agenda));
 	}
 
 	simpanArtikel(daftar: ArtikelItem[]): void {
-		this.artikel = structuredClone(daftar);
+		this.artikel = structuredClone($state.snapshot(daftar));
 		tulisLokal(KUNCI_ARTIKEL, $state.snapshot(this.artikel));
 	}
 
 	simpanAlbum(daftar: AlbumDokumentasi[]): void {
-		this.album = structuredClone(daftar);
+		this.album = structuredClone($state.snapshot(daftar));
 		tulisLokal(KUNCI_ALBUM, $state.snapshot(this.album));
 	}
 

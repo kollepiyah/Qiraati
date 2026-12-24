@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Pengelolaan Artikel & Panduan bergaya almanshur.id (Tiptap, slug otomatis, info penulis,
 	// sampul, Sumber & Referensi, Pratinjau Draf, auto-simpan draf lokal, serta cari/saring/paginasi).
+	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { HARI_REFERENSI, type ArtikelItem, type ReferensiArtikel } from '#lib/data/konten';
@@ -168,7 +169,7 @@
 		adaDrafBaruTersimpan = Boolean(bacaDrafLokal(''));
 	}
 
-	$effect(() => {
+	onMount(() => {
 		cekDrafBaru();
 	});
 
@@ -366,8 +367,8 @@
 			gambarUrl: form.gambarUrl.trim() || undefined,
 			unggulan: form.unggulan,
 			referensi: referensiBersih,
-			ringkasDaftar: form.ringkasDaftar,
-			tautanTerkait: form.tautanTerkait,
+			ringkasDaftar: [...$state.snapshot(form.ringkasDaftar)],
+			tautanTerkait: form.tautanTerkait ? { ...$state.snapshot(form.tautanTerkait) } : undefined,
 			status: form.status
 		};
 

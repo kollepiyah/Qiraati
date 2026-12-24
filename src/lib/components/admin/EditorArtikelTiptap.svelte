@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Editor teks kaya Tiptap v3 (selaras almanshur.id) dalam palet Qahwa.
 	// Mendukung B/I/U, H2-H4, daftar, kutipan, perataan, sisip teks Arab RTL, tautan, foto inline, dan undo/redo.
+	import { onMount, untrack } from 'svelte';
 	import { browser } from '$app/env';
 	import { Editor } from '@tiptap/core';
 	import StarterKit from '@tiptap/starter-kit';
@@ -16,8 +17,10 @@
 	let { value, onchange }: Props = $props();
 
 	let hostEl = $state<HTMLDivElement | null>(null);
-	let editor = $state<Editor | null>(null);
+	// Pakai $state.raw agar instance ProseMirror/Tiptap tidak terbungkus Proxy reaktif dalam Svelte 5
+	let editor = $state.raw<Editor | null>(null);
 	let versiToolbar = $state(0);
+	let sedangSinkron = false;
 
 	let panelArabTerbuka = $state(false);
 	let teksArabDraft = $state('');
@@ -28,11 +31,17 @@
 	let sedangUnggah = $state(false);
 	let galatUnggah = $state('');
 
-	$effect(() => {
+	function normalisasiKosong(html: string): string {
+		const t = String(html || '').trim();
+		return t === '<p></p>' ? '' : t;
+	}
+
+	onMount(() => {
 		if (!browser || !hostEl) return;
+		const awal = untrack(() => normalisasiKosong(value));
 		const ed = new Editor({
 			element: hostEl,
-			content: value || '',
+			content: awal,
 			extensions: [
 				// Tiptap v3 StarterKit sudah menyertakan Link & Underline; nonaktifkan code/codeBlock yang dibuang sanitizer
 				StarterKit.configure({
@@ -49,14 +58,17 @@
 					HTMLAttributes: { loading: 'lazy' }
 				})
 			],
-			onUpdate({ editor: aktif }) {
+			onUpdate({ editor: aktifEd }) {
+				if (sedangSinkron) return;
 				versiToolbar += 1;
-				onchange(aktif.getHTML());
+				onchange(normalisasiKosong(aktifEd.getHTML()));
 			},
 			onSelectionUpdate() {
+				if (sedangSinkron) return;
 				versiToolbar += 1;
 			},
 			onTransaction() {
+				if (sedangSinkron) return;
 				versiToolbar += 1;
 			}
 		});
@@ -68,12 +80,18 @@
 	});
 
 	$effect(() => {
-		const isiBaru = value || '';
-		if (!editor) return;
-		if (editor.getHTML() !== isiBaru) {
-			editor.commands.setContent(isiBaru, { emitUpdate: false });
-			versiToolbar += 1;
-		}
+		const isiBaru = normalisasiKosong(value);
+		const ed = editor;
+		if (!ed) return;
+		untrack(() => {
+			if (normalisasiKosong(ed.getHTML()) === isiBaru) return;
+			sedangSinkron = true;
+			try {
+				ed.commands.setContent(isiBaru, { emitUpdate: false });
+			} finally {
+				sedangSinkron = false;
+			}
+		});
 	});
 
 	function aktif(nama: string | Record<string, unknown>, atribut?: Record<string, unknown>): boolean {

@@ -35,11 +35,15 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 		expect(hitungPasaran('2026-12-22')).toBe('Pon');
 	});
 
-	it('menggeser tanggal Hijriah sesuai koreksi cabang', () => {
-		const nol = hitungHijriah('2026-12-23', 0);
-		const minSatu = hitungHijriah('2026-12-23', -1);
-		expect(nol.tahun).toBeGreaterThanOrEqual(1448);
-		expect(minSatu.tanggal).not.toBe(nol.tanggal);
+	it('menghitung tanggal Hijriah selaras Almanak Falakiyah NU 1448 H dan mendukung koreksi cabang', () => {
+		expect(hitungHijriah('2026-12-11', 0).teks).toBe('1 Rajab 1448 H');
+		expect(hitungHijriah('2026-12-24', 0).teks).toBe('14 Rajab 1448 H');
+		expect(hitungHijriah('2027-02-08', 0).teks).toBe('1 Ramadhan 1448 H');
+		expect(hitungHijriah('2027-03-10', 0).teks).toBe('1 Syawal 1448 H');
+
+		const nol = hitungHijriah('2026-12-24', 0);
+		const minSatu = hitungHijriah('2026-12-24', -1);
+		expect(minSatu.tanggal).toBe(nol.tanggal - 1);
 	});
 
 	it('menyaring agenda bulan tertentu menurut Agenda Umum dan Agenda Korcam tanpa libur nasional', () => {
