@@ -1,0 +1,495 @@
+@import 'tailwindcss';
+
+/* Huruf lokal: Fraunces (judul Qahwa), Figtree (isi bersih tanpa angka nol dicoret), Scheherazade New & LPMQ */
+@font-face {
+	font-family: 'Fraunces';
+	src: url('/fonts/Fraunces.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: normal;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Fraunces';
+	src: url('/fonts/Fraunces-Italic.woff2') format('woff2');
+	font-weight: 100 900;
+	font-style: italic;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Figtree';
+	src: url('/fonts/Figtree.woff2') format('woff2');
+	font-weight: 400 700;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'Scheherazade New';
+	src: url('/fonts/ScheherazadeNew-SemiBold.woff2') format('woff2');
+	font-weight: 600;
+	font-display: swap;
+}
+@font-face {
+	font-family: 'LPMQ Isep Misbah';
+	src: url('/fonts/LPMQ.ttf') format('truetype');
+	font-display: swap;
+}
+
+@theme inline {
+	--font-sans: 'Figtree', system-ui, -apple-system, sans-serif;
+	--font-display: 'Fraunces', Georgia, serif;
+	--font-arab: 'Scheherazade New', serif;
+	--font-quran: 'LPMQ Isep Misbah', 'Scheherazade New', serif;
+}
+
+:root {
+	/* Palet Paket Qahwa selaras logo Qiraati cokelat-emas; aman dari 4 warna tanda waqaf */
+	--bg: #f7f2ea;
+	--bg-hangat: #efe6d8;
+	--surface: #ffffff;
+	--raised: #fdfcfa;
+	--kertas: #fcf9f2;
+	--ink: #1a2332;
+	--muted: #4f5b6d;
+	--line: #e4dbc9;
+	--line-strong: #b9ae9c;
+
+	--gelap-1: #111824;
+	--gelap-2: #1a2332;
+	--gelap-3: #243145;
+	--teks-gelap: #f7f2ea;
+	--teks-gelap-2: #cdd4df;
+
+	--accent: #c58f5c;
+	--accent-terang: #e5bc91;
+	--accent-ink: #7d4e21;
+	--accent-soft: #f2e5d3;
+
+	--libur: #b42318;
+	--libur-terang: #fca5a5;
+	--berhasil: #1d6b43;
+
+	/* Empat warna tanda waqaf sakral (disimpan khusus untuk aplikasi guru & editor waqaf) */
+	--waqaf: #ef4444;
+	--waqaf-ibtida: #4285f4;
+	--washal: #84cc16;
+	--ibtida: #eab308;
+
+	--ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@layer base {
+	html {
+		font-family: var(--font-sans);
+		background-color: var(--bg);
+		color: var(--ink);
+		scroll-behavior: smooth;
+		-webkit-text-size-adjust: 100%;
+	}
+
+	body {
+		min-height: 100dvh;
+		display: flex;
+		flex-direction: column;
+		-webkit-font-smoothing: antialiased;
+		-moz-osx-font-smoothing: grayscale;
+		overflow-x: clip;
+	}
+
+	h1,
+	h2,
+	.font-serif-judul {
+		font-family: var(--font-display);
+		font-optical-sizing: auto;
+		letter-spacing: -0.02em;
+	}
+
+	a[href],
+	button,
+	summary,
+	select,
+	[role='tab'] {
+		cursor: pointer;
+	}
+
+	button:disabled {
+		cursor: not-allowed;
+		opacity: 0.45;
+	}
+
+	:focus-visible {
+		outline: 3px solid var(--accent);
+		outline-offset: 2px;
+	}
+}
+
+@layer components {
+	.angka {
+		font-variant-numeric: tabular-nums;
+	}
+
+	.arab {
+		font-family: var(--font-arab);
+		direction: rtl;
+		line-height: 2;
+		font-weight: 600;
+	}
+
+	/* Motif bintang delapan sudut dari logo Qiraati (menggantikan pola kotak-kotak) */
+	.pola-bintang-gelap {
+		background-image: url('/img/pola-bintang-gelap.png');
+		background-size: 220px 220px;
+		background-repeat: repeat;
+	}
+
+	.pola-bintang-terang {
+		background-image: url('/img/pola-bintang-terang.png');
+		background-size: 220px 220px;
+		background-repeat: repeat;
+	}
+
+	/* Kartu gelap Midnight Qahwa (ringan GPU, specular border atas) */
+	.kaca-qahwa {
+		position: relative;
+		background: linear-gradient(155deg, rgba(36, 49, 69, 0.8) 0%, rgba(17, 24, 36, 0.94) 100%);
+		border: 1px solid rgba(229, 188, 145, 0.22);
+		box-shadow:
+			inset 0 1px 0 rgba(255, 255, 255, 0.12),
+			0 18px 40px -22px rgba(6, 10, 18, 0.65);
+		transition:
+			transform 0.25s var(--ease-out),
+			border-color 0.22s ease;
+	}
+
+	.kaca-qahwa:hover {
+		border-color: rgba(229, 188, 145, 0.46);
+	}
+
+	.kaca-blur {
+		backdrop-filter: blur(12px) saturate(135%);
+		-webkit-backdrop-filter: blur(12px) saturate(135%);
+	}
+
+	/* Kartu terang bersih di atas latar krem/putih */
+	.kartu-terang {
+		position: relative;
+		background: var(--surface);
+		border: 1px solid var(--line);
+		box-shadow: 0 10px 26px -14px rgba(26, 35, 50, 0.16);
+		transition:
+			transform 0.25s var(--ease-out),
+			border-color 0.22s ease,
+			box-shadow 0.22s ease;
+	}
+
+	.kartu-terang:hover {
+		border-color: rgba(197, 143, 92, 0.65);
+		box-shadow: 0 16px 34px -18px rgba(26, 35, 50, 0.24);
+	}
+
+	/* Leburan bawah transparan untuk gambar mushaf terbuka / foto cutout di hero */
+	.blender-bawah {
+		-webkit-mask-image: linear-gradient(
+			to bottom,
+			#000 0%,
+			#000 66%,
+			rgba(0, 0, 0, 0.55) 86%,
+			transparent 100%
+		);
+		mask-image: linear-gradient(
+			to bottom,
+			#000 0%,
+			#000 66%,
+			rgba(0, 0, 0, 0.55) 86%,
+			transparent 100%
+		);
+	}
+
+	/* Sistem tombol proporsional & konsisten (sm, md, lg) */
+	.btn {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.45rem;
+		font-weight: 700;
+		text-decoration: none;
+		white-space: nowrap;
+		border: 1px solid transparent;
+		transition:
+			transform 0.18s var(--ease-out),
+			background-color 0.18s ease,
+			border-color 0.18s ease,
+			color 0.18s ease;
+	}
+
+	.btn:active:not(:disabled) {
+		transform: scale(0.97);
+	}
+
+	.btn-sm {
+		min-height: 40px;
+		padding: 0 0.95rem;
+		font-size: 0.84rem;
+		border-radius: 999px;
+	}
+
+	.btn-md {
+		min-height: 44px;
+		padding: 0 1.2rem;
+		font-size: 0.875rem;
+		border-radius: 999px;
+	}
+
+	.btn-lg {
+		min-height: 48px;
+		padding: 0 1.45rem;
+		font-size: 0.94rem;
+		border-radius: 999px;
+	}
+
+	.btn-kotak {
+		border-radius: 12px;
+	}
+
+	.btn-ikon {
+		width: 44px;
+		min-height: 44px;
+		padding: 0;
+		border-radius: 12px;
+	}
+
+	.btn-tembaga {
+		background: var(--accent);
+		color: #171008;
+		box-shadow: 0 10px 24px -10px rgba(197, 143, 92, 0.52);
+	}
+
+	.btn-tembaga:hover {
+		background: var(--accent-terang);
+		color: #171008;
+		transform: translateY(-1.5px);
+	}
+
+	.btn-gelap {
+		background: var(--gelap-2);
+		color: var(--teks-gelap);
+	}
+
+	.btn-gelap:hover {
+		background: var(--gelap-1);
+		color: #ffffff;
+		transform: translateY(-1.5px);
+	}
+
+	.btn-kaca {
+		background: rgba(255, 255, 255, 0.08);
+		border-color: rgba(229, 188, 145, 0.3);
+		color: var(--teks-gelap);
+	}
+
+	.btn-kaca:hover {
+		background: rgba(255, 255, 255, 0.15);
+		border-color: rgba(229, 188, 145, 0.55);
+		color: #ffffff;
+		transform: translateY(-1.5px);
+	}
+
+	.btn-garis {
+		background: var(--surface);
+		border-color: var(--line-strong);
+		color: var(--ink);
+	}
+
+	.btn-garis:hover {
+		border-color: var(--gelap-2);
+		background: var(--raised);
+		color: var(--ink);
+		transform: translateY(-1.5px);
+	}
+
+	/* Garis bertitik khas Qiraati (hanya untuk rentang kegiatan beberapa hari) */
+	.rentang {
+		position: relative;
+		height: 2px;
+		background: var(--accent-terang);
+		border-radius: 2px;
+		display: block;
+	}
+
+	.rentang::before,
+	.rentang::after {
+		content: '';
+		position: absolute;
+		top: 50%;
+		width: 6.5px;
+		height: 6.5px;
+		border-radius: 50%;
+		background: inherit;
+		transform: translateY(-50%);
+	}
+
+	.rentang::before {
+		left: 0;
+	}
+
+	.rentang::after {
+		right: 0;
+	}
+
+	.rentang-terang {
+		background: var(--accent-ink);
+	}
+
+	.rentang-libur {
+		background: var(--libur);
+	}
+
+	/* BorderBeam ringan GPU */
+	.border-beam {
+		pointer-events: none;
+		position: absolute;
+		inset: 0;
+		overflow: hidden;
+		border-radius: inherit;
+		z-index: 12;
+	}
+
+	.border-beam span {
+		position: absolute;
+		left: 0;
+		height: 1.5px;
+		width: 48%;
+		background: linear-gradient(90deg, transparent, rgba(229, 188, 145, 0.85), transparent);
+		animation: kilau-lintas 5.5s linear infinite;
+		will-change: transform;
+	}
+
+	.border-beam .beam-atas {
+		top: 0;
+	}
+
+	.border-beam .beam-bawah {
+		bottom: 0;
+		animation-delay: 2.75s;
+		opacity: 0.6;
+	}
+}
+
+/* Spotlight kursor halus khusus desktop (pointer: fine), 0 beban di HP */
+@media (pointer: fine) {
+	[data-spotlight] {
+		overflow: hidden;
+	}
+
+	[data-spotlight]::before {
+		content: '';
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		opacity: 0;
+		transition: opacity 0.25s ease;
+		background: radial-gradient(
+			300px circle at var(--mx, 50%) var(--my, 50%),
+			rgba(229, 188, 145, 0.16),
+			transparent 70%
+		);
+		z-index: 10;
+	}
+
+	[data-spotlight='terang']::before {
+		background: radial-gradient(
+			280px circle at var(--mx, 50%) var(--my, 50%),
+			rgba(197, 143, 92, 0.11),
+			transparent 70%
+		);
+	}
+
+	[data-spotlight]:hover::before {
+		opacity: 1;
+	}
+}
+
+@keyframes kilau-lintas {
+	0% {
+		transform: translate3d(-120%, 0, 0);
+	}
+	100% {
+		transform: translate3d(260%, 0, 0);
+	}
+}
+
+@keyframes meteor-lintas {
+	0% {
+		opacity: 0;
+		transform: translate3d(-110px, -50px, 0) rotate(22deg);
+	}
+	14% {
+		opacity: 0.72;
+	}
+	38% {
+		opacity: 0;
+		transform: translate3d(380px, 150px, 0) rotate(22deg);
+	}
+	100% {
+		opacity: 0;
+		transform: translate3d(380px, 150px, 0) rotate(22deg);
+	}
+}
+
+@keyframes pita-geser {
+	0% {
+		transform: translate3d(0, 0, 0);
+	}
+	100% {
+		transform: translate3d(-50%, 0, 0);
+	}
+}
+
+@keyframes bintang-napas {
+	0%,
+	100% {
+		transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+	}
+	50% {
+		transform: translate3d(0, -6px, 0) rotate(4deg) scale(1.02);
+	}
+}
+
+.animasi-pita {
+	animation: pita-geser 34s linear infinite;
+	will-change: transform;
+}
+
+.animasi-pita:hover {
+	animation-play-state: paused;
+}
+
+.animasi-meteor {
+	animation: meteor-lintas 8.5s ease-in-out infinite;
+}
+
+.animasi-meteor-2 {
+	animation: meteor-lintas 11s ease-in-out 4.2s infinite;
+}
+
+.animasi-bintang {
+	animation: bintang-napas 12s ease-in-out infinite;
+	will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+	*,
+	*::before,
+	*::after {
+		animation-duration: 0.001ms !important;
+		transition-duration: 0.001ms !important;
+	}
+	.animasi-pita,
+	.border-beam span,
+	.animasi-meteor,
+	.animasi-meteor-2,
+	.animasi-bintang {
+		animation: none !important;
+	}
+}

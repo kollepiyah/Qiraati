@@ -1,0 +1,76 @@
+<script lang="ts">
+	import { situs } from '#lib/stores/situs.svelte';
+	import { formatTanggalSingkat } from '#lib/utils/tanggal';
+	import LatarBintang from '#lib/components/LatarBintang.svelte';
+
+	const KATEGORI = ['Semua', 'Panduan', 'Pelatihan', 'Pengumuman'] as const;
+	let saring = $state<string>('Semua');
+
+	const idt = $derived(situs.pengaturan.identitas);
+	const daftar = $derived(
+		situs.artikel.filter((a) => a.status === 'terbit' && (saring === 'Semua' || a.kategori === saring))
+	);
+</script>
+
+<svelte:head>
+	<title>Artikel & Panduan - {idt.nama_situs}</title>
+</svelte:head>
+
+<section class="relative overflow-hidden border-b border-[#e5bc91]/18 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-10 text-[#f7f2ea] sm:pt-32 sm:pb-12">
+	<LatarBintang varian="seksi" tampilWatermark={false} />
+	<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+		<div class="text-xs font-bold text-[#e5bc91]">Panduan &amp; Pengumuman</div>
+		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">Artikel dan panduan</h1>
+		<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
+			Catatan praktis mengenai penggunaan kalender kegiatan, persiapan pelatihan, dan pemasangan aplikasi guru.
+		</p>
+	</div>
+</section>
+
+<section class="bg-[#f7f2ea] py-12 sm:py-16">
+	<div class="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+		<div role="group" aria-label="Saring artikel" class="mb-6 flex flex-wrap gap-2">
+			{#each KATEGORI as k}
+				<button
+					type="button"
+					aria-pressed={saring === k}
+					onclick={() => (saring = k)}
+					class="btn btn-sm {saring === k ? 'btn-gelap' : 'btn-garis'}"
+				>
+					{k}
+				</button>
+			{/each}
+		</div>
+
+		{#if daftar.length === 0}
+			<div class="max-w-xl rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
+				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada artikel pada kategori ini</h2>
+				<p class="mt-1 text-sm text-[#4f5b6d]">
+					Tulisan panduan akan tampil di sini setelah diterbitkan pengurus cabang.
+				</p>
+			</div>
+		{:else}
+			<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+				{#each daftar as art (art.slug)}
+					<a
+						href="/artikel/{art.slug}"
+						class="kartu-terang group flex flex-col rounded-[22px] p-5 text-[#1a2332] no-underline hover:-translate-y-1"
+					>
+						<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
+							<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
+							<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
+							<span>{art.waktuBaca}</span>
+						</div>
+						<h2 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] group-hover:text-[#7d4e21] transition-colors">
+							{art.judul}
+						</h2>
+						<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">{art.ringkasan}</p>
+						<div class="mt-4 border-t border-[#e4dbc9] pt-3 text-xs font-bold text-[#7d4e21]">
+							Baca panduan
+						</div>
+					</a>
+				{/each}
+			</div>
+		{/if}
+	</div>
+</section>

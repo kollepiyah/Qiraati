@@ -1,0 +1,37 @@
+{
+  "name": "qiraati-sidoarjo",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Qiraati - Informasi Qiraati Cabang Sidoarjo (qiraatisidoarjo.com)",
+  "imports": {
+    "#lib/*": ["./src/lib/*", "./src/lib/*.ts"]
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "wrangler dev",
+    "deploy": "vite build && wrangler deploy",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.108.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.3"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-cloudflare": "^10.1.0",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
+    "@tailwindcss/vite": "^4.3.5",
+    "@types/node": "^22.0.0",
+    "svelte": "^5.63.0",
+    "svelte-check": "^4.8.2",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.0",
+    "vite": "^8.4.5",
+    "vitest": "^5.1.2",
+    "wrangler": "^4.177.0"
+  }
+}

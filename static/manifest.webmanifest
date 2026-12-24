@@ -1,0 +1,15 @@
+{
+	"name": "Qiraati - Informasi Qiraati Cabang Sidoarjo",
+	"short_name": "Qiraati Sidoarjo",
+	"description": "Informasi resmi kegiatan, dokumentasi, panduan, dan aplikasi pendamping guru Qiraati Cabang Sidoarjo.",
+	"start_url": "/app",
+	"scope": "/",
+	"display": "standalone",
+	"background_color": "#1a2332",
+	"theme_color": "#1a2332",
+	"lang": "id",
+	"icons": [
+		{ "src": "/img/logo-192.png", "sizes": "192x192", "type": "image/png" },
+		{ "src": "/img/logo-512.png", "sizes": "512x512", "type": "image/png" }
+	]
+}

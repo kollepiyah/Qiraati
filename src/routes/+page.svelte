@@ -1,0 +1,833 @@
+<script lang="ts">
+	import { situs } from '#lib/stores/situs.svelte';
+	import { BASMALAH_RESMI, HARI_REFERENSI } from '#lib/data/konten';
+	import { gerakCepat, pasangInteraksiDesktop, pasangRevealHalaman } from '#lib/utils/animasi';
+	import {
+		formatHariSingkat,
+		formatRentangTanggal,
+		formatTanggalPanjang,
+		formatTanggalSingkat,
+		hitungHijriah,
+		hitungJumlahHari,
+		hitungPasaran,
+		pecahKotakTanggal,
+		urutkanAgenda
+	} from '#lib/utils/tanggal';
+	import { urlAman } from '#lib/utils/keamanan';
+	import LatarBintang from '#lib/components/LatarBintang.svelte';
+
+	let akarEl = $state<HTMLElement | null>(null);
+	let panggungKabarEl = $state<HTMLElement | null>(null);
+	let panelPasangEl = $state<HTMLElement | null>(null);
+
+	let tabKabar = $state<'agenda' | 'dokumentasi'>('agenda');
+	let tabPonsel = $state<'android' | 'iphone'>('android');
+
+	const p = $derived(situs.pengaturan);
+	const aktif = $derived(p.bagian_aktif);
+	const hero = $derived(p.hero);
+	const profil = $derived(p.profil);
+	const teks = $derived(p.teks_bagian);
+	const appInfo = $derived(p.aplikasi);
+	const idt = $derived(p.identitas);
+
+	const bgHero = $derived(urlAman(hero.bg_hero_url, { izinkanRelatif: true }));
+	const fotoHero = $derived(urlAman(hero.foto_hero_url, { izinkanRelatif: true }));
+	const fotoSambutan = $derived(urlAman(profil.sambutan_foto_url, { izinkanRelatif: true }));
+	const urlPlayStore = $derived(urlAman(idt.url_playstore));
+
+	const hariIniIso = HARI_REFERENSI;
+	const hijriHariIni = $derived(hitungHijriah(hariIniIso, p.koreksi_hijriah));
+	const pasaranHariIni = $derived(hitungPasaran(hariIniIso));
+
+	const semuaAgendaUrut = $derived(urutkanAgenda(situs.agenda));
+	const kegiatanTerdekat = $derived(
+		semuaAgendaUrut.filter((a) => a.jenis === 'kegiatan' && (a.akhir || a.mulai) >= hariIniIso).slice(0, 3)
+	);
+	const agendaBerikutnya = $derived(kegiatanTerdekat[0] ?? null);
+	const liburTerdekat = $derived(
+		semuaAgendaUrut.find((a) => a.jenis === 'libur' && (a.akhir || a.mulai) >= hariIniIso) ?? null
+	);
+	const artikelTerbit = $derived(situs.artikel.filter((a) => a.status === 'terbit').slice(0, 3));
+	const albumTerbaru = $derived(situs.album.slice(0, 3));
+
+	const warnaContohMap: Record<string, string> = {
+		tembaga: 'bg-[#e8d4bc] text-[#1a2332]',
+		cokelat: 'bg-[#6b4423] text-[#fbf6ee]',
+		midnight: 'bg-[#223045] text-[#f7f2ea]',
+		slate: 'bg-[#334155] text-[#f7f2ea]',
+		krem: 'bg-[#efe6d8] text-[#1a2332]',
+		pasir: 'bg-[#ddd3c2] text-[#1a2332]'
+	};
+
+	$effect(() => {
+		if (!akarEl) return;
+		const bersihDesk = pasangInteraksiDesktop(akarEl);
+		const bersihRev = pasangRevealHalaman(akarEl);
+		return () => {
+			bersihDesk();
+			bersihRev();
+		};
+	});
+
+	function gantiTabKabar(tab: 'agenda' | 'dokumentasi') {
+		if (tab === tabKabar) return;
+		tabKabar = tab;
+		requestAnimationFrame(() => {
+			if (panggungKabarEl) {
+				gerakCepat(panggungKabarEl, { opacity: [0.35, 1], y: [10, 0] }, 0.22);
+			}
+		});
+	}
+
+	function gantiTabPonsel(plat: 'android' | 'iphone') {
+		if (plat === tabPonsel) return;
+		tabPonsel = plat;
+		requestAnimationFrame(() => {
+			if (panelPasangEl) {
+				gerakCepat(panelPasangEl, { opacity: [0.35, 1], x: [plat === 'android' ? -12 : 12, 0] }, 0.2);
+			}
+		});
+	}
+</script>
+
+<svelte:head>
+	<title>{idt.nama_situs}</title>
+</svelte:head>
+
+<div bind:this={akarEl}>
+	<!-- ======================================================================
+	     1. HERO MIDNIGHT QAHWA + EFEK BINTANG QIRAATI + SLOT FOTO & MUSHAF TERBUKA
+	     ====================================================================== -->
+	<section
+		aria-labelledby="judul-beranda"
+		class="relative overflow-hidden bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-14 text-[#f7f2ea] sm:pt-32 sm:pb-20"
+	>
+		<!-- Slot Foto Latar Hero (diunggah Boss lewat /admin) -->
+		{#if bgHero}
+			<div aria-hidden="true" class="pointer-events-none absolute inset-0 overflow-hidden">
+				<img
+					src={bgHero}
+					alt=""
+					fetchpriority="high"
+					class="h-full w-full object-cover object-center"
+				/>
+				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/78 via-[#1a2332]/72 to-[#111824]/95"></div>
+				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/82 via-[#1a2332]/40 to-transparent"></div>
+			</div>
+		{/if}
+
+		<!-- Efek bintang delapan sudut Qiraati + cahaya tembaga halus -->
+		<LatarBintang varian="hero" tampilWatermark={!fotoHero} />
+
+		<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+			<div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
+				<!-- Kolom Teks Utama Hero (di HP tampil pertama agar judul & tombol langsung di atas) -->
+				<div class="order-1 space-y-5 lg:col-span-7">
+					{#if hero.eyebrow}
+						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
+							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+							<span>{hero.eyebrow}</span>
+						</div>
+					{/if}
+
+					<h1
+						id="judul-beranda"
+						class="font-serif-judul max-w-[16ch] text-[2.15rem] leading-[1.12] font-semibold text-white sm:text-[2.85rem] lg:text-[3.3rem]"
+					>
+						<span class="isi-klip block">{hero.judul}</span>
+						<span class="isi-klip block pb-1 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
+					</h1>
+
+					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-base">
+						{hero.subjudul}
+					</p>
+
+					<!-- Tombol CTA proporsional -->
+					<div data-hero-fade class="flex flex-wrap items-center gap-3 pt-1">
+						<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga">
+							<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M12 3v12" />
+								<polyline points="7 10 12 15 17 10" />
+								<path d="M5 20h14" />
+							</svg>
+							<span>{hero.teks_tombol_utama}</span>
+						</button>
+						<a href="/kalender" class="btn btn-lg btn-kaca">
+							{hero.teks_tombol_sekunder}
+						</a>
+					</div>
+
+					<!-- Kartu Pintasan Aplikasi Guru (seperti kartu Ammu Online di hero almanshur.id) -->
+					<button
+						type="button"
+						data-hero-fade
+						data-spotlight
+						onclick={() => situs.bukaModalAplikasi()}
+						class="kaca-qahwa group flex w-full max-w-lg items-center justify-between gap-3 rounded-2xl p-3.5 sm:p-4 text-left text-white hover:-translate-y-0.5"
+					>
+						<div class="border-beam"><span class="beam-atas"></span></div>
+						<div class="flex min-w-0 items-center gap-3">
+							<div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#e5bc91]/30 bg-[#c58f5c]/15">
+								<img
+									src={idt.logo_url || '/img/logo-sm.png'}
+									alt=""
+									width="28"
+									height="28"
+									class="h-7 w-7 object-contain"
+								/>
+							</div>
+							<div class="min-w-0">
+								<div class="truncate text-sm font-bold text-white transition group-hover:text-[#e5bc91]">
+									{hero.kartu_aplikasi_judul}
+								</div>
+								<div class="mt-0.5 line-clamp-1 text-xs text-[#cdd4df]">
+									{hero.kartu_aplikasi_deskripsi}
+								</div>
+							</div>
+						</div>
+						<span class="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#1a2332] transition group-hover:bg-[#f7f2ea]">
+							{hero.kartu_aplikasi_tombol}
+						</span>
+					</button>
+				</div>
+
+				<!-- Kolom Kanan Hero: Slot Gambar Mushaf Terbuka (jika dipasang Boss) + Kartu Kalender Hari Ini -->
+				<div id="hero-kolom-kanan" class="order-2 space-y-4 lg:col-span-5">
+					{#if fotoHero}
+						<div class="relative flex flex-col items-center justify-end">
+							<div
+								aria-hidden="true"
+								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
+								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.26) 0%, transparent 72%);"
+							></div>
+							<img
+								src={fotoHero}
+								alt={hero.foto_hero_alt || idt.nama_situs}
+								fetchpriority="high"
+								class="relative z-10 mx-auto max-h-[270px] sm:max-h-[320px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.4)] {hero.foto_hero_blender
+									? 'blender-bawah'
+									: 'rounded-2xl border border-[#e5bc91]/25'}"
+							/>
+						</div>
+					{/if}
+
+					{#if aktif.kartu_hari_ini}
+						<div
+							data-spotlight
+							data-tilt="2.8"
+							class="kaca-qahwa relative rounded-[24px] p-5 sm:p-6 {fotoHero ? '-mt-4 sm:-mt-6' : ''}"
+						>
+							<div class="border-beam">
+								<span class="beam-atas"></span>
+								<span class="beam-bawah"></span>
+							</div>
+
+							<div class="flex items-start justify-between gap-3 border-b border-[#e5bc91]/18 pb-4">
+								<div>
+									<div class="text-xs font-bold text-[#e5bc91]">Kalender Cabang Hari Ini</div>
+									<div class="font-serif-judul angka mt-1 text-xl font-semibold text-white sm:text-2xl">
+										{formatTanggalPanjang(hariIniIso)}
+									</div>
+									<div class="angka mt-1 text-xs sm:text-sm text-[#cdd4df]">
+										{hijriHariIni.teks}, {pasaranHariIni}
+									</div>
+								</div>
+								<div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#e5bc91]/28 bg-white/[0.06]">
+									<img
+										src={idt.logo_url || '/img/logo-sm.png'}
+										alt="Logo Qiraati"
+										width="34"
+										height="34"
+										fetchpriority="high"
+										class="h-8 w-8 object-contain"
+									/>
+								</div>
+							</div>
+
+							{#if agendaBerikutnya}
+								<div class="mt-4 rounded-2xl border border-[#e5bc91]/16 bg-white/[0.05] p-4">
+									<div class="text-xs font-bold text-[#e5bc91]">Kegiatan cabang terdekat</div>
+									<div class="mt-1 text-base font-bold text-white">{agendaBerikutnya.judul}</div>
+									<div class="angka mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#cdd4df]">
+										<span>{formatRentangTanggal(agendaBerikutnya.mulai, agendaBerikutnya.akhir)}</span>
+										{#if agendaBerikutnya.jam}<span>Jam {agendaBerikutnya.jam}</span>{/if}
+										{#if agendaBerikutnya.tempat}<span>{agendaBerikutnya.tempat}</span>{/if}
+									</div>
+									{#if agendaBerikutnya.akhir && agendaBerikutnya.akhir !== agendaBerikutnya.mulai}
+										<div class="angka mt-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs text-[#e5bc91]">
+											<span>{formatHariSingkat(agendaBerikutnya.mulai)}</span>
+											<span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
+											<span>{formatHariSingkat(agendaBerikutnya.akhir)}</span>
+										</div>
+									{/if}
+								</div>
+							{/if}
+
+							<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
+								{#if agendaBerikutnya}
+									<button
+										type="button"
+										onclick={() => situs.bukaRincianAgenda(agendaBerikutnya)}
+										class="btn btn-sm btn-kaca"
+									>
+										Lihat rincian
+									</button>
+								{/if}
+								<a
+									href="/kalender"
+									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+								>
+									Semua jadwal cabang
+								</a>
+							</div>
+						</div>
+					{/if}
+				</div>
+			</div>
+		</div>
+	</section>
+
+	<!-- PITA BERJALAN -->
+	{#if aktif.pita_berjalan && p.pita_berjalan.length > 0}
+		<div
+			aria-label="Ruang lingkup kegiatan Qiraati Cabang Sidoarjo"
+			class="relative overflow-hidden border-y border-[#e5bc91]/20 bg-[#111824] py-3.5 select-none"
+			style="-webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent); mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);"
+		>
+			<div class="animasi-pita flex w-max items-center gap-8">
+				{#each [0, 1] as _}
+					<div class="flex shrink-0 items-center gap-8">
+						{#each p.pita_berjalan as item}
+							<span class="font-serif-judul inline-flex items-center gap-8 text-sm font-medium text-[#f7f2ea] sm:text-[15px]">
+								<span>{item}</span>
+								<img
+									src="/img/bintang-qiraati-terang.png"
+									alt=""
+									width="14"
+									height="14"
+									class="h-3.5 w-3.5 opacity-75"
+								/>
+							</span>
+						{/each}
+					</div>
+				{/each}
+			</div>
+		</div>
+	{/if}
+
+	<!-- ======================================================================
+	     2. PROFIL CABANG, 4 FOKUS LAYANAN & SAMBUTAN PENGURUS (KREM HANGAT)
+	     ====================================================================== -->
+	{#if aktif.profil}
+		<section aria-labelledby="judul-profil-beranda" class="relative overflow-hidden bg-[#f7f2ea] py-14 sm:py-20">
+			<div aria-hidden="true" class="pola-bintang-terang pointer-events-none absolute inset-0 opacity-70"></div>
+
+			<div class="relative z-10 mx-auto max-w-[1180px] space-y-10 px-4 sm:px-6 lg:px-8">
+				<div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+					<div data-reveal="up" class="space-y-4 lg:col-span-5">
+						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#7d4e21]">
+							<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+							<span>{profil.eyebrow}</span>
+						</div>
+						<h2 id="judul-profil-beranda" class="font-serif-judul text-2xl leading-tight font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
+							{profil.judul}
+							<em class="font-medium italic text-[#7d4e21]">{profil.judul_sorotan}</em>
+						</h2>
+						<p class="text-sm leading-relaxed text-[#4f5b6d] sm:text-[15px]">
+							{profil.ringkasan}
+						</p>
+
+						<div class="rounded-2xl border border-[#e4dbc9] bg-white p-4">
+							<div class="text-xs font-bold text-[#7d4e21]">{profil.fokus_label}</div>
+							<p class="mt-1 text-sm font-semibold leading-relaxed text-[#1a2332]">{profil.fokus_isi}</p>
+						</div>
+
+						<div class="flex flex-wrap items-center gap-2.5 pt-1">
+							<a href="/profil" class="btn btn-md btn-gelap">Profil &amp; susunan pengurus</a>
+							<a href="/kalender" class="btn btn-md btn-garis">Agenda bulan ini</a>
+						</div>
+					</div>
+
+					<div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:col-span-7">
+						{#each profil.layanan as lay (lay.nomor)}
+							<div data-reveal="up" data-spotlight="terang" class="kartu-terang rounded-[20px] p-5 hover:-translate-y-1">
+								<div class="font-serif-judul angka text-base font-bold text-[#7d4e21]">{lay.nomor}</div>
+								<h3 class="mt-1.5 text-base font-bold text-[#1a2332]">{lay.judul}</h3>
+								<p class="mt-1.5 text-sm leading-relaxed text-[#4f5b6d]">{lay.deskripsi}</p>
+							</div>
+						{/each}
+					</div>
+				</div>
+
+				<!-- Banner Sambutan Pengurus (seperti Sambutan Pengasuh di almanshur.id, opsional) -->
+				{#if aktif.sambutan}
+					<div
+						data-reveal="up"
+						data-spotlight
+						class="relative overflow-hidden rounded-[26px] border border-[#e5bc91]/25 bg-gradient-to-br from-[#243145] via-[#1a2332] to-[#111824] p-6 text-[#f7f2ea] shadow-[0_24px_52px_-20px_rgba(10,15,24,0.45)] sm:p-9"
+					>
+						<div aria-hidden="true" class="pola-bintang-gelap pointer-events-none absolute inset-0 opacity-55"></div>
+						<div class="border-beam">
+							<span class="beam-atas"></span>
+							<span class="beam-bawah"></span>
+						</div>
+
+						<div class="relative z-10 grid grid-cols-1 items-center gap-6 lg:grid-cols-12 lg:gap-8">
+							<div class="flex flex-col items-center lg:col-span-3">
+								{#if fotoSambutan}
+									<img
+										src={fotoSambutan}
+										alt={profil.sambutan_nama}
+										loading="lazy"
+										class="h-36 w-36 rounded-3xl border border-[#e5bc91]/30 object-cover sm:h-44 sm:w-44"
+									/>
+								{:else}
+									<div class="grid h-28 w-28 place-items-center rounded-3xl border border-[#e5bc91]/28 bg-white/[0.06]">
+										<img
+											src={idt.logo_url || '/img/logo-sm.png'}
+											alt="Lambang Qiraati"
+											width="78"
+											height="78"
+											loading="lazy"
+											class="h-20 w-20 object-contain"
+										/>
+									</div>
+								{/if}
+								<div class="mt-3 text-center">
+									<div class="font-serif-judul text-sm font-bold text-[#e5bc91]">{profil.sambutan_nama}</div>
+									<div class="text-xs text-[#cdd4df]">{profil.sambutan_jabatan}</div>
+								</div>
+							</div>
+
+							<div class="space-y-4 lg:col-span-9">
+								<div class="flex flex-wrap items-baseline justify-between gap-3">
+									<div>
+										<div class="text-xs font-bold text-[#e5bc91]">{profil.sambutan_label}</div>
+										<h3 class="font-serif-judul mt-1 text-xl font-semibold text-white sm:text-2xl">
+											{profil.sambutan_judul}
+											<em class="font-medium italic text-[#e5bc91]">{profil.sambutan_sorotan}</em>
+										</h3>
+									</div>
+									<div class="arab text-xl text-[#e5bc91] sm:text-2xl" dir="rtl" lang="ar">
+										{BASMALAH_RESMI}
+									</div>
+								</div>
+
+								<blockquote class="m-0 rounded-2xl border border-[#e5bc91]/18 border-l-4 border-l-[#c58f5c] bg-white/[0.06] px-4 py-3.5 text-sm leading-relaxed text-[#edf1f7] sm:px-5">
+									{profil.sambutan_isi}
+								</blockquote>
+
+								<a
+									href="/profil"
+									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+								>
+									Baca profil lengkap cabang
+								</a>
+							</div>
+						</div>
+					</div>
+				{/if}
+			</div>
+		</section>
+	{/if}
+
+	<!-- ======================================================================
+	     3. AGENDA & DOKUMENTASI CABANG BERTAB (GELAP MIDNIGHT QAHWA)
+	     ====================================================================== -->
+	{#if aktif.agenda_dokumentasi}
+		<section
+			aria-labelledby="judul-kabar-beranda"
+			class="relative overflow-hidden border-y border-[#e5bc91]/18 bg-gradient-to-b from-[#1a2332] to-[#111824] py-14 text-[#f7f2ea] sm:py-20"
+		>
+			<LatarBintang varian="seksi" tampilWatermark={false} />
+
+			<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+				<div data-reveal="up" class="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+					<div>
+						<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
+							<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+							<span>{teks.kabar_label}</span>
+						</div>
+						<h2 id="judul-kabar-beranda" class="font-serif-judul mt-1.5 text-2xl font-semibold text-white sm:text-3xl lg:text-[2.2rem]">
+							{teks.kabar_judul}
+							<em class="font-medium italic text-[#e5bc91]">{teks.kabar_sorotan}</em>
+						</h2>
+						<p class="mt-1.5 max-w-xl text-sm text-[#cdd4df]">{teks.kabar_subjudul}</p>
+					</div>
+
+					<div class="flex flex-wrap items-center gap-3">
+						<div
+							role="tablist"
+							aria-label="Pilih tab agenda atau dokumentasi"
+							class="inline-flex gap-1 rounded-full border border-[#e5bc91]/24 bg-white/[0.06] p-1"
+						>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={tabKabar === 'agenda'}
+								onclick={() => gantiTabKabar('agenda')}
+								class="min-h-[40px] rounded-full px-4 text-xs sm:text-sm font-bold transition {tabKabar === 'agenda'
+									? 'bg-[#c58f5c] text-[#161008]'
+									: 'text-[#cdd4df] hover:text-white'}"
+							>
+								Agenda Cabang
+							</button>
+							<button
+								type="button"
+								role="tab"
+								aria-selected={tabKabar === 'dokumentasi'}
+								onclick={() => gantiTabKabar('dokumentasi')}
+								class="min-h-[40px] rounded-full px-4 text-xs sm:text-sm font-bold transition {tabKabar === 'dokumentasi'
+									? 'bg-[#c58f5c] text-[#161008]'
+									: 'text-[#cdd4df] hover:text-white'}"
+							>
+								Dokumentasi
+							</button>
+						</div>
+
+						<a
+							href={tabKabar === 'agenda' ? '/kalender' : '/dokumentasi'}
+							class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+						>
+							{tabKabar === 'agenda' ? 'Kalender lengkap' : 'Semua album'}
+						</a>
+					</div>
+				</div>
+
+				<div bind:this={panggungKabarEl} aria-live="polite">
+					{#if tabKabar === 'agenda'}
+						<div data-spotlight class="kaca-qahwa overflow-hidden rounded-3xl">
+							{#if kegiatanTerdekat.length === 0}
+								<div class="p-8 text-center text-sm text-[#cdd4df]">
+									Belum ada agenda cabang terdekat yang dijadwalkan.
+								</div>
+							{:else}
+								{#each kegiatanTerdekat as item (item.id)}
+									<div class="grid grid-cols-1 items-center gap-3.5 border-b border-[#e5bc91]/12 p-4 transition last:border-b-0 hover:bg-white/[0.04] sm:grid-cols-[64px_1fr_auto] sm:gap-5 sm:p-5">
+										<div class="w-16 shrink-0 overflow-hidden rounded-2xl border border-[#e5bc91]/30 bg-[#0d131d]/75 text-center" aria-hidden="true">
+											<div class="bg-[#c58f5c] py-0.5 text-[11px] font-bold tracking-wider text-[#161008]">
+												{pecahKotakTanggal(item.mulai).bulan}
+											</div>
+											<div class="font-serif-judul angka py-1.5 text-xl font-bold leading-none text-white">
+												{pecahKotakTanggal(item.mulai).hari}
+											</div>
+										</div>
+
+										<div class="min-w-0">
+											<div class="text-base font-bold text-white">{item.judul}</div>
+											<div class="angka mt-1 flex flex-wrap gap-x-3.5 gap-y-0.5 text-xs sm:text-sm text-[#cdd4df]">
+												<span>{formatRentangTanggal(item.mulai, item.akhir)}</span>
+												{#if item.jam}<span>Jam {item.jam}</span>{/if}
+												{#if item.tempat}<span>{item.tempat}</span>{/if}
+											</div>
+											{#if item.akhir && item.akhir !== item.mulai}
+												<div
+													class="angka mt-2 grid max-w-[270px] grid-cols-[auto_1fr_auto] items-center gap-2 text-xs text-[#e5bc91]"
+													aria-label="Berlangsung {hitungJumlahHari(item.mulai, item.akhir)} hari"
+												>
+													<span>{formatHariSingkat(item.mulai)}</span>
+													<span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
+													<span>{formatHariSingkat(item.akhir)}</span>
+												</div>
+											{/if}
+										</div>
+
+										<div>
+											<button
+												type="button"
+												onclick={() => situs.bukaRincianAgenda(item)}
+												class="btn btn-sm btn-kaca"
+											>
+												Rincian
+											</button>
+										</div>
+									</div>
+								{/each}
+							{/if}
+						</div>
+
+						{#if liburTerdekat}
+							<div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#fca5a5]/28 bg-white/[0.05] px-4 py-3 text-xs sm:text-sm">
+								<span>
+									<strong class="text-[#fca5a5]">Libur nasional terdekat:</strong>
+									<span class="text-[#f7f2ea]">
+										{liburTerdekat.judul},
+										<span class="angka">{formatRentangTanggal(liburTerdekat.mulai, liburTerdekat.akhir)}</span>
+									</span>
+								</span>
+								<button
+									type="button"
+									onclick={() => situs.bukaRincianAgenda(liburTerdekat)}
+									class="btn btn-sm btn-kaca"
+								>
+									Rincian
+								</button>
+							</div>
+						{/if}
+					{:else if albumTerbaru.length === 0}
+						<div class="kaca-qahwa rounded-3xl p-8 text-center">
+							<h3 class="font-serif-judul text-lg text-white">Belum ada dokumentasi kegiatan</h3>
+							<p class="mt-1 text-sm text-[#cdd4df]">
+								Album foto kegiatan akan tampil di sini setelah diterbitkan pengurus cabang.
+							</p>
+						</div>
+					{:else}
+						<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+							{#each albumTerbaru as alb (alb.slug)}
+								<a
+									href="/dokumentasi/{alb.slug}"
+									data-spotlight
+									class="kaca-qahwa group flex flex-col overflow-hidden rounded-[22px] text-[#f7f2ea] no-underline hover:-translate-y-1"
+								>
+									{#if alb.sampulUrl}
+										<div class="aspect-[16/10] overflow-hidden bg-[#111824]">
+											<img
+												src={alb.sampulUrl}
+												alt={alb.judul}
+												loading="lazy"
+												class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+											/>
+										</div>
+									{:else}
+										<div class="flex aspect-[16/10] flex-col items-center justify-center p-4 text-center {warnaContohMap[alb.warnaSampul] ?? warnaContohMap.tembaga}">
+											<strong class="text-sm font-bold">Foto contoh</strong>
+											<span class="text-xs opacity-85">{alb.foto.length} foto dalam album</span>
+										</div>
+									{/if}
+									<div class="flex flex-1 flex-col p-5">
+										<div class="flex flex-wrap items-center gap-2 text-xs text-[#cdd4df]">
+											<span class="font-bold text-[#e5bc91]">{alb.kategori}</span>
+											<span class="angka">{formatRentangTanggal(alb.tanggalMulai, alb.tanggalAkhir)}</span>
+										</div>
+										<h3 class="font-serif-judul mt-2 text-lg font-semibold leading-snug text-white group-hover:text-[#e5bc91] transition-colors">
+											{alb.judul}
+										</h3>
+										<p class="mt-1.5 line-clamp-2 text-sm text-[#cdd4df]">{alb.ringkasan}</p>
+									</div>
+								</a>
+							{/each}
+						</div>
+					{/if}
+				</div>
+			</div>
+		</section>
+	{/if}
+
+	<!-- ======================================================================
+	     4. ARTIKEL & PANDUAN + FAQ KHUSUS GURU (PUTIH BERSIH)
+	     ====================================================================== -->
+	{#if aktif.artikel || aktif.faq}
+		<section class="bg-white py-14 sm:py-20">
+			<div class="mx-auto max-w-[1180px] space-y-16 px-4 sm:px-6 lg:px-8">
+				{#if aktif.artikel}
+					<div>
+						<div data-reveal="up" class="mb-8 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+							<div>
+								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+									<span>{teks.artikel_label}</span>
+								</div>
+								<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl lg:text-[2.2rem]">
+									{teks.artikel_judul}
+									<em class="font-medium italic text-[#7d4e21]">{teks.artikel_sorotan}</em>
+								</h2>
+								<p class="mt-1.5 max-w-xl text-sm text-[#4f5b6d]">{teks.artikel_subjudul}</p>
+							</div>
+							<a
+								href="/artikel"
+								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
+							>
+								Semua artikel
+							</a>
+						</div>
+
+						{#if artikelTerbit.length === 0}
+							<div class="rounded-2xl border border-dashed border-[#b9ae9c] bg-[#f7f2ea] p-8 text-center">
+								<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Belum ada artikel yang diterbitkan</h3>
+								<p class="mt-1 text-sm text-[#4f5b6d]">
+									Panduan praktis akan tampil di sini setelah pengurus menerbitkannya.
+								</p>
+							</div>
+						{:else}
+							<div class="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+								{#each artikelTerbit as art (art.slug)}
+									<a
+										href="/artikel/{art.slug}"
+										data-reveal="up"
+										data-spotlight="terang"
+										class="kartu-terang group flex flex-col rounded-[22px] p-5 text-[#1a2332] no-underline hover:-translate-y-1"
+									>
+										<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
+											<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
+											<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
+											<span>{art.waktuBaca}</span>
+										</div>
+										<h3 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] transition-colors group-hover:text-[#7d4e21]">
+											{art.judul}
+										</h3>
+										<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">
+											{art.ringkasan}
+										</p>
+										<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
+											<span class="text-[#4f5b6d]">Panduan cabang</span>
+											<span class="font-bold text-[#7d4e21]">Baca panduan</span>
+										</div>
+									</a>
+								{/each}
+							</div>
+						{/if}
+					</div>
+				{/if}
+
+				{#if aktif.faq && p.faq.length > 0}
+					<div data-reveal="up" class="mx-auto max-w-3xl">
+						<div class="mb-6 text-center">
+							<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+								<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+								<span>{teks.faq_label}</span>
+							</div>
+							<h2 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
+								{teks.faq_judul}
+								<em class="font-medium italic text-[#7d4e21]">{teks.faq_sorotan}</em>
+							</h2>
+						</div>
+
+						<div class="space-y-3">
+							{#each p.faq as item (item.tanya)}
+								<details class="kartu-terang group rounded-2xl p-4 sm:p-5">
+									<summary class="flex min-h-[40px] list-none items-center justify-between gap-4 text-sm sm:text-[15px] font-bold text-[#1a2332] [&::-webkit-details-marker]:hidden">
+										<span>{item.tanya}</span>
+										<span
+											aria-hidden="true"
+											class="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-[#1a2332] text-sm font-bold text-[#f7f2ea] transition group-open:rotate-45 group-open:bg-[#c58f5c] group-open:text-[#161008]"
+										>
+											+
+										</span>
+									</summary>
+									<p class="mt-3.5 border-t border-[#e4dbc9] pt-3.5 text-sm leading-relaxed text-[#4f5b6d]">
+										{item.jawab}
+									</p>
+								</details>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			</div>
+		</section>
+	{/if}
+
+	<!-- ======================================================================
+	     5. AJAKAN BUKA & PASANG APLIKASI GURU (BEBAS BAHASA DEV)
+	     ====================================================================== -->
+	{#if aktif.ajakan_aplikasi}
+		<section aria-label="Pasang aplikasi guru Qiraati Sidoarjo" class="relative overflow-hidden bg-[#f7f2ea] py-14 sm:py-20">
+			<div aria-hidden="true" class="pola-bintang-terang pointer-events-none absolute inset-0 opacity-65"></div>
+
+			<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
+				<div
+					data-reveal="up"
+					data-spotlight
+					class="relative overflow-hidden rounded-[26px] border border-[#e5bc91]/26 bg-gradient-to-br from-[#243145] via-[#1a2332] to-[#111824] p-6 text-[#f7f2ea] shadow-[0_24px_52px_-20px_rgba(10,15,24,0.48)] sm:p-10"
+				>
+					<LatarBintang varian="seksi" tampilWatermark={true} />
+					<div class="border-beam">
+						<span class="beam-atas"></span>
+						<span class="beam-bawah"></span>
+					</div>
+
+					<div class="relative z-10 grid grid-cols-1 items-start gap-8 lg:grid-cols-12 lg:gap-10">
+						<div class="lg:col-span-7">
+							<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91]">
+								<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+								<span>{appInfo.label}</span>
+							</div>
+							<h2 class="font-serif-judul mt-2 text-2xl leading-tight font-semibold text-white sm:text-3xl lg:text-[2.25rem]">
+								{appInfo.judul}
+								<em class="font-medium italic text-[#e5bc91]">{appInfo.judul_sorotan}</em>
+							</h2>
+							<p class="mt-3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
+								{appInfo.deskripsi}
+							</p>
+
+							<ul class="m-0 my-5 list-none space-y-2.5 p-0 text-sm text-[#edf1f7]">
+								{#each appInfo.manfaat as m}
+									<li class="grid grid-cols-[20px_1fr] items-start gap-2.5">
+										<svg class="mt-1 h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<polyline points="20 6 9 17 4 12" />
+										</svg>
+										<span>{m}</span>
+									</li>
+								{/each}
+							</ul>
+
+							<div class="flex flex-wrap items-center gap-3">
+								<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga">
+									<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+										<path d="M12 3v12" />
+										<polyline points="7 10 12 15 17 10" />
+										<path d="M5 20h14" />
+									</svg>
+									<span>{idt.label_buka_aplikasi || 'Buka Aplikasi'}</span>
+								</button>
+
+								{#if urlPlayStore}
+									<a href={urlPlayStore} target="_blank" rel="noopener noreferrer" class="btn btn-lg btn-kaca">
+										Unduh di Play Store
+									</a>
+								{:else}
+									<span class="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-[#e5bc91]/28 px-4 text-xs sm:text-sm font-semibold text-[#cdd4df]">
+										<svg class="h-4 w-4 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+											<polygon points="5 3 19 12 5 21 5 3" />
+										</svg>
+										<span>{appInfo.status_playstore}</span>
+									</span>
+								{/if}
+							</div>
+						</div>
+
+						<!-- Panduan Pasang Android & iPhone -->
+						<div class="rounded-2xl border border-[#e5bc91]/18 bg-white/[0.06] p-4 sm:p-5 lg:col-span-5">
+							<div role="tablist" aria-label="Pilih jenis ponsel" class="mb-4 grid grid-cols-2 gap-1 rounded-full bg-[#0d131d]/65 p-1">
+								<button
+									type="button"
+									role="tab"
+									aria-selected={tabPonsel === 'android'}
+									onclick={() => gantiTabPonsel('android')}
+									class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'android'
+										? 'bg-[#c58f5c] text-[#161008]'
+										: 'text-[#cdd4df] hover:text-white'}"
+								>
+									Android (Chrome)
+								</button>
+								<button
+									type="button"
+									role="tab"
+									aria-selected={tabPonsel === 'iphone'}
+									onclick={() => gantiTabPonsel('iphone')}
+									class="min-h-[40px] rounded-full text-xs sm:text-sm font-bold transition {tabPonsel === 'iphone'
+										? 'bg-[#c58f5c] text-[#161008]'
+										: 'text-[#cdd4df] hover:text-white'}"
+								>
+									iPhone (Safari)
+								</button>
+							</div>
+
+							<div bind:this={panelPasangEl}>
+								<ol class="m-0 list-decimal space-y-2.5 pl-5 text-sm leading-relaxed text-[#edf1f7]">
+									{#each tabPonsel === 'android' ? appInfo.langkah_android : appInfo.langkah_iphone as l}
+										<li>{l}</li>
+									{/each}
+								</ol>
+							</div>
+
+							<p class="mt-4 border-t border-[#e5bc91]/16 pt-3 text-xs leading-relaxed text-[#cdd4df]">
+								{appInfo.catatan_bawah}
+							</p>
+						</div>
+					</div>
+				</div>
+			</div>
+		</section>
+	{/if}
+</div>

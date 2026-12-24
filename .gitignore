@@ -1,4 +1,7 @@
 node_modules/
+.svelte-kit/
+.cloudflare/
+build/
 dist/
 .env*
 !.env.example

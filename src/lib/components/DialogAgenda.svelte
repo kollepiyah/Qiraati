@@ -1,0 +1,167 @@
+<script lang="ts">
+	import { situs } from '#lib/stores/situs.svelte';
+	import { gerakCepat } from '#lib/utils/animasi';
+	import { buatKontenIcs, namaBerkasIcs } from '#lib/utils/ics';
+	import {
+		buatTeksBagikanAgenda,
+		formatRentangTanggal,
+		hitungHijriah,
+		hitungPasaran
+	} from '#lib/utils/tanggal';
+
+	let pesanStatus = $state('');
+	let lembarEl = $state<HTMLElement | null>(null);
+
+	const item = $derived(situs.rincianAgendaAktif);
+	const idt = $derived(situs.pengaturan.identitas);
+	const hijri = $derived(item ? hitungHijriah(item.mulai, situs.pengaturan.koreksi_hijriah) : null);
+	const pasaran = $derived(item ? hitungPasaran(item.mulai) : '');
+
+	$effect(() => {
+		if (item && lembarEl) {
+			pesanStatus = '';
+			gerakCepat(lembarEl, { y: [26, 0], opacity: [0.35, 1] }, 0.22);
+		}
+	});
+
+	$effect(() => {
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && situs.rincianAgendaAktif) situs.tutupRincianAgenda();
+		};
+		window.addEventListener('keydown', onKey);
+		return () => window.removeEventListener('keydown', onKey);
+	});
+
+	async function salinRincian() {
+		if (!item) return;
+		const teks = buatTeksBagikanAgenda(item, idt.nama_situs, idt.domain);
+		try {
+			await navigator.clipboard.writeText(teks);
+			pesanStatus = 'Rincian kegiatan tersalin, siap ditempel ke WhatsApp.';
+		} catch {
+			const ta = document.createElement('textarea');
+			ta.value = teks;
+			ta.style.cssText = 'position:fixed;left:-9999px';
+			document.body.append(ta);
+			ta.select();
+			try {
+				document.execCommand('copy');
+				pesanStatus = 'Rincian kegiatan tersalin, siap ditempel ke WhatsApp.';
+			} catch {
+				pesanStatus = 'Gagal menyalin otomatis. Silakan salin manual dari rincian di atas.';
+			}
+			ta.remove();
+		}
+	}
+
+	function simpanKalender() {
+		if (!item) return;
+		const ics = buatKontenIcs(item, idt.domain);
+		const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+		const url = URL.createObjectURL(blob);
+		const a = document.createElement('a');
+		a.href = url;
+		a.download = namaBerkasIcs(item.judul);
+		document.body.append(a);
+		a.click();
+		a.remove();
+		setTimeout(() => URL.revokeObjectURL(url), 1000);
+		pesanStatus = 'Berkas pengingat kalender berhasil diunduh.';
+	}
+</script>
+
+{#if item}
+	<div
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="judul-dialog-agenda"
+		tabindex="-1"
+		class="fixed inset-0 z-[100] flex items-end justify-center p-0 sm:items-center sm:p-5"
+	>
+		<button
+			type="button"
+			aria-label="Tutup latar belakang dialog"
+			onclick={() => situs.tutupRincianAgenda()}
+			class="fixed inset-0 bg-[#0b1019]/65 border-0 p-0"
+		></button>
+		<div
+			bind:this={lembarEl}
+			class="relative z-10 max-h-[88dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] bg-white p-5 pb-7 text-[#1a2332] shadow-2xl sm:rounded-[24px] sm:p-6"
+		>
+			<div class="mb-4 flex items-start justify-between gap-3">
+				<div>
+					<span
+						class="text-xs font-bold {item.jenis === 'libur' ? 'text-[#b42318]' : 'text-[#7d4e21]'}"
+					>
+						{item.jenis === 'libur' ? 'Hari libur nasional' : 'Kegiatan cabang'}
+					</span>
+					<h2 id="judul-dialog-agenda" class="font-serif-judul mt-0.5 text-xl font-semibold text-[#1a2332]">
+						{item.judul}
+					</h2>
+				</div>
+				<button
+					type="button"
+					aria-label="Tutup rincian kegiatan"
+					onclick={() => situs.tutupRincianAgenda()}
+					class="btn btn-ikon btn-garis"
+				>
+					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+						<line x1="6" y1="6" x2="18" y2="18" />
+						<line x1="18" y1="6" x2="6" y2="18" />
+					</svg>
+				</button>
+			</div>
+
+			<dl class="m-0 space-y-3 border-t border-[#e4dbc9] pt-4 text-sm">
+				<div>
+					<dt class="text-xs font-bold text-[#4f5b6d]">Tanggal</dt>
+					<dd class="angka mt-0.5 font-semibold text-[#1a2332]">
+						{formatRentangTanggal(item.mulai, item.akhir)}
+						{#if hijri}
+							<span class="block text-xs font-normal text-[#4f5b6d]">({hijri.teks}, {pasaran})</span>
+						{/if}
+					</dd>
+				</div>
+				{#if item.jam}
+					<div>
+						<dt class="text-xs font-bold text-[#4f5b6d]">Jam</dt>
+						<dd class="angka mt-0.5 text-[#1a2332]">{item.jam}</dd>
+					</div>
+				{/if}
+				{#if item.tempat}
+					<div>
+						<dt class="text-xs font-bold text-[#4f5b6d]">Tempat</dt>
+						<dd class="mt-0.5 text-[#1a2332]">{item.tempat}</dd>
+					</div>
+				{/if}
+				{#if item.peserta}
+					<div>
+						<dt class="text-xs font-bold text-[#4f5b6d]">Peserta</dt>
+						<dd class="mt-0.5 text-[#1a2332]">{item.peserta}</dd>
+					</div>
+				{/if}
+				{#if item.catatan}
+					<div>
+						<dt class="text-xs font-bold text-[#4f5b6d]">Catatan</dt>
+						<dd class="mt-0.5 leading-relaxed text-[#1a2332]">{item.catatan}</dd>
+					</div>
+				{/if}
+			</dl>
+
+			<div class="mt-5 flex flex-wrap items-center gap-2.5 border-t border-[#e4dbc9] pt-4">
+				<button type="button" onclick={salinRincian} class="btn btn-md btn-gelap">
+					Salin rincian (WhatsApp)
+				</button>
+				<button type="button" onclick={simpanKalender} class="btn btn-md btn-garis">
+					Simpan ke kalender HP
+				</button>
+			</div>
+
+			{#if pesanStatus}
+				<p role="status" aria-live="polite" class="mt-3 text-xs font-bold text-[#1d6b43]">
+					{pesanStatus}
+				</p>
+			{/if}
+		</div>
+	</div>
+{/if}

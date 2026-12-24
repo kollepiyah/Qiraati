@@ -1,0 +1,83 @@
+import { describe, expect, it } from 'vitest';
+import {
+	buatTeksBagikanAgenda,
+	formatRentangTanggal,
+	hitungHijriah,
+	hitungJumlahHari,
+	hitungPasaran,
+	saringAgendaBulan
+} from './tanggal';
+import { buatKontenIcs, namaBerkasIcs } from './ics';
+import { gabungPengaturan, PENGATURAN_BAWAAN } from '#lib/data/pengaturan';
+import { AGENDA_AWAL } from '#lib/data/konten';
+import { buatLinkWa, urlAman } from './keamanan';
+
+describe('Utilitas tanggal & kalender Qiraati', () => {
+	it('menghitung rentang dan jumlah hari kegiatan multi-hari dengan benar', () => {
+		expect(hitungJumlahHari('2026-12-28', '2026-12-30')).toBe(3);
+		expect(formatRentangTanggal('2026-12-28', '2026-12-30')).toBe('28 sampai 30 Desember 2026');
+		expect(formatRentangTanggal('2026-12-26', '2026-12-26')).toBe('Sabtu, 26 Desember 2026');
+	});
+
+	it('menghitung pasaran Jawa secara konsisten dari acuan 23 Des 2026 = Wage', () => {
+		expect(hitungPasaran('2026-12-23')).toBe('Wage');
+		expect(hitungPasaran('2026-12-24')).toBe('Kliwon');
+		expect(hitungPasaran('2026-12-25')).toBe('Legi');
+		expect(hitungPasaran('2026-12-22')).toBe('Pon');
+	});
+
+	it('menggeser tanggal Hijriah sesuai koreksi cabang', () => {
+		const nol = hitungHijriah('2026-12-23', 0);
+		const minSatu = hitungHijriah('2026-12-23', -1);
+		expect(nol.tahun).toBeGreaterThanOrEqual(1448);
+		expect(minSatu.tanggal).not.toBe(nol.tanggal);
+	});
+
+	it('menyaring agenda bulan tertentu menurut jenisnya', () => {
+		const desKegiatan = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'kegiatan');
+		const desLibur = saringAgendaBulan(AGENDA_AWAL, '2026-12', 'libur');
+		expect(desKegiatan.every((a) => a.jenis === 'kegiatan')).toBe(true);
+		expect(desLibur.length).toBe(1);
+		expect(desLibur[0]?.judul).toBe('Hari Raya Natal');
+	});
+
+	it('menyusun teks bagikan WhatsApp tanpa em dash', () => {
+		const teks = buatTeksBagikanAgenda(
+			AGENDA_AWAL[0]!,
+			'Qiraati - Informasi Qiraati Cabang Sidoarjo',
+			'qiraatisidoarjo.com'
+		);
+		expect(teks).toContain('Pembinaan guru wilayah timur');
+		expect(teks).not.toContain('—');
+	});
+});
+
+describe('Ekspor kalender .ics', () => {
+	it('mengekspor kegiatan beberapa hari berjam sebagai acara seharian dengan jam di keterangan', () => {
+		const ics = buatKontenIcs(AGENDA_AWAL[1]!); // Tashih 28-30 Des 2026
+		expect(ics).toContain('DTSTART;VALUE=DATE:20261228');
+		expect(ics).toContain('DTEND;VALUE=DATE:20261231');
+		expect(ics).toContain('DESCRIPTION:Jam: 08.00-15.00');
+		expect(namaBerkasIcs('Tashih calon guru')).toBe('tashih-calon-guru.ics');
+	});
+});
+
+describe('Pengaturan editable & keamanan tautan', () => {
+	it('menggabungkan pengaturan parsial tanpa menghapus field bawaan lain', () => {
+		const hasil = gabungPengaturan(PENGATURAN_BAWAAN, {
+			identitas: { ...PENGATURAN_BAWAAN.identitas, nama_navbar: 'Qiraati Sidoarjo' },
+			bagian_aktif: { ...PENGATURAN_BAWAAN.bagian_aktif, faq: false }
+		});
+		expect(hasil.identitas.nama_navbar).toBe('Qiraati Sidoarjo');
+		expect(hasil.bagian_aktif.faq).toBe(false);
+		expect(hasil.bagian_aktif.profil).toBe(true);
+		expect(hasil.hero.judul_sorotan).toBe('Qiraati Cabang Sidoarjo');
+	});
+
+	it('menolak skema berbahaya pada urlAman dan menormalisasi nomor WhatsApp', () => {
+		expect(urlAman('javascript:alert(1)')).toBe('');
+		expect(urlAman('https://qiraatisidoarjo.com')).toBe('https://qiraatisidoarjo.com/');
+		expect(urlAman('/profil', { izinkanRelatif: true })).toBe('/profil');
+		expect(buatLinkWa('0857-1047-7372', 'Halo')).toBe('https://wa.me/6285710477372?text=Halo');
+	});
+});
