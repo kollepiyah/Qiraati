@@ -3,12 +3,22 @@
 	import { formatTanggalSingkat } from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
 
-	const KATEGORI = ['Semua', 'Kajian', 'Panduan', 'Pelatihan', 'Pengumuman'] as const;
 	let saring = $state<string>('Semua');
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const teks = $derived(situs.pengaturan.teks_bagian);
 	const hal = $derived(situs.pengaturan.halaman_lain.artikel);
+	const kategoriTersedia = $derived([
+		'Semua',
+		...Array.from(
+			new Set(
+				situs.artikel
+					.filter((a) => a.status === 'terbit')
+					.map((a) => (a.kategori || '').trim())
+					.filter(Boolean)
+			)
+		)
+	]);
 	const daftar = $derived(
 		situs.artikel.filter((a) => a.status === 'terbit' && (saring === 'Semua' || a.kategori === saring))
 	);
@@ -36,7 +46,7 @@
 <section class="bg-[#f7f2ea] py-12 sm:py-16">
 	<div class="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
 		<div role="group" aria-label="Saring artikel" class="mb-6 flex flex-wrap gap-2">
-			{#each KATEGORI as k}
+			{#each kategoriTersedia as k}
 				<button
 					type="button"
 					aria-pressed={saring === k}
@@ -60,22 +70,37 @@
 				{#each daftar as art (art.slug)}
 					<a
 						href="/artikel/{art.slug}"
-						class="kartu-terang group flex flex-col rounded-[22px] p-5 text-[#1a2332] no-underline hover:-translate-y-1"
+						class="kartu-terang group flex flex-col overflow-hidden rounded-[22px] text-[#1a2332] no-underline hover:-translate-y-1"
 					>
-						<div class="flex flex-wrap gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
-							<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
-							<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
-							<span>{art.waktuBaca}</span>
-						</div>
-						<h2 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] group-hover:text-[#7d4e21] transition-colors">
-							{art.judul}
-						</h2>
-						<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">{art.ringkasan}</p>
-						{#if teks.label_baca_artikel}
-							<div class="mt-4 border-t border-[#e4dbc9] pt-3 text-xs font-bold text-[#7d4e21]">
-								{teks.label_baca_artikel}
+						{#if art.gambarUrl}
+							<div class="aspect-[16/10] overflow-hidden bg-[#efe6d8]">
+								<img
+									src={art.gambarUrl}
+									alt={art.judul}
+									loading="lazy"
+									class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+								/>
 							</div>
 						{/if}
+						<div class="flex flex-1 flex-col p-5">
+							<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
+								<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
+								{#if art.unggulan}
+									<span class="font-bold text-[#7d4e21]">★ Unggulan</span>
+								{/if}
+								<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
+								<span>{art.waktuBaca}</span>
+							</div>
+							<h2 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] group-hover:text-[#7d4e21] transition-colors">
+								{art.judul}
+							</h2>
+							<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">{art.ringkasan}</p>
+							{#if teks.label_baca_artikel}
+								<div class="mt-4 border-t border-[#e4dbc9] pt-3 text-xs font-bold text-[#7d4e21]">
+									{teks.label_baca_artikel}
+								</div>
+							{/if}
+						</div>
 					</a>
 				{/each}
 			</div>

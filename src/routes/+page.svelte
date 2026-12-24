@@ -741,25 +741,40 @@
 										href="/artikel/{art.slug}"
 										data-reveal="up"
 										data-spotlight="terang"
-										class="kartu-terang group flex flex-col rounded-[22px] p-5 text-[#1a2332] no-underline hover:-translate-y-1"
+										class="kartu-terang group flex flex-col overflow-hidden rounded-[22px] text-[#1a2332] no-underline hover:-translate-y-1"
 									>
-										<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
-											<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
-											<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
-											<span>{art.waktuBaca}</span>
-										</div>
-										<h3 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] transition-colors group-hover:text-[#7d4e21]">
-											{art.judul}
-										</h3>
-										<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">
-											{art.ringkasan}
-										</p>
-										{#if teks.label_kartu_artikel || teks.label_baca_artikel}
-											<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
-												<span class="text-[#4f5b6d]">{teks.label_kartu_artikel}</span>
-												<span class="font-bold text-[#7d4e21]">{teks.label_baca_artikel}</span>
+										{#if art.gambarUrl}
+											<div class="aspect-[16/10] overflow-hidden bg-[#efe6d8]">
+												<img
+													src={art.gambarUrl}
+													alt={art.judul}
+													loading="lazy"
+													class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
+												/>
 											</div>
 										{/if}
+										<div class="flex flex-1 flex-col p-5">
+											<div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#4f5b6d]">
+												<span class="font-bold text-[#7d4e21]">{art.kategori}</span>
+												{#if art.unggulan}
+													<span class="font-bold text-[#7d4e21]">★ Unggulan</span>
+												{/if}
+												<span class="angka">{formatTanggalSingkat(art.tanggal)}</span>
+												<span>{art.waktuBaca}</span>
+											</div>
+											<h3 class="font-serif-judul mt-2.5 text-lg font-semibold leading-snug text-[#1a2332] transition-colors group-hover:text-[#7d4e21]">
+												{art.judul}
+											</h3>
+											<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">
+												{art.ringkasan}
+											</p>
+											{#if teks.label_kartu_artikel || teks.label_baca_artikel}
+												<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
+													<span class="text-[#4f5b6d]">{teks.label_kartu_artikel}</span>
+													<span class="font-bold text-[#7d4e21]">{teks.label_baca_artikel}</span>
+												</div>
+											{/if}
+										</div>
 									</a>
 								{/each}
 							</div>

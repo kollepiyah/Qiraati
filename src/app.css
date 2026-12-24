@@ -564,6 +564,156 @@
 	will-change: transform;
 }
 
+/* ============================================================================
+   KONTEN ARTIKEL & EDITOR TIPTAP (Palet Qahwa + Teks Arab RTL)
+   ============================================================================ */
+.konten-artikel {
+	color: #1e293b;
+	font-size: 0.96875rem;
+	line-height: 1.85;
+	overflow-wrap: break-word;
+	word-break: break-word;
+}
+
+@media (min-width: 640px) {
+	.konten-artikel {
+		font-size: 1.03125rem;
+	}
+}
+
+.konten-artikel p:empty {
+	display: none;
+}
+
+.konten-artikel > * + * {
+	margin-top: 1.05rem;
+}
+
+.konten-artikel h2 {
+	font-family: var(--font-display);
+	font-size: 1.32rem;
+	font-weight: 700;
+	color: #1a2332;
+	line-height: 1.3;
+	margin-top: 1.85rem;
+}
+
+.konten-artikel h3 {
+	font-family: var(--font-display);
+	font-size: 1.125rem;
+	font-weight: 700;
+	color: #7d4e21;
+	line-height: 1.35;
+	margin-top: 1.5rem;
+}
+
+.konten-artikel h4 {
+	font-family: var(--font-display);
+	font-size: 1.02rem;
+	font-weight: 700;
+	color: #1a2332;
+	line-height: 1.4;
+	margin-top: 1.25rem;
+}
+
+@media (min-width: 640px) {
+	.konten-artikel h2 {
+		font-size: 1.48rem;
+	}
+	.konten-artikel h3 {
+		font-size: 1.22rem;
+	}
+}
+
+.konten-artikel strong,
+.konten-artikel b {
+	font-weight: 700;
+	color: #1a2332;
+}
+
+.konten-artikel a {
+	color: #7d4e21;
+	font-weight: 600;
+	text-decoration: underline;
+	text-underline-offset: 3px;
+}
+
+.konten-artikel a:hover {
+	color: #1a2332;
+}
+
+.konten-artikel ul {
+	list-style-type: disc;
+	padding-left: 1.4rem;
+}
+
+.konten-artikel ol {
+	list-style-type: decimal;
+	padding-left: 1.4rem;
+}
+
+.konten-artikel li + li {
+	margin-top: 0.45rem;
+}
+
+.konten-artikel blockquote {
+	border-left: 4px solid #c58f5c;
+	background-color: #f7f2ea;
+	padding: 0.95rem 1.2rem;
+	border-radius: 0 0.85rem 0.85rem 0;
+	color: #1a2332;
+	font-style: italic;
+}
+
+.konten-artikel img {
+	border-radius: 1rem;
+	border: 1px solid #e4dbc9;
+	max-width: 100%;
+	max-height: 500px;
+	width: auto;
+	height: auto;
+	object-fit: contain;
+	margin: 1.5rem auto;
+	display: block;
+}
+
+.konten-artikel p.arab,
+.konten-artikel p.gaya-arab,
+.konten-artikel p[dir='rtl'] {
+	font-family: var(--font-arab);
+	font-size: 1.65rem;
+	line-height: 2.2;
+	color: #1a2332;
+	text-align: right;
+	background: #fdfcfa;
+	border: 1px solid #e4dbc9;
+	border-radius: 1rem;
+	padding: 0.85rem 1.15rem;
+}
+
+@media (min-width: 640px) {
+	.konten-artikel p.arab,
+	.konten-artikel p.gaya-arab,
+	.konten-artikel p[dir='rtl'] {
+		font-size: 1.85rem;
+		padding: 1rem 1.35rem;
+	}
+}
+
+.tiptap-editor .ProseMirror {
+	min-height: 280px;
+	outline: none;
+	padding: 1rem 1.15rem;
+}
+
+.tiptap-editor .ProseMirror p.is-editor-empty:first-child::before {
+	content: 'Tulis isi artikel di sini...';
+	color: #94a3b8;
+	pointer-events: none;
+	float: left;
+	height: 0;
+}
+
 @media (prefers-reduced-motion: reduce) {
 	html {
 		scroll-behavior: auto;

@@ -38,14 +38,27 @@ export interface AlbumDokumentasi {
 	foto: FotoAlbum[];
 }
 
+export interface ReferensiArtikel {
+	judul: string;
+	url: string;
+}
+
 export interface ArtikelItem {
+	id?: string;
 	slug: string;
 	judul: string;
-	kategori: 'Kajian' | 'Panduan' | 'Pelatihan' | 'Pengumuman';
+	kategori: string;
 	tanggal: string;
 	waktuBaca: string;
 	ringkasan: string;
 	isi: string[];
+	isiHtml?: string;
+	penulis?: string;
+	penulisKeterangan?: string;
+	penulisFotoUrl?: string;
+	gambarUrl?: string;
+	unggulan?: boolean;
+	referensi?: ReferensiArtikel[];
 	ringkasDaftar: string[];
 	tautanTerkait?: { teks: string; href: string };
 	status: 'draf' | 'terbit';
@@ -311,11 +324,14 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 
 export const ARTIKEL_AWAL: ArtikelItem[] = [
 	{
+		id: 'art-1',
 		slug: 'hafal-al-quran-tanpa-menghafal-ruh-metode-qiraati',
 		judul: "Hafal Al-Qur'an Tanpa Menghafal: Ruh Pendidikan Anak Usia Dini dalam Metode Qiraati",
 		kategori: 'Kajian',
 		tanggal: '2026-12-20',
 		waktuBaca: '4 menit baca',
+		penulis: 'Amanah Cabang Qiraati Sidoarjo',
+		unggulan: true,
 		ringkasan:
 			"Renungan tentang bagaimana anak usia dini menyerap bacaan Al-Qur'an secara lembut tanpa paksaan melalui pembiasaan harian, talqin guru bersyahadah, dan suasana ceria.",
 		isi: [
@@ -333,11 +349,13 @@ export const ARTIKEL_AWAL: ArtikelItem[] = [
 		status: 'terbit'
 	},
 	{
+		id: 'art-2',
 		slug: 'mengenal-lima-pilar-qiraati-dan-kaderisasi-lpd',
 		judul: 'Mengenal Lima Pilar Program Qiraati dan Peran LPD bagi Calon Guru',
 		kategori: 'Panduan',
 		tanggal: '2026-12-14',
 		waktuBaca: '4 menit baca',
+		penulis: 'Amanah Cabang Qiraati Sidoarjo',
 		ringkasan:
 			'Gambaran ringkas alur berjenjang TPQ Pagi, Pra PTPT, PTPT pola lajo, PPPH, dan PKBM beserta jalur kaderisasi guru bersyahadah lewat LPD.',
 		isi: [
@@ -355,11 +373,13 @@ export const ARTIKEL_AWAL: ArtikelItem[] = [
 		status: 'terbit'
 	},
 	{
+		id: 'art-3',
 		slug: 'panduan-aplikasi-guru-dan-kalender-cabang',
 		judul: 'Panduan Memasang Aplikasi i-Qiraati dan Menyimpan Jadwal ke Ponsel',
 		kategori: 'Panduan',
 		tanggal: '2026-12-08',
 		waktuBaca: '3 menit baca',
+		penulis: 'Amanah Cabang Qiraati Sidoarjo',
 		ringkasan:
 			'Cara singkat memasang aplikasi i-Qiraati di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan khataman ke grup lembaga.',
 		isi: [

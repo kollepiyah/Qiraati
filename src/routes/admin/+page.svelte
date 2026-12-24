@@ -2,13 +2,14 @@
 	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
 	import type { PengaturanWeb } from '#lib/data/pengaturan';
-	import type { AgendaItem, AlbumDokumentasi, ArtikelItem } from '#lib/data/konten';
+	import type { AgendaItem, AlbumDokumentasi } from '#lib/data/konten';
 	import { HARI_REFERENSI } from '#lib/data/konten';
 	import { hitungHijriah, hitungPasaran, labelJenisAgenda } from '#lib/utils/tanggal';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
 	import KelolaQariAdmin from '#lib/components/admin/KelolaQariAdmin.svelte';
 	import KelolaPengurusAdmin from '#lib/components/admin/KelolaPengurusAdmin.svelte';
+	import KelolaArtikelAdmin from '#lib/components/admin/KelolaArtikelAdmin.svelte';
 	import AnalitikPengunjungAdmin from '#lib/components/admin/AnalitikPengunjungAdmin.svelte';
 	import { waqafAdmin } from '#lib/components/admin/waqafState.svelte';
 
@@ -57,15 +58,6 @@
 		korcam: ''
 	});
 	let galatAgenda = $state('');
-
-	// Form tambah artikel ringkas
-	let artikelBaru = $state({
-		judul: '',
-		kategori: 'Panduan' as ArtikelItem['kategori'],
-		ringkasan: '',
-		isiParagraf: '',
-		status: 'terbit' as ArtikelItem['status']
-	});
 
 	// Form tambah album ringkas
 	let albumBaru = $state({
@@ -251,46 +243,6 @@
 	function hapusAgenda(id: string) {
 		situs.simpanAgenda($state.snapshot(situs.agenda).filter((a) => a.id !== id));
 		pesanSimpan = 'Kegiatan dihapus dari daftar.';
-	}
-
-	function tambahArtikel(e: SubmitEvent) {
-		e.preventDefault();
-		if (!artikelBaru.judul.trim() || !artikelBaru.isiParagraf.trim()) return;
-		const slug =
-			artikelBaru.judul
-				.toLowerCase()
-				.replace(/[^a-z0-9]+/g, '-')
-				.replace(/^-|-$/g, '') || `artikel-${Date.now()}`;
-		const paragraf = artikelBaru.isiParagraf
-			.split(/\n+/)
-			.map((p) => p.trim())
-			.filter(Boolean);
-		const item: ArtikelItem = {
-			slug,
-			judul: artikelBaru.judul.trim(),
-			kategori: artikelBaru.kategori,
-			tanggal: HARI_REFERENSI,
-			waktuBaca: `${Math.max(2, Math.ceil(paragraf.join(' ').split(/\s+/).length / 160))} menit baca`,
-			ringkasan: artikelBaru.ringkasan.trim() || paragraf[0] || '',
-			isi: paragraf,
-			ringkasDaftar: [],
-			status: artikelBaru.status
-		};
-		situs.simpanArtikel([item, ...$state.snapshot(situs.artikel)]);
-		artikelBaru = { judul: '', kategori: 'Panduan', ringkasan: '', isiParagraf: '', status: 'terbit' };
-		pesanSimpan = 'Artikel tersimpan.';
-	}
-
-	function toggleStatusArtikel(slug: string) {
-		situs.simpanArtikel(
-			$state.snapshot(situs.artikel).map((a) =>
-				a.slug === slug ? { ...a, status: a.status === 'terbit' ? 'draf' : 'terbit' } : a
-			)
-		);
-	}
-
-	function hapusArtikel(slug: string) {
-		situs.simpanArtikel($state.snapshot(situs.artikel).filter((a) => a.slug !== slug));
 	}
 
 	function tambahAlbum(e: SubmitEvent) {
@@ -1938,57 +1890,10 @@
 					</section>
 
 				<!-- ============================================================
-				     MENU 6: ARTIKEL & PANDUAN
+				     MENU 6: ARTIKEL & PANDUAN (GAYA ALMANSHUR.ID + TIPTAP)
 				     ============================================================ -->
 				{:else if menuAktif === 'artikel'}
-					<section class="space-y-5 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
-						<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Artikel &amp; Panduan</h2>
-						<form onsubmit={tambahArtikel} class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4">
-							<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
-								<label class="block space-y-1 sm:col-span-2">
-									<span class="text-xs font-bold">Judul artikel</span>
-									<input type="text" bind:value={artikelBaru.judul} required class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
-								</label>
-								<label class="block space-y-1">
-									<span class="text-xs font-bold">Kategori</span>
-									<select bind:value={artikelBaru.kategori} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm">
-										<option value="Kajian">Kajian</option>
-										<option value="Panduan">Panduan</option>
-										<option value="Pelatihan">Pelatihan</option>
-										<option value="Pengumuman">Pengumuman</option>
-									</select>
-								</label>
-							</div>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Ringkasan singkat</span>
-								<input type="text" bind:value={artikelBaru.ringkasan} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm" />
-							</label>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Isi artikel (pisahkan paragraf dengan baris kosong)</span>
-								<textarea rows="4" bind:value={artikelBaru.isiParagraf} required class="w-full rounded-xl border border-[#b9ae9c] bg-white p-3 text-sm"></textarea>
-							</label>
-							<button type="submit" class="btn btn-md btn-gelap btn-kotak">Terbitkan artikel</button>
-						</form>
-
-						<div class="divide-y divide-[#e4dbc9]">
-							{#each situs.artikel as art (art.slug)}
-								<div class="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
-									<div>
-										<span class="font-bold text-[#1a2332]">{art.judul}</span>
-										<span class="ml-2 rounded-full bg-[#f7f2ea] px-2.5 py-0.5 text-[11px] font-bold text-[#7d4e21]">{art.status}</span>
-									</div>
-									<div class="flex gap-1.5">
-										<button type="button" onclick={() => toggleStatusArtikel(art.slug)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs">
-											{art.status === 'terbit' ? 'Jadikan draf' : 'Terbitkan'}
-										</button>
-										<button type="button" onclick={() => hapusArtikel(art.slug)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
-											Hapus
-										</button>
-									</div>
-								</div>
-							{/each}
-						</div>
-					</section>
+					<KelolaArtikelAdmin onPesan={(teks) => (pesanSimpan = teks)} />
 
 				<!-- ============================================================
 				     MENU 7: DOKUMENTASI ALBUM
