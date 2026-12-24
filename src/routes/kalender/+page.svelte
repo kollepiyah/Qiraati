@@ -181,7 +181,7 @@
 				Kalender lengkap ada di Aplikasi Guru
 			</h2>
 			<p class="text-sm leading-relaxed text-[#4f5b6d]">
-				Tampilan kisi bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di Aplikasi Guru.
+				Tampilan kalender bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di Aplikasi Guru.
 			</p>
 			<div class="rounded-2xl border border-[#e4dbc9] bg-[#f7f2ea] p-3.5 text-xs sm:text-sm">
 				<div class="font-bold text-[#7d4e21]">Hari ini ({formatTanggalSingkat(HARI_REFERENSI)})</div>

@@ -97,7 +97,7 @@
 							<img src={ft.url} alt={ft.keterangan} loading="lazy" class="w-full object-cover {rasioMap[ft.rasio] ?? 'aspect-[16/10]'}" />
 						{:else}
 							<div class="flex w-full flex-col items-center justify-center p-6 text-center {rasioMap[ft.rasio] ?? 'aspect-[16/10]'} {warnaMap[ft.warnaContoh] ?? warnaMap.tembaga}">
-								<strong class="text-sm font-bold">Foto contoh</strong>
+								<strong class="text-sm font-bold">Foto belum diunggah</strong>
 								<span class="text-xs opacity-85">Foto {idx + 1} dari {album.foto.length}</span>
 							</div>
 						{/if}
@@ -140,7 +140,7 @@
 					<img src={fotoAktif.url} alt={fotoAktif.keterangan} class="mx-auto max-h-[65dvh] w-auto rounded-2xl object-contain" />
 				{:else}
 					<div class="mx-auto flex max-h-[62dvh] flex-col items-center justify-center rounded-2xl p-8 text-center {rasioMap[fotoAktif.rasio] ?? 'aspect-[16/10]'} {warnaMap[fotoAktif.warnaContoh] ?? warnaMap.tembaga}">
-						<strong class="text-base font-bold">Foto contoh</strong>
+						<strong class="text-base font-bold">Foto belum diunggah</strong>
 						<span class="text-sm opacity-85">Foto {indeksAktif + 1} dari {album.foto.length}</span>
 					</div>
 				{/if}

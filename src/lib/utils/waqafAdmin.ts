@@ -462,13 +462,29 @@ export function simpanQariLokal(daftar: QariItem[]): void {
 	}
 }
 
+const PETA_PERAN_LAMA: Record<string, PeranPengurus> = {
+	Ketua: 'Amanah Tashih',
+	'Tim Tashih': 'Amanah Tashih',
+	Sekretaris: 'Amanah Sekretaris',
+	Pengurus: 'Operator Cabang',
+	'Amanah Tashih': 'Amanah Tashih',
+	'Amanah Buku': 'Amanah Buku',
+	'Amanah Metodologi': 'Amanah Metodologi',
+	'Amanah Sekretaris': 'Amanah Sekretaris',
+	'Operator Cabang': 'Operator Cabang'
+};
+
 export function muatPengurusLokal(): AkunPengurusItem[] {
 	if (!bisaPakaiStorage()) return structuredClone(PENGURUS_BAWAAN);
 	try {
 		const mentah = localStorage.getItem(KUNCI_PENGURUS);
 		if (!mentah) return structuredClone(PENGURUS_BAWAAN);
-		const parsed = JSON.parse(mentah) as AkunPengurusItem[];
-		return Array.isArray(parsed) && parsed.length > 0 ? parsed : structuredClone(PENGURUS_BAWAAN);
+		const parsed = JSON.parse(mentah) as Array<Omit<AkunPengurusItem, 'peran'> & { peran: string }>;
+		if (!Array.isArray(parsed) || parsed.length === 0) return structuredClone(PENGURUS_BAWAAN);
+		return parsed.map((p) => ({
+			...p,
+			peran: PETA_PERAN_LAMA[p.peran] ?? 'Operator Cabang'
+		}));
 	} catch {
 		return structuredClone(PENGURUS_BAWAAN);
 	}

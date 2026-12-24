@@ -1,5 +1,5 @@
 // Data awal konten publik (agenda, hari libur, album dokumentasi, artikel).
-// Seluruh data contoh ditandai jujur sebagai contoh dan kelak diambil dari Supabase.
+// Memakai istilah baku Qiraati Cabang Sidoarjo dan kelak diambil dari Supabase.
 
 export interface AgendaItem {
 	id: string;
@@ -15,7 +15,7 @@ export interface AgendaItem {
 
 export interface FotoAlbum {
 	id: string;
-	url: string; // kosong = tampilkan bidang contoh jujur sampai pengurus mengunggah foto asli
+	url: string; // kosong = tampilkan bidang placeholder jujur sampai pengurus mengunggah foto asli
 	warnaContoh: 'tembaga' | 'cokelat' | 'midnight' | 'slate' | 'krem' | 'pasir';
 	rasio: '16-10' | '4-3' | '3-4' | '5-4' | '1-1';
 	lebar?: boolean;
@@ -38,7 +38,7 @@ export interface AlbumDokumentasi {
 export interface ArtikelItem {
 	slug: string;
 	judul: string;
-	kategori: 'Panduan' | 'Pelatihan' | 'Pengumuman';
+	kategori: 'Kajian' | 'Panduan' | 'Pelatihan' | 'Pengumuman';
 	tanggal: string;
 	waktuBaca: string;
 	ringkasan: string;
@@ -78,57 +78,57 @@ export const HARI_REFERENSI = '2026-12-24';
 export const AGENDA_AWAL: AgendaItem[] = [
 	{
 		id: 'k-1',
-		judul: 'Pembinaan guru wilayah timur',
+		judul: 'MMQ Guru Qiraati Korcam Waru',
 		mulai: '2026-12-26',
 		akhir: '2026-12-26',
 		jam: '08.00-11.30',
-		tempat: 'Balai pertemuan (contoh)',
-		peserta: 'Guru TPQ wilayah timur',
-		catatan: 'Membawa buku jilid dan alat tulis.',
+		tempat: 'Sekretariat Korcam Waru (menyesuaikan undangan)',
+		peserta: 'Kepala lembaga dan guru bersyahadah Korcam Waru',
+		catatan: 'Membawa mushaf, buku Qiraati 5 Jilid, Ghorib, dan Tajwid.',
 		jenis: 'kegiatan'
 	},
 	{
 		id: 'k-2',
-		judul: 'Tashih calon guru',
+		judul: 'Tashih Calon Guru Qiraati Cabang Sidoarjo',
 		mulai: '2026-12-28',
 		akhir: '2026-12-30',
 		jam: '08.00-15.00',
-		tempat: 'Kantor cabang (contoh)',
-		peserta: 'Calon guru yang sudah terdaftar',
-		catatan: 'Jadwal per lembaga dibagikan koordinator.',
+		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
+		peserta: 'Peserta LPD yang lulus Pra Tashih Korcam',
+		catatan: 'Pembagian sesi per kecamatan diinformasikan oleh Amanah Sekretaris.',
 		jenis: 'kegiatan'
 	},
 	{
 		id: 'k-3',
-		judul: 'Rapat koordinator lembaga',
+		judul: 'Rapat Koordinasi 15 Korcam Sidoarjo',
 		mulai: '2027-01-05',
 		akhir: '2027-01-05',
 		jam: '19.30-21.30',
-		tempat: 'Kantor cabang (contoh)',
-		peserta: 'Koordinator lembaga',
-		catatan: '',
+		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
+		peserta: 'Empat Amanah Cabang dan pengurus 15 Korcam',
+		catatan: 'Menyelaraskan jadwal MMQ, LPD, dan persiapan Imtas periode Rajab.',
 		jenis: 'kegiatan'
 	},
 	{
 		id: 'k-4',
-		judul: "Pelatihan waqaf dan ibtida'",
+		judul: "Pembinaan Waqaf, Ibtida' & Metodologi 5 Jilid",
 		mulai: '2027-01-16',
 		akhir: '2027-01-17',
 		jam: '08.00-15.30',
-		tempat: 'Aula pelatihan (contoh)',
-		peserta: 'Semua guru',
-		catatan: 'Tanda di mushaf aplikasi dipakai sebagai bahan latihan.',
+		tempat: 'Aula pembinaan cabang (menyesuaikan undangan)',
+		peserta: 'Kepala lembaga dan guru bersyahadah se-Sidoarjo',
+		catatan: 'Tanda waqaf pada mushaf aplikasi guru digunakan sebagai bahan simak bersama.',
 		jenis: 'kegiatan'
 	},
 	{
 		id: 'k-5',
-		judul: "Khotmil Qur'an guru",
+		judul: 'Imtas (Imtihan Akhir Santri) Periode Rajab',
 		mulai: '2027-01-24',
 		akhir: '2027-01-24',
 		jam: '07.00-12.00',
-		tempat: 'Masjid (contoh)',
-		peserta: 'Semua guru',
-		catatan: '',
+		tempat: 'Lokasi sesuai penetapan Korcab dan Korcam',
+		peserta: 'Santri lulusan Pra Imtas dari TPQ Qiraati',
+		catatan: 'Pastikan data peserta sudah dikonfirmasi melalui Korcam masing-masing.',
 		jenis: 'kegiatan'
 	},
 	{
@@ -212,14 +212,14 @@ export const AGENDA_AWAL: AgendaItem[] = [
 
 export const ALBUM_AWAL: AlbumDokumentasi[] = [
 	{
-		slug: 'pembinaan-guru-wilayah-barat',
-		judul: 'Pembinaan guru wilayah barat (contoh)',
+		slug: 'mmq-guru-qiraati-cabang-sidoarjo',
+		judul: 'MMQ Guru Qiraati Cabang Sidoarjo',
 		kategori: 'Pembinaan',
 		tanggalMulai: '2026-12-19',
 		tanggalAkhir: '2026-12-19',
-		tempat: 'Balai pertemuan (contoh)',
+		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
 		ringkasan:
-			'Suasana pembinaan guru lembaga wilayah barat mengenai penataan kelas awal dan pencatatan perkembangan bacaan.',
+			"Pertemuan Majelis Mu'allimil Qur'an untuk tadarrus bersama, penyamaan bacaan, dan arahan metodologi Qiraati 5 Jilid.",
 		sampulUrl: '',
 		warnaSampul: 'tembaga',
 		foto: [
@@ -229,21 +229,21 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'tembaga',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Ruang balai pertemuan sebelum acara dimulai (foto contoh).'
+				keterangan: 'Suasana ruangan sebelum kegiatan MMQ dibuka.'
 			},
 			{
 				id: 'f2',
 				url: '',
 				warnaContoh: 'krem',
 				rasio: '3-4',
-				keterangan: 'Buku panduan jilid dan daftar hadir di meja panitia (foto contoh).'
+				keterangan: 'Buku Qiraati 5 Jilid, Ghorib, dan Tajwid bersama daftar hadir peserta.'
 			},
 			{
 				id: 'f3',
 				url: '',
 				warnaContoh: 'midnight',
 				rasio: '4-3',
-				keterangan: 'Sesi penyampaian materi oleh pemateri cabang (foto contoh).'
+				keterangan: 'Sesi penyampaian materi oleh Amanah Cabang.'
 			},
 			{
 				id: 'f4',
@@ -251,19 +251,19 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'cokelat',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Catatan papan tulis mengenai urutan mengajar di kelas (foto contoh).'
+				keterangan: 'Tadarrus bersama dan penyamaan makhraj antar guru bersyahadah.'
 			}
 		]
 	},
 	{
-		slug: 'tashih-calon-guru-gelombang-dua',
-		judul: 'Tashih calon guru gelombang dua (contoh)',
+		slug: 'tashih-calon-guru-dan-syahadah',
+		judul: 'Tashih Calon Guru & Penyerahan Syahadah',
 		kategori: 'Tashih',
 		tanggalMulai: '2026-12-07',
 		tanggalAkhir: '2026-12-09',
-		tempat: 'Kantor cabang (contoh)',
+		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
 		ringkasan:
-			'Pelaksanaan tashih calon guru gelombang kedua selama tiga hari dengan pembagian jadwal per lembaga.',
+			'Pelaksanaan tashih calon guru lulusan LPD selama tiga hari dengan pembagian sesi per Koordinator Kecamatan.',
 		sampulUrl: '',
 		warnaSampul: 'cokelat',
 		foto: [
@@ -273,33 +273,33 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'cokelat',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Meja pendaftaran peserta hari pertama di kantor cabang (foto contoh).'
+				keterangan: 'Meja pendaftaran peserta tashih hari pertama.'
 			},
 			{
 				id: 't2',
 				url: '',
 				warnaContoh: 'tembaga',
 				rasio: '4-3',
-				keterangan: 'Papan jadwal giliran per lembaga pada hari kedua (foto contoh).'
+				keterangan: 'Jadwal giliran peserta per Korcam pada hari kedua.'
 			},
 			{
 				id: 't3',
 				url: '',
 				warnaContoh: 'midnight',
 				rasio: '3-4',
-				keterangan: 'Ruang tunggu peserta sebelum giliran simak bacaan (foto contoh).'
+				keterangan: 'Sesi simak bacaan bersama Amanah Tashih cabang.'
 			}
 		]
 	},
 	{
-		slug: 'pelatihan-waqaf-dan-ibtida-november',
-		judul: "Pelatihan tanda waqaf dan ibtida' (contoh)",
+		slug: 'pembinaan-waqaf-dan-metodologi-5-jilid',
+		judul: "Pembinaan Tanda Waqaf & Metodologi 5 Jilid",
 		kategori: 'Pelatihan',
 		tanggalMulai: '2026-11-21',
 		tanggalAkhir: '2026-11-22',
-		tempat: 'Aula pelatihan (contoh)',
+		tempat: 'Aula pembinaan cabang',
 		ringkasan:
-			"Latihan membaca menggunakan tanda waqaf dan ibtida' bersama guru lembaga se-cabang selama dua hari.",
+			"Latihan bersama penerapan tanda waqaf dan ibtida' pada mushaf 15 baris serta pendalaman metodologi Qiraati 5 Jilid.",
 		sampulUrl: '',
 		warnaSampul: 'midnight',
 		foto: [
@@ -309,33 +309,33 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'midnight',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Tampilan layar peraga di aula pelatihan cabang (foto contoh).'
+				keterangan: 'Peraga mushaf dan penjelasan empat warna tanda waqaf.'
 			},
 			{
 				id: 'p2',
 				url: '',
 				warnaContoh: 'tembaga',
 				rasio: '1-1',
-				keterangan: 'Peserta mencoba memasang aplikasi guru di ponsel masing-masing (foto contoh).'
+				keterangan: 'Peserta mempraktikkan pembukaan tanda waqaf pada aplikasi guru.'
 			},
 			{
 				id: 'p3',
 				url: '',
 				warnaContoh: 'krem',
 				rasio: '3-4',
-				keterangan: 'Lembar panduan langkah latihan mandiri bagi guru (foto contoh).'
+				keterangan: 'Catatan bersama mengenai penerapan di kelas TPQ dan Pra PTPT.'
 			}
 		]
 	},
 	{
-		slug: 'rapat-koordinator-lembaga-november',
-		judul: 'Rapat koordinator lembaga menjelang akhir tahun (contoh)',
+		slug: 'rapat-koordinasi-15-korcam-sidoarjo',
+		judul: 'Rapat Koordinasi 15 Korcam Sidoarjo',
 		kategori: 'Rapat',
 		tanggalMulai: '2026-11-12',
 		tanggalAkhir: '2026-11-12',
-		tempat: 'Kantor cabang (contoh)',
+		tempat: 'Sekretariat Koordinator Cabang Sidoarjo',
 		ringkasan:
-			'Penyamaan jadwal kegiatan cabang bulan Desember hingga awal tahun berikutnya serta pengarahan persiapan tashih.',
+			'Penyamaan kalender kegiatan 15 Koordinator Kecamatan termasuk jadwal Imtas, LPD, dan pembinaan rutin menjelang pergantian tahun.',
 		sampulUrl: '',
 		warnaSampul: 'slate',
 		foto: [
@@ -345,14 +345,14 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 				warnaContoh: 'slate',
 				rasio: '16-10',
 				lebar: true,
-				keterangan: 'Suasana ruang rapat koordinator lembaga pada malam hari (foto contoh).'
+				keterangan: 'Musyawarah pengurus empat Amanah Cabang bersama para Korcam.'
 			},
 			{
 				id: 'r2',
 				url: '',
 				warnaContoh: 'tembaga',
 				rasio: '4-3',
-				keterangan: 'Pemaparan draf kalender kegiatan akhir tahun dan awal tahun (foto contoh).'
+				keterangan: 'Pembahasan kalender Imtas periode Rajab dan Muharram.'
 			}
 		]
 	}
@@ -360,66 +360,68 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 
 export const ARTIKEL_AWAL: ArtikelItem[] = [
 	{
-		slug: 'cara-memakai-kalender-kegiatan',
-		judul: 'Cara melihat jadwal cabang dan menyimpannya ke ponsel (contoh)',
-		kategori: 'Panduan',
+		slug: 'hafal-al-quran-tanpa-menghafal-ruh-metode-qiraati',
+		judul: "Hafal Al-Qur'an Tanpa Menghafal: Ruh Pendidikan Anak Usia Dini dalam Metode Qiraati",
+		kategori: 'Kajian',
 		tanggal: '2026-12-20',
-		waktuBaca: '3 menit baca',
+		waktuBaca: '4 menit baca',
 		ringkasan:
-			'Langkah praktis membaca daftar kegiatan bulanan di situs ini, memahami tanda kegiatan beberapa hari, dan menyimpan jadwal ke kalender ponsel.',
+			"Renungan tentang bagaimana anak usia dini menyerap bacaan Al-Qur'an secara lembut tanpa paksaan melalui pembiasaan harian, talqin guru bersyahadah, dan suasana ceria.",
 		isi: [
-			'Halaman kalender di situs ini menampilkan seluruh agenda cabang dan hari libur nasional per bulan. Anda dapat berpindah ke bulan sebelum atau sesudahnya lewat tombol panah di bagian atas daftar, lalu memakai tombol Bulan ini untuk kembali cepat ke bulan berjalan.',
-			'Jika sebuah kegiatan berlangsung lebih dari satu hari, seperti tashih calon guru selama tiga hari, tanggal mulai dan tanggal selesai dihubungkan dengan garis bertitik. Penanda ini memudahkan guru membedakan agenda sehari dan agenda berurutan dalam sekali lihat.',
-			'Untuk melihat informasi jam, lokasi, peserta, dan catatan panitia, ketuk tombol rincian pada baris kegiatan. Dari jendela rincian tersedia tombol salin rincian untuk grup WhatsApp lembaga dan simpan berkas kalender ke ponsel.'
+			"Banyak orang tua menyimpan harap agar buah hatinya akrab dengan Al-Qur'an sejak kecil, namun cemas bila target hafalan terasa berat dan menguras keceriaan masa kecil. Dari fitrah anak yang mudah menyerap bunyi di sekitarnya inilah ruh besar Metode Qiraati berpijak: anak bisa karena terbiasa, hafal Al-Qur'an tanpa menghafal.",
+			"Dalam riwayat Shahih Muslim, sahabiyah Ummu Hisyam binti Haritsah menuturkan bahwa dirinya hafal Surah Qaf bukan karena memaksa diri duduk menghafal, melainkan karena rutin menyimak Rasulullah SAW membacanya setiap Jumat di atas mimbar. Imam Al-Ghazali pun mengumpamakan hati anak kecil sebagai permata polos yang merekam kebaikan dengan lembut ketika dibiasakan tanpa tekanan.",
+			"Ilmu perkembangan otak modern menguatkan hikmah tersebut. Pada masa emas usia dini, sambungan sel saraf anak berkembang pesat dan sangat peka terhadap bunyi, makhraj, serta irama bacaan. Metode Qiraati merawat kelenturan ini dengan tiga cara: menanam bunyi yang benar tanpa mengeja sejak langkah awal lewat talqin dan sima'i, menghadirkan suasana belajar yang ceria di TPQ Pagi, serta mengulang bacaan secara tenang setiap hari dengan prasangka baik (husnudzan).",
+			"Ketika hati anak merasa aman bersama guru bersyahadah yang sabar dan orang tua yang mendukung di rumah, ayat-ayat Al-Qur'an berpindah ke ingatan jangka panjang secara alami. Inilah bekal utama sebelum anak melangkah ke jenjang Pra PTPT dan PTPT pola lajo."
 		],
 		ringkasDaftar: [
-			'Buka menu Kalender untuk melihat agenda bulan berjalan.',
-			'Gunakan tombol saring untuk melihat kegiatan cabang saja atau hari libur saja.',
-			'Ketuk rincian pada agenda, lalu pilih Simpan ke kalender agar pengingat muncul di ponsel.'
+			'Tanamkan bunyi dan tajwid yang benar sejak awal tanpa mengeja.',
+			'Jaga suasana belajar yang hangat, ceria, dan dilandasi husnudzan.',
+			'Utamakan pengulangan harian yang tenang bersama guru bersyahadah dan dukungan rumah.'
 		],
-		tautanTerkait: { teks: 'Buka halaman kalender kegiatan', href: '/kalender' },
+		tautanTerkait: { teks: 'Pelajari lima pilar program Qiraati', href: '/profil#lima-pilar' },
 		status: 'terbit'
 	},
 	{
-		slug: 'persiapan-mengikuti-tashih-calon-guru',
-		judul: 'Hal yang perlu disiapkan sebelum mengikuti tashih calon guru (contoh)',
-		kategori: 'Pelatihan',
+		slug: 'mengenal-lima-pilar-qiraati-dan-kaderisasi-lpd',
+		judul: 'Mengenal Lima Pilar Program Qiraati dan Peran LPD bagi Calon Guru',
+		kategori: 'Panduan',
 		tanggal: '2026-12-14',
 		waktuBaca: '4 menit baca',
 		ringkasan:
-			'Panduan praktis administrasi dan perlengkapan peserta agar pelaksanaan tashih selama tiga hari berjalan tertib.',
+			'Gambaran ringkas alur berjenjang TPQ Pagi, Pra PTPT, PTPT pola lajo, PPPH, dan PKBM beserta jalur kaderisasi guru bersyahadah lewat LPD.',
 		isi: [
-			'Pelaksanaan tashih calon guru biasanya dijadwalkan selama beberapa hari berturut-turut dan dibagi menurut wilayah atau lembaga. Pastikan Anda sudah menerima informasi hari dan sesi giliran dari koordinator lembaga masing-masing.',
-			'Datanglah sekitar lima belas menit lebih awal dari jam mulai yang tertera di jadwal untuk mengisi daftar hadir dan menunggu panggilan sesi dengan tenang.',
-			'Bawa buku panduan jilid, buku catatan pribadi, dan alat tulis sendiri agar catatan perbaikan dari penguji langsung bisa ditulis rapi. Periksa ulang jadwal satu hari sebelum keberangkatan di halaman kalender.'
+			"Menuju visi hafal Al-Qur'an di usia dini (di bawah 9 tahun), pendidikan Qiraati disusun dalam lima pilar yang saling terhubung: TPQ Pagi, Pra PTPT, PTPT, PPPH, dan PKBM. Setiap pilar memiliki tujuan jelas agar santri bertumbuh sesuai kesiapan bacaan dan usianya.",
+			"TPQ Pagi (bersama TPQ Sore/Reguler) menjadi fondasi bacaan tartil memakai buku Qiraati 5 Jilid, Ghorib, dan Tajwid hingga lulus Imtas. Lulusannya melangkah ke Pra PTPT untuk membiasakan tadarrus bin-nazhar bertahap dari setengah juz hingga 3 juz sekali duduk sebelum memasuki PTPT (Pasca TPQ Program Tahfizh) pola lajo, yakni menghafal 30 juz bil-ghaib pulang-pergi tanpa harus mondok.",
+			"Selepas PTPT, santri dapat melanjutkan pendalaman hadits di PPPH (Pasca PTPT Program Hadits). Sementara itu, PKBM hadir sebagai pendidikan umum pendamping agar santri tetap memperoleh ijazah formal resmi tanpa memecah fokus pada Al-Qur'an.",
+			"Seluruh pilar ini ditopang oleh LPD (Lembaga Pembinaan Dewasa). Setiap guru yang mengajar wajib menempuh pembinaan di LPD, lulus Pra Tashih di Koordinator Kecamatan dan Tashih di Koordinator Cabang, serta memegang Syahadah Qiraati agar mutu bacaan yang diwariskan kepada santri selalu terjaga."
 		],
 		ringkasDaftar: [
-			'Pastikan hari dan sesi giliran sudah dikonfirmasi ke koordinator lembaga.',
-			'Siapkan buku panduan jilid, buku catatan, dan alat tulis.',
-			'Cek ulang jam mulai di halaman kalender sehari sebelum acara.'
+			'Lima pilar: TPQ Pagi, Pra PTPT, PTPT pola lajo, PPPH, dan PKBM.',
+			'Standar evaluasi santri berjalan bertahap dari kenaikan halaman, Imtas, hingga imtihan terbuka.',
+			'Seluruh guru Qiraati dibina melalui LPD dan wajib bersyahadah sebelum mengajar.'
 		],
-		tautanTerkait: { teks: 'Periksa jadwal tashih di kalender', href: '/kalender' },
+		tautanTerkait: { teks: 'Baca profil lengkap Cabang Sidoarjo', href: '/profil' },
 		status: 'terbit'
 	},
 	{
-		slug: 'memasang-aplikasi-guru-di-ponsel',
-		judul: 'Cara memasang aplikasi guru di ponsel Android dan iPhone (contoh)',
+		slug: 'panduan-aplikasi-guru-dan-kalender-cabang',
+		judul: 'Panduan Memasang Aplikasi Guru dan Menyimpan Jadwal MMQ ke Ponsel',
 		kategori: 'Panduan',
 		tanggal: '2026-12-08',
 		waktuBaca: '3 menit baca',
 		ringkasan:
-			'Penjelasan sederhana memasang aplikasi guru langsung dari peramban Chrome di Android atau Safari di iPhone tanpa perlu membuat akun.',
+			'Cara singkat memasang Aplikasi Guru di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan tashih ke grup lembaga.',
 		isi: [
-			'Sambil menunggu aplikasi Android tersedia di Google Play Store, guru sudah dapat memasang aplikasi langsung dari peramban ponsel sehingga tampil seperti aplikasi biasa di layar utama tanpa perlu mendaftar akun.',
-			'Pada Android, ketuk tombol Buka Aplikasi di Chrome lalu pilih Pasang ke layar utama. Pada iPhone, buka melalui Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
-			'Setelah terpasang, mushaf 15 baris, tanda waqaf cabang, dan kalender Hijriah lengkap seluruhnya bisa dibuka langsung dari ikon di layar utama ponsel.'
+			'Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, mushaf 15 baris 604 halaman, tanda waqaf cabang, dan kalender Hijriah lengkap tersedia di Aplikasi Guru Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.',
+			'Untuk memasangnya di ponsel Android, ketuk tombol Buka Aplikasi di menu atas saat memakai Chrome lalu pilih Pasang ke layar utama. Di iPhone, buka situs ini lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
+			'Untuk membagikan jadwal MMQ, Tashih, atau Imtas ke grup WhatsApp lembaga, buka menu Kalender, ketuk Rincian pada kegiatan yang dimaksud, lalu pilih Salin rincian atau Simpan ke kalender HP agar pengingat muncul otomatis.'
 		],
 		ringkasDaftar: [
-			'Di Android, ketuk Buka Aplikasi di Chrome lalu pilih Pasang ke layar utama.',
-			'Di iPhone, buka di Safari, ketuk Bagikan, lalu Tambahkan ke Layar Utama.',
-			'Tidak perlu akun atau login; aplikasi langsung siap dipakai guru.'
+			'Di Android: buka di Chrome, ketuk Buka Aplikasi, lalu pilih Pasang ke layar utama.',
+			'Di iPhone: buka di Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
+			'Gunakan tombol Rincian di halaman Kalender untuk menyalin jadwal ke WhatsApp atau menyimpannya ke ponsel.'
 		],
-		tautanTerkait: { teks: 'Lihat jadwal kegiatan cabang', href: '/kalender' },
+		tautanTerkait: { teks: 'Buka halaman kalender kegiatan', href: '/kalender' },
 		status: 'terbit'
 	}
 ];

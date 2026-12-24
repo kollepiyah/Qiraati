@@ -3,7 +3,7 @@
 	import { formatTanggalSingkat } from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
 
-	const KATEGORI = ['Semua', 'Panduan', 'Pelatihan', 'Pengumuman'] as const;
+	const KATEGORI = ['Semua', 'Kajian', 'Panduan', 'Pelatihan', 'Pengumuman'] as const;
 	let saring = $state<string>('Semua');
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -22,7 +22,7 @@
 		<div class="text-xs font-bold text-[#e5bc91]">Panduan &amp; Pengumuman</div>
 		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">Artikel dan panduan</h1>
 		<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
-			Catatan praktis mengenai penggunaan kalender kegiatan, persiapan pelatihan, dan pemasangan aplikasi guru.
+			Tulisan seputar ruh pendidikan Al-Qur'an Metode Qiraati, lima pilar program, serta panduan praktis bagi guru dan masyarakat.
 		</p>
 	</div>
 </section>

@@ -24,7 +24,7 @@
 		<div class="max-w-[68ch] space-y-5 text-base leading-relaxed text-[#334155]">
 			<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">1. Tanpa akun dan tanpa pengumpulan data pribadi guru</h2>
 			<p>
-				Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi guru tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke server.
+				Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi guru tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke pihak mana pun.
 			</p>
 
 			<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">2. Penyimpanan lokal di perangkat Anda</h2>

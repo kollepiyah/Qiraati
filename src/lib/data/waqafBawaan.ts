@@ -40,7 +40,12 @@ export interface QariItem {
 	bawaan?: boolean;
 }
 
-export type PeranPengurus = 'Ketua' | 'Sekretaris' | 'Tim Tashih' | 'Pengurus';
+export type PeranPengurus =
+	| 'Amanah Tashih'
+	| 'Amanah Buku'
+	| 'Amanah Metodologi'
+	| 'Amanah Sekretaris'
+	| 'Operator Cabang';
 
 export interface AkunPengurusItem {
 	id: string;
@@ -185,30 +190,30 @@ export const RIWAYAT_WAQAF_BAWAAN: RiwayatWaqafItem[] = [
 	{
 		id: 'rev-3',
 		halaman: 24,
-		oleh: 'Tim Tashih Cabang',
+		oleh: 'Amanah Tashih Cabang',
 		waktu: '22 Des 2026, 19.40 WIB',
 		ringkas: '2 ditambah di bagian bawah halaman',
-		catatan: 'Penyesuaian setelah tashih rutin cabang (contoh).',
+		catatan: 'Penyesuaian setelah tashih rutin cabang.',
 		snapshot: structuredClone(WAQAF_BAWAAN['24'] ?? []),
 		aktif: true
 	},
 	{
 		id: 'rev-2',
 		halaman: 24,
-		oleh: 'Sekretaris Cabang',
+		oleh: 'Amanah Sekretaris Cabang',
 		waktu: '18 Des 2026, 14.15 WIB',
 		ringkas: 'Salinan awal 13 tanda dari Ammu',
-		catatan: 'Salinan awal untuk pemeriksaan cabang (contoh).',
+		catatan: 'Salinan awal untuk pemeriksaan cabang.',
 		snapshot: structuredClone((WAQAF_BAWAAN['24'] ?? []).slice(0, 13)),
 		aktif: false
 	},
 	{
 		id: 'rev-1',
 		halaman: 24,
-		oleh: 'Tim Tashih Cabang',
+		oleh: 'Amanah Tashih Cabang',
 		waktu: '10 Des 2026, 09.00 WIB',
 		ringkas: 'Belum ada tanda (keadaan awal)',
-		catatan: 'Keadaan awal sebelum pemasangan tanda (contoh).',
+		catatan: 'Keadaan awal sebelum pemasangan tanda.',
 		snapshot: [],
 		aktif: false
 	}
@@ -223,30 +228,38 @@ export const QARI_BAWAAN: QariItem[] = [
 	{ id: 'Hudhaify_128kbps', nama: 'Ali Al-Hudzaifi', aktif: true, bawaan: true }
 ];
 
-// Contoh daftar akun pengurus cabang untuk pratinjau pengelolaan
+// Daftar awal akun Empat Amanah Koordinator Cabang Sidoarjo untuk pratinjau pengelolaan
 export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-1',
-		nama: 'Pengurus Utama Cabang (contoh)',
-		surel: 'pengurus@qiraatisidoarjo.com',
-		peran: 'Ketua',
+		nama: 'Nyai Hj. Siti Rufaidah',
+		surel: 'tashih@qiraatisidoarjo.com',
+		peran: 'Amanah Tashih',
 		status: 'aktif',
 		akunSaya: true
 	},
 	{
 		id: 'adm-2',
-		nama: 'Koordinator Tashih (contoh)',
-		surel: 'tashih@qiraatisidoarjo.com',
-		peran: 'Tim Tashih',
+		nama: 'Nyai Hj. Hanif Mufidah',
+		surel: 'buku@qiraatisidoarjo.com',
+		peran: 'Amanah Buku',
 		status: 'aktif',
 		akunSaya: false
 	},
 	{
 		id: 'adm-3',
-		nama: 'Sekretariat Cabang (contoh)',
+		nama: "Nyai Hj. Mas'adah",
+		surel: 'metodologi@qiraatisidoarjo.com',
+		peran: 'Amanah Metodologi',
+		status: 'aktif',
+		akunSaya: false
+	},
+	{
+		id: 'adm-4',
+		nama: 'Nyai Hj. Fakihatin',
 		surel: 'sekretariat@qiraatisidoarjo.com',
-		peran: 'Sekretaris',
-		status: 'menunggu',
+		peran: 'Amanah Sekretaris',
+		status: 'aktif',
 		akunSaya: false
 	}
 ];

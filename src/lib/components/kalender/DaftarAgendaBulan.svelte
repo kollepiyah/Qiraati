@@ -65,7 +65,7 @@
 				Belum ada jadwal pada {formatBulanTahun(bulanAktif)}
 			</p>
 			<p class="mt-1 text-xs leading-relaxed sm:text-sm">
-				Tidak ada agenda untuk pilihan saring ini. Anda tetap bisa mengetuk tanggal mana saja di kisi kalender untuk melihat tanggal Hijriah dan pasaran Jawa.
+				Tidak ada agenda untuk pilihan saring ini. Anda tetap bisa mengetuk tanggal mana saja di kalender untuk melihat tanggal Hijriah dan pasaran Jawa.
 			</p>
 			{#if bulanAktif !== bulanHariIni || saring !== 'semua'}
 				<div class="mt-4 flex flex-wrap gap-2">

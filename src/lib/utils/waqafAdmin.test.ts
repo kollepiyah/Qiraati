@@ -180,21 +180,21 @@ describe('Validasi Qari Murottal dan Akun Pengurus', () => {
 		const salahEmail = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Budi',
 			surel: 'bukan-surel',
-			peran: 'Pengurus'
+			peran: 'Operator Cabang'
 		});
 		expect(salahEmail.galat).toBeDefined();
 
 		const ganda = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Ganda',
-			surel: 'pengurus@qiraatisidoarjo.com',
-			peran: 'Pengurus'
+			surel: 'tashih@qiraatisidoarjo.com',
+			peran: 'Operator Cabang'
 		});
 		expect(ganda.galat).toBeDefined();
 
 		const sah = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Ustadz Ahmad',
 			surel: 'ahmad@qiraatisidoarjo.com',
-			peran: 'Tim Tashih'
+			peran: 'Amanah Tashih'
 		});
 		expect(sah.galat).toBeUndefined();
 		expect(sah.daftar).toHaveLength(PENGURUS_BAWAAN.length + 1);

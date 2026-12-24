@@ -47,7 +47,7 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 			'Qiraati - Informasi Qiraati Cabang Sidoarjo',
 			'qiraatisidoarjo.com'
 		);
-		expect(teks).toContain('Pembinaan guru wilayah timur');
+		expect(teks).toContain('MMQ Guru Qiraati Korcam Waru');
 		expect(teks).not.toContain('—');
 	});
 });

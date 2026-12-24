@@ -1070,7 +1070,7 @@
 				<input
 					type="text"
 					bind:value={catatanTerbit}
-					placeholder="Contoh: Penyesuaian hasil tashih guru wilayah timur"
+					placeholder="Contoh: Penyesuaian hasil MMQ dan tashih cabang"
 					class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm text-[#1a2332]"
 				/>
 			</label>

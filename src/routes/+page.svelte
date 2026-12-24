@@ -97,11 +97,11 @@
 
 <div bind:this={akarEl}>
 	<!-- ======================================================================
-	     1. HERO MIDNIGHT QAHWA + EFEK BINTANG QIRAATI + SLOT FOTO & MUSHAF TERBUKA
+	     1. HERO MIDNIGHT QAHWA + EFEK BINTANG QIRAATI + SLOT FOTO KIAI
 	     ====================================================================== -->
 	<section
 		aria-labelledby="judul-beranda"
-		class="relative overflow-hidden bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-14 text-[#f7f2ea] sm:pt-32 sm:pb-20"
+		class="relative overflow-hidden bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-24 pb-12 text-[#f7f2ea] sm:pt-30 sm:pb-18"
 	>
 		<!-- Slot Foto Latar Hero (diunggah Boss lewat /admin) -->
 		{#if bgHero}
@@ -122,8 +122,8 @@
 
 		<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
 			<div class="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-10">
-				<!-- Kolom Teks Utama Hero (di HP tampil pertama agar judul & tombol langsung di atas) -->
-				<div class="order-1 space-y-5 lg:col-span-7">
+				<!-- Kolom Kiri Hero: Judul ringkas & rapi di HP, subjudul, tautan tenang, dan strip kalender hari ini -->
+				<div class="order-1 space-y-4 sm:space-y-5 lg:col-span-7">
 					{#if hero.eyebrow}
 						<div class="inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
 							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
@@ -133,153 +133,150 @@
 
 					<h1
 						id="judul-beranda"
-						class="font-serif-judul max-w-[22ch] text-[1.95rem] leading-[1.14] font-semibold text-white sm:text-[2.55rem] lg:text-[2.95rem]"
+						class="font-serif-judul max-w-none text-[1.35rem] leading-[1.28] font-semibold text-white sm:max-w-[24ch] sm:text-[2.1rem] sm:leading-[1.18] lg:text-[2.55rem] lg:leading-[1.14]"
 					>
 						<span class="isi-klip block">{hero.judul}</span>
-						<span class="isi-klip mt-1 block pb-1 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
+						<span class="isi-klip mt-1 block pb-0.5 italic font-medium text-[#e5bc91]">{hero.judul_sorotan}</span>
 					</h1>
 
-					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-base">
+					<p data-hero-fade class="max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
 						{hero.subjudul}
 					</p>
 
-					<!-- Tombol CTA proporsional -->
-					<div data-hero-fade class="flex flex-wrap items-center gap-3 pt-1">
-						<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-lg btn-tembaga">
-							<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M12 3v12" />
-								<polyline points="7 10 12 15 17 10" />
-								<path d="M5 20h14" />
-							</svg>
-							<span>{hero.teks_tombol_utama}</span>
-						</button>
-						<a href="/kalender" class="btn btn-lg btn-kaca">
-							{hero.teks_tombol_sekunder}
+					<div data-hero-fade class="pt-0.5">
+						<a
+							href="/profil#lima-pilar"
+							class="inline-flex min-h-[40px] items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
+						>
+							<span>Kenali Lima Pilar Qiraati</span>
 						</a>
 					</div>
 
-					<!-- Kartu Pintasan Aplikasi Guru (seperti kartu Ammu Online di hero almanshur.id) -->
-					<button
-						type="button"
-						data-hero-fade
-						data-spotlight
-						onclick={() => situs.bukaModalAplikasi()}
-						class="kaca-qahwa group flex w-full max-w-lg items-center justify-between gap-3 rounded-2xl p-3.5 sm:p-4 text-left text-white hover:-translate-y-0.5"
-					>
-						<div class="border-beam"><span class="beam-atas"></span></div>
-						<div class="flex min-w-0 items-center gap-3">
-							<div class="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-[#e5bc91]/30 bg-[#c58f5c]/15">
-								<img
-									src={idt.logo_url || '/img/logo-sm.png'}
-									alt=""
-									width="28"
-									height="28"
-									class="h-7 w-7 object-contain"
-								/>
-							</div>
-							<div class="min-w-0">
-								<div class="truncate text-sm font-bold text-white transition group-hover:text-[#e5bc91]">
-									{hero.kartu_aplikasi_judul}
-								</div>
-								<div class="mt-0.5 line-clamp-1 text-xs text-[#cdd4df]">
-									{hero.kartu_aplikasi_deskripsi}
-								</div>
-							</div>
-						</div>
-						<span class="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-xs font-bold text-[#1a2332] transition group-hover:bg-[#f7f2ea]">
-							{hero.kartu_aplikasi_tombol}
-						</span>
-					</button>
-				</div>
-
-				<!-- Kolom Kanan Hero: Slot Gambar Mushaf Terbuka (jika dipasang Boss) + Kartu Kalender Hari Ini -->
-				<div id="hero-kolom-kanan" class="order-2 space-y-4 lg:col-span-5">
-					{#if fotoHero}
-						<div class="relative flex flex-col items-center justify-end">
-							<div
-								aria-hidden="true"
-								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
-								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.26) 0%, transparent 72%);"
-							></div>
-							<img
-								src={fotoHero}
-								alt={hero.foto_hero_alt || idt.nama_situs}
-								fetchpriority="high"
-								class="relative z-10 mx-auto max-h-[270px] sm:max-h-[320px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.4)] {hero.foto_hero_blender
-									? 'blender-bawah'
-									: 'rounded-2xl border border-[#e5bc91]/25'}"
-							/>
-						</div>
-					{/if}
-
 					{#if aktif.kartu_hari_ini}
 						<div
+							data-hero-fade
 							data-spotlight
-							data-tilt="2.8"
-							class="kaca-qahwa relative rounded-[24px] p-5 sm:p-6 {fotoHero ? '-mt-4 sm:-mt-6' : ''}"
+							class="kaca-qahwa relative mt-2 max-w-xl rounded-[22px] p-4 sm:p-5"
 						>
 							<div class="border-beam">
 								<span class="beam-atas"></span>
-								<span class="beam-bawah"></span>
 							</div>
 
-							<div class="flex items-start justify-between gap-3 border-b border-[#e5bc91]/18 pb-4">
-								<div>
+							<div class="flex flex-wrap items-start justify-between gap-3 {agendaBerikutnya ? 'border-b border-[#e5bc91]/18 pb-3.5' : ''}">
+								<div class="min-w-0">
 									<div class="text-xs font-bold text-[#e5bc91]">Kalender Cabang Hari Ini</div>
-									<div class="font-serif-judul angka mt-1 text-xl font-semibold text-white sm:text-2xl">
+									<div class="font-serif-judul angka mt-0.5 text-lg font-semibold text-white sm:text-xl">
 										{formatTanggalPanjang(hariIniIso)}
 									</div>
-									<div class="angka mt-1 text-xs sm:text-sm text-[#cdd4df]">
+									<div class="angka mt-0.5 text-xs text-[#cdd4df]">
 										{hijriHariIni.teks}, {pasaranHariIni}
 									</div>
 								</div>
-								<div class="grid h-12 w-12 shrink-0 place-items-center rounded-2xl border border-[#e5bc91]/28 bg-white/[0.06]">
+								<div class="grid h-10 w-10 shrink-0 place-items-center rounded-xl border border-[#e5bc91]/28 bg-white/[0.06]">
 									<img
 										src={idt.logo_url || '/img/logo-sm.png'}
 										alt="Logo Qiraati"
-										width="34"
-										height="34"
+										width="28"
+										height="28"
 										fetchpriority="high"
-										class="h-8 w-8 object-contain"
+										class="h-7 w-7 object-contain"
 									/>
 								</div>
 							</div>
 
 							{#if agendaBerikutnya}
-								<div class="mt-4 rounded-2xl border border-[#e5bc91]/16 bg-white/[0.05] p-4">
-									<div class="text-xs font-bold text-[#e5bc91]">Kegiatan cabang terdekat</div>
-									<div class="mt-1 text-base font-bold text-white">{agendaBerikutnya.judul}</div>
-									<div class="angka mt-1.5 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#cdd4df]">
-										<span>{formatRentangTanggal(agendaBerikutnya.mulai, agendaBerikutnya.akhir)}</span>
-										{#if agendaBerikutnya.jam}<span>Jam {agendaBerikutnya.jam}</span>{/if}
-										{#if agendaBerikutnya.tempat}<span>{agendaBerikutnya.tempat}</span>{/if}
-									</div>
-									{#if agendaBerikutnya.akhir && agendaBerikutnya.akhir !== agendaBerikutnya.mulai}
-										<div class="angka mt-2.5 grid grid-cols-[auto_1fr_auto] items-center gap-2 text-xs text-[#e5bc91]">
-											<span>{formatHariSingkat(agendaBerikutnya.mulai)}</span>
-											<span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
-											<span>{formatHariSingkat(agendaBerikutnya.akhir)}</span>
+								<div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
+									<div class="min-w-0 flex-1">
+										<div class="text-[11px] font-bold text-[#e5bc91]">Kegiatan terdekat</div>
+										<div class="mt-0.5 text-sm font-bold text-white">{agendaBerikutnya.judul}</div>
+										<div class="angka mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#cdd4df]">
+											<span>{formatRentangTanggal(agendaBerikutnya.mulai, agendaBerikutnya.akhir)}</span>
+											{#if agendaBerikutnya.jam}<span>Jam {agendaBerikutnya.jam}</span>{/if}
+											{#if agendaBerikutnya.tempat}<span>{agendaBerikutnya.tempat}</span>{/if}
 										</div>
-									{/if}
-								</div>
-							{/if}
-
-							<div class="mt-4 flex flex-wrap items-center justify-between gap-2">
-								{#if agendaBerikutnya}
+										{#if agendaBerikutnya.akhir && agendaBerikutnya.akhir !== agendaBerikutnya.mulai}
+											<div class="angka mt-2 grid max-w-[240px] grid-cols-[auto_1fr_auto] items-center gap-2 text-[11px] text-[#e5bc91]">
+												<span>{formatHariSingkat(agendaBerikutnya.mulai)}</span>
+												<span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
+												<span>{formatHariSingkat(agendaBerikutnya.akhir)}</span>
+											</div>
+										{/if}
+									</div>
 									<button
 										type="button"
 										onclick={() => situs.bukaRincianAgenda(agendaBerikutnya)}
-										class="btn btn-sm btn-kaca"
+										class="btn btn-sm btn-kaca shrink-0"
 									>
-										Lihat rincian
+										Rincian
 									</button>
+								</div>
+							{/if}
+						</div>
+					{/if}
+				</div>
+
+				<!-- Kolom Kanan Hero: Slot Foto Kiai (nanti diisi setelah Boss mengirim foto) -->
+				<div id="hero-kolom-kanan" class="order-2 flex flex-col items-center justify-end lg:col-span-5">
+					{#if fotoHero}
+						<div class="relative flex flex-col items-center justify-end">
+							<div
+								aria-hidden="true"
+								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
+								style="background: radial-gradient(circle at 50% 58%, rgba(229,188,145,0.28) 0%, transparent 72%);"
+							></div>
+							<img
+								src={fotoHero}
+								alt={hero.foto_hero_alt || hero.foto_hero_nama || idt.nama_situs}
+								fetchpriority="high"
+								class="relative z-10 mx-auto max-h-[300px] sm:max-h-[380px] lg:max-h-[430px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.42)] {hero.foto_hero_blender
+									? 'blender-bawah'
+									: 'rounded-2xl border border-[#e5bc91]/25'}"
+							/>
+							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
+								<div class="relative z-20 -mt-3 rounded-2xl border border-[#e5bc91]/28 bg-[#121925]/90 px-4 py-2 text-center shadow-lg">
+									{#if hero.foto_hero_nama}
+										<div class="font-serif-judul text-sm font-semibold text-white sm:text-base">{hero.foto_hero_nama}</div>
+									{/if}
+									{#if hero.foto_hero_keterangan}
+										<div class="text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
+									{/if}
+								</div>
+							{/if}
+						</div>
+					{:else}
+						<div
+							class="relative mx-auto flex aspect-[4/5] w-full max-w-[240px] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-[#e5bc91]/32 bg-gradient-to-b from-white/[0.08] via-[#1a2332]/75 to-[#0f1622]/90 p-6 text-center shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] sm:max-w-[300px] lg:max-w-[330px]"
+						>
+							<div aria-hidden="true" class="pola-bintang-gelap pointer-events-none absolute inset-0 opacity-45"></div>
+							<div class="relative z-10 flex flex-col items-center gap-3.5">
+								<div class="grid h-20 w-20 place-items-center rounded-full border border-[#e5bc91]/35 bg-[#c58f5c]/14 sm:h-24 sm:w-24">
+									<img
+										src={idt.logo_url || '/img/logo-sm.png'}
+										alt="Lambang Qiraati"
+										width="56"
+										height="56"
+										fetchpriority="high"
+										class="h-12 w-12 object-contain sm:h-14 sm:w-14"
+									/>
+								</div>
+								<div class="space-y-1">
+									<div class="font-serif-judul text-base font-semibold text-white sm:text-lg">
+										Slot Foto Kiai
+									</div>
+									<p class="max-w-[20ch] text-xs leading-relaxed text-[#cdd4df]">
+										Siap dipasang setelah foto dikirim
+									</p>
+								</div>
+								{#if hero.foto_hero_nama}
+									<div class="mt-1 border-t border-[#e5bc91]/20 pt-3">
+										<div class="font-serif-judul text-xs font-semibold text-[#e5bc91] sm:text-sm">
+											{hero.foto_hero_nama}
+										</div>
+										{#if hero.foto_hero_keterangan}
+											<div class="mt-0.5 text-[11px] text-[#cdd4df]/90">{hero.foto_hero_keterangan}</div>
+										{/if}
+									</div>
 								{/if}
-								<a
-									href="/kalender"
-									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
-								>
-									Semua jadwal cabang
-								</a>
 							</div>
 						</div>
 					{/if}
@@ -344,8 +341,7 @@
 						</div>
 
 						<div class="flex flex-wrap items-center gap-2.5 pt-1">
-							<a href="/profil" class="btn btn-md btn-gelap">Profil &amp; susunan pengurus</a>
-							<a href="/kalender" class="btn btn-md btn-garis">Agenda bulan ini</a>
+							<a href="/profil" class="btn btn-md btn-gelap">Profil &amp; Empat Amanah</a>
 						</div>
 					</div>
 
@@ -359,6 +355,60 @@
 						{/each}
 					</div>
 				</div>
+
+				<!-- Ringkasan Lima Pilar Program Qiraati + Penopang LPD -->
+				{#if profil.pilar.length > 0}
+					<div data-reveal="up" class="space-y-5 border-t border-[#e4dbc9] pt-10">
+						<div class="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+							<div>
+								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
+									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
+									<span>Jenjang Pendidikan Qiraati</span>
+								</div>
+								<h3 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
+									Lima Pilar Program <em class="font-medium italic text-[#7d4e21]">Qiraati</em>
+								</h3>
+							</div>
+							<a
+								href="/profil#lima-pilar"
+								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
+							>
+								Lihat uraian lengkap di Profil
+							</a>
+						</div>
+
+						<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
+							{#each profil.pilar as pil (pil.nomor)}
+								<a
+									href="/profil#lima-pilar"
+									class="kartu-terang group flex flex-col rounded-[20px] p-4 text-[#1a2332] no-underline hover:-translate-y-0.5"
+								>
+									<div class="flex items-center justify-between gap-2">
+										<span class="font-serif-judul angka text-sm font-bold text-[#7d4e21]">{pil.nomor}</span>
+										<span class="rounded-md bg-[#efe6d8] px-2 py-0.5 text-[11px] font-bold text-[#7d4e21]">{pil.singkatan}</span>
+									</div>
+									<h4 class="mt-2 text-sm font-bold leading-snug text-[#1a2332] group-hover:text-[#7d4e21] transition-colors">
+										{pil.nama}
+									</h4>
+									<p class="mt-1.5 flex-1 text-xs leading-relaxed text-[#4f5b6d]">{pil.ringkasan}</p>
+								</a>
+							{/each}
+						</div>
+
+						<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3.5 text-xs sm:text-sm">
+							<p class="max-w-3xl text-[#334155]">
+								<strong class="text-[#1a2332]">Ditopang {profil.lpd.judul}:</strong>
+								{profil.lpd.ringkasan}
+							</p>
+							<a
+								href="/profil#lpd"
+								class="shrink-0 font-bold text-[#7d4e21] underline underline-offset-4 hover:text-[#1a2332]"
+							>
+								Tentang LPD
+							</a>
+						</div>
+					</div>
+				{/if}
 
 				<!-- Banner Sambutan Pengurus (seperti Sambutan Pengasuh di almanshur.id, opsional) -->
 				{#if aktif.sambutan}
@@ -591,7 +641,7 @@
 										</div>
 									{:else}
 										<div class="flex aspect-[16/10] flex-col items-center justify-center p-4 text-center {warnaContohMap[alb.warnaSampul] ?? warnaContohMap.tembaga}">
-											<strong class="text-sm font-bold">Foto contoh</strong>
+											<strong class="text-sm font-bold">Foto belum diunggah</strong>
 											<span class="text-xs opacity-85">{alb.foto.length} foto dalam album</span>
 										</div>
 									{/if}

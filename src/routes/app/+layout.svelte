@@ -145,7 +145,7 @@
 					href="/"
 					class="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full border border-[#e5bc91]/28 bg-white/8 px-3 text-xs font-semibold text-[#f7f2ea] no-underline transition hover:border-[#e5bc91]/55 hover:bg-white/14"
 				>
-					<span>Web Publik</span>
+					<span>Beranda Situs</span>
 				</a>
 			</header>
 

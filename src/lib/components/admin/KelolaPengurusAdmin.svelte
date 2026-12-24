@@ -17,12 +17,18 @@
 
 	let { onPesan }: Props = $props();
 
-	const DAFTAR_PERAN: PeranPengurus[] = ['Ketua', 'Sekretaris', 'Tim Tashih', 'Pengurus'];
+	const DAFTAR_PERAN: PeranPengurus[] = [
+		'Amanah Tashih',
+		'Amanah Buku',
+		'Amanah Metodologi',
+		'Amanah Sekretaris',
+		'Operator Cabang'
+	];
 
 	let daftarPengurus = $state<AkunPengurusItem[]>(structuredClone(PENGURUS_BAWAAN));
 	let namaBaru = $state('');
 	let surelBaru = $state('');
-	let peranBaru = $state<PeranPengurus>('Tim Tashih');
+	let peranBaru = $state<PeranPengurus>('Amanah Tashih');
 	let galatTambah = $state('');
 	let konfirmasiCabut = $state<AkunPengurusItem | null>(null);
 

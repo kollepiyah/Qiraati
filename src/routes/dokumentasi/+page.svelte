@@ -73,7 +73,7 @@
 							</div>
 						{:else}
 							<div class="flex aspect-[16/10] flex-col items-center justify-center p-4 text-center {warnaMap[alb.warnaSampul] ?? warnaMap.tembaga}">
-								<strong class="text-sm font-bold">Foto contoh</strong>
+								<strong class="text-sm font-bold">Foto belum diunggah</strong>
 								<span class="text-xs opacity-85">{alb.foto.length} foto</span>
 							</div>
 						{/if}
