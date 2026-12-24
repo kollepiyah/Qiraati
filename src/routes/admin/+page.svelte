@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
 	import type { PengaturanWeb } from '#lib/data/pengaturan';
 	import type { AgendaItem, AlbumDokumentasi, ArtikelItem } from '#lib/data/konten';
@@ -8,9 +9,13 @@
 	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
 	import KelolaQariAdmin from '#lib/components/admin/KelolaQariAdmin.svelte';
 	import KelolaPengurusAdmin from '#lib/components/admin/KelolaPengurusAdmin.svelte';
+	import AnalitikPengunjungAdmin from '#lib/components/admin/AnalitikPengunjungAdmin.svelte';
 	import { waqafAdmin } from '#lib/components/admin/waqafState.svelte';
 
+	const KUNCI_ADMIN_AKTIF = 'qiraati_sidoarjo_admin_aktif';
+
 	type MenuAdmin =
+		| 'analitik'
 		| 'waqaf'
 		| 'qari'
 		| 'pengurus'
@@ -18,6 +23,7 @@
 		| 'hero'
 		| 'profil'
 		| 'bagian'
+		| 'halaman'
 		| 'kalender'
 		| 'artikel'
 		| 'dokumentasi';
@@ -79,8 +85,19 @@
 			menuAktif === 'identitas' ||
 			menuAktif === 'profil' ||
 			menuAktif === 'bagian' ||
+			menuAktif === 'halaman' ||
 			menuAktif === 'kalender'
 	);
+
+	function setStatusAdminLokal(aktif: boolean) {
+		if (!browser) return;
+		try {
+			if (aktif) localStorage.setItem(KUNCI_ADMIN_AKTIF, '1');
+			else localStorage.removeItem(KUNCI_ADMIN_AKTIF);
+		} catch {
+			// Abaikan jika penyimpanan lokal dibatasi
+		}
+	}
 
 	$effect(() => {
 		situs.muatDariPeramban();
@@ -112,6 +129,7 @@
 			return;
 		}
 		menuHpTerbuka = false;
+		setStatusAdminLokal(false);
 		sudahMasuk = false;
 	}
 
@@ -133,6 +151,7 @@
 		}
 
 		if (target.jenis === 'keluar') {
+			setStatusAdminLokal(false);
 			sudahMasuk = false;
 		} else {
 			menuAktif = target.target;
@@ -156,6 +175,7 @@
 			return;
 		}
 		sudahMasuk = true;
+		setStatusAdminLokal(true);
 		form = structuredClone($state.snapshot(situs.pengaturan));
 		adaPerubahan = false;
 	}
@@ -294,19 +314,24 @@
 
 	const KELOMPOK_MENU: { judul: string; item: { id: MenuAdmin; label: string }[] }[] = [
 		{
+			judul: 'Pantauan Situs',
+			item: [{ id: 'analitik', label: 'Analitik Pengunjung' }]
+		},
+		{
 			judul: 'Aplikasi Guru',
 			item: [
-				{ id: 'waqaf', label: 'Tanda Waqaf' },
+				{ id: 'waqaf', label: "Al-Qur'an Waqaf Ibtida'" },
 				{ id: 'qari', label: 'Qari Murottal' }
 			]
 		},
 		{
 			judul: 'Pengaturan Isi Web',
 			item: [
-				{ id: 'hero', label: 'Hero, Foto & Pita Berjalan' },
-				{ id: 'identitas', label: 'Identitas, Logo & Kontak' },
-				{ id: 'profil', label: 'Profil, Pengurus & Sambutan' },
-				{ id: 'bagian', label: 'Judul Seksi, Sakelar, FAQ & Aplikasi' }
+				{ id: 'hero', label: 'Hero, Foto & Tulisan Bergerak' },
+				{ id: 'identitas', label: 'Identitas, Menu & Kontak' },
+				{ id: 'profil', label: 'Halaman Profil & Pengurus' },
+				{ id: 'bagian', label: 'Judul Seksi, Komponen, FAQ & Aplikasi' },
+				{ id: 'halaman', label: 'Halaman Lain & Privasi' }
 			]
 		},
 		{
@@ -560,7 +585,9 @@
 				<!-- ============================================================
 				     MENU BARU: TANDA WAQAF, QARI MUROTTAL & AKUN PENGURUS
 				     ============================================================ -->
-				{#if menuAktif === 'waqaf'}
+				{#if menuAktif === 'analitik'}
+					<AnalitikPengunjungAdmin />
+				{:else if menuAktif === 'waqaf'}
 					<EditorWaqafAdmin
 						namaPengurus={emailMasuk || 'Pengurus Cabang'}
 						onPesan={(teks) => (pesanSimpan = teks)}
@@ -645,20 +672,53 @@
 							<textarea rows="3" bind:value={form.hero.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-sm"></textarea>
 						</label>
 
-						<!-- Pita Berjalan -->
-						<div class="border-t border-[#e4dbc9] pt-4">
-							<div class="mb-2 flex items-center justify-between">
-								<span class="text-sm font-bold text-[#1a2332]">Teks Pita Berjalan (di bawah hero)</span>
-								<button
-									type="button"
-									onclick={() => {
-										form.pita_berjalan = [...form.pita_berjalan, 'Kegiatan Cabang Baru'];
-										tandaiUbah();
-									}}
-									class="btn btn-sm btn-garis btn-kotak !min-h-[34px]"
-								>
-									+ Tambah baris
-								</button>
+						<div class="grid grid-cols-1 gap-4 border-t border-[#e4dbc9] pt-4 sm:grid-cols-2">
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Teks tautan Lima Pilar di bawah subjudul</span>
+								<input type="text" bind:value={form.teks_bagian.hero_tautan_pilar} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Label kartu Kalender Hari Ini</span>
+								<input type="text" bind:value={form.teks_bagian.hero_kalender_label} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Label kegiatan terdekat di kartu Hero</span>
+								<input type="text" bind:value={form.teks_bagian.hero_kegiatan_label} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Teks tombol Rincian (Hero &amp; Kalender)</span>
+								<input type="text" bind:value={form.teks_bagian.label_rincian} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+						</div>
+
+						<!-- Tulisan Bergerak (Pita Berjalan) -->
+						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
+							<div class="flex flex-wrap items-center justify-between gap-2">
+								<div>
+									<span class="text-sm font-bold text-[#1a2332]">Tulisan Bergerak (Pita Berjalan di Bawah Hero)</span>
+									<p class="text-[11px] text-[#4f5b6d]">Ubah, tambah, atau hapus setiap butir tulisan yang bergerak di pita bawah hero.</p>
+								</div>
+								<div class="flex items-center gap-3">
+									<label class="inline-flex items-center gap-2 text-xs font-bold text-[#1a2332]">
+										<input
+											type="checkbox"
+											bind:checked={form.bagian_aktif.pita_berjalan}
+											onchange={tandaiUbah}
+											class="h-4 w-4 accent-[#c58f5c]"
+										/>
+										<span>Tampilkan</span>
+									</label>
+									<button
+										type="button"
+										onclick={() => {
+											form.pita_berjalan = [...form.pita_berjalan, 'Kegiatan Cabang Baru'];
+											tandaiUbah();
+										}}
+										class="btn btn-sm btn-garis btn-kotak !min-h-[34px]"
+									>
+										+ Tambah baris
+									</button>
+								</div>
 							</div>
 							<div class="grid grid-cols-1 gap-2 sm:grid-cols-2">
 								{#each form.pita_berjalan as _, i}
@@ -757,53 +817,155 @@
 								<input type="text" bind:value={form.identitas.youtube} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
+								<span class="text-xs font-bold">TikTok (@akun atau URL)</span>
+								<input type="text" bind:value={form.identitas.tiktok} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Nama cabang (mis. Cabang Sidoarjo)</span>
+								<input type="text" bind:value={form.identitas.cabang} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Domain resmi</span>
+								<input type="text" bind:value={form.identitas.domain} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
 								<span class="text-xs font-bold">Tautan Google Maps</span>
 								<input type="url" bind:value={form.identitas.maps_link} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">URL semat peta (Google Maps embed)</span>
+								<input type="url" bind:value={form.identitas.maps_embed_url} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
 								<span class="text-xs font-bold">URL Play Store (isi bila sudah terbit)</span>
 								<input type="url" bind:value={form.identitas.url_playstore} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
+							<label class="block space-y-1 sm:col-span-2">
+								<span class="text-xs font-bold">Deskripsi ringkas mesin pencari (SEO)</span>
+								<textarea rows="2" bind:value={form.identitas.deskripsi_seo} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-sm"></textarea>
+							</label>
+						</div>
+
+						<!-- Menu Navigasi Bilah Atas & Tautan Cepat Footer -->
+						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
+							<div>
+								<h3 class="text-sm font-bold text-[#1a2332]">Menu Navigasi Bilah Atas &amp; Footer</h3>
+								<p class="text-[11px] text-[#4f5b6d]">Sunting nama label atau aktif/nonaktifkan menu navigasi utama situs.</p>
+							</div>
+							<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
+								{#each form.navigasi as _, i}
+									<div class="flex items-center gap-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-3">
+										<input
+											type="checkbox"
+											bind:checked={form.navigasi[i]!.aktif}
+											onchange={tandaiUbah}
+											aria-label="Aktifkan menu {form.navigasi[i]!.label}"
+											class="h-4 w-4 shrink-0 accent-[#c58f5c]"
+										/>
+										<input
+											type="text"
+											bind:value={form.navigasi[i]!.label}
+											oninput={tandaiUbah}
+											class="min-h-[36px] min-w-0 flex-1 rounded-lg border border-[#b9ae9c] bg-white px-2.5 text-xs font-bold"
+										/>
+										<span class="shrink-0 font-mono text-[10px] text-[#4f5b6d]">{form.navigasi[i]!.href}</span>
+									</div>
+								{/each}
+							</div>
 						</div>
 					</section>
 
 				<!-- ============================================================
-				     MENU 3: PROFIL, 4 LAYANAN, SUSUNAN PENGURUS & SAMBUTAN
+				     MENU 3: HALAMAN PROFIL KOORDINATOR CABANG, 5 PILAR, 4 AMANAH & SAMBUTAN
 				     ============================================================ -->
 				{:else if menuAktif === 'profil'}
 					<section class="space-y-6 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
 						<div>
-							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Profil Cabang, Layanan &amp; Sambutan</h2>
+							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Halaman Profil Koordinator Cabang, Lima Pilar &amp; Sambutan</h2>
 							<p class="mt-0.5 text-xs text-[#4f5b6d]">
-								Sunting teks pengenalan cabang, 4 kartu layanan, susunan pengurus, dan banner sambutan.
+								Sunting seluruh teks pada halaman Koordinator Qiraati Cabang Sidoarjo (/profil) beserta kartu layanan, lima pilar, LPD, empat amanah, 15 Korcam, dan sambutan di beranda.
 							</p>
 						</div>
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Judul profil</span>
+								<span class="text-xs font-bold">Label atas kecil (eyebrow)</span>
+								<input type="text" bind:value={form.profil.eyebrow} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Judul utama halaman /profil</span>
+								<input type="text" bind:value={form.profil.judul_halaman} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Judul profil di Beranda</span>
 								<input type="text" bind:value={form.profil.judul} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Kata sorotan miring</span>
+								<span class="text-xs font-bold">Kata sorotan miring di Beranda</span>
 								<input type="text" bind:value={form.profil.judul_sorotan} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 						</div>
 
 						<label class="block space-y-1">
-							<span class="text-xs font-bold">Ringkasan profil (tampil di Beranda)</span>
+							<span class="text-xs font-bold">Ringkasan profil (tampil di Beranda &amp; pembuka /profil)</span>
 							<textarea rows="3" bind:value={form.profil.ringkasan} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-sm"></textarea>
 						</label>
 
 						<div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Label kotak fokus</span>
+								<span class="text-xs font-bold">Label kotak fokus (Garis Pembinaan)</span>
 								<input type="text" bind:value={form.profil.fokus_label} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Isi kotak fokus</span>
+								<span class="text-xs font-bold">Isi kotak fokus (Garis Pembinaan)</span>
 								<input type="text" bind:value={form.profil.fokus_isi} oninput={tandaiUbah} class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 							</label>
+						</div>
+
+						<!-- Uraian Lengkap Tentang Cabang di /profil -->
+						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul blok Tentang Cabang</span>
+									<input type="text" bind:value={form.profil.judul_tentang} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul kotak Keterangan Singkat</span>
+									<input type="text" bind:value={form.profil.judul_keterangan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Wilayah kerja</span>
+									<input type="text" bind:value={form.profil.wilayah_kerja} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+							</div>
+							<div class="flex items-center justify-between">
+								<span class="text-xs font-bold text-[#1a2332]">Paragraf Tentang Cabang (halaman /profil)</span>
+								<button
+									type="button"
+									onclick={() => {
+										form.profil.uraian_lengkap = [...form.profil.uraian_lengkap, ''];
+										tandaiUbah();
+									}}
+									class="btn btn-sm btn-garis btn-kotak !min-h-[32px]"
+								>
+									+ Tambah paragraf
+								</button>
+							</div>
+							{#each form.profil.uraian_lengkap as _, i}
+								<div class="flex items-start gap-1.5">
+									<textarea rows="3" bind:value={form.profil.uraian_lengkap[i]} oninput={tandaiUbah} class="flex-1 rounded-xl border border-[#b9ae9c] p-2.5 text-xs"></textarea>
+									<button
+										type="button"
+										onclick={() => {
+											form.profil.uraian_lengkap = form.profil.uraian_lengkap.filter((_, idx) => idx !== i);
+											tandaiUbah();
+										}}
+										class="btn btn-sm btn-garis btn-kotak !min-h-[38px] !px-2.5 !text-xs !text-[#b42318]"
+									>
+										Hapus
+									</button>
+								</div>
+							{/each}
 						</div>
 
 						<!-- 4 Layanan -->
@@ -828,6 +990,16 @@
 										<div class="flex gap-2">
 											<input type="text" bind:value={form.profil.layanan[i]!.nomor} oninput={tandaiUbah} class="w-16 rounded-lg border border-[#b9ae9c] px-2 text-xs font-bold" />
 											<input type="text" bind:value={form.profil.layanan[i]!.judul} placeholder="Judul layanan" oninput={tandaiUbah} class="min-h-[38px] flex-1 rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
+											<button
+												type="button"
+												onclick={() => {
+													form.profil.layanan = form.profil.layanan.filter((_, idx) => idx !== i);
+													tandaiUbah();
+												}}
+												class="btn btn-sm btn-garis btn-kotak !min-h-[38px] !px-2.5 !text-xs !text-[#b42318]"
+											>
+												Hapus
+											</button>
 										</div>
 										<textarea rows="2" bind:value={form.profil.layanan[i]!.deskripsi} placeholder="Penjelasan singkat" oninput={tandaiUbah} class="w-full rounded-lg border border-[#b9ae9c] p-2.5 text-xs"></textarea>
 									</div>
@@ -848,6 +1020,10 @@
 								}}
 							/>
 							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Label atas sambutan</span>
+									<input type="text" bind:value={form.profil.sambutan_label} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+								</label>
 								<label class="block space-y-1">
 									<span class="text-xs font-bold">Judul sambutan</span>
 									<input type="text" bind:value={form.profil.sambutan_judul} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
@@ -874,16 +1050,24 @@
 						<!-- Visi, Misi & Sejarah Singkat -->
 						<div class="space-y-4 border-t border-[#e4dbc9] pt-4">
 							<h3 class="text-sm font-bold">Visi, Misi &amp; Sejarah Singkat Qiraati</h3>
-							<div class="grid grid-cols-1 gap-3 sm:grid-cols-[140px_1fr]">
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 								<label class="block space-y-1">
 									<span class="text-xs font-bold">Kode Induk</span>
 									<input type="text" bind:value={form.profil.kode_cabang} oninput={tandaiUbah} class="angka min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 								</label>
 								<label class="block space-y-1">
-									<span class="text-xs font-bold">Visi Qiraati</span>
-									<input type="text" bind:value={form.profil.visi} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+									<span class="text-xs font-bold">Label Visi</span>
+									<input type="text" bind:value={form.profil.label_visi} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label Misi</span>
+									<input type="text" bind:value={form.profil.label_misi} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
 								</label>
 							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Isi Visi Qiraati</span>
+								<input type="text" bind:value={form.profil.visi} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+							</label>
 							<div class="space-y-2">
 								<div class="flex items-center justify-between">
 									<span class="text-xs font-bold">Daftar Misi</span>
@@ -913,6 +1097,16 @@
 										</button>
 									</div>
 								{/each}
+							</div>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label seksi Sejarah</span>
+									<input type="text" bind:value={form.profil.sejarah_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul seksi Sejarah</span>
+									<input type="text" bind:value={form.profil.sejarah_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
 							</div>
 							<div class="space-y-2">
 								<div class="flex items-center justify-between">
@@ -944,18 +1138,63 @@
 									</div>
 								{/each}
 							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Catatan sumber sejarah (bawah kotak sejarah)</span>
+								<input type="text" bind:value={form.profil.sejarah_catatan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+							</label>
 						</div>
 
 						<!-- Lima Pilar Program Qiraati -->
 						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
-							<h3 class="text-sm font-bold">Lima Pilar Program Qiraati</h3>
+							<div class="flex items-center justify-between">
+								<h3 class="text-sm font-bold">Lima Pilar Program Qiraati</h3>
+								<button
+									type="button"
+									onclick={() => {
+										const no = String(form.profil.pilar.length + 1).padStart(2, '0');
+										form.profil.pilar = [
+											...form.profil.pilar,
+											{ nomor: no, singkatan: '', nama: '', tahap: `Pilar ${form.profil.pilar.length + 1}`, sasaran: '', ringkasan: '', uraian: '' }
+										];
+										tandaiUbah();
+									}}
+									class="btn btn-sm btn-garis btn-kotak !min-h-[34px]"
+								>
+									+ Tambah pilar
+								</button>
+							</div>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas Lima Pilar (/profil)</span>
+									<input type="text" bind:value={form.profil.pilar_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul Lima Pilar (/profil)</span>
+									<input type="text" bind:value={form.profil.pilar_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
+							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Subjudul Lima Pilar (/profil)</span>
+								<textarea rows="2" bind:value={form.profil.pilar_subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-2.5 text-xs"></textarea>
+							</label>
 							{#each form.profil.pilar as _, i}
 								<div class="space-y-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-3.5">
-									<div class="grid grid-cols-1 gap-2 sm:grid-cols-[70px_90px_1fr_1fr]">
-										<input type="text" bind:value={form.profil.pilar[i]!.nomor} placeholder="No" oninput={tandaiUbah} class="angka min-h-[38px] rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
-										<input type="text" bind:value={form.profil.pilar[i]!.singkatan} placeholder="Singkatan" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
+									<div class="grid grid-cols-1 gap-2 sm:grid-cols-[64px_82px_96px_1fr_1fr_auto]">
+										<input type="text" bind:value={form.profil.pilar[i]!.nomor} placeholder="No" oninput={tandaiUbah} class="angka min-h-[38px] rounded-lg border border-[#b9ae9c] px-2 text-xs font-bold" />
+										<input type="text" bind:value={form.profil.pilar[i]!.singkatan} placeholder="Kode" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2 text-xs font-bold" />
+										<input type="text" bind:value={form.profil.pilar[i]!.tahap} placeholder="Pilar X" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2 text-xs" />
 										<input type="text" bind:value={form.profil.pilar[i]!.nama} placeholder="Nama pilar" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
 										<input type="text" bind:value={form.profil.pilar[i]!.sasaran} placeholder="Sasaran usia/jenjang" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2.5 text-xs" />
+										<button
+											type="button"
+											onclick={() => {
+												form.profil.pilar = form.profil.pilar.filter((_, idx) => idx !== i);
+												tandaiUbah();
+											}}
+											class="btn btn-sm btn-garis btn-kotak !min-h-[38px] !px-2.5 !text-xs !text-[#b42318]"
+										>
+											Hapus
+										</button>
 									</div>
 									<textarea rows="2" bind:value={form.profil.pilar[i]!.ringkasan} placeholder="Ringkasan di Beranda" oninput={tandaiUbah} class="w-full rounded-lg border border-[#b9ae9c] p-2.5 text-xs"></textarea>
 									<textarea rows="3" bind:value={form.profil.pilar[i]!.uraian} placeholder="Uraian lengkap di halaman Profil" oninput={tandaiUbah} class="w-full rounded-lg border border-[#b9ae9c] p-2.5 text-xs"></textarea>
@@ -965,7 +1204,19 @@
 
 						<!-- LPD (Lembaga Pembinaan Dewasa) -->
 						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
-							<h3 class="text-sm font-bold">LPD (Lembaga Pembinaan Dewasa)</h3>
+							<div class="flex items-center justify-between">
+								<h3 class="text-sm font-bold">LPD (Lembaga Pembinaan Dewasa)</h3>
+								<button
+									type="button"
+									onclick={() => {
+										form.profil.lpd.poin = [...form.profil.lpd.poin, ''];
+										tandaiUbah();
+									}}
+									class="btn btn-sm btn-garis btn-kotak !min-h-[32px]"
+								>
+									+ Tambah poin LPD
+								</button>
+							</div>
 							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<label class="block space-y-1">
 									<span class="text-xs font-bold">Label atas</span>
@@ -979,7 +1230,19 @@
 							<textarea rows="2" bind:value={form.profil.lpd.ringkasan} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-2.5 text-xs"></textarea>
 							<div class="space-y-2">
 								{#each form.profil.lpd.poin as _, i}
-									<input type="text" bind:value={form.profil.lpd.poin[i]} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+									<div class="flex gap-1.5">
+										<input type="text" bind:value={form.profil.lpd.poin[i]} oninput={tandaiUbah} class="min-h-[38px] flex-1 rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+										<button
+											type="button"
+											onclick={() => {
+												form.profil.lpd.poin = form.profil.lpd.poin.filter((_, idx) => idx !== i);
+												tandaiUbah();
+											}}
+											class="btn btn-sm btn-garis btn-kotak !min-h-[38px] !px-2.5 !text-xs !text-[#b42318]"
+										>
+											Hapus
+										</button>
+									</div>
 								{/each}
 							</div>
 						</div>
@@ -999,6 +1262,20 @@
 									+ Tambah amanah
 								</button>
 							</div>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul seksi Empat Amanah</span>
+									<input type="text" bind:value={form.profil.amanah_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul blok Kontak Sekretariat</span>
+									<input type="text" bind:value={form.profil.kontak_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+								</label>
+							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Penjelasan seksi Empat Amanah</span>
+								<textarea rows="2" bind:value={form.profil.amanah_subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-2.5 text-xs"></textarea>
+							</label>
 							{#each form.profil.pengurus as _, i}
 								<div class="grid grid-cols-1 gap-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-3 sm:grid-cols-[1fr_1fr_1.4fr_auto]">
 									<input type="text" bind:value={form.profil.pengurus[i]!.jabatan} placeholder="Jabatan" oninput={tandaiUbah} class="min-h-[38px] rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
@@ -1033,6 +1310,14 @@
 									+ Tambah Korcam
 								</button>
 							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Judul seksi Korcam</span>
+								<input type="text" bind:value={form.profil.korcam_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs font-bold" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Penjelasan seksi Korcam</span>
+								<textarea rows="2" bind:value={form.profil.korcam_subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-2.5 text-xs"></textarea>
+							</label>
 							<div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
 								{#each form.profil.korcam as _, i}
 									<div class="flex gap-1.5">
@@ -1056,28 +1341,29 @@
 					</section>
 
 				<!-- ============================================================
-				     MENU 4: SAKELAR BAGIAN, JUDUL SEKSI, FAQ & INFO APLIKASI
+				     MENU 4: SAKELAR BAGIAN, JUDUL SEKSI, KOMPONEN, FOOTER, FAQ & APLIKASI
 				     ============================================================ -->
 				{:else if menuAktif === 'bagian'}
 					<section class="space-y-6 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
 						<div>
-							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Sakelar Bagian, Judul Seksi, FAQ &amp; Info Aplikasi</h2>
+							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Sakelar Bagian, Judul Seksi, Komponen, FAQ &amp; Aplikasi</h2>
 							<p class="mt-0.5 text-xs text-[#4f5b6d]">
-								Aktifkan atau sembunyikan bagian beranda sesuai kebutuhan cabang, serta sunting seluruh judul dan pertanyaan umum.
+								Aktifkan atau sembunyikan bagian beranda dan lencana footer, serta sunting seluruh teks komponen, footer, FAQ, dan panduan aplikasi guru.
 							</p>
 						</div>
 
 						<!-- Sakelar Bagian Aktif -->
-						<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+						<div class="grid grid-cols-1 gap-2.5 sm:grid-cols-2 lg:grid-cols-3">
 							{#each [
 								['kartu_hari_ini', 'Kartu Hari Ini (Hero)'],
-								['pita_berjalan', 'Pita Berjalan'],
+								['pita_berjalan', 'Tulisan Bergerak (Pita Berjalan)'],
 								['profil', 'Profil & 4 Layanan'],
 								['sambutan', 'Banner Sambutan'],
 								['agenda_dokumentasi', 'Agenda & Dokumentasi'],
 								['artikel', 'Artikel & Panduan'],
 								['faq', 'Pertanyaan Umum (FAQ)'],
-								['ajakan_aplikasi', 'Banner Pasang Aplikasi']
+								['ajakan_aplikasi', 'Banner Pasang Aplikasi'],
+								['lencana_pengunjung', 'Lencana Pengunjung di Footer']
 							] as [kunci, label]}
 								<label class="flex items-center justify-between gap-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] px-3.5 py-3 text-xs font-bold">
 									<span>{label}</span>
@@ -1091,47 +1377,289 @@
 							{/each}
 						</div>
 
-						<!-- Judul Seksi -->
-						<div class="grid grid-cols-1 gap-4 border-t border-[#e4dbc9] pt-4 sm:grid-cols-2">
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Judul seksi Agenda &amp; Dokumentasi</span>
-								<input type="text" bind:value={form.teks_bagian.kabar_judul} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
-							</label>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Sorotan miring Agenda &amp; Dokumentasi</span>
-								<input type="text" bind:value={form.teks_bagian.kabar_sorotan} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
-							</label>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Judul seksi Artikel</span>
-								<input type="text" bind:value={form.teks_bagian.artikel_judul} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
-							</label>
-							<label class="block space-y-1">
-								<span class="text-xs font-bold">Sorotan miring Artikel</span>
-								<input type="text" bind:value={form.teks_bagian.artikel_sorotan} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
-							</label>
-						</div>
-
-						<!-- Info Ajakan Aplikasi -->
+						<!-- Teks Komponen Beranda: Profil, Lima Pilar & Sambutan -->
 						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
-							<h3 class="text-sm font-bold">Teks Banner &amp; Jendela Pasang Aplikasi</h3>
+							<h3 class="text-sm font-bold text-[#1a2332]">Teks Komponen Profil, Lima Pilar &amp; Sambutan (Beranda)</h3>
 							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
 								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tombol utama blok Profil</span>
+									<input type="text" bind:value={form.teks_bagian.profil_tombol_utama} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan bawah Sambutan</span>
+									<input type="text" bind:value={form.teks_bagian.sambutan_tautan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas Lima Pilar Beranda</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_beranda_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan kanan Lima Pilar Beranda</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_beranda_tautan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul Lima Pilar Beranda</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_beranda_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Sorotan miring Lima Pilar Beranda</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_beranda_sorotan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Awalan blok LPD (Beranda)</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_lpd_awalan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan LPD (Beranda)</span>
+									<input type="text" bind:value={form.teks_bagian.pilar_lpd_tautan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+							</div>
+						</div>
+
+						<!-- Judul Seksi Agenda, Artikel, FAQ & Footer -->
+						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
+							<h3 class="text-sm font-bold text-[#1a2332]">Judul &amp; Label Seksi Agenda, Artikel, FAQ, dan Footer</h3>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas Agenda &amp; Dokumentasi</span>
+									<input type="text" bind:value={form.teks_bagian.kabar_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label libur nasional terdekat</span>
+									<input type="text" bind:value={form.teks_bagian.label_libur_terdekat} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul seksi Agenda &amp; Dokumentasi</span>
+									<input type="text" bind:value={form.teks_bagian.kabar_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Sorotan miring Agenda &amp; Dokumentasi</span>
+									<input type="text" bind:value={form.teks_bagian.kabar_sorotan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Subjudul seksi Agenda &amp; Dokumentasi</span>
+									<input type="text" bind:value={form.teks_bagian.kabar_subjudul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label tab Agenda</span>
+									<input type="text" bind:value={form.teks_bagian.tab_agenda_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label tab Dokumentasi</span>
+									<input type="text" bind:value={form.teks_bagian.tab_dokumentasi_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan Kalender lengkap</span>
+									<input type="text" bind:value={form.teks_bagian.tautan_kalender_lengkap} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan Semua album</span>
+									<input type="text" bind:value={form.teks_bagian.tautan_semua_album} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.artikel_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan Semua artikel</span>
+									<input type="text" bind:value={form.teks_bagian.tautan_semua_artikel} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul seksi Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.artikel_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Sorotan miring Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.artikel_sorotan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Subjudul seksi Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.artikel_subjudul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label bawah kartu Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.label_kartu_artikel} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Teks baca pada kartu Artikel</span>
+									<input type="text" bind:value={form.teks_bagian.label_baca_artikel} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas FAQ</span>
+									<input type="text" bind:value={form.teks_bagian.faq_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul FAQ</span>
+									<input type="text" bind:value={form.teks_bagian.faq_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Sorotan miring FAQ</span>
+									<input type="text" bind:value={form.teks_bagian.faq_sorotan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul kolom Footer 1 (Layanan)</span>
+									<input type="text" bind:value={form.teks_bagian.footer_kolom_layanan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul kolom Footer 2 (Tautan)</span>
+									<input type="text" bind:value={form.teks_bagian.footer_kolom_tautan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul kolom Footer 3 (Kontak)</span>
+									<input type="text" bind:value={form.teks_bagian.footer_kolom_kontak} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tautan jadwal di Footer</span>
+									<input type="text" bind:value={form.teks_bagian.footer_tautan_jadwal} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Tombol Google Maps di Footer</span>
+									<input type="text" bind:value={form.teks_bagian.footer_tombol_maps} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1 sm:col-span-2">
+									<span class="text-xs font-bold">Teks sebelah logo Bakafrawi di Footer (kosongkan jika hanya ingin logo)</span>
+									<input type="text" bind:value={form.teks_bagian.footer_kredit_label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+							</div>
+						</div>
+
+						<!-- Info Ajakan Aplikasi & Modal Pasang -->
+						<div class="space-y-3 border-t border-[#e4dbc9] pt-4">
+							<h3 class="text-sm font-bold">Teks Banner &amp; Jendela Pasang Aplikasi Guru</h3>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas banner aplikasi</span>
+									<input type="text" bind:value={form.aplikasi.label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas jendela (modal) aplikasi</span>
+									<input type="text" bind:value={form.aplikasi.label_modal} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
 									<span class="text-xs font-bold">Judul banner aplikasi</span>
-									<input type="text" bind:value={form.aplikasi.judul} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+									<input type="text" bind:value={form.aplikasi.judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
 								</label>
 								<label class="block space-y-1">
 									<span class="text-xs font-bold">Sorotan miring banner aplikasi</span>
-									<input type="text" bind:value={form.aplikasi.judul_sorotan} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+									<input type="text" bind:value={form.aplikasi.judul_sorotan} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul jendela (modal) aplikasi</span>
+									<input type="text" bind:value={form.aplikasi.judul_modal} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Catatan status Play Store</span>
+									<input type="text" bind:value={form.aplikasi.status_playstore} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] px-3 text-xs" />
 								</label>
 							</div>
 							<label class="block space-y-1">
 								<span class="text-xs font-bold">Penjelasan singkat di banner</span>
-								<textarea rows="2" bind:value={form.aplikasi.deskripsi} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-sm"></textarea>
+								<textarea rows="2" bind:value={form.aplikasi.deskripsi} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-xs"></textarea>
 							</label>
 							<label class="block space-y-1">
-								<span class="text-xs font-bold">Catatan status Play Store</span>
-								<input type="text" bind:value={form.aplikasi.status_playstore} oninput={tandaiUbah} class="min-h-[40px] w-full rounded-xl border border-[#b9ae9c] px-3 text-sm" />
+								<span class="text-xs font-bold">Penjelasan di jendela (modal) aplikasi</span>
+								<textarea rows="2" bind:value={form.aplikasi.deskripsi_modal} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-xs"></textarea>
 							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Catatan bawah panduan pasang</span>
+								<textarea rows="2" bind:value={form.aplikasi.catatan_bawah} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] p-3 text-xs"></textarea>
+							</label>
+
+							<!-- Daftar Manfaat, Langkah Android & Langkah iPhone -->
+							<div class="space-y-2 pt-1">
+								<div class="flex items-center justify-between">
+									<span class="text-xs font-bold">Poin Manfaat Aplikasi</span>
+									<button
+										type="button"
+										onclick={() => {
+											form.aplikasi.manfaat = [...form.aplikasi.manfaat, ''];
+											tandaiUbah();
+										}}
+										class="btn btn-sm btn-garis btn-kotak !min-h-[30px]"
+									>
+										+ Tambah poin
+									</button>
+								</div>
+								{#each form.aplikasi.manfaat as _, i}
+									<div class="flex gap-1.5">
+										<input type="text" bind:value={form.aplikasi.manfaat[i]} oninput={tandaiUbah} class="min-h-[36px] flex-1 rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+										<button
+											type="button"
+											onclick={() => {
+												form.aplikasi.manfaat = form.aplikasi.manfaat.filter((_, idx) => idx !== i);
+												tandaiUbah();
+											}}
+											class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-2.5 !text-xs !text-[#b42318]"
+										>
+											Hapus
+										</button>
+									</div>
+								{/each}
+							</div>
+
+							<div class="grid grid-cols-1 gap-4 pt-1 md:grid-cols-2">
+								<div class="space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-xs font-bold">Langkah Pasang Android</span>
+										<button
+											type="button"
+											onclick={() => {
+												form.aplikasi.langkah_android = [...form.aplikasi.langkah_android, ''];
+												tandaiUbah();
+											}}
+											class="btn btn-sm btn-garis btn-kotak !min-h-[30px]"
+										>
+											+ Tambah
+										</button>
+									</div>
+									{#each form.aplikasi.langkah_android as _, i}
+										<div class="flex gap-1.5">
+											<input type="text" bind:value={form.aplikasi.langkah_android[i]} oninput={tandaiUbah} class="min-h-[36px] flex-1 rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+											<button
+												type="button"
+												onclick={() => {
+													form.aplikasi.langkah_android = form.aplikasi.langkah_android.filter((_, idx) => idx !== i);
+													tandaiUbah();
+												}}
+												class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-2.5 !text-xs !text-[#b42318]"
+											>
+												Hapus
+											</button>
+										</div>
+									{/each}
+								</div>
+
+								<div class="space-y-2">
+									<div class="flex items-center justify-between">
+										<span class="text-xs font-bold">Langkah Pasang iPhone</span>
+										<button
+											type="button"
+											onclick={() => {
+												form.aplikasi.langkah_iphone = [...form.aplikasi.langkah_iphone, ''];
+												tandaiUbah();
+											}}
+											class="btn btn-sm btn-garis btn-kotak !min-h-[30px]"
+										>
+											+ Tambah
+										</button>
+									</div>
+									{#each form.aplikasi.langkah_iphone as _, i}
+										<div class="flex gap-1.5">
+											<input type="text" bind:value={form.aplikasi.langkah_iphone[i]} oninput={tandaiUbah} class="min-h-[36px] flex-1 rounded-xl border border-[#b9ae9c] px-3 text-xs" />
+											<button
+												type="button"
+												onclick={() => {
+													form.aplikasi.langkah_iphone = form.aplikasi.langkah_iphone.filter((_, idx) => idx !== i);
+													tandaiUbah();
+												}}
+												class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-2.5 !text-xs !text-[#b42318]"
+											>
+												Hapus
+											</button>
+										</div>
+									{/each}
+								</div>
+							</div>
 						</div>
 
 						<!-- Daftar FAQ -->
@@ -1167,6 +1695,129 @@
 									<textarea rows="2" bind:value={form.faq[i]!.jawab} placeholder="Jawaban singkat dan jelas" oninput={tandaiUbah} class="w-full rounded-lg border border-[#b9ae9c] p-2.5 text-xs"></textarea>
 								</div>
 							{/each}
+						</div>
+					</section>
+
+				<!-- ============================================================
+				     MENU 4B: HALAMAN KALENDER, DOKUMENTASI, ARTIKEL & KEBIJAKAN PRIVASI
+				     ============================================================ -->
+				{:else if menuAktif === 'halaman'}
+					<section class="space-y-6 rounded-3xl border border-[#e4dbc9] bg-white p-5 sm:p-6">
+						<div>
+							<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Teks Halaman Kalender, Dokumentasi, Artikel &amp; Privasi</h2>
+							<p class="mt-0.5 text-xs text-[#4f5b6d]">
+								Sunting judul, pengantar, dan uraian pada setiap halaman sub-menu di situs cabang.
+							</p>
+						</div>
+
+						<!-- Halaman Kalender -->
+						<div class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4">
+							<h3 class="text-sm font-bold text-[#1a2332]">Halaman Kalender (/kalender)</h3>
+							<div class="grid grid-cols-1 gap-3 sm:grid-cols-2">
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas</span>
+									<input type="text" bind:value={form.halaman_lain.kalender.label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul halaman</span>
+									<input type="text" bind:value={form.halaman_lain.kalender.judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs font-bold" />
+								</label>
+							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Pengantar halaman</span>
+								<textarea rows="2" bind:value={form.halaman_lain.kalender.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] bg-white p-2.5 text-xs"></textarea>
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Judul kartu samping Aplikasi Guru</span>
+								<input type="text" bind:value={form.halaman_lain.kalender.kartu_aplikasi_judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs font-bold" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Isi kartu samping Aplikasi Guru</span>
+								<textarea rows="2" bind:value={form.halaman_lain.kalender.kartu_aplikasi_isi} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] bg-white p-2.5 text-xs"></textarea>
+							</label>
+						</div>
+
+						<!-- Halaman Dokumentasi & Artikel -->
+						<div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+							<div class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4">
+								<h3 class="text-sm font-bold text-[#1a2332]">Halaman Dokumentasi (/dokumentasi)</h3>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas</span>
+									<input type="text" bind:value={form.halaman_lain.dokumentasi.label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul halaman</span>
+									<input type="text" bind:value={form.halaman_lain.dokumentasi.judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs font-bold" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Pengantar halaman</span>
+									<textarea rows="2" bind:value={form.halaman_lain.dokumentasi.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] bg-white p-2.5 text-xs"></textarea>
+								</label>
+							</div>
+
+							<div class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4">
+								<h3 class="text-sm font-bold text-[#1a2332]">Halaman Artikel (/artikel)</h3>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Label atas</span>
+									<input type="text" bind:value={form.halaman_lain.artikel.label} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Judul halaman</span>
+									<input type="text" bind:value={form.halaman_lain.artikel.judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs font-bold" />
+								</label>
+								<label class="block space-y-1">
+									<span class="text-xs font-bold">Pengantar halaman</span>
+									<textarea rows="2" bind:value={form.halaman_lain.artikel.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] bg-white p-2.5 text-xs"></textarea>
+								</label>
+							</div>
+						</div>
+
+						<!-- Halaman Kebijakan Privasi -->
+						<div class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4">
+							<div class="flex items-center justify-between">
+								<h3 class="text-sm font-bold text-[#1a2332]">Halaman Kebijakan Privasi (/kebijakan-privasi)</h3>
+								<button
+									type="button"
+									onclick={() => {
+										form.halaman_lain.kebijakan_privasi.bagian = [
+											...form.halaman_lain.kebijakan_privasi.bagian,
+											{ judul: '', isi: '' }
+										];
+										tandaiUbah();
+									}}
+									class="btn btn-sm btn-garis btn-kotak !min-h-[32px]"
+								>
+									+ Tambah pasal
+								</button>
+							</div>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Judul halaman</span>
+								<input type="text" bind:value={form.halaman_lain.kebijakan_privasi.judul} oninput={tandaiUbah} class="min-h-[38px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs font-bold" />
+							</label>
+							<label class="block space-y-1">
+								<span class="text-xs font-bold">Pengantar halaman</span>
+								<textarea rows="2" bind:value={form.halaman_lain.kebijakan_privasi.subjudul} oninput={tandaiUbah} class="w-full rounded-xl border border-[#b9ae9c] bg-white p-2.5 text-xs"></textarea>
+							</label>
+							<div class="space-y-2.5">
+								{#each form.halaman_lain.kebijakan_privasi.bagian as _, i}
+									<div class="space-y-2 rounded-xl border border-[#e4dbc9] bg-white p-3">
+										<div class="flex gap-2">
+											<input type="text" bind:value={form.halaman_lain.kebijakan_privasi.bagian[i]!.judul} placeholder="Judul pasal" oninput={tandaiUbah} class="min-h-[36px] flex-1 rounded-lg border border-[#b9ae9c] px-2.5 text-xs font-bold" />
+											<button
+												type="button"
+												onclick={() => {
+													form.halaman_lain.kebijakan_privasi.bagian = form.halaman_lain.kebijakan_privasi.bagian.filter((_, idx) => idx !== i);
+													tandaiUbah();
+												}}
+												class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-2.5 !text-xs !text-[#b42318]"
+											>
+												Hapus
+											</button>
+										</div>
+										<textarea rows="3" bind:value={form.halaman_lain.kebijakan_privasi.bagian[i]!.isi} placeholder="Isi uraian" oninput={tandaiUbah} class="w-full rounded-lg border border-[#b9ae9c] p-2.5 text-xs"></textarea>
+									</div>
+								{/each}
+							</div>
 						</div>
 					</section>
 
@@ -1418,14 +2069,14 @@
 					<button
 						type="button"
 						onclick={() => mintaPindahMenu('hero')}
-						aria-current={menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'
+						aria-current={menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian' || menuAktif === 'halaman'
 							? 'page'
 							: undefined}
-						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold {menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'
+						class="relative flex min-h-[58px] flex-col items-center justify-center gap-0.5 text-[11px] font-bold {menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian' || menuAktif === 'halaman'
 							? 'text-[#7d4e21]'
 							: 'text-[#4f5b6d]'}"
 					>
-						{#if menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian'}
+						{#if menuAktif === 'hero' || menuAktif === 'identitas' || menuAktif === 'profil' || menuAktif === 'bagian' || menuAktif === 'halaman'}
 							<span class="absolute inset-x-4 top-0 h-[3px] rounded-b bg-[#c58f5c]" aria-hidden="true"></span>
 						{/if}
 						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">

@@ -169,7 +169,7 @@
 			<div class="min-w-0">
 				<h2 class="text-base font-bold text-[#1a2332]">Al-Qur'an 15 Baris</h2>
 				<p class="mt-0.5 text-sm leading-snug text-[#4f5b6d]">
-					Indeks Juz, Surah, 7 Manzil, murottal, tafsir, dan tanda waqaf cabang.
+					Indeks Juz, Surah, 7 Manzil, murottal, tafsir, dan Al-Qur'an Waqaf Ibtida'.
 				</p>
 			</div>
 		</a>

@@ -85,9 +85,9 @@
 						class="h-11 w-11 shrink-0 object-contain"
 					/>
 					<div>
-						<div class="text-xs font-bold text-[#e5bc91]">Aplikasi Pendamping Guru</div>
+						<div class="text-xs font-bold text-[#e5bc91]">{appInfo.label_modal}</div>
 						<h2 id="judul-modal-aplikasi" class="font-serif-judul text-xl font-semibold text-white">
-							Pasang {idt.nama_navbar} {idt.cabang}
+							{appInfo.judul_modal || `Pasang ${idt.nama_navbar} ${idt.cabang}`}
 						</h2>
 					</div>
 				</div>

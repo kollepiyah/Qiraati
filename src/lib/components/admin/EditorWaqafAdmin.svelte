@@ -296,7 +296,7 @@
 		<div class="max-w-2xl">
 			<div class="flex flex-wrap items-center gap-2">
 				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332] sm:text-2xl">
-					Tanda Waqaf Cabang
+					Al-Qur'an Waqaf Ibtida'
 				</h2>
 				{#if ringkasanSemua.totalPerubahan > 0}
 					<span class="rounded-full border border-[#c58f5c] bg-[#f2e5d3] px-2.5 py-0.5 text-xs font-bold text-[#7d4e21]">

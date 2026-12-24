@@ -142,27 +142,14 @@
 			{/each}
 		</nav>
 
-		<!-- Aksi kanan -->
-		<div class="flex shrink-0 items-center gap-1.5 sm:gap-2">
-			<button
-				type="button"
-				onclick={() => situs.bukaModalAplikasi()}
-				class="btn btn-sm btn-tembaga !px-2.5 text-[12px] sm:!px-3.5 sm:text-[13px]"
-			>
-				<svg class="h-3.5 w-3.5 sm:h-4 sm:w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="M12 3v12" />
-					<polyline points="7 10 12 15 17 10" />
-					<path d="M5 20h14" />
-				</svg>
-				<span>{idt.label_buka_aplikasi || 'Buka Aplikasi'}</span>
-			</button>
-
+		<!-- Aksi kanan khusus tombol menu seluler -->
+		<div class="flex shrink-0 items-center gap-1.5 lg:hidden">
 			<button
 				type="button"
 				aria-label="Buka menu navigasi"
 				aria-expanded={menuTerbuka}
 				onclick={() => (menuTerbuka = !menuTerbuka)}
-				class="btn btn-sm btn-kaca lg:hidden !px-2.5 sm:!px-3"
+				class="btn btn-sm btn-kaca !px-2.5 sm:!px-3"
 			>
 				<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 					{#if menuTerbuka}
@@ -198,17 +185,7 @@
 						<span>{item.label}</span>
 					</a>
 				{/each}
-				<div class="mt-2 grid grid-cols-2 gap-2 border-t border-white/10 pt-3">
-					<button
-						type="button"
-						onclick={() => {
-							menuTerbuka = false;
-							situs.bukaModalAplikasi();
-						}}
-						class="btn btn-md btn-tembaga btn-kotak w-full"
-					>
-						{idt.label_buka_aplikasi || 'Buka Aplikasi'}
-					</button>
+				<div class="mt-2 border-t border-white/10 pt-3">
 					<a
 						href="/admin"
 						onclick={() => (menuTerbuka = false)}

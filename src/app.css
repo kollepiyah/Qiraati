@@ -83,6 +83,8 @@
 		color: var(--ink);
 		scroll-behavior: smooth;
 		-webkit-text-size-adjust: 100%;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
 	}
 
 	body {
@@ -92,6 +94,13 @@
 		-webkit-font-smoothing: antialiased;
 		-moz-osx-font-smoothing: grayscale;
 		overflow-x: clip;
+		scrollbar-width: none;
+		-ms-overflow-style: none;
+	}
+
+	html::-webkit-scrollbar,
+	body::-webkit-scrollbar {
+		display: none;
 	}
 
 	h1,

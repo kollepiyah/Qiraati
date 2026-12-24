@@ -225,7 +225,7 @@
 							href="/profil#lima-pilar"
 							class="inline-flex min-h-[40px] items-center gap-2 text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
 						>
-							<span>Kenali Lima Pilar Qiraati</span>
+							<span>{teks.hero_tautan_pilar}</span>
 						</a>
 					</div>
 
@@ -241,7 +241,7 @@
 
 							<div class="flex flex-wrap items-start justify-between gap-3 {agendaBerikutnya ? 'border-b border-[#e5bc91]/18 pb-3.5' : ''}">
 								<div class="min-w-0">
-									<div class="text-xs font-bold text-[#e5bc91]">Kalender Cabang Hari Ini</div>
+									<div class="text-xs font-bold text-[#e5bc91]">{teks.hero_kalender_label}</div>
 									<div class="font-serif-judul angka mt-0.5 text-lg font-semibold text-white sm:text-xl">
 										{formatTanggalPanjang(hariIniIso)}
 									</div>
@@ -264,7 +264,7 @@
 							{#if agendaBerikutnya}
 								<div class="mt-3.5 flex flex-wrap items-center justify-between gap-3">
 									<div class="min-w-0 flex-1">
-										<div class="text-[11px] font-bold text-[#e5bc91]">Kegiatan terdekat</div>
+										<div class="text-[11px] font-bold text-[#e5bc91]">{teks.hero_kegiatan_label}</div>
 										<div class="mt-0.5 text-sm font-bold text-white">{agendaBerikutnya.judul}</div>
 										<div class="angka mt-1 flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#cdd4df]">
 											<span>{formatRentangTanggal(agendaBerikutnya.mulai, agendaBerikutnya.akhir)}</span>
@@ -284,7 +284,7 @@
 										onclick={() => situs.bukaRincianAgenda(agendaBerikutnya)}
 										class="btn btn-sm btn-kaca shrink-0"
 									>
-										Rincian
+										{teks.label_rincian}
 									</button>
 								</div>
 							{/if}
@@ -351,7 +351,7 @@
 						</div>
 
 						<div class="flex flex-wrap items-center gap-2.5 pt-1">
-							<a href="/profil" class="btn btn-md btn-gelap">Profil &amp; Empat Amanah</a>
+							<a href="/profil" class="btn btn-md btn-gelap">{teks.profil_tombol_utama}</a>
 						</div>
 					</div>
 
@@ -373,17 +373,17 @@
 							<div>
 								<div class="inline-flex items-center gap-2 text-xs sm:text-sm font-bold text-[#7d4e21]">
 									<span class="h-[2px] w-6 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
-									<span>Jenjang Pendidikan Qiraati</span>
+									<span>{teks.pilar_beranda_label}</span>
 								</div>
 								<h3 class="font-serif-judul mt-1.5 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
-									Lima Pilar Program <em class="font-medium italic text-[#7d4e21]">Qiraati</em>
+									{teks.pilar_beranda_judul} <em class="font-medium italic text-[#7d4e21]">{teks.pilar_beranda_sorotan}</em>
 								</h3>
 							</div>
 							<a
 								href="/profil#lima-pilar"
 								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
 							>
-								Lihat uraian lengkap di Profil
+								{teks.pilar_beranda_tautan}
 							</a>
 						</div>
 
@@ -407,14 +407,14 @@
 
 						<div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3.5 text-xs sm:text-sm">
 							<p class="max-w-3xl text-[#334155]">
-								<strong class="text-[#1a2332]">Ditopang {profil.lpd.judul}:</strong>
+								<strong class="text-[#1a2332]">{teks.pilar_lpd_awalan} {profil.lpd.judul}:</strong>
 								{profil.lpd.ringkasan}
 							</p>
 							<a
 								href="/profil#lpd"
 								class="shrink-0 font-bold text-[#7d4e21] underline underline-offset-4 hover:text-[#1a2332]"
 							>
-								Tentang LPD
+								{teks.pilar_lpd_tautan}
 							</a>
 						</div>
 					</div>
@@ -482,7 +482,7 @@
 									href="/profil"
 									class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
 								>
-									Baca profil lengkap cabang
+									{teks.sambutan_tautan}
 								</a>
 							</div>
 						</div>
@@ -531,7 +531,7 @@
 									? 'bg-[#c58f5c] text-[#161008]'
 									: 'text-[#cdd4df] hover:text-white'}"
 							>
-								Agenda Cabang
+								{teks.tab_agenda_label}
 							</button>
 							<button
 								type="button"
@@ -542,7 +542,7 @@
 									? 'bg-[#c58f5c] text-[#161008]'
 									: 'text-[#cdd4df] hover:text-white'}"
 							>
-								Dokumentasi
+								{teks.tab_dokumentasi_label}
 							</button>
 						</div>
 
@@ -550,7 +550,7 @@
 							href={tabKabar === 'agenda' ? '/kalender' : '/dokumentasi'}
 							class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#e5bc91] underline underline-offset-4 transition hover:text-white"
 						>
-							{tabKabar === 'agenda' ? 'Kalender lengkap' : 'Semua album'}
+							{tabKabar === 'agenda' ? teks.tautan_kalender_lengkap : teks.tautan_semua_album}
 						</a>
 					</div>
 				</div>
@@ -599,7 +599,7 @@
 												onclick={() => situs.bukaRincianAgenda(item)}
 												class="btn btn-sm btn-kaca"
 											>
-												Rincian
+												{teks.label_rincian}
 											</button>
 										</div>
 									</div>
@@ -610,7 +610,7 @@
 						{#if liburTerdekat}
 							<div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[#fca5a5]/28 bg-white/[0.05] px-4 py-3 text-xs sm:text-sm">
 								<span>
-									<strong class="text-[#fca5a5]">Libur nasional terdekat:</strong>
+									<strong class="text-[#fca5a5]">{teks.label_libur_terdekat}:</strong>
 									<span class="text-[#f7f2ea]">
 										{liburTerdekat.judul},
 										<span class="angka">{formatRentangTanggal(liburTerdekat.mulai, liburTerdekat.akhir)}</span>
@@ -621,7 +621,7 @@
 									onclick={() => situs.bukaRincianAgenda(liburTerdekat)}
 									class="btn btn-sm btn-kaca"
 								>
-									Rincian
+									{teks.label_rincian}
 								</button>
 							</div>
 						{/if}
@@ -698,7 +698,7 @@
 								href="/artikel"
 								class="inline-flex min-h-[40px] items-center text-xs sm:text-sm font-bold text-[#7d4e21] underline underline-offset-4 transition hover:text-[#1a2332]"
 							>
-								Semua artikel
+								{teks.tautan_semua_artikel}
 							</a>
 						</div>
 
@@ -730,8 +730,8 @@
 											{art.ringkasan}
 										</p>
 										<div class="mt-4 flex items-center justify-between border-t border-[#e4dbc9] pt-3 text-xs">
-											<span class="text-[#4f5b6d]">Panduan cabang</span>
-											<span class="font-bold text-[#7d4e21]">Baca panduan</span>
+											<span class="text-[#4f5b6d]">{teks.label_kartu_artikel}</span>
+											<span class="font-bold text-[#7d4e21]">{teks.label_baca_artikel}</span>
 										</div>
 									</a>
 								{/each}

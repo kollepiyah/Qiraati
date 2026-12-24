@@ -29,7 +29,7 @@
 			{/if}
 		</div>
 		<h1 class="font-serif-judul mt-2 text-2xl font-semibold text-white sm:text-4xl">
-			Koordinator {idt.nama_navbar} {idt.cabang}
+			{profil.judul_halaman || `Koordinator ${idt.nama_navbar} ${idt.cabang}`}
 		</h1>
 		<p class="mt-2 max-w-2xl text-sm leading-relaxed text-[#cdd4df] sm:text-base">
 			{profil.ringkasan}
@@ -43,7 +43,7 @@
 		<div class="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
 			<div class="space-y-6 lg:col-span-8">
 				<div class="space-y-3.5">
-					<h2 class="font-serif-judul text-2xl font-semibold text-[#1a2332]">Tentang cabang</h2>
+					<h2 class="font-serif-judul text-2xl font-semibold text-[#1a2332]">{profil.judul_tentang}</h2>
 					{#each profil.uraian_lengkap as paragraf}
 						<p class="max-w-[68ch] text-[15px] leading-relaxed text-[#334155] sm:text-base">{paragraf}</p>
 					{/each}
@@ -51,13 +51,13 @@
 
 				<div class="grid grid-cols-1 gap-4 sm:grid-cols-12">
 					<div class="rounded-[20px] border border-[#e4dbc9] bg-white p-5 sm:col-span-5">
-						<div class="text-xs font-bold text-[#7d4e21]">Visi Qiraati</div>
+						<div class="text-xs font-bold text-[#7d4e21]">{profil.label_visi}</div>
 						<p class="font-serif-judul mt-2 text-base font-semibold leading-relaxed text-[#1a2332]">
 							{profil.visi}
 						</p>
 					</div>
 					<div class="rounded-[20px] border border-[#e4dbc9] bg-white p-5 sm:col-span-7">
-						<div class="text-xs font-bold text-[#7d4e21]">Misi Utama</div>
+						<div class="text-xs font-bold text-[#7d4e21]">{profil.label_misi}</div>
 						<ol class="m-0 mt-2 list-decimal space-y-1.5 pl-4 text-sm leading-relaxed text-[#334155]">
 							{#each profil.misi as m}
 								<li>{m}</li>
@@ -68,11 +68,11 @@
 			</div>
 
 			<aside class="rounded-[20px] border border-[#e4dbc9] bg-white p-5 lg:col-span-4">
-				<h2 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Keterangan singkat</h2>
+				<h2 class="font-serif-judul text-lg font-semibold text-[#1a2332]">{profil.judul_keterangan}</h2>
 				<dl class="mt-4 space-y-3.5 text-sm">
 					<div>
 						<dt class="text-xs font-bold text-[#4f5b6d]">Wilayah kerja</dt>
-						<dd class="mt-0.5 text-[#1a2332]">Kabupaten Sidoarjo</dd>
+						<dd class="mt-0.5 text-[#1a2332]">{profil.wilayah_kerja}</dd>
 					</div>
 					{#if profil.kode_cabang}
 						<div>
@@ -101,30 +101,32 @@
 		<!-- 2. Sejarah & Sanad Metode Qiraati -->
 		{#if profil.sejarah_singkat.length > 0}
 			<section aria-labelledby="judul-sejarah" class="rounded-[24px] border border-[#e4dbc9] bg-white p-6 sm:p-8">
-				<div class="text-xs font-bold text-[#7d4e21]">Sejarah &amp; Sanad Keilmuan</div>
+				<div class="text-xs font-bold text-[#7d4e21]">{profil.sejarah_label}</div>
 				<h2 id="judul-sejarah" class="font-serif-judul mt-1 text-2xl font-semibold text-[#1a2332]">
-					Perjalanan Metode Qiraati hingga Cabang Sidoarjo
+					{profil.sejarah_judul}
 				</h2>
 				<div class="mt-4 max-w-[74ch] space-y-4 text-[15px] leading-relaxed text-[#334155]">
 					{#each profil.sejarah_singkat as paragraf}
 						<p>{paragraf}</p>
 					{/each}
 				</div>
-				<p class="mt-5 border-t border-[#e4dbc9] pt-4 text-xs leading-relaxed text-[#4f5b6d]">
-					Disarikan dari buku Materi Amanah Buku <em>Memahami Qiraati</em> dan disertasi Dr. Yusuf Muhajir Ilallah (UIN Walisongo Semarang, 2024).
-				</p>
+				{#if profil.sejarah_catatan}
+					<p class="mt-5 border-t border-[#e4dbc9] pt-4 text-xs leading-relaxed text-[#4f5b6d]">
+						{profil.sejarah_catatan}
+					</p>
+				{/if}
 			</section>
 		{/if}
 
 		<!-- 3. Lima Pilar Program Qiraati & Penopang LPD -->
 		<section id="lima-pilar" aria-labelledby="judul-lima-pilar" class="scroll-mt-24 space-y-6">
 			<div>
-				<div class="text-xs font-bold text-[#7d4e21]">Alur Pendidikan Berjenjang</div>
+				<div class="text-xs font-bold text-[#7d4e21]">{profil.pilar_label}</div>
 				<h2 id="judul-lima-pilar" class="font-serif-judul mt-1 text-2xl font-semibold text-[#1a2332] sm:text-3xl">
-					Lima Pilar Program Qiraati
+					{profil.pilar_judul}
 				</h2>
 				<p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4f5b6d]">
-					Kelima pilar ini saling menyambung sejak usia dini hingga jenjang hadits dan pendidikan kesetaraan agar bacaan serta hafalan santri terjaga utuh.
+					{profil.pilar_subjudul}
 				</p>
 			</div>
 
@@ -179,10 +181,10 @@
 		<!-- 4. Empat Amanah Koordinator Cabang Sidoarjo -->
 		<section aria-labelledby="judul-amanah">
 			<h2 id="judul-amanah" class="font-serif-judul text-2xl font-semibold text-[#1a2332]">
-				Empat Amanah Koordinator Cabang Sidoarjo
+				{profil.amanah_judul}
 			</h2>
 			<p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4f5b6d]">
-				Dalam struktur organisasi Qiraati, kepengurusan tingkat cabang tidak memakai istilah ketua maupun bendahara, melainkan empat amanah pembinaan yang saling melengkapi.
+				{profil.amanah_subjudul}
 			</p>
 
 			<ul class="mt-5 list-none border-t border-[#e4dbc9] p-0">
@@ -200,10 +202,10 @@
 		{#if profil.korcam.length > 0}
 			<section aria-labelledby="judul-korcam">
 				<h2 id="judul-korcam" class="font-serif-judul text-2xl font-semibold text-[#1a2332]">
-					Koordinator Kecamatan (Korcam) Cabang Sidoarjo
+					{profil.korcam_judul}
 				</h2>
 				<p class="mt-1.5 max-w-2xl text-sm leading-relaxed text-[#4f5b6d]">
-					Pembinaan lembaga se-Kabupaten Sidoarjo dijalankan melalui {profil.korcam.length} Koordinator Kecamatan. Sebagian kecamatan yang berdekatan bergabung dalam satu wilayah pembinaan.
+					{profil.korcam_subjudul}
 				</p>
 
 				<ul class="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
@@ -222,7 +224,7 @@
 		<!-- 6. Kontak & Peta -->
 		<div class="grid grid-cols-1 gap-6 lg:grid-cols-12">
 			<div class="rounded-[22px] border border-[#e4dbc9] bg-white p-6 lg:col-span-6">
-				<h2 class="font-serif-judul text-2xl font-semibold text-[#1a2332]">Kontak sekretariat</h2>
+				<h2 class="font-serif-judul text-2xl font-semibold text-[#1a2332]">{profil.kontak_judul}</h2>
 				<dl class="mt-4 space-y-3 text-sm">
 					<div>
 						<dt class="text-xs font-bold text-[#4f5b6d]">Alamat sekretariat</dt>

@@ -56,6 +56,17 @@ class SitusStore {
 	modalAplikasiTerbuka = $state(false);
 	rincianAgendaAktif = $state<AgendaItem | null>(null);
 	sudahMuatLokal = $state(false);
+	statPengunjung = $state<{
+		siap: boolean;
+		hariIni: number;
+		total: number;
+		totalTayangan: number;
+	}>({
+		siap: false,
+		hariIni: 0,
+		total: 0,
+		totalTayangan: 0
+	});
 
 	// Event prompt instalasi aplikasi bawaan peramban (Chrome/Edge Android) bila tersedia
 	promptPasang: { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> } | null = null;
@@ -125,6 +136,29 @@ class SitusStore {
 
 	tutupRincianAgenda(): void {
 		this.rincianAgendaAktif = null;
+	}
+
+	async segarkanStatPengunjung(): Promise<void> {
+		if (!browser) return;
+		try {
+			const res = await fetch('/api/kunjungan');
+			if (!res.ok) return;
+			const j = (await res.json()) as {
+				ok?: boolean;
+				hariIni?: number;
+				total?: number;
+				totalTayangan?: number;
+			};
+			if (!j || !j.ok) return;
+			this.statPengunjung = {
+				siap: true,
+				hariIni: Number(j.hariIni) || 0,
+				total: Number(j.total) || 0,
+				totalTayangan: Number(j.totalTayangan) || 0
+			};
+		} catch {
+			// Abaikan jika endpoint sementara tidak terjangkau
+		}
 	}
 }
 

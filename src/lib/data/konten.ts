@@ -293,7 +293,7 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 	},
 	{
 		slug: 'pembinaan-waqaf-dan-metodologi-5-jilid',
-		judul: "Pembinaan Tanda Waqaf & Metodologi 5 Jilid",
+		judul: "Pembinaan Al-Qur'an Waqaf Ibtida' & Metodologi 5 Jilid",
 		kategori: 'Pelatihan',
 		tanggalMulai: '2026-11-21',
 		tanggalAkhir: '2026-11-22',
@@ -412,8 +412,8 @@ export const ARTIKEL_AWAL: ArtikelItem[] = [
 		ringkasan:
 			'Cara singkat memasang Aplikasi Guru di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan tashih ke grup lembaga.',
 		isi: [
-			'Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, mushaf 15 baris 604 halaman, tanda waqaf cabang, dan kalender Hijriah lengkap tersedia di Aplikasi Guru Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.',
-			'Untuk memasangnya di ponsel Android, ketuk tombol Buka Aplikasi di menu atas saat memakai Chrome lalu pilih Pasang ke layar utama. Di iPhone, buka situs ini lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
+			"Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman dan kalender Hijriah lengkap tersedia di Aplikasi Guru Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.",
+			'Untuk memasangnya di ponsel Android, ketuk tombol Buka Aplikasi di bagian bawah beranda atau kaki situs saat memakai Chrome lalu pilih Pasang ke layar utama. Di iPhone, buka situs ini lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
 			'Untuk membagikan jadwal MMQ, Tashih, atau Imtas ke grup WhatsApp lembaga, buka menu Kalender, ketuk Rincian pada kegiatan yang dimaksud, lalu pilih Salin rincian atau Simpan ke kalender HP agar pengingat muncul otomatis.'
 		],
 		ringkasDaftar: [

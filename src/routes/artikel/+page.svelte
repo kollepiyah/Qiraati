@@ -7,6 +7,8 @@
 	let saring = $state<string>('Semua');
 
 	const idt = $derived(situs.pengaturan.identitas);
+	const teks = $derived(situs.pengaturan.teks_bagian);
+	const hal = $derived(situs.pengaturan.halaman_lain.artikel);
 	const daftar = $derived(
 		situs.artikel.filter((a) => a.status === 'terbit' && (saring === 'Semua' || a.kategori === saring))
 	);
@@ -19,10 +21,10 @@
 <section class="relative overflow-hidden border-b border-[#e5bc91]/18 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-10 text-[#f7f2ea] sm:pt-32 sm:pb-12">
 	<LatarBintang varian="seksi" tampilWatermark={false} />
 	<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-		<div class="text-xs font-bold text-[#e5bc91]">Panduan &amp; Pengumuman</div>
-		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">Artikel dan panduan</h1>
+		<div class="text-xs font-bold text-[#e5bc91]">{hal.label}</div>
+		<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">{hal.judul}</h1>
 		<p class="mt-2 max-w-2xl text-sm text-[#cdd4df] sm:text-base">
-			Tulisan seputar ruh pendidikan Al-Qur'an Metode Qiraati, lima pilar program, serta panduan praktis bagi guru dan masyarakat.
+			{hal.subjudul}
 		</p>
 	</div>
 </section>
@@ -66,7 +68,7 @@
 						</h2>
 						<p class="mt-2 flex-1 text-sm leading-relaxed text-[#4f5b6d]">{art.ringkasan}</p>
 						<div class="mt-4 border-t border-[#e4dbc9] pt-3 text-xs font-bold text-[#7d4e21]">
-							Baca panduan
+							{teks.label_baca_artikel}
 						</div>
 					</a>
 				{/each}

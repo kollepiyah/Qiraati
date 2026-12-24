@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { situs } from '#lib/stores/situs.svelte';
 	import { buatLinkWa, urlAman } from '#lib/utils/keamanan';
+	import { formatAngkaId } from '#lib/utils/kunjungan';
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const profil = $derived(situs.pengaturan.profil);
 	const teks = $derived(situs.pengaturan.teks_bagian);
+	const aktif = $derived(situs.pengaturan.bagian_aktif);
+	const navAktif = $derived(situs.pengaturan.navigasi.filter((m) => m.aktif));
 	const tahunKini = new Date().getFullYear();
 
 	const urlMaps = $derived(urlAman(idt.maps_link));
@@ -118,7 +121,7 @@
 							<path stroke-linecap="round" stroke-linejoin="round" d="M12 21s-6-5.686-6-10a6 6 0 1 1 12 0c0 4.314-6 10-6 10Z" />
 							<circle cx="12" cy="11" r="2.5" />
 						</svg>
-						Lihat di Google Maps
+						{teks.footer_tombol_maps}
 					</a>
 				{/if}
 			</div>
@@ -140,7 +143,7 @@
 				{/each}
 				<li>
 					<a href="/kalender" class="inline-flex items-center gap-1.5 font-semibold text-[#e5bc91] no-underline transition hover:text-white">
-						<span>Lihat jadwal lengkap</span>
+						<span>{teks.footer_tautan_jadwal}</span>
 					</a>
 				</li>
 			</ul>
@@ -152,31 +155,13 @@
 				{teks.footer_kolom_tautan}
 			</div>
 			<ul class="m-0 list-none space-y-2 p-0 text-[13px]">
-				<li>
-					<a href="/" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Beranda
-					</a>
-				</li>
-				<li>
-					<a href="/profil" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Profil Cabang
-					</a>
-				</li>
-				<li>
-					<a href="/kalender" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Kalender Kegiatan
-					</a>
-				</li>
-				<li>
-					<a href="/dokumentasi" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Dokumentasi
-					</a>
-				</li>
-				<li>
-					<a href="/artikel" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
-						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Artikel &amp; Panduan
-					</a>
-				</li>
+				{#each navAktif as item (item.id)}
+					<li>
+						<a href={item.href} class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
+							<span class="text-[#e5bc91]" aria-hidden="true">›</span> {item.label}
+						</a>
+					</li>
+				{/each}
 				<li>
 					<a href="/kebijakan-privasi" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
 						<span class="text-[#e5bc91]" aria-hidden="true">›</span> Kebijakan Privasi
@@ -249,7 +234,7 @@
 		</div>
 	</div>
 
-	<!-- Baris bawah: Hak cipta, Kebijakan Privasi, dan Dikembangkan bersama Bakafrawi Project -->
+	<!-- Baris bawah: Hak cipta, Kebijakan Privasi, Lencana Pengunjung, dan Logo Transparan Bakafrawi Project -->
 	<div class="relative border-t border-white/10">
 		<div class="mx-auto flex max-w-[1180px] flex-wrap items-center justify-between gap-3 px-4 py-4 text-xs text-[#cdd4df]/75 sm:px-6 lg:px-8">
 			<div class="flex flex-wrap items-center gap-3">
@@ -257,22 +242,39 @@
 				<a href="/kebijakan-privasi" class="text-[#cdd4df]/85 underline underline-offset-2 transition hover:text-white">
 					Kebijakan Privasi
 				</a>
+				{#if aktif.lencana_pengunjung && situs.statPengunjung.total > 0}
+					<span
+						id="lencanaPengunjungFooter"
+						class="inline-flex items-center gap-1.5 rounded-full border border-[#e5bc91]/28 bg-white/[0.06] px-3 py-1 text-[11px] font-semibold angka text-[#f7f2ea]"
+						title="Hari ini: {formatAngkaId(situs.statPengunjung.hariIni)} · Total: {formatAngkaId(situs.statPengunjung.total)}"
+					>
+						<svg class="h-3.5 w-3.5 text-[#e5bc91]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="18" y1="20" x2="18" y2="10" />
+							<line x1="12" y1="20" x2="12" y2="4" />
+							<line x1="6" y1="20" x2="6" y2="14" />
+						</svg>
+						<span>{formatAngkaId(situs.statPengunjung.total)} pengunjung</span>
+					</span>
+				{/if}
 			</div>
 
 			<a
 				href="https://bakafrawi.com"
 				target="_blank"
 				rel="noopener noreferrer"
-				aria-label="Dikembangkan bersama Bakafrawi Project"
-				class="inline-flex items-center gap-2.5 text-[#cdd4df]/80 no-underline opacity-95 transition hover:opacity-100"
+				aria-label="{teks.footer_kredit_label ? `${teks.footer_kredit_label} ` : ''}Bakafrawi Project"
+				class="inline-flex items-center gap-2 text-[#cdd4df]/80 no-underline opacity-90 transition hover:opacity-100"
 			>
-				<span>Dikembangkan bersama</span>
+				{#if teks.footer_kredit_label}
+					<span>{teks.footer_kredit_label}</span>
+				{/if}
 				<img
 					src="/img/bakafrawi-logo-sm.png"
 					alt="Bakafrawi Project"
-					width="120"
-					height="62"
-					class="h-8 w-auto object-contain rounded-md bg-white/92 px-2 py-0.5"
+					width="96"
+					height="36"
+					loading="lazy"
+					class="h-6 sm:h-7 w-auto object-contain brightness-125"
 				/>
 			</a>
 		</div>
