@@ -1,0 +1,3136 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Qiraati - Informasi Qiraati Cabang Sidoarjo</title>
+  <style>
+    /* Huruf lokal: Fraunces (judul Qahwa), Figtree (isi bersih, angka nol tanpa coretan), Scheherazade New (Arab) */
+    @font-face {
+      font-family: 'Fraunces';
+      src: url('aset/font/Fraunces.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: normal;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Fraunces';
+      src: url('aset/font/Fraunces-Italic.woff2') format('woff2');
+      font-weight: 100 900;
+      font-style: italic;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Figtree';
+      src: url('aset/font/Figtree.woff2') format('woff2');
+      font-weight: 400 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Scheherazade New';
+      src: url('aset/font/ScheherazadeNew-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+    }
+
+    :root {
+      /* Palet Paket Qahwa (Katalog Desain Bakafrawi) selaras dengan logo Qiraati cokelat-emas
+         Aman 100% dari 4 warna sakral tanda waqaf (merah/biru/hijau/kuning) dan hijau toska Ammu */
+      --bg: #f7f2ea;
+      --bg-hangat: #efe6d8;
+      --surface: #ffffff;
+      --raised: #fdfcfa;
+      --ink: #1a2332;
+      --muted: #4f5b6d;
+      --line: #e4dbc9;
+      --line-strong: #b9ae9c;
+
+      /* Lapisan gelap Midnight Qahwa (untuk hero, seksi selang-seling, dan CTA) */
+      --gelap-1: #121925;
+      --gelap-2: #1a2332;
+      --gelap-3: #222e40;
+      --teks-gelap: #f7f2ea;
+      --teks-gelap-2: #cdd4df;
+
+      /* Aksen Tembaga & Emas Hangat Qahwa */
+      --accent: #c58f5c;
+      --accent-terang: #e5bc91;
+      --accent-ink: #7d4e21;      /* kontras > 5.5:1 di atas krem & putih */
+      --accent-soft: #f2e5d3;
+
+      --libur: #b42318;
+      --libur-terang: #fca5a5;
+      --berhasil: #1d6b43;
+
+      --bayangan-kartu: 0 12px 28px -14px rgba(26, 35, 50, 0.18);
+      --bayangan-pop: 0 24px 52px -18px rgba(10, 15, 24, 0.45);
+
+      --huruf-judul: 'Fraunces', Georgia, serif;
+      --huruf-isi: 'Figtree', system-ui, -apple-system, sans-serif;
+      --huruf-arab: 'Scheherazade New', serif;
+
+      --t-kecil: 0.875rem;        /* min 14px teks antarmuka */
+      --t-isi: 1rem;
+      --t-judul: clamp(1.6rem, 2.7vw, 2.3rem);
+      --t-hero: clamp(2rem, 4.1vw, 3.35rem);
+
+      --r-kontrol: 12px;
+      --r-kartu: 22px;
+      --r-lembar: 26px;
+      --sentuh: 46px;
+
+      --wadah: 1180px;
+      --tepi: clamp(1rem, 3.5vw, 2.25rem);
+      --ruang: clamp(3rem, 6vw, 5.25rem);
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html {
+      -webkit-text-size-adjust: 100%;
+      scroll-behavior: smooth;
+    }
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 var(--t-isi)/1.65 var(--huruf-isi);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    h1, h2, h3, h4, p { margin: 0; }
+    h1, h2, h3 {
+      font-family: var(--huruf-judul);
+      font-optical-sizing: auto;
+      letter-spacing: -0.02em;
+    }
+    button, input, select, textarea { font: inherit; color: inherit; }
+    a[href], button, summary, select, [role="tab"] { cursor: pointer; }
+    button:disabled { cursor: not-allowed; opacity: 0.45; }
+    a { color: var(--accent-ink); text-underline-offset: 3px; }
+    a:hover { color: var(--ink); }
+    :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+    .angka { font-variant-numeric: tabular-nums; }
+    .arab { font-family: var(--huruf-arab); direction: rtl; font-weight: 600; line-height: 2; }
+
+    .lewati {
+      position: absolute;
+      left: -9999px;
+      top: 0;
+      z-index: 200;
+      min-height: var(--sentuh);
+      padding: 0 1.25rem;
+      display: inline-flex;
+      align-items: center;
+      background: var(--accent);
+      color: #161009;
+      font-weight: 700;
+      text-decoration: none;
+      border-radius: var(--r-kontrol);
+    }
+    .lewati:focus { left: 1rem; top: 1rem; }
+
+    .wadah {
+      width: 100%;
+      max-width: var(--wadah);
+      margin-inline: auto;
+      padding-inline: var(--tepi);
+    }
+
+    /* ================= MOTIF & SURFACE KHAS (ALA ALMANSHUR, PALET QAHWA) ================= */
+    /* Motif geometris berlian tipis (selaras bentuk Rub el Hizb pada logo Qiraati) */
+    .pola-berlian {
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='36' height='36'%3E%3Cpath d='M18 0 L36 18 L18 36 L0 18 Z' fill='none' stroke='%23e5bc91' stroke-opacity='0.11'/%3E%3C/svg%3E");
+      background-size: 36px 36px;
+    }
+    .pola-titik-terang {
+      background-image: radial-gradient(rgba(125, 78, 33, 0.1) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Kartu kaca midnight gelap ringan GPU (specular border atas + bayangan midnight) */
+    .kaca-qahwa {
+      position: relative;
+      background: linear-gradient(155deg, rgba(35, 47, 66, 0.78) 0%, rgba(18, 25, 37, 0.94) 100%);
+      border: 1px solid rgba(229, 188, 145, 0.22);
+      box-shadow:
+        inset 0 1px 0 rgba(255, 255, 255, 0.12),
+        0 18px 40px -22px rgba(6, 10, 18, 0.65);
+      transition: transform 0.26s var(--ease-out), border-color 0.24s ease;
+    }
+    .kaca-qahwa:hover { border-color: rgba(229, 188, 145, 0.48); }
+
+    /* Kartu terang krem/putih di atas seksi terang */
+    .kartu-terang {
+      position: relative;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      box-shadow: var(--bayangan-kartu);
+      transition: transform 0.26s var(--ease-out), border-color 0.24s ease, box-shadow 0.24s ease;
+    }
+    .kartu-terang:hover {
+      border-color: rgba(197, 143, 92, 0.65);
+      box-shadow: 0 18px 36px -18px rgba(26, 35, 50, 0.24);
+    }
+
+    /* Spotlight kursor halus khusus desktop (pointer: fine), 0 beban di HP */
+    @media (pointer: fine) {
+      [data-spotlight] { overflow: hidden; }
+      [data-spotlight]::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0;
+        transition: opacity 0.25s ease;
+        background: radial-gradient(300px circle at var(--mx, 50%) var(--my, 50%), rgba(229, 188, 145, 0.16), transparent 70%);
+        z-index: 10;
+      }
+      [data-spotlight="terang"]::before {
+        background: radial-gradient(280px circle at var(--mx, 50%) var(--my, 50%), rgba(197, 143, 92, 0.12), transparent 70%);
+      }
+      [data-spotlight]:hover::before { opacity: 1; }
+    }
+
+    /* BorderBeam tipis GPU (ala almanshur.id, warna tembaga hangat) */
+    .border-beam {
+      pointer-events: none;
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+      border-radius: inherit;
+      z-index: 12;
+    }
+    .border-beam span {
+      position: absolute;
+      left: 0;
+      height: 1.5px;
+      width: 48%;
+      background: linear-gradient(90deg, transparent, rgba(229, 188, 145, 0.9), transparent);
+      animation: kilau-lintas 5.5s linear infinite;
+      will-change: transform;
+    }
+    .border-beam .beam-atas { top: 0; }
+    .border-beam .beam-bawah { bottom: 0; animation-delay: 2.75s; opacity: 0.65; }
+
+    @keyframes kilau-lintas {
+      0% { transform: translate3d(-120%, 0, 0); }
+      100% { transform: translate3d(260%, 0, 0); }
+    }
+    @keyframes meteor-lintas {
+      0% { opacity: 0; transform: translate3d(-110px, -50px, 0) rotate(22deg); }
+      14% { opacity: 0.72; }
+      38% { opacity: 0; transform: translate3d(380px, 150px, 0) rotate(22deg); }
+      100% { opacity: 0; transform: translate3d(380px, 150px, 0) rotate(22deg); }
+    }
+    @keyframes pita-geser {
+      0% { transform: translate3d(0, 0, 0); }
+      100% { transform: translate3d(-50%, 0, 0); }
+    }
+
+    /* Ciri khas Qiraati: garis bertitik (hanya dipakai untuk rentang kegiatan beberapa hari) */
+    .rentang {
+      position: relative;
+      height: 2px;
+      background: var(--accent-terang);
+      border-radius: 2px;
+      display: block;
+    }
+    .rentang::before, .rentang::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: inherit;
+      transform: translateY(-50%);
+    }
+    .rentang::before { left: 0; }
+    .rentang::after { right: 0; }
+    .rentang-terang { background: var(--accent-ink); }
+    .rentang-libur { background: var(--libur); }
+
+    /* ================= TOMBOL ================= */
+    .tbl {
+      min-height: var(--sentuh);
+      padding: 0 1.25rem;
+      border-radius: 999px;
+      border: 1px solid transparent;
+      font-family: var(--huruf-isi);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      background: transparent;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: transform 0.2s var(--ease-out), background-color 0.2s, border-color 0.2s, color 0.2s;
+    }
+    .tbl:active:not(:disabled) { transform: scale(0.97); }
+    .tbl-tembaga {
+      background: var(--accent);
+      color: #171008;
+      box-shadow: 0 10px 26px -10px rgba(197, 143, 92, 0.55);
+    }
+    .tbl-tembaga:hover {
+      background: var(--accent-terang);
+      color: #171008;
+      transform: translateY(-1.5px);
+    }
+    .tbl-putih-gelap {
+      background: var(--surface);
+      color: var(--ink);
+      box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.35);
+    }
+    .tbl-putih-gelap:hover {
+      background: var(--bg);
+      color: var(--ink);
+      transform: translateY(-1.5px);
+    }
+    .tbl-kaca {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(229, 188, 145, 0.32);
+      color: var(--teks-gelap);
+    }
+    .tbl-kaca:hover {
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(229, 188, 145, 0.55);
+      color: #ffffff;
+      transform: translateY(-1.5px);
+    }
+    .tbl-gelap {
+      background: var(--gelap-2);
+      color: var(--teks-gelap);
+    }
+    .tbl-gelap:hover {
+      background: var(--gelap-1);
+      color: #ffffff;
+      transform: translateY(-1.5px);
+    }
+    .tbl-garis {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--ink);
+    }
+    .tbl-garis:hover {
+      border-color: var(--gelap-2);
+      color: var(--ink);
+      transform: translateY(-1.5px);
+    }
+    .tbl-ikon { width: var(--sentuh); padding: 0; }
+    .tbl svg, .kembali svg { width: 18px; height: 18px; flex: none; }
+
+    /* ================= FLOATING GLASS PILL NAVBAR (ALA ALMANSHUR.ID) ================= */
+    .pita-kosong {
+      position: relative;
+      z-index: 60;
+      background: var(--accent-soft);
+      border-bottom: 1px solid var(--line);
+      padding: 0.5rem 0;
+      font-size: var(--t-kecil);
+    }
+    .pita-kosong .wadah {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+    }
+
+    .kepala-situs {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 55;
+      padding: 0.7rem clamp(0.75rem, 2.5vw, 1.5rem) 0;
+      pointer-events: none;
+    }
+    .kepala-situs.berpita { top: 44px; }
+    .bilah-progres {
+      position: fixed;
+      inset-inline: 0;
+      top: 0;
+      z-index: 65;
+      height: 2.5px;
+      background: linear-gradient(90deg, var(--accent) 0%, var(--accent-terang) 100%);
+      transform-origin: 0% 50%;
+      transform: scaleX(0);
+      pointer-events: none;
+    }
+    .navbar-pill {
+      pointer-events: auto;
+      max-width: var(--wadah);
+      margin-inline: auto;
+      height: 64px;
+      padding: 0 0.85rem 0 1rem;
+      border-radius: 18px;
+      border: 1px solid rgba(229, 188, 145, 0.22);
+      background: rgba(20, 28, 40, 0.86);
+      backdrop-filter: blur(12px) saturate(135%);
+      -webkit-backdrop-filter: blur(12px) saturate(135%);
+      box-shadow: 0 14px 36px -16px rgba(8, 12, 20, 0.65);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      transition: border-radius 0.3s var(--ease-out), height 0.3s var(--ease-out), background-color 0.3s, border-color 0.3s;
+    }
+    .navbar-pill[data-scrolled="true"] {
+      height: 58px;
+      border-radius: 999px;
+      background: rgba(16, 23, 34, 0.95);
+      border-color: rgba(229, 188, 145, 0.36);
+    }
+
+    .merek {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      text-decoration: none;
+      color: var(--teks-gelap);
+      min-height: 44px;
+      min-width: 0;
+    }
+    .merek:hover { color: var(--accent-terang); }
+    .merek-logo {
+      width: 38px;
+      height: 38px;
+      object-fit: contain;
+      flex: none;
+      display: block;
+      transition: transform 0.35s var(--ease-out);
+    }
+    .merek:hover .merek-logo { transform: scale(1.06); }
+    .merek-teks { display: flex; flex-direction: column; line-height: 1.15; min-width: 0; }
+    .merek-nama {
+      font-family: var(--huruf-judul);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+    .merek-sub {
+      font-size: 0.78rem;
+      color: var(--accent-terang);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Pil navigasi bergeser dua-tepi ala Katalog Bakafrawi di dalam navbar pill */
+    .nav-wadah {
+      display: none;
+      position: relative;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 188, 145, 0.14);
+    }
+    .nav-pil-sorot {
+      position: absolute;
+      top: 3px;
+      bottom: 3px;
+      border-radius: 999px;
+      background: var(--accent);
+      pointer-events: none;
+      opacity: 0;
+      z-index: 0;
+    }
+    .nav-wadah a {
+      position: relative;
+      z-index: 1;
+      min-height: 38px;
+      padding: 0 0.9rem;
+      display: inline-flex;
+      align-items: center;
+      border-radius: 999px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #e6ebf2;
+      white-space: nowrap;
+      transition: color 0.2s;
+    }
+    .nav-wadah a:hover { color: var(--accent-terang); }
+    .nav-wadah a[aria-current="page"] { color: #161008; font-weight: 700; }
+
+    .kepala-aksi { display: flex; align-items: center; gap: 0.5rem; flex: none; }
+    .btn-buka-app {
+      min-height: 42px;
+      padding: 0 1rem;
+      font-size: 0.84rem;
+    }
+    .tbl-menu-hp {
+      min-height: 42px;
+      padding: 0 0.85rem;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 188, 145, 0.32);
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tbl-menu-hp svg { width: 18px; height: 18px; }
+
+    @media (min-width: 980px) {
+      .nav-wadah { display: inline-flex; }
+      .tbl-menu-hp { display: none; }
+    }
+    @media (max-width: 480px) {
+      .navbar-pill { padding: 0 0.65rem 0 0.75rem; height: 58px; }
+      .merek-logo { width: 32px; height: 32px; }
+      .btn-buka-app { padding: 0 0.8rem; font-size: 0.8rem; }
+      .merek-sub { display: none; }
+    }
+
+    main { flex: 1; outline: none; }
+
+    /* ================= 1. HERO MIDNIGHT QAHWA (KONSEP ALMANSHUR, TANPA MUSHAF) ================= */
+    .hero {
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(168deg, #243044 0%, var(--gelap-2) 48%, var(--gelap-1) 100%);
+      color: var(--teks-gelap);
+      padding: clamp(6.5rem, 11vw, 8.75rem) 0 clamp(3.25rem, 6vw, 5rem);
+    }
+    .aurora-blob {
+      position: absolute;
+      border-radius: 999px;
+      pointer-events: none;
+    }
+    .aurora-1 {
+      top: -170px;
+      left: -120px;
+      width: 560px;
+      height: 480px;
+      background: radial-gradient(circle, rgba(197, 143, 92, 0.25) 0%, rgba(197, 143, 92, 0.08) 45%, transparent 72%);
+    }
+    .aurora-2 {
+      top: -110px;
+      right: -130px;
+      width: 520px;
+      height: 460px;
+      background: radial-gradient(circle, rgba(229, 188, 145, 0.16) 0%, rgba(125, 78, 33, 0.08) 48%, transparent 72%);
+    }
+    .meteor {
+      position: absolute;
+      height: 1.5px;
+      width: 170px;
+      background: linear-gradient(90deg, transparent, rgba(229, 188, 145, 0.85), transparent);
+      opacity: 0;
+      pointer-events: none;
+    }
+    .meteor-1 { top: 88px; left: 14%; animation: meteor-lintas 8.5s ease-in-out infinite; }
+    .meteor-2 { top: 195px; left: 54%; width: 210px; animation: meteor-lintas 11s ease-in-out 4.2s infinite; }
+
+    .hero-pola {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      opacity: 0.7;
+      -webkit-mask-image: radial-gradient(ellipse at top, #000 35%, transparent 80%);
+      mask-image: radial-gradient(ellipse at top, #000 35%, transparent 80%);
+    }
+
+    .hero-kisi {
+      position: relative;
+      z-index: 10;
+      display: grid;
+      gap: clamp(2rem, 4vw, 3.25rem);
+      align-items: center;
+    }
+    @media (min-width: 960px) {
+      .hero-kisi { grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr); }
+    }
+
+    .hero-baris-wilayah {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      color: var(--accent-terang);
+      margin-bottom: 1rem;
+    }
+    .hero-garis-wilayah {
+      width: 34px;
+      height: 2px;
+      background: var(--accent);
+      transform-origin: left center;
+      flex: none;
+    }
+    .hero h1 {
+      font-size: var(--t-hero);
+      font-weight: 600;
+      line-height: 1.08;
+      color: #ffffff;
+      max-width: 17ch;
+      margin-bottom: 1.15rem;
+    }
+    .hero h1 .klip { display: block; overflow: hidden; }
+    .hero h1 .isi-klip { display: block; }
+    .hero h1 em {
+      font-style: italic;
+      color: var(--accent-terang);
+      font-weight: 500;
+    }
+    .hero-sub {
+      font-size: clamp(0.98rem, 1.25vw, 1.08rem);
+      color: var(--teks-gelap-2);
+      max-width: 52ch;
+      margin-bottom: 1.65rem;
+    }
+    .hero-aksi {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 1.75rem;
+    }
+
+    /* Kartu pintasan PWA di bawah tombol Hero (seperti kartu Ammu Online di hero almanshur.id) */
+    .kartu-pwa-hero {
+      max-width: 520px;
+      border-radius: 18px;
+      padding: 0.95rem 1.1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.9rem;
+      text-decoration: none;
+      color: #ffffff;
+    }
+    .kartu-pwa-hero:hover { color: #ffffff; transform: translateY(-2px); }
+    .kartu-pwa-kiri { display: flex; align-items: center; gap: 0.85rem; min-width: 0; }
+    .kartu-pwa-ikon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(229, 188, 145, 0.14);
+      border: 1px solid rgba(229, 188, 145, 0.3);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .kartu-pwa-ikon img { width: 28px; height: 28px; object-fit: contain; }
+    .kartu-pwa-judul { font-weight: 700; font-size: 0.94rem; color: #ffffff; }
+    .kartu-pwa-ket { font-size: 0.82rem; color: var(--teks-gelap-2); margin-top: 2px; }
+    .kartu-pwa-pil {
+      flex: none;
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.8rem;
+      font-weight: 700;
+    }
+
+    /* Kolom kanan Hero: Kartu Hari Ini & Agenda Terdekat (menggantikan posisi KartuSholat di almanshur.id) */
+    .kartu-hari-ini {
+      border-radius: 26px;
+      padding: clamp(1.35rem, 3vw, 1.85rem);
+      will-change: transform;
+      transition: transform 0.2s var(--ease-out), border-color 0.24s ease;
+    }
+    .hari-ini-kepala {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 1.1rem;
+      border-bottom: 1px solid rgba(229, 188, 145, 0.18);
+    }
+    .hari-ini-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--accent-terang);
+    }
+    .hari-ini-masehi {
+      font-family: var(--huruf-judul);
+      font-size: 1.45rem;
+      font-weight: 600;
+      color: #ffffff;
+      margin-top: 0.2rem;
+      line-height: 1.2;
+    }
+    .hari-ini-hijri {
+      margin-top: 0.3rem;
+      font-size: var(--t-kecil);
+      color: var(--teks-gelap-2);
+    }
+    .hari-ini-logo-bulat {
+      width: 54px;
+      height: 54px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 188, 145, 0.26);
+      display: grid;
+      place-items: center;
+      flex: none;
+    }
+    .hari-ini-logo-bulat img { width: 38px; height: 38px; object-fit: contain; }
+
+    .agenda-sorot-box {
+      margin-top: 1.15rem;
+      padding: 1.05rem 1.15rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(229, 188, 145, 0.16);
+    }
+    .agenda-sorot-kecil {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-terang);
+      margin-bottom: 0.35rem;
+    }
+    .agenda-sorot-judul {
+      font-family: var(--huruf-isi);
+      font-size: 1.08rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .agenda-sorot-meta {
+      margin-top: 0.4rem;
+      font-size: 0.84rem;
+      color: var(--teks-gelap-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.9rem;
+    }
+    .agenda-sorot-rentang {
+      margin-top: 0.65rem;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.8rem;
+      color: var(--accent-terang);
+    }
+    .kartu-hari-kaki {
+      margin-top: 1.15rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+    .tautan-terang-kecil {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--accent-terang);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .tautan-terang-kecil:hover { color: #ffffff; }
+
+    /* ================= PITA BERJALAN (ALA PITABERJALAN ALMANSHUR) ================= */
+    .pita-jalan {
+      position: relative;
+      overflow: hidden;
+      background: var(--gelap-1);
+      border-top: 1px solid rgba(229, 188, 145, 0.2);
+      border-bottom: 1px solid rgba(229, 188, 145, 0.2);
+      padding: 0.95rem 0;
+      user-select: none;
+      -webkit-mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+      mask-image: linear-gradient(to right, transparent, #000 7%, #000 93%, transparent);
+    }
+    .pita-track {
+      display: flex;
+      width: max-content;
+      align-items: center;
+      gap: 2.25rem;
+      animation: pita-geser 34s linear infinite;
+      will-change: transform;
+    }
+    .pita-jalan:hover .pita-track { animation-play-state: paused; }
+    .pita-grup {
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 2.25rem;
+    }
+    .pita-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 2.25rem;
+      font-family: var(--huruf-judul);
+      font-size: 0.98rem;
+      font-weight: 500;
+      color: var(--teks-gelap);
+    }
+    .pita-titik {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex: none;
+    }
+
+    /* ================= BAGIAN UMUM ================= */
+    .bagian {
+      position: relative;
+      padding: var(--ruang) 0;
+      overflow: hidden;
+    }
+    .bagian-terang { background: var(--bg); color: var(--ink); }
+    .bagian-putih { background: var(--surface); color: var(--ink); border-top: 1px solid var(--line); }
+    .bagian-gelap {
+      background: linear-gradient(180deg, var(--gelap-2) 0%, var(--gelap-1) 100%);
+      color: var(--teks-gelap);
+      border-top: 1px solid rgba(229, 188, 145, 0.16);
+      border-bottom: 1px solid rgba(229, 188, 145, 0.16);
+    }
+    .bagian-isi { position: relative; z-index: 5; }
+
+    .kepala-bagian {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 0.85rem 1.5rem;
+      margin-bottom: clamp(1.75rem, 3.5vw, 2.5rem);
+    }
+    .label-seksi {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-bottom: 0.45rem;
+    }
+    .label-seksi::before {
+      content: '';
+      width: 24px;
+      height: 2px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+    .bagian-gelap .label-seksi { color: var(--accent-terang); }
+    .kepala-bagian h2 {
+      font-size: var(--t-judul);
+      font-weight: 600;
+      line-height: 1.15;
+    }
+    .kepala-bagian h2 em { font-style: italic; color: var(--accent-ink); font-weight: 500; }
+    .bagian-gelap .kepala-bagian h2 { color: #ffffff; }
+    .bagian-gelap .kepala-bagian h2 em { color: var(--accent-terang); }
+    .kepala-bagian p { margin-top: 0.45rem; color: var(--muted); max-width: 58ch; }
+    .bagian-gelap .kepala-bagian p { color: var(--teks-gelap-2); }
+
+    .tautan-semua {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      color: var(--accent-ink);
+      text-decoration: underline;
+      text-underline-offset: 4px;
+    }
+    .tautan-semua:hover { color: var(--ink); }
+    .bagian-gelap .tautan-semua { color: var(--accent-terang); }
+    .bagian-gelap .tautan-semua:hover { color: #ffffff; }
+
+    /* ================= 2. PROFIL & 4 FOKUS CABANG (SEPERTI SEKSI 2 ALMANSHUR) ================= */
+    .profil-beranda-kisi {
+      display: grid;
+      gap: 2rem 2.75rem;
+      align-items: start;
+    }
+    @media (min-width: 960px) {
+      .profil-beranda-kisi { grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr); }
+    }
+    .profil-intro h2 { font-size: var(--t-judul); font-weight: 600; line-height: 1.15; }
+    .profil-intro h2 em { font-style: italic; color: var(--accent-ink); font-weight: 500; }
+    .profil-intro p { margin-top: 0.85rem; color: var(--muted); }
+    .kotak-fokus-tahun {
+      margin-top: 1.25rem;
+      padding: 1rem 1.15rem;
+      border-radius: 16px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+    }
+    .kotak-fokus-tahun strong {
+      display: block;
+      font-size: var(--t-kecil);
+      color: var(--accent-ink);
+      margin-bottom: 0.25rem;
+    }
+    .kotak-fokus-tahun span { font-size: 0.95rem; font-weight: 600; color: var(--ink); }
+
+    .kisi-pilar {
+      display: grid;
+      gap: 1rem;
+      grid-template-columns: 1fr;
+    }
+    @media (min-width: 560px) {
+      .kisi-pilar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    .kartu-pilar {
+      border-radius: 20px;
+      padding: 1.3rem 1.35rem;
+    }
+    .kartu-pilar:hover { transform: translateY(-3px); }
+    .pilar-no {
+      font-family: var(--huruf-judul);
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--accent-ink);
+      margin-bottom: 0.4rem;
+    }
+    .kartu-pilar h3 {
+      font-family: var(--huruf-isi);
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--ink);
+      line-height: 1.3;
+    }
+    .kartu-pilar p { margin-top: 0.4rem; font-size: var(--t-kecil); color: var(--muted); }
+
+    /* Banner Pesan Pengurus Full-Width (seperti Sambutan Pengasuh di almanshur.id) */
+    .banner-pesan {
+      margin-top: clamp(2rem, 4vw, 3rem);
+      border-radius: var(--r-lembar);
+      background: linear-gradient(145deg, #253348 0%, var(--gelap-2) 52%, var(--gelap-1) 100%);
+      color: var(--teks-gelap);
+      padding: clamp(1.6rem, 4vw, 2.75rem);
+      border: 1px solid rgba(229, 188, 145, 0.24);
+      box-shadow: var(--bayangan-pop);
+      position: relative;
+      overflow: hidden;
+    }
+    .banner-pesan-isi {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      gap: 1.5rem 2.5rem;
+      align-items: center;
+    }
+    @media (min-width: 860px) {
+      .banner-pesan-isi { grid-template-columns: auto minmax(0, 1fr); }
+    }
+    .banner-logo-bingkai {
+      width: 112px;
+      height: 112px;
+      border-radius: 26px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 188, 145, 0.28);
+      display: grid;
+      place-items: center;
+    }
+    .banner-logo-bingkai img { width: 82px; height: 82px; object-fit: contain; }
+    .banner-atas {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 0.75rem 1.5rem;
+      margin-bottom: 0.85rem;
+    }
+    .banner-atas h3 {
+      font-size: clamp(1.35rem, 2.3vw, 1.85rem);
+      font-weight: 600;
+      color: #ffffff;
+    }
+    .banner-atas h3 em { font-style: italic; color: var(--accent-terang); font-weight: 500; }
+    .banner-bismillah {
+      font-size: clamp(1.45rem, 2.2vw, 1.85rem);
+      color: var(--accent-terang);
+    }
+    .banner-kutipan {
+      margin: 0 0 1rem;
+      padding: 1rem 1.25rem;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 188, 145, 0.18);
+      border-left: 4px solid var(--accent);
+      color: #edf1f7;
+      font-size: 0.96rem;
+    }
+
+    /* ================= 3. KABAR DOKUMENTASI & AGENDA TABS (ALA KABARAGENDATABS) ================= */
+    .tab-kabar {
+      display: inline-flex;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(229, 188, 145, 0.22);
+      gap: 4px;
+    }
+    .tab-kabar button {
+      min-height: 44px;
+      padding: 0 1.1rem;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--teks-gelap-2);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .tab-kabar button[aria-selected="true"] {
+      background: var(--accent);
+      color: #161008;
+    }
+
+    .daftar-agenda-gelap {
+      border-radius: 24px;
+      overflow: hidden;
+    }
+    .baris-agenda-gelap {
+      padding: 1.15rem 1.35rem;
+      display: grid;
+      gap: 0.9rem 1.25rem;
+      align-items: center;
+      border-bottom: 1px solid rgba(229, 188, 145, 0.12);
+      transition: background-color 0.18s;
+    }
+    .baris-agenda-gelap:last-child { border-bottom: 0; }
+    .baris-agenda-gelap:hover { background: rgba(255, 255, 255, 0.04); }
+    @media (min-width: 720px) {
+      .baris-agenda-gelap { grid-template-columns: 70px minmax(0, 1fr) auto; }
+    }
+    .kotak-tgl {
+      width: 64px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(229, 188, 145, 0.3);
+      background: rgba(12, 18, 28, 0.72);
+      text-align: center;
+      flex: none;
+    }
+    .kotak-tgl-bln {
+      background: var(--accent);
+      color: #161008;
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 0;
+      letter-spacing: 0.05em;
+    }
+    .kotak-tgl-hr {
+      font-family: var(--huruf-judul);
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: #ffffff;
+      padding: 6px 0;
+      line-height: 1;
+    }
+    .agenda-gelap-judul {
+      font-family: var(--huruf-isi);
+      font-size: 1.06rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.3;
+    }
+    .agenda-gelap-meta {
+      margin-top: 0.3rem;
+      font-size: var(--t-kecil);
+      color: var(--teks-gelap-2);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 1rem;
+    }
+    .agenda-gelap-rentang {
+      margin-top: 0.5rem;
+      max-width: 280px;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.82rem;
+      color: var(--accent-terang);
+    }
+
+    .libur-strip-gelap {
+      margin-top: 1rem;
+      padding: 0.8rem 1.2rem;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(252, 165, 165, 0.28);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem 1rem;
+      font-size: var(--t-kecil);
+    }
+    .libur-strip-gelap strong { color: var(--libur-terang); }
+
+    /* Kisi Dokumentasi di Tab & Halaman Album */
+    .kisi-dok-gelap {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr));
+    }
+    .kartu-dok-gelap {
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--teks-gelap);
+    }
+    .kartu-dok-gelap:hover { color: var(--teks-gelap); transform: translateY(-4px); }
+    .kartu-dok-isi { padding: 1.2rem 1.25rem 1.35rem; display: grid; gap: 0.4rem; }
+    .kartu-dok-isi h3 {
+      font-family: var(--huruf-judul);
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.28;
+    }
+    .kartu-dok-isi p { font-size: var(--t-kecil); color: var(--teks-gelap-2); }
+    .meta-gelap {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.25rem 0.85rem;
+      font-size: 0.82rem;
+      color: var(--teks-gelap-2);
+    }
+    .meta-gelap-kat { font-weight: 700; color: var(--accent-terang); }
+
+    /* Bidang foto contoh jujur */
+    .bidang-foto {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.25rem;
+      gap: 0.2rem;
+      font-size: var(--t-kecil);
+    }
+    .bidang-foto strong { font-weight: 700; }
+    .bidang-foto small { opacity: 0.85; font-size: var(--t-kecil); }
+    .rasio-16-10 { aspect-ratio: 16 / 10; }
+    .rasio-4-3 { aspect-ratio: 4 / 3; }
+    .rasio-3-4 { aspect-ratio: 3 / 4; }
+    .rasio-5-4 { aspect-ratio: 5 / 4; }
+    .rasio-1-1 { aspect-ratio: 1 / 1; }
+    .warna-tembaga { background: #e8d4bc; color: var(--ink); }
+    .warna-cokelat { background: #6b4423; color: #fbf6ee; }
+    .warna-midnight { background: #223045; color: var(--teks-gelap); }
+    .warna-slate { background: #334155; color: var(--teks-gelap); }
+    .warna-krem { background: var(--bg-hangat); color: var(--ink); }
+    .warna-pasir { background: #ddd3c2; color: var(--ink); }
+
+    /* ================= 4. ARTIKEL & FAQ (TERANG BERSIH, ALA SEKSI 6 ALMANSHUR) ================= */
+    .kisi-artikel {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(300px, 100%), 1fr));
+    }
+    .kartu-artikel {
+      display: flex;
+      flex-direction: column;
+      border-radius: 22px;
+      padding: 1.4rem;
+      text-decoration: none;
+      color: inherit;
+    }
+    .kartu-artikel:hover { color: inherit; transform: translateY(-4px); }
+    .kartu-artikel h3 {
+      font-size: 1.22rem;
+      font-weight: 600;
+      line-height: 1.3;
+      margin: 0.55rem 0;
+      color: var(--ink);
+    }
+    .kartu-artikel p { font-size: var(--t-kecil); color: var(--muted); flex: 1; }
+    .kartu-artikel-kaki {
+      margin-top: 1rem;
+      padding-top: 0.8rem;
+      border-top: 1px solid var(--line);
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .kartu-artikel-kaki span:last-child { color: var(--accent-ink); font-weight: 700; }
+
+    /* FAQ Khusus Guru Qiraati */
+    .faq-wadah { max-width: 780px; margin: clamp(3rem, 5vw, 4.5rem) auto 0; }
+    .faq-daftar { display: grid; gap: 0.75rem; margin-top: 1.5rem; }
+    .faq-item {
+      border-radius: 18px;
+      padding: 1.1rem 1.25rem;
+    }
+    .faq-item summary {
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      font-weight: 700;
+      color: var(--ink);
+      min-height: 44px;
+    }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-plus {
+      width: 30px;
+      height: 30px;
+      border-radius: 999px;
+      background: var(--gelap-2);
+      color: var(--teks-gelap);
+      display: grid;
+      place-items: center;
+      font-size: 1.1rem;
+      font-weight: 700;
+      flex: none;
+      transition: transform 0.25s var(--ease-out), background-color 0.2s;
+    }
+    .faq-item[open] .faq-plus {
+      transform: rotate(45deg);
+      background: var(--accent);
+      color: #161008;
+    }
+    .faq-jawab {
+      margin-top: 0.85rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--line);
+      font-size: var(--t-kecil);
+      color: var(--muted);
+    }
+
+    /* ================= 5. BANNER INSTAL PWA & KONTAK ================= */
+    .cta-pwa {
+      border-radius: var(--r-lembar);
+      background: linear-gradient(145deg, #253348 0%, var(--gelap-2) 55%, var(--gelap-1) 100%);
+      border: 1px solid rgba(229, 188, 145, 0.26);
+      padding: clamp(1.65rem, 4vw, 3rem);
+      color: var(--teks-gelap);
+      box-shadow: var(--bayangan-pop);
+      position: relative;
+      overflow: hidden;
+    }
+    .cta-pwa-kisi {
+      position: relative;
+      z-index: 5;
+      display: grid;
+      gap: 2rem 3rem;
+      align-items: start;
+    }
+    @media (min-width: 900px) {
+      .cta-pwa-kisi { grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr); }
+    }
+    .cta-pwa h2 {
+      font-size: clamp(1.55rem, 2.8vw, 2.25rem);
+      font-weight: 600;
+      line-height: 1.15;
+      color: #ffffff;
+    }
+    .cta-pwa h2 em { font-style: italic; color: var(--accent-terang); font-weight: 500; }
+    .cta-pwa p { margin-top: 0.8rem; color: var(--teks-gelap-2); max-width: 54ch; }
+    .daftar-manfaat {
+      list-style: none;
+      margin: 1.25rem 0 1.65rem;
+      padding: 0;
+      display: grid;
+      gap: 0.7rem;
+    }
+    .daftar-manfaat li {
+      display: grid;
+      grid-template-columns: 22px 1fr;
+      gap: 0.65rem;
+      align-items: start;
+      color: #edf1f7;
+    }
+    .daftar-manfaat svg { width: 19px; height: 19px; color: var(--accent-terang); margin-top: 3px; }
+    .aksi-aplikasi { display: flex; flex-wrap: wrap; align-items: center; gap: 0.75rem; }
+    .status-playstore {
+      min-height: var(--sentuh);
+      padding: 0 1rem;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 188, 145, 0.28);
+      color: var(--teks-gelap-2);
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+    }
+    .status-playstore svg { width: 17px; height: 17px; color: var(--accent-terang); }
+
+    .panduan-pasang {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(229, 188, 145, 0.18);
+      border-radius: 20px;
+      padding: 1.25rem;
+    }
+    .tab-pasang {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      border-radius: 999px;
+      background: rgba(11, 16, 24, 0.55);
+      margin-bottom: 1.1rem;
+    }
+    .tab-pasang button {
+      min-height: 44px;
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--teks-gelap-2);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      transition: background-color 0.2s, color 0.2s;
+    }
+    .tab-pasang button[aria-selected="true"] { background: var(--accent); color: #161008; }
+    .langkah-pasang {
+      margin: 0;
+      padding-left: 1.35rem;
+      display: grid;
+      gap: 0.7rem;
+      color: #edf1f7;
+    }
+    .catatan-pasang {
+      margin-top: 1rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid rgba(229, 188, 145, 0.16);
+      font-size: var(--t-kecil);
+      color: var(--teks-gelap-2);
+    }
+
+    /* ================= HALAMAN SUB-RUTE ================= */
+    .tajuk-sub {
+      background: linear-gradient(170deg, #243044 0%, var(--gelap-2) 60%, var(--gelap-1) 100%);
+      color: var(--teks-gelap);
+      padding: clamp(6.25rem, 10vw, 7.75rem) 0 clamp(2rem, 4vw, 3rem);
+      border-bottom: 1px solid rgba(229, 188, 145, 0.18);
+    }
+    .tajuk-sub h1 {
+      font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+      font-weight: 600;
+      color: #ffffff;
+      line-height: 1.15;
+    }
+    .tajuk-sub p { margin-top: 0.65rem; color: var(--teks-gelap-2); max-width: 62ch; }
+    .kembali {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      min-height: 44px;
+      margin-bottom: 0.45rem;
+      font-size: var(--t-kecil);
+      font-weight: 700;
+      text-decoration: none;
+      color: var(--accent-terang);
+    }
+    .kembali:hover { color: #ffffff; }
+    .penanda-contoh {
+      display: inline-block;
+      margin-bottom: 0.65rem;
+      padding: 0.22rem 0.7rem;
+      border-radius: 999px;
+      background: rgba(229, 188, 145, 0.16);
+      border: 1px solid rgba(229, 188, 145, 0.3);
+      color: var(--accent-terang);
+      font-size: 0.82rem;
+      font-weight: 600;
+    }
+
+    .isi-sub { padding: clamp(2.25rem, 4.5vw, 3.5rem) 0 var(--ruang); }
+    .prosa { max-width: 68ch; display: grid; gap: 1rem; }
+    .prosa h2 { font-size: 1.5rem; font-weight: 600; }
+    .daftar-definisi { margin: 0; display: grid; gap: 0.9rem; }
+    .daftar-definisi dt { font-size: var(--t-kecil); color: var(--muted); font-weight: 700; }
+    .daftar-definisi dd { margin: 0.15rem 0 0; color: var(--ink); }
+
+    .profil-kisi { display: grid; gap: 2rem 3rem; align-items: start; }
+    @media (min-width: 860px) { .profil-kisi { grid-template-columns: minmax(0, 1.3fr) minmax(260px, 0.7fr); } }
+    .kotak-ringkas {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      padding: 1.4rem;
+    }
+    .kotak-ringkas h2 { font-size: 1.25rem; margin-bottom: 1rem; }
+    .bagian-profil { margin-top: 3rem; }
+    .bagian-profil h2 { font-size: 1.55rem; margin-bottom: 0.4rem; }
+    .bagian-profil > p { color: var(--muted); margin-bottom: 1.25rem; max-width: 62ch; }
+    .daftar-pengurus { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .daftar-pengurus li { border-bottom: 1px solid var(--line); padding: 1rem 0; display: grid; gap: 0.25rem 1.5rem; }
+    @media (min-width: 720px) { .daftar-pengurus li { grid-template-columns: 230px 220px 1fr; align-items: baseline; } }
+    .pengurus-jabatan { font-weight: 700; color: var(--accent-ink); }
+    .pengurus-nama { font-weight: 600; color: var(--ink); }
+    .pengurus-tugas { font-size: var(--t-kecil); color: var(--muted); }
+
+    .bilah-saring { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 1.5rem; }
+    .tbl-saring {
+      min-height: 44px;
+      padding: 0 1rem;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: var(--t-kecil);
+      font-weight: 700;
+    }
+    .tbl-saring[aria-pressed="true"] { background: var(--gelap-2); color: #ffffff; border-color: var(--gelap-2); }
+
+    .kisi-foto {
+      display: grid;
+      gap: 1.25rem;
+      grid-template-columns: repeat(auto-fill, minmax(min(260px, 100%), 1fr));
+      align-items: start;
+    }
+    @media (min-width: 780px) { .foto-lebar { grid-column: span 2; } }
+    .ubin-foto {
+      padding: 0;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--surface);
+      overflow: hidden;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      transition: transform 0.2s var(--ease-out), box-shadow 0.2s;
+    }
+    .ubin-foto:hover { transform: translateY(-3px); box-shadow: var(--bayangan-kartu); }
+    .ubin-foto-ket { padding: 0.85rem 1rem; font-size: var(--t-kecil); color: var(--muted); }
+
+    .kalender-kisi { display: grid; gap: 2rem 3rem; align-items: start; }
+    @media (min-width: 920px) { .kalender-kisi { grid-template-columns: minmax(0, 1fr) 330px; } }
+    .nav-bulan { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.75rem 1rem; margin-bottom: 1.1rem; }
+    .nav-bulan-judul { font-size: 1.6rem; font-weight: 600; }
+    .nav-bulan-tombol { display: flex; align-items: center; gap: 0.5rem; }
+    .daftar-agenda-terang { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+    .baris-agenda-terang {
+      border-bottom: 1px solid var(--line);
+      padding: 1.15rem 0;
+      display: grid;
+      gap: 0.75rem 1.5rem;
+      align-items: center;
+    }
+    @media (min-width: 720px) { .baris-agenda-terang { grid-template-columns: 230px minmax(0, 1fr) auto; } }
+    .tgl-utama { font-weight: 700; color: var(--ink); }
+    .tgl-utama.libur { color: var(--libur); }
+    .label-jenis { font-size: var(--t-kecil); color: var(--muted); font-weight: 600; }
+    .label-jenis.libur { color: var(--libur); }
+
+    .keadaan-kosong {
+      padding: 2rem 1.5rem;
+      background: var(--surface);
+      border: 1px dashed var(--line-strong);
+      border-radius: 20px;
+      max-width: 58ch;
+      color: var(--ink);
+    }
+    .keadaan-kosong p { color: var(--muted); margin-top: 0.45rem; }
+    .keadaan-kosong-aksi { margin-top: 1.25rem; display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+    /* ================= DIALOG, LEMBAR BAWAH & PENAMPIL FOTO ================= */
+    .lapis-dialog {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(12, 18, 28, 0.65);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+    }
+    .lapis-dialog[hidden] { display: none; }
+    @media (min-width: 640px) { .lapis-dialog { align-items: center; padding: 1.5rem; } }
+    .lembar {
+      width: 100%;
+      max-width: 560px;
+      max-height: 90dvh;
+      overflow-y: auto;
+      background: var(--surface);
+      color: var(--ink);
+      border-radius: var(--r-lembar) var(--r-lembar) 0 0;
+      padding: 1.4rem 1.45rem 1.8rem;
+      box-shadow: var(--bayangan-pop);
+    }
+    @media (min-width: 640px) { .lembar { border-radius: var(--r-lembar); } }
+    .lembar-kepala { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1rem; }
+    .lembar-kepala h2 { font-size: 1.38rem; line-height: 1.25; }
+    .lembar-gelap {
+      background: linear-gradient(155deg, #223045 0%, var(--gelap-1) 100%);
+      color: var(--teks-gelap);
+      border: 1px solid rgba(229, 188, 145, 0.25);
+    }
+    .lembar-gelap .lembar-kepala h2 { color: #ffffff; }
+    .aksi-rincian { margin-top: 1.35rem; display: flex; flex-wrap: wrap; gap: 0.65rem; align-items: center; }
+    .pesan-salin { width: 100%; font-size: var(--t-kecil); color: var(--berhasil); font-weight: 700; min-height: 1.35em; }
+
+    .nav-seluler { list-style: none; margin: 0.5rem 0 1.25rem; padding: 0; border-top: 1px solid var(--line); }
+    .nav-seluler li { border-bottom: 1px solid var(--line); }
+    .nav-seluler a {
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-decoration: none;
+      color: var(--ink);
+      font-weight: 700;
+    }
+    .nav-seluler a[aria-current="page"] { color: var(--accent-ink); }
+
+    .penampil {
+      position: fixed;
+      inset: 0;
+      z-index: 120;
+      background: #101621;
+      color: var(--teks-gelap);
+      display: grid;
+      grid-template-rows: auto 1fr auto;
+    }
+    .penampil[hidden] { display: none; }
+    .penampil-atas, .penampil-bawah {
+      padding: 0.85rem var(--tepi);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem 1.25rem;
+    }
+    .penampil-atas { border-bottom: 1px solid rgba(229, 188, 145, 0.16); }
+    .penampil-bawah { border-top: 1px solid rgba(229, 188, 145, 0.16); }
+    .penampil-posisi { font-weight: 700; font-size: var(--t-kecil); color: var(--accent-terang); }
+    .penampil-panggung { display: grid; place-items: center; padding: 1.25rem var(--tepi); overflow: hidden; touch-action: pan-y; }
+    .penampil-bingkai { width: min(760px, 100%); }
+    .penampil-bingkai .bidang-foto { border-radius: 16px; max-height: 64dvh; margin-inline: auto; }
+    .penampil-ket { max-width: 62ch; font-size: var(--t-kecil); }
+    .penampil-ket small { display: block; color: var(--teks-gelap-2); margin-top: 0.2rem; }
+    .penampil-kontrol { display: flex; gap: 0.5rem; }
+    .tbl-penampil {
+      min-height: 44px;
+      padding: 0 0.9rem;
+      border-radius: 999px;
+      border: 1px solid rgba(229, 188, 145, 0.28);
+      background: rgba(255, 255, 255, 0.06);
+      color: #ffffff;
+      font-size: var(--t-kecil);
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+    }
+    .tbl-penampil svg { width: 18px; height: 18px; }
+
+    /* ================= FOOTER (3 BAGIAN + POWERED BY BAKAFRAWI) ================= */
+    .kaki-situs {
+      background: var(--surface);
+      border-top: 1px solid var(--line);
+      padding: 2.75rem 0 1.75rem;
+      margin-top: auto;
+    }
+    .kaki-atas {
+      display: grid;
+      gap: 2rem 3rem;
+      padding-bottom: 2rem;
+      border-bottom: 1px solid var(--line);
+    }
+    @media (min-width: 820px) {
+      .kaki-atas { grid-template-columns: minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.85fr); }
+    }
+    .kaki-merek { display: flex; align-items: flex-start; gap: 0.9rem; }
+    .kaki-merek img { width: 48px; height: 48px; object-fit: contain; flex: none; }
+    .kaki-merek strong { display: block; font-family: var(--huruf-judul); font-size: 1.15rem; color: var(--ink); }
+    .kaki-merek p { margin-top: 0.35rem; font-size: var(--t-kecil); color: var(--muted); max-width: 44ch; }
+    .kaki-kolom h3 { font-family: var(--huruf-isi); font-size: var(--t-kecil); font-weight: 700; color: var(--ink); margin-bottom: 0.55rem; }
+    .kaki-kolom ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.1rem; }
+    .kaki-kolom a, .kaki-kolom button {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      font-size: var(--t-kecil);
+      color: var(--muted);
+      text-decoration: none;
+      background: transparent;
+      border: 0;
+      padding: 0;
+    }
+    .kaki-kolom a:hover, .kaki-kolom button:hover { color: var(--accent-ink); text-decoration: underline; }
+    .kaki-bawah {
+      padding-top: 1.25rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 1.5rem;
+      font-size: var(--t-kecil);
+      color: var(--muted);
+    }
+    .powered-logo { height: 44px; width: auto; display: block; object-fit: contain; }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        animation-duration: 0.001ms !important;
+        transition-duration: 0.001ms !important;
+      }
+      .pita-track, .border-beam span, .meteor { animation: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <a class="lewati" href="#konten-utama">Langsung ke isi utama</a>
+
+  <div class="pita-kosong" id="pita-kosong" hidden>
+    <div class="wadah">
+      <span>Sedang meninjau keadaan kosong untuk dokumentasi dan artikel (?kosong=1).</span>
+      <a href="web-publik-qahwa.html">Kembali ke tampilan berisi contoh</a>
+    </div>
+  </div>
+
+  <div class="bilah-progres" id="bilah-progres" aria-hidden="true"></div>
+
+  <header class="kepala-situs" id="kepala-situs">
+    <div class="navbar-pill" id="navbar-pill" data-scrolled="false">
+      <a href="#/" class="merek" aria-label="Qiraati Cabang Sidoarjo, ke beranda">
+        <img src="aset/logo.png" alt="Logo Qiraati" width="38" height="38" class="merek-logo">
+        <span class="merek-teks">
+          <span class="merek-nama">Qiraati</span>
+          <span class="merek-sub">Cabang Sidoarjo</span>
+        </span>
+      </a>
+
+      <nav class="nav-wadah" id="nav-utama" aria-label="Navigasi utama">
+        <span class="nav-pil-sorot" id="nav-pil-sorot" aria-hidden="true"></span>
+        <a href="#/" data-rute="beranda">Beranda</a>
+        <a href="#/profil" data-rute="profil">Profil</a>
+        <a href="#/kalender" data-rute="kalender">Kalender</a>
+        <a href="#/dokumentasi" data-rute="dokumentasi">Dokumentasi</a>
+        <a href="#/artikel" data-rute="artikel">Artikel</a>
+      </nav>
+
+      <div class="kepala-aksi">
+        <button type="button" class="tbl tbl-tembaga btn-buka-app" data-buka-pwa>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 20h14"></path>
+          </svg>
+          <span>Buka Aplikasi</span>
+        </button>
+        <button type="button" class="tbl-menu-hp" id="tbl-buka-menu" aria-expanded="false" aria-controls="dialog-menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"></line>
+            <line x1="4" y1="12" x2="20" y2="12"></line>
+            <line x1="4" y1="17" x2="20" y2="17"></line>
+          </svg>
+          <span>Menu</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="konten-utama" tabindex="-1"></main>
+
+  <footer class="kaki-situs">
+    <div class="wadah">
+      <div class="kaki-atas">
+        <div class="kaki-merek">
+          <img src="aset/logo.png" alt="Logo Qiraati" width="48" height="48">
+          <div>
+            <strong>Qiraati Cabang Sidoarjo</strong>
+            <p>Informasi Qiraati Cabang Sidoarjo (qiraatisidoarjo.com). Pratinjau tema Qahwa bergaya portal modern dengan animasi Motion dan GSAP. Profil, album, dan artikel masih berupa contoh.</p>
+          </div>
+        </div>
+
+        <div class="kaki-kolom">
+          <h3>Halaman</h3>
+          <ul>
+            <li><a href="#/">Beranda</a></li>
+            <li><a href="#/profil">Profil cabang</a></li>
+            <li><a href="#/kalender">Kalender kegiatan</a></li>
+            <li><a href="#/dokumentasi">Dokumentasi kegiatan</a></li>
+            <li><a href="#/artikel">Artikel dan panduan</a></li>
+          </ul>
+        </div>
+
+        <div class="kaki-kolom">
+          <h3>Aplikasi dan pengelola</h3>
+          <ul>
+            <li><button type="button" data-buka-pwa>Buka &amp; pasang aplikasi (PWA)</button></li>
+            <li><a href="guru-quran.html">Pratinjau aplikasi guru</a></li>
+            <li><a href="admin.html">Masuk admin cabang</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="kaki-bawah">
+        <span>Qiraati - Informasi Qiraati Cabang Sidoarjo (qiraatisidoarjo.com)</span>
+        <img src="aset/bakafrawi-logo.png" alt="Powered by Bakafrawi Project" width="144" height="75" class="powered-logo">
+      </div>
+    </div>
+  </footer>
+
+  <!-- Lembar menu HP -->
+  <div class="lapis-dialog" id="dialog-menu" role="dialog" aria-modal="true" aria-labelledby="judul-menu-hp" hidden>
+    <div class="lembar" id="lembar-menu">
+      <div class="lembar-kepala">
+        <h2 id="judul-menu-hp">Menu situs</h2>
+        <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-tutup-menu" aria-label="Tutup menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <ul class="nav-seluler" id="nav-seluler">
+        <li><a href="#/" data-rute="beranda">Beranda</a></li>
+        <li><a href="#/profil" data-rute="profil">Profil cabang</a></li>
+        <li><a href="#/kalender" data-rute="kalender">Kalender kegiatan</a></li>
+        <li><a href="#/dokumentasi" data-rute="dokumentasi">Dokumentasi kegiatan</a></li>
+        <li><a href="#/artikel" data-rute="artikel">Artikel dan panduan</a></li>
+      </ul>
+      <div style="display:grid;gap:.65rem">
+        <button type="button" class="tbl tbl-tembaga" data-buka-pwa>Buka &amp; pasang aplikasi (PWA)</button>
+        <a href="admin.html" class="tbl tbl-garis">Masuk admin cabang</a>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Instal & Buka Aplikasi PWA (dipicu dari semua tombol "Buka Aplikasi") -->
+  <div class="lapis-dialog" id="dialog-pwa" role="dialog" aria-modal="true" aria-labelledby="judul-dialog-pwa" hidden>
+    <div class="lembar lembar-gelap" id="lembar-pwa">
+      <div class="lembar-kepala">
+        <div style="display:flex;align-items:center;gap:.8rem">
+          <img src="aset/logo.png" alt="Logo Qiraati" width="44" height="44" style="object-fit:contain">
+          <div>
+            <span style="font-size:.8rem;font-weight:700;color:var(--accent-terang)">Aplikasi Guru (PWA)</span>
+            <h2 id="judul-dialog-pwa">Pasang Qiraati Sidoarjo</h2>
+          </div>
+        </div>
+        <button type="button" class="tbl tbl-kaca tbl-ikon" id="tbl-tutup-pwa" aria-label="Tutup dialog aplikasi">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <p style="font-size:var(--t-kecil);color:var(--teks-gelap-2);margin-bottom:1.1rem">
+        Mushaf 15 baris, tanda waqaf cabang, dan kalender Hijriah lengkap dibuka melalui aplikasi guru tanpa perlu akun login. Di aplikasi produksi nanti, tombol di bawah akan langsung memunculkan jendela instal PWA otomatis di HP Android.
+      </p>
+
+      <div class="panduan-pasang" style="margin-bottom:1.1rem">
+        <div class="tab-pasang" role="tablist" aria-label="Cara pasang di ponsel">
+          <button type="button" role="tab" id="pwa-tab-android" aria-selected="true" data-pwa-plat="android">Android (Chrome)</button>
+          <button type="button" role="tab" id="pwa-tab-iphone" aria-selected="false" data-pwa-plat="iphone">iPhone (Safari)</button>
+        </div>
+        <div id="pwa-panel-langkah"></div>
+      </div>
+
+      <div style="display:flex;flex-wrap:wrap;gap:.65rem;align-items:center">
+        <a href="guru-quran.html" class="tbl tbl-tembaga">Lanjut buka aplikasi guru</a>
+        <span class="status-playstore">Segera di Play Store</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Dialog rincian kegiatan -->
+  <div class="lapis-dialog" id="dialog-kegiatan" role="dialog" aria-modal="true" aria-labelledby="judul-rincian" hidden>
+    <div class="lembar" id="lembar-kegiatan">
+      <div class="lembar-kepala">
+        <div>
+          <span class="label-jenis" id="jenis-rincian"></span>
+          <h2 id="judul-rincian"></h2>
+        </div>
+        <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-tutup-kegiatan" aria-label="Tutup rincian">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+            <line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+      <dl class="daftar-definisi" id="isi-rincian"></dl>
+      <div class="aksi-rincian" id="aksi-rincian"></div>
+    </div>
+  </div>
+
+  <!-- Penampil foto fullscreen -->
+  <div class="penampil" id="penampil-foto" role="dialog" aria-modal="true" aria-label="Penampil foto dokumentasi" hidden>
+    <div class="penampil-atas">
+      <span id="penampil-posisi" class="penampil-posisi"></span>
+      <button type="button" class="tbl-penampil" id="tbl-tutup-penampil" aria-label="Tutup penampil foto">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true">
+          <line x1="6" y1="6" x2="18" y2="18"></line><line x1="18" y1="6" x2="6" y2="18"></line>
+        </svg>
+        <span>Tutup</span>
+      </button>
+    </div>
+    <div class="penampil-panggung" id="penampil-panggung">
+      <div class="penampil-bingkai" id="penampil-bingkai"></div>
+    </div>
+    <div class="penampil-bawah">
+      <div class="penampil-ket" id="penampil-ket"></div>
+      <div class="penampil-kontrol">
+        <button type="button" class="tbl-penampil" id="tbl-foto-seb" aria-label="Foto sebelumnya">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>
+          <span>Sebelumnya</span>
+        </button>
+        <button type="button" class="tbl-penampil" id="tbl-foto-ber" aria-label="Foto berikutnya">
+          <span>Berikutnya</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="aset/data.js"></script>
+  <script src="aset/motion.js"></script>
+  <script src="aset/gsap.min.js"></script>
+  <script src="aset/ScrollTrigger.min.js"></script>
+  <script>
+  (function () {
+    'use strict';
+
+    const D = window.DATA || { hariIni: '2026-12-23', bulanHijri: [], meta: { juz: [] }, hari: {}, libur: [], kegiatan: [] };
+    const M = window.Motion || null;
+    const G = window.gsap || null;
+    const ST = window.ScrollTrigger || null;
+    if (G && ST) G.registerPlugin(ST);
+
+    const NAMA_APP = 'Qiraati - Informasi Qiraati Cabang Sidoarjo';
+    // Teks Arab basmalah diambil langsung dari data resmi Ammu (DATA.meta.juz[0].teks), bukan diketik sendiri
+    const BASMALAH_AMMU = (D.meta && D.meta.juz && D.meta.juz[0] && D.meta.juz[0].teks) || '';
+
+    const kurangiGerak = () => !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    const pointerHalus = () => !!(window.matchMedia && window.matchMedia('(pointer: fine)').matches);
+
+    let animasiMotion = [];
+    let konteksGsap = null;
+
+    function bersihkanAnimasi() {
+      for (const a of animasiMotion) { try { if (a && a.stop) a.stop(); } catch (_) {} }
+      animasiMotion = [];
+      if (konteksGsap) { try { konteksGsap.revert(); } catch (_) {} konteksGsap = null; }
+      if (ST) ST.getAll().forEach((t) => t.kill());
+    }
+
+    function jalankanMotion(el, keyframes, opsi) {
+      if (!M || kurangiGerak() || !el) return null;
+      try {
+        const c = M.animate(el, keyframes, opsi);
+        animasiMotion.push(c);
+        return c;
+      } catch (_) { return null; }
+    }
+
+    /* Navbar floating pill mengecil + garis progres baca (0% idle RAF, sama seperti motionEngine.ts almanshur.id) */
+    const pillNav = document.getElementById('navbar-pill');
+    const progresEl = document.getElementById('bilah-progres');
+    let scrollTick = false;
+    function onScroll() {
+      if (scrollTick) return;
+      scrollTick = true;
+      requestAnimationFrame(() => {
+        scrollTick = false;
+        const y = window.scrollY;
+        if (pillNav) pillNav.dataset.scrolled = y > 28 ? 'true' : 'false';
+        if (progresEl) {
+          const maks = document.documentElement.scrollHeight - window.innerHeight;
+          const rasio = maks > 0 ? Math.min(1, Math.max(0, y / maks)) : 0;
+          progresEl.style.transform = `scaleX(${rasio})`;
+        }
+      });
+    }
+    window.addEventListener('scroll', onScroll, { passive: true });
+    onScroll();
+
+    function pasangInteraksiDesktop() {
+      if (kurangiGerak() || !pointerHalus()) return;
+      // Spotlight kursor ringan
+      document.querySelectorAll('[data-spotlight]').forEach((card) => {
+        let sibuk = false;
+        card.addEventListener('pointermove', (e) => {
+          if (sibuk) return;
+          sibuk = true;
+          requestAnimationFrame(() => {
+            sibuk = false;
+            const r = card.getBoundingClientRect();
+            card.style.setProperty('--mx', (e.clientX - r.left).toFixed(0) + 'px');
+            card.style.setProperty('--my', (e.clientY - r.top).toFixed(0) + 'px');
+          });
+        }, { passive: true });
+      });
+      // 3D Tilt halus hanya pada kartu sorotan utama Hari Ini di Hero
+      document.querySelectorAll('[data-tilt]').forEach((el) => {
+        const maks = Number(el.dataset.tilt || '3.5');
+        el.addEventListener('pointermove', (e) => {
+          const r = el.getBoundingClientRect();
+          const px = (e.clientX - r.left) / r.width - 0.5;
+          const py = (e.clientY - r.top) / r.height - 0.5;
+          el.style.transform = `perspective(950px) rotateX(${(-py * maks * 2).toFixed(1)}deg) rotateY(${(px * maks * 2).toFixed(1)}deg)`;
+        }, { passive: true });
+        el.addEventListener('pointerleave', () => { el.style.transform = ''; });
+      });
+    }
+
+    function modeKosong() {
+      const cari = new URLSearchParams(location.search);
+      if (cari.get('kosong') === '1') return true;
+      const idx = location.hash.indexOf('?');
+      if (idx !== -1) return new URLSearchParams(location.hash.slice(idx + 1)).get('kosong') === '1';
+      return false;
+    }
+
+    const PITA_ITEMS = [
+      'Pembinaan Guru Qiraati',
+      'Tashih Calon Guru',
+      'Pelatihan Waqaf & Ibtida\'',
+      'Khotmil Qur\'an Guru',
+      'Koordinasi Lembaga Sidoarjo',
+      'Kalender Hijriah & Pasaran',
+      'Aplikasi Guru Tanpa Login (PWA)'
+    ];
+
+    const FOKUS_CABANG = [
+      { no: '01', judul: 'Pembinaan berkala guru', desc: 'Pertemuan rutin antar guru lembaga per wilayah untuk menjaga keseragaman cara mengajar.' },
+      { no: '02', judul: 'Tashih calon guru', desc: 'Pelaksanaan tashih terjadwal di cabang dengan pembagian sesi yang tertib per lembaga.' },
+      { no: '03', judul: 'Pelatihan waqaf dan ibtida\'', desc: 'Pendampingan tanda waqaf cabang yang selalu diselaraskan dengan aplikasi guru.' },
+      { no: '04', judul: 'Informasi terpusat satu pintu', desc: 'Jadwal kegiatan, dokumentasi, dan panduan praktis cabang dapat diakses dari satu situs resmi.' }
+    ];
+
+    const FAQ_GURU = [
+      {
+        tanya: 'Di mana guru bisa membaca mushaf 15 baris dan tanda waqaf cabang?',
+        jawab: 'Mushaf 15 baris 604 halaman beserta tanda waqaf cabang tidak dibuka di web publik ini, melainkan langsung di Aplikasi Guru (PWA). Cukup ketuk tombol Buka Aplikasi di bagian atas untuk membuka dan memasangnya ke layar utama ponsel.'
+      },
+      {
+        tanya: 'Apakah guru perlu mendaftar akun atau login untuk memakai aplikasi?',
+        jawab: 'Tidak perlu. Seluruh guru Qiraati se-cabang Sidoarjo dapat langsung membuka aplikasi, membaca mushaf, dan melihat kalender tanpa akun maupun kata sandi. Login hanya untuk pengurus cabang di halaman admin.'
+      },
+      {
+        tanya: 'Apakah jadwal kegiatan bisa dilihat saat ponsel sedang tanpa internet?',
+        jawab: 'Ya. Di dalam Aplikasi Guru (PWA), kalender kegiatan terakhir tetap tersimpan dan bisa dibuka saat offline lengkap dengan keterangan waktu pembaruan terakhir.'
+      },
+      {
+        tanya: 'Bagaimana cara menyebarkan jadwal kegiatan ke grup WhatsApp lembaga?',
+        jawab: 'Ketuk tombol Rincian pada kegiatan mana saja, lalu pilih Salin rincian untuk teks siap kirim ke WhatsApp atau Simpan ke kalender (.ics) agar masuk pengingat ponsel.'
+      }
+    ];
+
+    const ALBUM_CONTOH = [
+      {
+        slug: 'pembinaan-guru-wilayah-barat',
+        judul: 'Pembinaan guru wilayah barat (contoh)',
+        kategori: 'Pembinaan',
+        tanggalMulai: '2026-12-19',
+        tanggalAkhir: '2026-12-19',
+        tempat: 'Balai pertemuan (contoh)',
+        ringkasan: 'Suasana pembinaan guru lembaga wilayah barat mengenai penataan kelas awal dan pencatatan perkembangan bacaan.',
+        warnaSampul: 'warna-tembaga',
+        foto: [
+          { warna: 'warna-tembaga', rasio: 'rasio-16-10', lebar: true, ket: 'Ruang balai pertemuan sebelum acara dimulai (foto contoh).' },
+          { warna: 'warna-krem', rasio: 'rasio-3-4', ket: 'Buku panduan jilid dan daftar hadir di meja panitia (foto contoh).' },
+          { warna: 'warna-midnight', rasio: 'rasio-4-3', ket: 'Sesi penyampaian materi oleh pemateri cabang (foto contoh).' },
+          { warna: 'warna-cokelat', rasio: 'rasio-16-10', lebar: true, ket: 'Catatan papan tulis mengenai urutan mengajar di kelas (foto contoh).' },
+          { warna: 'warna-pasir', rasio: 'rasio-1-1', ket: 'Diskusi kelompok antar koordinator lembaga wilayah barat (foto contoh).' },
+          { warna: 'warna-slate', rasio: 'rasio-16-10', lebar: true, ket: 'Penutupan dan pembagian jadwal kegiatan bulan berikutnya (foto contoh).' }
+        ]
+      },
+      {
+        slug: 'tashih-calon-guru-gelombang-dua',
+        judul: 'Tashih calon guru gelombang dua (contoh)',
+        kategori: 'Tashih',
+        tanggalMulai: '2026-12-07',
+        tanggalAkhir: '2026-12-09',
+        tempat: 'Kantor cabang (contoh)',
+        ringkasan: 'Pelaksanaan tashih calon guru gelombang kedua selama tiga hari dengan pembagian jadwal per lembaga.',
+        warnaSampul: 'warna-cokelat',
+        foto: [
+          { warna: 'warna-cokelat', rasio: 'rasio-16-10', lebar: true, ket: 'Meja pendaftaran peserta hari pertama di kantor cabang (foto contoh).' },
+          { warna: 'warna-tembaga', rasio: 'rasio-4-3', ket: 'Papan jadwal giliran per lembaga pada hari kedua (foto contoh).' },
+          { warna: 'warna-midnight', rasio: 'rasio-3-4', ket: 'Ruang tunggu peserta sebelum giliran simak bacaan (foto contoh).' },
+          { warna: 'warna-pasir', rasio: 'rasio-1-1', ket: 'Berkas evaluasi dan rekap catatan penguji cabang (foto contoh).' },
+          { warna: 'warna-slate', rasio: 'rasio-5-4', ket: 'Pengarahan penutup untuk peserta hari ketiga (foto contoh).' }
+        ]
+      },
+      {
+        slug: 'pelatihan-waqaf-dan-ibtida-november',
+        judul: 'Pelatihan tanda waqaf dan ibtida\' (contoh)',
+        kategori: 'Pelatihan',
+        tanggalMulai: '2026-11-21',
+        tanggalAkhir: '2026-11-22',
+        tempat: 'Aula pelatihan (contoh)',
+        ringkasan: 'Latihan membaca menggunakan tanda waqaf dan ibtida\' bersama guru lembaga se-cabang selama dua hari.',
+        warnaSampul: 'warna-midnight',
+        foto: [
+          { warna: 'warna-midnight', rasio: 'rasio-16-10', lebar: true, ket: 'Tampilan layar peraga halaman mushaf di aula pelatihan (foto contoh).' },
+          { warna: 'warna-tembaga', rasio: 'rasio-1-1', ket: 'Peserta mencoba memasang aplikasi guru di ponsel masing-masing (foto contoh).' },
+          { warna: 'warna-krem', rasio: 'rasio-3-4', ket: 'Lembar panduan langkah latihan mandiri bagi guru (foto contoh).' },
+          { warna: 'warna-cokelat', rasio: 'rasio-16-10', lebar: true, ket: 'Tanya jawab cara membuka indeks juz dan surah di aplikasi (foto contoh).' },
+          { warna: 'warna-slate', rasio: 'rasio-5-4', ket: 'Sesi praktik bersama pada hari kedua pelatihan (foto contoh).' },
+          { warna: 'warna-pasir', rasio: 'rasio-16-10', lebar: true, ket: 'Evaluasi singkat sebelum peserta kembali ke lembaga (foto contoh).' }
+        ]
+      },
+      {
+        slug: 'rapat-koordinator-lembaga-november',
+        judul: 'Rapat koordinator lembaga menjelang akhir tahun (contoh)',
+        kategori: 'Rapat',
+        tanggalMulai: '2026-11-12',
+        tanggalAkhir: '2026-11-12',
+        tempat: 'Kantor cabang (contoh)',
+        ringkasan: 'Penyamaan jadwal kegiatan cabang bulan Desember hingga awal tahun berikutnya serta pengarahan persiapan tashih.',
+        warnaSampul: 'warna-slate',
+        foto: [
+          { warna: 'warna-slate', rasio: 'rasio-16-10', lebar: true, ket: 'Suasana ruang rapat koordinator lembaga pada malam hari (foto contoh).' },
+          { warna: 'warna-tembaga', rasio: 'rasio-4-3', ket: 'Pemaparan draf kalender kegiatan akhir tahun dan awal tahun (foto contoh).' },
+          { warna: 'warna-krem', rasio: 'rasio-3-4', ket: 'Pencatatan masukan jadwal dari perwakilan kecamatan (foto contoh).' },
+          { warna: 'warna-midnight', rasio: 'rasio-16-10', lebar: true, ket: 'Kesepakatan jadwal pembinaan dan khotmil cabang (foto contoh).' }
+        ]
+      }
+    ];
+
+    const ARTIKEL_CONTOH = [
+      {
+        slug: 'cara-memakai-kalender-kegiatan',
+        judul: 'Cara melihat jadwal cabang dan menyimpannya ke ponsel (contoh)',
+        kategori: 'Panduan',
+        tanggal: '2026-12-20',
+        waktuBaca: '3 menit baca',
+        ringkasan: 'Langkah praktis membaca daftar kegiatan bulanan di situs ini, memahami tanda kegiatan beberapa hari, dan menyimpan jadwal ke kalender ponsel.',
+        isi: [
+          'Halaman kalender di situs ini menampilkan seluruh agenda cabang dan hari libur nasional per bulan. Anda dapat berpindah ke bulan sebelum atau sesudahnya lewat tombol panah di bagian atas daftar, lalu memakai tombol Bulan ini untuk kembali cepat ke bulan berjalan.',
+          'Jika sebuah kegiatan berlangsung lebih dari satu hari, seperti tashih calon guru selama tiga hari, tanggal mulai dan tanggal selesai dihubungkan dengan garis bertitik. Penanda ini memudahkan guru membedakan agenda sehari dan agenda berurutan dalam sekali lihat.',
+          'Untuk melihat informasi jam, lokasi, peserta, dan catatan panitia, ketuk tombol rincian pada baris kegiatan. Dari jendela rincian tersedia tombol salin rincian untuk grup WhatsApp lembaga dan simpan berkas kalender .ics.'
+        ],
+        ringkasDaftar: [
+          'Buka menu Kalender untuk melihat agenda bulan berjalan.',
+          'Gunakan tombol saring untuk melihat kegiatan cabang saja atau hari libur saja.',
+          'Ketuk rincian pada agenda, lalu pilih Simpan ke kalender agar pengingat muncul di ponsel.'
+        ],
+        tautanTerkait: { teks: 'Buka halaman kalender kegiatan', href: '#/kalender' }
+      },
+      {
+        slug: 'persiapan-mengikuti-tashih-calon-guru',
+        judul: 'Hal yang perlu disiapkan sebelum mengikuti tashih calon guru (contoh)',
+        kategori: 'Pelatihan',
+        tanggal: '2026-12-14',
+        waktuBaca: '4 menit baca',
+        ringkasan: 'Panduan praktis administrasi dan perlengkapan peserta agar pelaksanaan tashih selama tiga hari berjalan tertib.',
+        isi: [
+          'Pelaksanaan tashih calon guru biasanya dijadwalkan selama beberapa hari berturut-turut dan dibagi menurut wilayah atau lembaga. Pastikan Anda sudah menerima informasi hari dan sesi giliran dari koordinator lembaga masing-masing.',
+          'Datanglah sekitar lima belas menit lebih awal dari jam mulai yang tertera di jadwal untuk mengisi daftar hadir dan menunggu panggilan sesi dengan tenang.',
+          'Bawa buku panduan jilid, buku catatan pribadi, dan alat tulis sendiri agar catatan perbaikan dari penguji langsung bisa ditulis rapi. Periksa ulang jadwal satu hari sebelum keberangkatan di halaman kalender.'
+        ],
+        ringkasDaftar: [
+          'Pastikan hari dan sesi giliran sudah dikonfirmasi ke koordinator lembaga.',
+          'Siapkan buku panduan jilid, buku catatan, dan alat tulis.',
+          'Cek ulang jam mulai di halaman kalender sehari sebelum acara.'
+        ],
+        tautanTerkait: { teks: 'Periksa jadwal tashih di kalender', href: '#/kalender' }
+      },
+      {
+        slug: 'memasang-aplikasi-guru-di-ponsel',
+        judul: 'Cara memasang aplikasi guru (PWA) di ponsel Android dan iPhone (contoh)',
+        kategori: 'Panduan',
+        tanggal: '2026-12-08',
+        waktuBaca: '3 menit baca',
+        ringkasan: 'Penjelasan sederhana memasang aplikasi guru langsung dari peramban Chrome di Android atau Safari di iPhone tanpa perlu membuat akun.',
+        isi: [
+          'Sambil menunggu aplikasi Android tersedia di Google Play Store, guru sudah dapat memasang versi aplikasi web (PWA) yang tampil dan bekerja seperti aplikasi biasa di ponsel tanpa perlu mendaftar akun.',
+          'Pada Android, ketuk tombol Buka Aplikasi lalu pilih Instal aplikasi (atau menu titik tiga Chrome lalu Tambahkan ke layar utama). Pada iPhone, buka melalui Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
+          'Setelah terpasang, mushaf 15 baris, tanda waqaf cabang, dan kalender Hijriah lengkap seluruhnya bisa dibuka langsung dari ikon di layar utama.'
+        ],
+        ringkasDaftar: [
+          'Di Android, ketuk Buka Aplikasi di Chrome lalu pilih Instal aplikasi.',
+          'Di iPhone, buka di Safari, ketuk Bagikan, lalu Tambahkan ke Layar Utama.',
+          'Tidak perlu login; aplikasi langsung siap dipakai guru.'
+        ],
+        tautanTerkait: { teks: 'Lihat jadwal kegiatan cabang', href: '#/kalender' }
+      }
+    ];
+
+    const NAMA_HARI = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+    const NAMA_BULAN = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+    const BULAN_PENDEK = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
+    const BULAN_KOTAK = ['JAN', 'FEB', 'MAR', 'APR', 'MEI', 'JUN', 'JUL', 'AGU', 'SEP', 'OKT', 'NOV', 'DES'];
+
+    function parseTgl(iso) { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d); }
+    function formatTglPanjang(iso) { const dt = parseTgl(iso); return `${NAMA_HARI[dt.getDay()]}, ${dt.getDate()} ${NAMA_BULAN[dt.getMonth()]} ${dt.getFullYear()}`; }
+    function formatTglSingkat(iso) { const dt = parseTgl(iso); return `${dt.getDate()} ${BULAN_PENDEK[dt.getMonth()]} ${dt.getFullYear()}`; }
+    function formatHariSingkat(iso) { const dt = parseTgl(iso); return `${NAMA_HARI[dt.getDay()].slice(0, 3)}, ${dt.getDate()} ${BULAN_PENDEK[dt.getMonth()]}`; }
+    function pecahKotakTgl(iso) { const dt = parseTgl(iso); return { bln: BULAN_KOTAK[dt.getMonth()], hr: String(dt.getDate()).padStart(2, '0') }; }
+    function formatRentangTeks(mulai, akhir) {
+      if (!akhir || mulai === akhir) return formatTglPanjang(mulai);
+      const a = parseTgl(mulai), b = parseTgl(akhir);
+      if (a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth()) return `${a.getDate()} sampai ${b.getDate()} ${NAMA_BULAN[a.getMonth()]} ${a.getFullYear()}`;
+      return `${formatTglSingkat(mulai)} sampai ${formatTglSingkat(akhir)}`;
+    }
+    function jumlahHari(mulai, akhir) {
+      if (!akhir || mulai === akhir) return 1;
+      return Math.max(1, Math.round((parseTgl(akhir) - parseTgl(mulai)) / 86400000) + 1);
+    }
+    function formatBulanTahun(ym) { const [y, m] = ym.split('-').map(Number); return `${NAMA_BULAN[m - 1]} ${y}`; }
+    function esc(s) { return String(s == null ? '' : s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+    function semuaAgenda() {
+      const keg = (D.kegiatan || []).map((k) => ({
+        uid: 'k-' + k.id, judul: k.judul, mulai: k.mulai, akhir: k.akhir || k.mulai,
+        jam: k.jam || '', tempat: k.tempat || '', peserta: k.peserta || '', catatan: k.catatan || '', jenis: 'kegiatan'
+      }));
+      const lib = (D.libur || []).map((l, i) => ({
+        uid: 'l-' + i, judul: l.judul, mulai: l.mulai, akhir: l.akhir || l.mulai,
+        jam: '', tempat: '', peserta: '', catatan: 'Hari libur nasional.', jenis: 'libur'
+      }));
+      return [...keg, ...lib].sort((a, b) => a.mulai.localeCompare(b.mulai) || (a.jenis === 'libur' ? -1 : 1));
+    }
+
+    const DAFTAR_BULAN = Array.from(new Set(Object.keys(D.hari || {}).map((t) => t.slice(0, 7)))).sort();
+    const BULAN_AWAL = DAFTAR_BULAN.includes((D.hariIni || '').slice(0, 7)) ? D.hariIni.slice(0, 7) : (DAFTAR_BULAN[0] || '2026-12');
+
+    const state = {
+      tabBeranda: 'agenda',
+      platformPasang: 'android',
+      saringAlbum: 'Semua',
+      saringArtikel: 'Semua',
+      bulanKalender: BULAN_AWAL,
+      saringKalender: 'semua',
+      albumAktif: null,
+      indeksFoto: 0
+    };
+
+    const IKON = {
+      centang: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>',
+      kembali: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+      kiri: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="15 18 9 12 15 6"></polyline></svg>',
+      kanan: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="9 18 15 12 9 6"></polyline></svg>',
+      unduh: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12"></path><polyline points="7 10 12 15 17 10"></polyline><path d="M5 20h14"></path></svg>',
+      toko: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="5 3 19 12 5 21 5 3"></polygon></svg>',
+      kalender: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>',
+      salin: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>'
+    };
+
+    /* ================= PIL TAB BERGESER DUA-TEPI DI NAVBAR ================= */
+    const navWadah = document.getElementById('nav-utama');
+    const navPil = document.getElementById('nav-pil-sorot');
+    let indeksNavLalu = -1;
+
+    function gerakkanPilNav(ruteNav, instan) {
+      if (!navWadah || !navPil) return;
+      const tautan = Array.from(navWadah.querySelectorAll('a[data-rute]'));
+      const idx = tautan.findIndex((a) => a.dataset.rute === ruteNav);
+      if (idx === -1) { navPil.style.opacity = '0'; indeksNavLalu = -1; return; }
+      const target = tautan[idx];
+      const kiri = target.offsetLeft;
+      const kanan = navWadah.clientWidth - (target.offsetLeft + target.offsetWidth);
+      const maju = indeksNavLalu === -1 ? true : idx >= indeksNavLalu;
+      if (instan || indeksNavLalu === -1 || kurangiGerak()) {
+        navPil.style.transition = 'none';
+      } else {
+        const cepat = '0.32s cubic-bezier(0.645, 0.045, 0.355, 1)';
+        const lambat = '0.48s cubic-bezier(0.215, 0.61, 0.355, 1)';
+        navPil.style.transition = `left ${maju ? lambat : cepat}, right ${maju ? cepat : lambat}, opacity 0.2s`;
+      }
+      navPil.style.left = kiri + 'px';
+      navPil.style.right = kanan + 'px';
+      navPil.style.opacity = '1';
+      indeksNavLalu = idx;
+    }
+    window.addEventListener('resize', () => gerakkanPilNav(bacaRute().nav, true));
+
+    function htmlLangkahPasang(platform) {
+      if (platform === 'iphone') {
+        return `<ol class="langkah-pasang"><li>Buka situs aplikasi guru di peramban Safari pada iPhone.</li><li>Ketuk tombol Bagikan di bagian bawah layar (kotak dengan panah ke atas).</li><li>Pilih Tambahkan ke Layar Utama, lalu ketuk Tambah di pojok kanan atas.</li></ol>`;
+      }
+      return `<ol class="langkah-pasang"><li>Ketuk tombol <strong>Buka Aplikasi</strong> di peramban Chrome ponsel Android.</li><li>Pilih <strong>Instal aplikasi</strong> saat jendela pemasangan muncul (atau lewat menu titik tiga Chrome, pilih Tambahkan ke layar utama).</li><li>Ikon Qiraati Cabang Sidoarjo langsung tampil di layar utama ponsel tanpa perlu login.</li></ol>`;
+    }
+
+    function htmlPanelKabarBeranda(tab) {
+      const kosong = modeKosong();
+      const daftarAgenda = semuaAgenda();
+      const kegiatanTerdekat = daftarAgenda.filter((a) => a.jenis === 'kegiatan' && a.akhir >= D.hariIni).slice(0, 3);
+      const liburTerdekat = daftarAgenda.find((a) => a.jenis === 'libur' && a.akhir >= D.hariIni) || null;
+
+      if (tab === 'dokumentasi') {
+        if (kosong) {
+          return `<div class="kaca-qahwa" style="border-radius:22px;padding:2rem;text-align:center"><h3 style="color:#fff">Belum ada dokumentasi kegiatan</h3><p style="color:var(--teks-gelap-2);margin-top:.4rem">Album foto kegiatan akan muncul di sini setelah diterbitkan pengurus cabang lewat halaman admin.</p></div>`;
+        }
+        return `
+          <div class="kisi-dok-gelap">
+            ${ALBUM_CONTOH.slice(0, 3).map((alb) => `
+              <a href="#/dokumentasi/${esc(alb.slug)}" class="kaca-qahwa kartu-dok-gelap" data-spotlight>
+                <div class="bidang-foto ${alb.warnaSampul} rasio-16-10">
+                  <strong>Foto contoh</strong>
+                  <small>${alb.foto.length} foto dalam album</small>
+                </div>
+                <div class="kartu-dok-isi">
+                  <div class="meta-gelap">
+                    <span class="meta-gelap-kat">${esc(alb.kategori)}</span>
+                    <span class="angka">${esc(formatRentangTeks(alb.tanggalMulai, alb.tanggalAkhir))}</span>
+                  </div>
+                  <h3>${esc(alb.judul)}</h3>
+                  <p>${esc(alb.ringkasan)}</p>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      return `
+        <div class="kaca-qahwa daftar-agenda-gelap" data-spotlight>
+          ${kegiatanTerdekat.map((item) => {
+            const kt = pecahKotakTgl(item.mulai);
+            const multi = item.akhir && item.akhir !== item.mulai;
+            const hariCount = jumlahHari(item.mulai, item.akhir);
+            return `
+              <div class="baris-agenda-gelap">
+                <div class="kotak-tgl" aria-hidden="true">
+                  <div class="kotak-tgl-bln">${kt.bln}</div>
+                  <div class="kotak-tgl-hr angka">${kt.hr}</div>
+                </div>
+                <div>
+                  <div class="agenda-gelap-judul">${esc(item.judul)}</div>
+                  <div class="agenda-gelap-meta angka">
+                    <span>${esc(formatRentangTeks(item.mulai, item.akhir))}</span>
+                    ${item.jam ? `<span>Jam ${esc(item.jam)}</span>` : ''}
+                    ${item.tempat ? `<span>${esc(item.tempat)}</span>` : ''}
+                  </div>
+                  ${multi ? `
+                    <div class="agenda-gelap-rentang angka" aria-label="Berlangsung ${hariCount} hari">
+                      <span>${esc(formatHariSingkat(item.mulai))}</span>
+                      <span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
+                      <span>${esc(formatHariSingkat(item.akhir))}</span>
+                    </div>
+                  ` : ''}
+                </div>
+                <div>
+                  <button type="button" class="tbl tbl-kaca" data-buka-agenda="${esc(item.uid)}">Rincian</button>
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+        ${liburTerdekat ? `
+          <div class="libur-strip-gelap">
+            <span><strong>Libur nasional terdekat:</strong> ${esc(liburTerdekat.judul)}, <span class="angka">${esc(formatRentangTeks(liburTerdekat.mulai, liburTerdekat.akhir))}</span></span>
+            <button type="button" class="tbl tbl-kaca" style="min-height:40px;padding:0 .9rem" data-buka-agenda="${esc(liburTerdekat.uid)}">Rincian</button>
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function renderBeranda() {
+      document.title = NAMA_APP;
+      const kosong = modeKosong();
+      const infoH = D.hari && D.hari[D.hariIni];
+      const teksHijri = infoH ? `${infoH.hTgl} ${(D.bulanHijri || [])[infoH.hBulan - 1] || ''} ${infoH.hTahun} H, ${infoH.pasaran}` : '';
+      const daftarAgenda = semuaAgenda();
+      const agendaBerikutnya = daftarAgenda.find((a) => a.jenis === 'kegiatan' && a.akhir >= D.hariIni) || null;
+      const multiSorot = agendaBerikutnya && agendaBerikutnya.akhir && agendaBerikutnya.akhir !== agendaBerikutnya.mulai;
+      const androidAktif = state.platformPasang === 'android';
+
+      const blokArtikel = kosong
+        ? `<div class="keadaan-kosong"><h3>Belum ada artikel yang diterbitkan</h3><p>Panduan praktis pemakaian kalender dan persiapan pelatihan akan tampil di sini setelah pengurus menerbitkannya.</p></div>`
+        : `
+          <div class="kisi-artikel">
+            ${ARTIKEL_CONTOH.map((art) => `
+              <a href="#/artikel/${esc(art.slug)}" class="kartu-terang kartu-artikel" data-reveal="up" data-spotlight="terang">
+                <div style="display:flex;flex-wrap:wrap;gap:.35rem .85rem;font-size:.82rem;color:var(--muted)">
+                  <span style="font-weight:700;color:var(--accent-ink)">${esc(art.kategori)}</span>
+                  <span class="angka">${esc(formatTglSingkat(art.tanggal))}</span>
+                  <span>${esc(art.waktuBaca)}</span>
+                </div>
+                <h3>${esc(art.judul)}</h3>
+                <p>${esc(art.ringkasan)}</p>
+                <div class="kartu-artikel-kaki">
+                  <span>Artikel contoh</span>
+                  <span>Baca panduan</span>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+
+      return `
+        <!-- 1. HERO MIDNIGHT QAHWA (KONSEP ALMANSHUR.ID, TANPA PRATINJAU AL-QUR'AN) -->
+        <section class="hero" aria-labelledby="judul-beranda">
+          <div aria-hidden="true" class="aurora-blob aurora-1"></div>
+          <div aria-hidden="true" class="aurora-blob aurora-2"></div>
+          <span aria-hidden="true" class="meteor meteor-1"></span>
+          <span aria-hidden="true" class="meteor meteor-2"></span>
+          <div aria-hidden="true" class="pola-berlian hero-pola"></div>
+
+          <div class="wadah hero-kisi">
+            <div>
+              <div class="hero-baris-wilayah">
+                <span class="hero-garis-wilayah" id="hero-garis-wilayah" aria-hidden="true"></span>
+                <span>qiraatisidoarjo.com</span>
+              </div>
+              <h1 id="judul-beranda">
+                <span class="klip"><span class="isi-klip">Informasi resmi</span></span>
+                <span class="klip"><span class="isi-klip"><em>Qiraati Cabang Sidoarjo</em></span></span>
+              </h1>
+              <p class="hero-sub" data-hero-fade>
+                Pusat informasi kegiatan pembinaan guru, jadwal tashih, dokumentasi, dan panduan praktis bagi guru, wali santri, serta masyarakat Kabupaten Sidoarjo.
+              </p>
+
+              <div class="hero-aksi" data-hero-fade>
+                <button type="button" class="tbl tbl-tembaga" data-buka-pwa>
+                  ${IKON.unduh}
+                  <span>Buka Aplikasi (Pasang PWA)</span>
+                </button>
+                <a href="#/kalender" class="tbl tbl-kaca">Lihat Kalender Kegiatan</a>
+              </div>
+
+              <!-- Kartu pintasan Aplikasi Guru (seperti kartu Ammu Online di hero almanshur.id) -->
+              <button type="button" class="kaca-qahwa kartu-pwa-hero" data-buka-pwa data-spotlight data-hero-fade style="width:100%;text-align:left">
+                <div class="border-beam"><span class="beam-atas"></span></div>
+                <div class="kartu-pwa-kiri">
+                  <div class="kartu-pwa-ikon">
+                    <img src="aset/logo.png" alt="" width="28" height="28">
+                  </div>
+                  <div style="min-width:0">
+                    <div class="kartu-pwa-judul">Aplikasi Guru Qiraati Sidoarjo</div>
+                    <div class="kartu-pwa-ket">Mushaf 15 baris, tanda waqaf cabang &amp; kalender Hijriah di HP</div>
+                  </div>
+                </div>
+                <span class="kartu-pwa-pil">Pasang PWA</span>
+              </button>
+            </div>
+
+            <!-- Kanan Hero: Kartu Hari Ini & Agenda Terdekat (pengganti KartuSholat, dengan 3D Tilt & BorderBeam) -->
+            <div class="kaca-qahwa kartu-hari-ini" id="kartu-hari-hero" data-spotlight data-tilt="3.2">
+              <div class="border-beam"><span class="beam-atas"></span><span class="beam-bawah"></span></div>
+              <div class="hari-ini-kepala">
+                <div>
+                  <div class="hari-ini-label">Kalender Cabang Hari Ini</div>
+                  <div class="hari-ini-masehi angka">${esc(formatTglPanjang(D.hariIni))}</div>
+                  ${teksHijri ? `<div class="hari-ini-hijri angka">${esc(teksHijri)}</div>` : ''}
+                </div>
+                <div class="hari-ini-logo-bulat">
+                  <img src="aset/logo.png" alt="Logo Qiraati Cabang Sidoarjo" width="38" height="38" fetchpriority="high">
+                </div>
+              </div>
+
+              ${agendaBerikutnya ? `
+                <div class="agenda-sorot-box">
+                  <div class="agenda-sorot-kecil">Kegiatan cabang terdekat</div>
+                  <div class="agenda-sorot-judul">${esc(agendaBerikutnya.judul)}</div>
+                  <div class="agenda-sorot-meta angka">
+                    <span>${esc(formatRentangTeks(agendaBerikutnya.mulai, agendaBerikutnya.akhir))}</span>
+                    ${agendaBerikutnya.jam ? `<span>Jam ${esc(agendaBerikutnya.jam)}</span>` : ''}
+                    ${agendaBerikutnya.tempat ? `<span>${esc(agendaBerikutnya.tempat)}</span>` : ''}
+                  </div>
+                  ${multiSorot ? `
+                    <div class="agenda-sorot-rentang angka">
+                      <span>${esc(formatHariSingkat(agendaBerikutnya.mulai))}</span>
+                      <span class="rentang" data-anim-rentang="1" aria-hidden="true"></span>
+                      <span>${esc(formatHariSingkat(agendaBerikutnya.akhir))}</span>
+                    </div>
+                  ` : ''}
+                </div>
+              ` : ''}
+
+              <div class="kartu-hari-kaki">
+                ${agendaBerikutnya ? `<button type="button" class="tbl tbl-kaca" style="min-height:42px;padding:0 1rem" data-buka-agenda="${esc(agendaBerikutnya.uid)}">Lihat rincian</button>` : ''}
+                <a href="#/kalender" class="tautan-terang-kecil">Semua jadwal cabang</a>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- PITA BERJALAN (ALA ALMANSHUR.ID) -->
+        <div class="pita-jalan" aria-label="Ruang lingkup informasi dan kegiatan Qiraati Cabang Sidoarjo">
+          <div class="pita-track">
+            ${[0, 1].map(() => `
+              <div class="pita-grup">
+                ${PITA_ITEMS.map((t) => `<span class="pita-item"><span>${esc(t)}</span><span class="pita-titik" aria-hidden="true"></span></span>`).join('')}
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <!-- 2. PROFIL CABANG & 4 FOKUS + BANNER PESAN CABANG (TERANG BERSIH) -->
+        <section class="bagian bagian-terang" aria-labelledby="judul-profil-beranda">
+          <div aria-hidden="true" class="pola-titik-terang" style="position:absolute;inset:0;opacity:.65;pointer-events:none"></div>
+          <div class="wadah bagian-isi">
+            <div class="profil-beranda-kisi">
+              <div class="profil-intro" data-reveal="up">
+                <div class="label-seksi">Profil Cabang</div>
+                <h2 id="judul-profil-beranda">Wadah koordinasi dan pembinaan <em>guru Qiraati</em> di Sidoarjo</h2>
+                <p>Cabang Sidoarjo mendampingi guru serta lembaga pendidikan Al-Qur'an metode Qiraati melalui pembinaan rutin, pelaksanaan tashih calon guru, dan penyediaan bahan bantu mengajar yang seragam (uraian contoh).</p>
+                <div class="kotak-fokus-tahun">
+                  <strong>Fokus layanan digital cabang</strong>
+                  <span>Jadwal kegiatan, dokumentasi, dan tanda waqaf cabang dalam satu sumber resmi yang mudah dijangkau guru.</span>
+                </div>
+                <div style="margin-top:1.35rem;display:flex;flex-wrap:wrap;gap:.75rem">
+                  <a href="#/profil" class="tbl tbl-gelap">Profil &amp; susunan pengurus</a>
+                  <a href="#/kalender" class="tbl tbl-garis">Agenda bulan ini</a>
+                </div>
+              </div>
+
+              <div class="kisi-pilar">
+                ${FOKUS_CABANG.map((f) => `
+                  <div class="kartu-terang kartu-pilar" data-reveal="up" data-spotlight="terang">
+                    <div class="pilar-no angka">${f.no}</div>
+                    <h3>${esc(f.judul)}</h3>
+                    <p>${esc(f.desc)}</p>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+
+            <!-- Banner Sambutan Cabang (seperti Sambutan Pengasuh di almanshur.id) -->
+            <div class="banner-pesan" data-reveal="up" data-spotlight>
+              <div aria-hidden="true" class="pola-berlian" style="position:absolute;inset:0;opacity:.55;pointer-events:none"></div>
+              <div class="border-beam"><span class="beam-atas"></span><span class="beam-bawah"></span></div>
+              <div class="banner-pesan-isi">
+                <div class="banner-logo-bingkai">
+                  <img src="aset/logo.png" alt="Lambang Qiraati" width="82" height="82" loading="lazy">
+                </div>
+                <div>
+                  <div class="banner-atas">
+                    <div>
+                      <div class="label-seksi" style="color:var(--accent-terang)">Pengurus Cabang Sidoarjo</div>
+                      <h3>Satu pintu informasi untuk <em>seluruh lembaga</em></h3>
+                    </div>
+                    ${BASMALAH_AMMU ? `<div class="arab banner-bismillah" dir="rtl" lang="ar">${esc(BASMALAH_AMMU)}</div>` : ''}
+                  </div>
+                  <blockquote class="banner-kutipan">
+                    Situs qiraatisidoarjo.com menjadi papan informasi terbuka bagi guru dan wali santri, sedangkan mushaf 15 baris dan tanda waqaf cabang kami siapkan khusus di aplikasi guru agar nyaman dibuka setiap saat (teks sambutan contoh, dapat diubah pengurus di admin).
+                  </blockquote>
+                  <a href="#/profil" class="tautan-terang-kecil">Baca profil lengkap cabang</a>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 3. AGENDA & DOKUMENTASI CABANG DENGAN TAB (GELAP MIDNIGHT, ALA KABARAGENDATABS) -->
+        <section class="bagian bagian-gelap" aria-labelledby="judul-kabar-beranda">
+          <div aria-hidden="true" class="pola-berlian" style="position:absolute;inset:0;opacity:.45;pointer-events:none"></div>
+          <div class="wadah bagian-isi">
+            <div class="kepala-bagian" data-reveal="up">
+              <div>
+                <div class="label-seksi">Tersinkron dari Pengurus Cabang</div>
+                <h2 id="judul-kabar-beranda">Agenda &amp; <em>Dokumentasi Cabang</em></h2>
+                <p>Jadwal kegiatan terdekat dan album dokumentasi pembinaan yang sudah terlaksana.</p>
+              </div>
+              <div style="display:flex;flex-wrap:wrap;align-items:center;gap:.85rem">
+                <div class="tab-kabar" role="tablist" aria-label="Pilih tab agenda atau dokumentasi">
+                  <button type="button" role="tab" data-tab-beranda="agenda" aria-selected="${state.tabBeranda === 'agenda' ? 'true' : 'false'}">Agenda Cabang</button>
+                  <button type="button" role="tab" data-tab-beranda="dokumentasi" aria-selected="${state.tabBeranda === 'dokumentasi' ? 'true' : 'false'}">Dokumentasi</button>
+                </div>
+                <a href="${state.tabBeranda === 'agenda' ? '#/kalender' : '#/dokumentasi'}" id="tautan-arsip-kabar" class="tautan-semua">
+                  ${state.tabBeranda === 'agenda' ? 'Kalender lengkap' : 'Semua album'}
+                </a>
+              </div>
+            </div>
+
+            <div id="panggung-kabar-beranda" aria-live="polite">
+              ${htmlPanelKabarBeranda(state.tabBeranda)}
+            </div>
+          </div>
+        </section>
+
+        <!-- 4. ARTIKEL & PANDUAN + FAQ KHUSUS GURU (PUTIH BERSIH) -->
+        <section class="bagian bagian-putih" aria-labelledby="judul-artikel-beranda">
+          <div class="wadah bagian-isi">
+            <div class="kepala-bagian" data-reveal="up">
+              <div>
+                <div class="label-seksi">Panduan Praktis</div>
+                <h2 id="judul-artikel-beranda">Artikel &amp; <em>Catatan Guru</em></h2>
+                <p>Tulisan singkat seputar penggunaan kalender, persiapan tashih, dan pemasangan aplikasi guru.</p>
+              </div>
+              <a href="#/artikel" class="tautan-semua">Semua artikel</a>
+            </div>
+
+            ${blokArtikel}
+
+            <div class="faq-wadah" data-reveal="up">
+              <div style="text-align:center">
+                <div class="label-seksi">Pertanyaan Umum</div>
+                <h2 style="font-size:var(--t-judul);font-weight:600">Seputar situs dan <em>aplikasi guru</em></h2>
+              </div>
+              <div class="faq-daftar">
+                ${FAQ_GURU.map((f) => `
+                  <details class="kartu-terang faq-item">
+                    <summary>
+                      <span>${esc(f.tanya)}</span>
+                      <span class="faq-plus" aria-hidden="true">+</span>
+                    </summary>
+                    <p class="faq-jawab">${esc(f.jawab)}</p>
+                  </details>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- 5. CTA PENUTUP: PASANG APLIKASI GURU (PWA) -->
+        <section class="bagian bagian-terang" aria-label="Pasang aplikasi guru Qiraati Sidoarjo">
+          <div class="wadah">
+            <div class="cta-pwa" data-reveal="up" data-spotlight>
+              <div aria-hidden="true" class="pola-berlian" style="position:absolute;inset:0;opacity:.5;pointer-events:none"></div>
+              <div class="border-beam"><span class="beam-atas"></span><span class="beam-bawah"></span></div>
+              <div class="cta-pwa-kisi">
+                <div>
+                  <div class="label-seksi" style="color:var(--accent-terang)">Aplikasi Pendamping Mengajar</div>
+                  <h2>Buka &amp; pasang aplikasi <em>Qiraati Sidoarjo</em> di HP guru</h2>
+                  <p>Al-Qur'an 15 baris dan kalender Hijriah lengkap dibuka lewat aplikasi guru agar lebih ringan, cepat dijangkau dari layar utama, dan tetap bisa dibuka saat sinyal lemah.</p>
+                  <ul class="daftar-manfaat">
+                    <li>${IKON.centang}<span>Mushaf 15 baris 604 halaman dengan tanda waqaf, washal, dan ibtida' yang dikelola pengurus cabang.</span></li>
+                    <li>${IKON.centang}<span>Kalender kisi bulanan lengkap dengan tanggal Hijriah, pasaran Jawa, dan pengingat agenda.</span></li>
+                    <li>${IKON.centang}<span>Langsung dipakai guru tanpa akun login dan tanpa iklan.</span></li>
+                  </ul>
+                  <div class="aksi-aplikasi">
+                    <button type="button" class="tbl tbl-tembaga" data-buka-pwa>${IKON.unduh}<span>Buka Aplikasi (Pasang PWA)</span></button>
+                    <span class="status-playstore">${IKON.toko}<span>Segera di Play Store</span></span>
+                  </div>
+                </div>
+
+                <div class="panduan-pasang">
+                  <div class="tab-pasang" role="tablist" aria-label="Pilih jenis ponsel">
+                    <button type="button" role="tab" id="tab-android" aria-selected="${androidAktif ? 'true' : 'false'}" data-platform="android">Android (Chrome)</button>
+                    <button type="button" role="tab" id="tab-iphone" aria-selected="${androidAktif ? 'false' : 'true'}" data-platform="iphone">iPhone (Safari)</button>
+                  </div>
+                  <div id="panel-pasang" role="tabpanel">${htmlLangkahPasang(state.platformPasang)}</div>
+                  <p class="catatan-pasang">Aplikasi Android di Google Play Store sedang disiapkan. Sementara itu, versi aplikasi web (PWA) sudah dapat dipasang langsung dari peramban ponsel.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+      `;
+    }
+
+    function animasikanBeranda() {
+      pasangInteraksiDesktop();
+      if (kurangiGerak() || !G) return;
+
+      konteksGsap = G.context(() => {
+        // Koreografi Hero cepat & tajam (< 700ms)
+        const tl = G.timeline({ defaults: { ease: 'power3.out' } });
+        tl.from('#hero-garis-wilayah', { scaleX: 0, duration: 0.4 })
+          .from('#judul-beranda .isi-klip', { yPercent: 105, duration: 0.52, stagger: 0.1 }, '-=0.25')
+          .from('[data-hero-fade]', { y: 16, opacity: 0, duration: 0.44, stagger: 0.08 }, '-=0.32')
+          .from('#kartu-hari-hero', { y: 22, opacity: 0, duration: 0.52 }, '-=0.42');
+
+        if (ST) {
+          document.querySelectorAll('[data-reveal="up"]').forEach((el) => {
+            G.from(el, {
+              y: 22,
+              opacity: 0,
+              duration: 0.5,
+              ease: 'power2.out',
+              scrollTrigger: { trigger: el, start: 'top 88%', once: true }
+            });
+          });
+          document.querySelectorAll('[data-anim-rentang="1"]').forEach((g) => {
+            G.fromTo(g,
+              { scaleX: 0, transformOrigin: 'left center' },
+              { scaleX: 1, duration: 0.5, ease: 'power3.out', scrollTrigger: { trigger: g, start: 'top 90%', once: true } }
+            );
+          });
+        }
+      }, utama);
+    }
+
+    /* ================= SUB-HALAMAN ================= */
+    function renderProfil() {
+      document.title = 'Profil cabang - ' + NAMA_APP;
+      const pengurus = [
+        { jabatan: 'Ketua cabang', nama: 'Nama ketua cabang (contoh)', tugas: 'Mengkoordinasikan pembinaan lembaga dan kebijakan pendidikan cabang.' },
+        { jabatan: 'Sekretaris cabang', nama: 'Nama sekretaris cabang (contoh)', tugas: 'Mengelola surat menyurat, jadwal kegiatan, dan pengumuman resmi.' },
+        { jabatan: 'Bendahara cabang', nama: 'Nama bendahara cabang (contoh)', tugas: 'Menyusun pencatatan keuangan dan kebutuhan kegiatan cabang.' },
+        { jabatan: 'Koordinator tashih dan pembinaan', nama: 'Nama koordinator pembinaan (contoh)', tugas: 'Menyusun jadwal tashih calon guru, pembinaan berkala, dan pelatihan waqaf.' },
+        { jabatan: 'Koordinator wilayah timur', nama: 'Nama koordinator wilayah (contoh)', tugas: 'Mendampingi lembaga dan guru di kecamatan wilayah timur Sidoarjo (contoh).' },
+        { jabatan: 'Koordinator wilayah barat', nama: 'Nama koordinator wilayah (contoh)', tugas: 'Mendampingi lembaga dan guru di kecamatan wilayah barat Sidoarjo (contoh).' }
+      ];
+      return `
+        <section class="tajuk-sub">
+          <div class="wadah">
+            <span class="penanda-contoh">Isian contoh untuk peninjauan</span>
+            <h1>Profil Qiraati Cabang Sidoarjo (contoh)</h1>
+            <p>Seluruh uraian cabang, daftar pengurus, dan kontak di halaman ini masih berupa data contoh sebelum diisi pengurus resmi lewat halaman admin.</p>
+          </div>
+        </section>
+        <div class="isi-sub">
+          <div class="wadah">
+            <div class="profil-kisi">
+              <div class="prosa">
+                <h2>Tentang cabang (contoh)</h2>
+                <p>Qiraati Cabang Sidoarjo merupakan wadah koordinasi bagi guru dan lembaga pendidikan Al-Qur'an metode Qiraati di Kabupaten Sidoarjo. Tugas utamanya mencakup pembinaan berkala guru, pelaksanaan tashih calon guru, serta penyeragaman bahan ajar antar lembaga (uraian contoh).</p>
+                <p>Melalui situs qiraatisidoarjo.com, guru, wali santri, dan masyarakat dapat memantau agenda bulanan, dokumentasi kegiatan, dan panduan praktis. Mushaf 15 baris dan tanda waqaf cabang disediakan di Aplikasi Guru (PWA) agar lebih nyaman dipakai mengajar.</p>
+              </div>
+              <aside class="kotak-ringkas">
+                <h2>Keterangan singkat (contoh)</h2>
+                <dl class="daftar-definisi">
+                  <div><dt>Wilayah kerja</dt><dd>Kabupaten Sidoarjo (contoh)</dd></div>
+                  <div><dt>Alamat situs</dt><dd>qiraatisidoarjo.com</dd></div>
+                  <div><dt>Jam layanan sekretariat</dt><dd class="angka">Senin sampai Sabtu, 08.00-15.00 WIB (contoh)</dd></div>
+                  <div><dt>Pengelola informasi</dt><dd>Pengurus cabang melalui halaman admin</dd></div>
+                </dl>
+              </aside>
+            </div>
+            <section class="bagian-profil">
+              <h2>Susunan pengurus (contoh)</h2>
+              <p>Nama pengurus belum dicantumkan pada tahap mockup dan akan diisi pengurus cabang melalui halaman admin.</p>
+              <ul class="daftar-pengurus">
+                ${pengurus.map((p) => `<li><span class="pengurus-jabatan">${esc(p.jabatan)}</span><span class="pengurus-nama">${esc(p.nama)}</span><span class="pengurus-tugas">${esc(p.tugas)}</span></li>`).join('')}
+              </ul>
+            </section>
+            <section class="bagian-profil">
+              <h2>Kontak sekretariat cabang (contoh)</h2>
+              <p>Nomor telepon, alamat kantor, dan surel resmi belum diisikan pada mockup ini.</p>
+              <div class="kotak-ringkas" style="max-width:68ch">
+                <dl class="daftar-definisi">
+                  <div><dt>Alamat sekretariat</dt><dd>Alamat kantor cabang Sidoarjo akan diisi pengurus (contoh)</dd></div>
+                  <div><dt>Telepon dan WhatsApp</dt><dd>Nomor resmi cabang belum diisi (contoh)</dd></div>
+                  <div><dt>Surel resmi</dt><dd>Alamat surel cabang belum diisi (contoh)</dd></div>
+                </dl>
+                <div style="margin-top:1.25rem;display:flex;flex-wrap:wrap;gap:.75rem">
+                  <a href="#/kalender" class="tbl tbl-garis">Lihat kalender kegiatan</a>
+                  <button type="button" class="tbl tbl-tembaga" data-buka-pwa>${IKON.unduh}<span>Buka Aplikasi (PWA)</span></button>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderDokumentasiDaftar() {
+      document.title = 'Dokumentasi kegiatan - ' + NAMA_APP;
+      const kosong = modeKosong();
+      const kategoriList = ['Semua', 'Pembinaan', 'Tashih', 'Pelatihan', 'Rapat'];
+      const tersaring = state.saringAlbum === 'Semua' ? ALBUM_CONTOH : ALBUM_CONTOH.filter((a) => a.kategori === state.saringAlbum);
+      const isi = kosong
+        ? `<div class="keadaan-kosong"><h2>Belum ada dokumentasi kegiatan</h2><p>Pengurus cabang belum mengunggah album foto kegiatan.</p><div class="keadaan-kosong-aksi"><a href="#/kalender" class="tbl tbl-gelap">Lihat jadwal kegiatan</a></div></div>`
+        : `
+          <div class="bilah-saring" role="group" aria-label="Saring album">
+            ${kategoriList.map((k) => `<button type="button" class="tbl-saring" data-saring-album="${esc(k)}" aria-pressed="${state.saringAlbum === k ? 'true' : 'false'}">${esc(k)}</button>`).join('')}
+          </div>
+          <div class="kisi-dok-gelap">
+            ${tersaring.map((alb) => `
+              <a href="#/dokumentasi/${esc(alb.slug)}" class="kartu-terang" style="border-radius:22px;overflow:hidden;text-decoration:none;color:inherit;display:flex;flex-direction:column" data-spotlight="terang">
+                <div class="bidang-foto ${alb.warnaSampul} rasio-16-10"><strong>Foto contoh</strong><small>${alb.foto.length} foto</small></div>
+                <div style="padding:1.25rem;display:grid;gap:.4rem">
+                  <div style="display:flex;flex-wrap:wrap;gap:.35rem .85rem;font-size:.82rem;color:var(--muted)"><span style="font-weight:700;color:var(--accent-ink)">${esc(alb.kategori)}</span><span class="angka">${esc(formatRentangTeks(alb.tanggalMulai, alb.tanggalAkhir))}</span></div>
+                  <h2 style="font-size:1.2rem;line-height:1.28;color:var(--ink)">${esc(alb.judul)}</h2>
+                  <p style="font-size:var(--t-kecil);color:var(--muted)">${esc(alb.ringkasan)}</p>
+                </div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      return `
+        <section class="tajuk-sub"><div class="wadah"><h1>Dokumentasi kegiatan</h1><p>Album foto pembinaan, tashih, pelatihan, dan rapat cabang Sidoarjo (bidang warna contoh sebelum foto asli diunggah pengurus).</p></div></section>
+        <div class="isi-sub"><div class="wadah">${isi}</div></div>
+      `;
+    }
+
+    function renderDokumentasiDetail(slug) {
+      const album = modeKosong() ? null : ALBUM_CONTOH.find((a) => a.slug === slug);
+      if (!album) {
+        document.title = 'Album tidak ditemukan - ' + NAMA_APP;
+        return `<section class="tajuk-sub"><div class="wadah"><a href="#/dokumentasi" class="kembali">${IKON.kembali}<span>Kembali ke daftar album</span></a><h1>Album belum tersedia</h1></div></section><div class="isi-sub"><div class="wadah"><div class="keadaan-kosong"><h2>Album tidak ditemukan</h2><p>Album yang diminta belum diterbitkan.</p></div></div></div>`;
+      }
+      document.title = `${album.judul} - Dokumentasi - ${NAMA_APP}`;
+      return `
+        <section class="tajuk-sub">
+          <div class="wadah">
+            <a href="#/dokumentasi" class="kembali">${IKON.kembali}<span>Kembali ke daftar album</span></a>
+            <div class="meta-gelap" style="margin-bottom:.4rem"><span class="meta-gelap-kat">${esc(album.kategori)}</span><span>${album.foto.length} foto contoh</span><span>${esc(album.tempat)}</span></div>
+            <h1>${esc(album.judul)}</h1>
+            <p>${esc(album.ringkasan)}</p>
+          </div>
+        </section>
+        <div class="isi-sub">
+          <div class="wadah">
+            <p style="font-size:var(--t-kecil);color:var(--muted);margin-bottom:1.25rem">Ketuk salah satu kotak untuk membuka penampil foto (keyboard panah, usap kiri/kanan, dan Escape untuk menutup).</p>
+            <div class="kisi-foto">
+              ${album.foto.map((ft, idx) => `
+                <button type="button" class="ubin-foto${ft.lebar ? ' foto-lebar' : ''}" data-buka-foto="${idx}" aria-label="Buka foto ${idx + 1}: ${esc(ft.ket)}">
+                  <div class="bidang-foto ${ft.warna} ${ft.rasio}"><strong>Foto contoh</strong><small>Foto ${idx + 1} dari ${album.foto.length}</small></div>
+                  <span class="ubin-foto-ket">${esc(ft.ket)}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderArtikelDaftar() {
+      document.title = 'Artikel - ' + NAMA_APP;
+      const kosong = modeKosong();
+      const kategoriList = ['Semua', 'Panduan', 'Pelatihan'];
+      const tersaring = state.saringArtikel === 'Semua' ? ARTIKEL_CONTOH : ARTIKEL_CONTOH.filter((a) => a.kategori === state.saringArtikel);
+      const isi = kosong
+        ? `<div class="keadaan-kosong"><h2>Belum ada artikel</h2><p>Panduan tertulis akan tampil setelah diterbitkan pengurus.</p></div>`
+        : `
+          <div class="bilah-saring" role="group" aria-label="Saring artikel">
+            ${kategoriList.map((k) => `<button type="button" class="tbl-saring" data-saring-artikel="${esc(k)}" aria-pressed="${state.saringArtikel === k ? 'true' : 'false'}">${esc(k)}</button>`).join('')}
+          </div>
+          <div class="kisi-artikel">
+            ${tersaring.map((art) => `
+              <a href="#/artikel/${esc(art.slug)}" class="kartu-terang kartu-artikel" data-spotlight="terang">
+                <div style="display:flex;flex-wrap:wrap;gap:.35rem .85rem;font-size:.82rem;color:var(--muted)"><span style="font-weight:700;color:var(--accent-ink)">${esc(art.kategori)}</span><span class="angka">${esc(formatTglSingkat(art.tanggal))}</span><span>${esc(art.waktuBaca)}</span></div>
+                <h3>${esc(art.judul)}</h3>
+                <p>${esc(art.ringkasan)}</p>
+                <div class="kartu-artikel-kaki"><span>Artikel contoh</span><span>Baca panduan</span></div>
+              </a>
+            `).join('')}
+          </div>
+        `;
+      return `<section class="tajuk-sub"><div class="wadah"><h1>Artikel dan panduan</h1><p>Catatan praktis penggunaan kalender, persiapan tashih, dan pemasangan aplikasi guru.</p></div></section><div class="isi-sub"><div class="wadah">${isi}</div></div>`;
+    }
+
+    function renderArtikelBaca(slug) {
+      const art = modeKosong() ? null : ARTIKEL_CONTOH.find((a) => a.slug === slug);
+      if (!art) {
+        document.title = 'Artikel tidak ditemukan - ' + NAMA_APP;
+        return `<section class="tajuk-sub"><div class="wadah"><a href="#/artikel" class="kembali">${IKON.kembali}<span>Kembali ke artikel</span></a><h1>Artikel belum tersedia</h1></div></section>`;
+      }
+      document.title = `${art.judul} - ${NAMA_APP}`;
+      return `
+        <section class="tajuk-sub">
+          <div class="wadah">
+            <div style="max-width:68ch">
+              <a href="#/artikel" class="kembali">${IKON.kembali}<span>Kembali ke daftar artikel</span></a>
+              <div class="meta-gelap" style="margin-bottom:.45rem"><span class="meta-gelap-kat">${esc(art.kategori)}</span><span class="angka">${esc(formatTglSingkat(art.tanggal))}</span><span>${esc(art.waktuBaca)}</span></div>
+              <h1>${esc(art.judul)}</h1>
+            </div>
+          </div>
+        </section>
+        <div class="isi-sub">
+          <div class="wadah">
+            <article class="prosa">
+              ${art.isi.map((p) => `<p>${esc(p)}</p>`).join('')}
+              <div class="kotak-ringkas" style="margin-top:1rem">
+                <h2>Ringkasan langkah</h2>
+                <ul style="margin:0;padding-left:1.3rem;display:grid;gap:.45rem">${art.ringkasDaftar.map((b) => `<li>${esc(b)}</li>`).join('')}</ul>
+                <div style="margin-top:1.1rem"><a href="${esc(art.tautanTerkait.href)}" class="tbl tbl-garis">${esc(art.tautanTerkait.teks)}</a></div>
+              </div>
+            </article>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderIsiBulanKalender(ym) {
+      const semua = semuaAgenda().filter((a) => a.mulai.slice(0, 7) === ym || a.akhir.slice(0, 7) === ym);
+      const tersaring = semua.filter((a) => state.saringKalender === 'semua' ? true : a.jenis === state.saringKalender);
+      if (!tersaring.length) {
+        return `<div class="keadaan-kosong"><h3>Tidak ada agenda pada ${esc(formatBulanTahun(ym))}</h3><p>Belum ada kegiatan cabang atau hari libur pada pilihan ini.</p>${ym !== BULAN_AWAL ? `<div class="keadaan-kosong-aksi"><button type="button" class="tbl tbl-garis" data-pilih-bulan="${esc(BULAN_AWAL)}">Kembali ke ${esc(formatBulanTahun(BULAN_AWAL))}</button></div>` : ''}</div>`;
+      }
+      return `
+        <ul class="daftar-agenda-terang">
+          ${tersaring.map((item) => {
+            const multi = item.akhir && item.akhir !== item.mulai;
+            const libCls = item.jenis === 'libur' ? ' libur' : '';
+            return `
+              <li class="baris-agenda-terang">
+                <div style="display:grid;gap:.3rem">
+                  <span class="tgl-utama${libCls} angka">${esc(formatRentangTeks(item.mulai, item.akhir))}</span>
+                  ${multi ? `<div style="display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:.45rem;font-size:.82rem;color:var(--muted)" class="angka"><span>${esc(formatHariSingkat(item.mulai))}</span><span class="rentang rentang-terang${item.jenis === 'libur' ? ' rentang-libur' : ''}" data-anim-rentang="1"></span><span>${esc(formatHariSingkat(item.akhir))}</span></div>` : ''}
+                  <span class="label-jenis${libCls}">${item.jenis === 'libur' ? 'Hari libur' : 'Kegiatan cabang'}</span>
+                </div>
+                <div>
+                  <strong style="font-size:1.05rem">${esc(item.judul)}</strong>
+                  <div style="font-size:var(--t-kecil);color:var(--muted);margin-top:.2rem" class="angka">${[item.jam ? 'Jam ' + item.jam : '', item.tempat, item.peserta ? 'Peserta: ' + item.peserta : ''].filter(Boolean).join(', ')}</div>
+                  ${item.catatan ? `<p style="font-size:var(--t-kecil);color:var(--muted);margin-top:.3rem">${esc(item.catatan)}</p>` : ''}
+                </div>
+                <div><button type="button" class="tbl tbl-garis" data-buka-agenda="${esc(item.uid)}">Rincian</button></div>
+              </li>
+            `;
+          }).join('')}
+        </ul>
+      `;
+    }
+
+    function renderKalender() {
+      document.title = 'Kalender kegiatan - ' + NAMA_APP;
+      const idx = DAFTAR_BULAN.indexOf(state.bulanKalender);
+      const infoH = D.hari && D.hari[D.hariIni];
+      const teksHijri = infoH ? `${infoH.hTgl} ${(D.bulanHijri || [])[infoH.hBulan - 1] || ''} ${infoH.hTahun} H, ${infoH.pasaran}` : '';
+      return `
+        <section class="tajuk-sub"><div class="wadah"><h1>Kalender kegiatan cabang</h1><p>Daftar kegiatan cabang dan hari libur nasional per bulan. Kegiatan multi-hari ditandai garis bertitik.</p></div></section>
+        <div class="isi-sub">
+          <div class="wadah kalender-kisi">
+            <div>
+              <div class="nav-bulan">
+                <h2 class="nav-bulan-judul" id="judul-bulan-aktif">${esc(formatBulanTahun(state.bulanKalender))}</h2>
+                <div class="nav-bulan-tombol">
+                  <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-bulan-seb" aria-label="Bulan sebelumnya" ${idx > 0 ? '' : 'disabled'}>${IKON.kiri}</button>
+                  <button type="button" class="tbl tbl-garis" id="tbl-bulan-ini" ${state.bulanKalender === BULAN_AWAL ? 'disabled' : ''}>Bulan ini</button>
+                  <button type="button" class="tbl tbl-garis tbl-ikon" id="tbl-bulan-ber" aria-label="Bulan berikutnya" ${idx >= 0 && idx < DAFTAR_BULAN.length - 1 ? '' : 'disabled'}>${IKON.kanan}</button>
+                </div>
+              </div>
+              <div class="bilah-saring" role="group" aria-label="Saring jenis agenda">
+                <button type="button" class="tbl-saring" data-saring-kal="semua" aria-pressed="${state.saringKalender === 'semua' ? 'true' : 'false'}">Semua</button>
+                <button type="button" class="tbl-saring" data-saring-kal="kegiatan" aria-pressed="${state.saringKalender === 'kegiatan' ? 'true' : 'false'}">Kegiatan cabang</button>
+                <button type="button" class="tbl-saring" data-saring-kal="libur" aria-pressed="${state.saringKalender === 'libur' ? 'true' : 'false'}">Hari libur</button>
+              </div>
+              <div id="panggung-bulan" aria-live="polite">${renderIsiBulanKalender(state.bulanKalender)}</div>
+            </div>
+            <aside class="kotak-ringkas" style="display:grid;gap:.9rem">
+              <h2>Kalender kisi lengkap ada di Aplikasi Guru</h2>
+              <p style="font-size:var(--t-kecil);color:var(--muted)">Tampilan kisi 7 kolom dengan tanggal Hijriah Arab, pasaran Jawa, dan akses offline tersedia di Aplikasi Guru (PWA).</p>
+              ${teksHijri ? `<div style="padding:.85rem 1rem;border-radius:12px;background:var(--bg);border:1px solid var(--line);font-size:var(--t-kecil)"><strong style="display:block;color:var(--accent-ink)">Hari ini (${esc(formatTglSingkat(D.hariIni))})</strong><span>${esc(teksHijri)}</span></div>` : ''}
+              <button type="button" class="tbl tbl-tembaga" data-buka-pwa>${IKON.unduh}<span>Buka &amp; Pasang Aplikasi</span></button>
+              <a href="guru-kalender.html" class="tbl tbl-garis">Pratinjau kalender guru</a>
+            </aside>
+          </div>
+        </div>
+      `;
+    }
+
+    function animasikanRentangDi(wadah) {
+      if (!wadah || kurangiGerak() || !M) return;
+      wadah.querySelectorAll('[data-anim-rentang="1"]').forEach((g, idx) => {
+        g.style.transformOrigin = 'left center';
+        jalankanMotion(g, { scaleX: [0, 1] }, { duration: 0.34, delay: Math.min(idx * 0.08, 0.24), ease: [0.22, 1, 0.36, 1] });
+      });
+    }
+
+    /* ================= PERUTEAN ================= */
+    const utama = document.getElementById('konten-utama');
+    const kepalaSitus = document.getElementById('kepala-situs');
+    let ruteSebelumnya = '';
+
+    function bacaRute() {
+      const mentah = (location.hash || '#/').split('?')[0];
+      const bagian = (mentah.replace(/^#/, '') || '/').split('/').filter(Boolean);
+      if (!bagian.length) return { jenis: 'beranda', nav: 'beranda' };
+      if (bagian[0] === 'profil') return { jenis: 'profil', nav: 'profil' };
+      if (bagian[0] === 'kalender') return { jenis: 'kalender', nav: 'kalender' };
+      if (bagian[0] === 'dokumentasi' && bagian[1]) return { jenis: 'dokumentasi-detail', nav: 'dokumentasi', slug: bagian[1] };
+      if (bagian[0] === 'dokumentasi') return { jenis: 'dokumentasi', nav: 'dokumentasi' };
+      if (bagian[0] === 'artikel' && bagian[1]) return { jenis: 'artikel-baca', nav: 'artikel', slug: bagian[1] };
+      if (bagian[0] === 'artikel') return { jenis: 'artikel', nav: 'artikel' };
+      return { jenis: 'beranda', nav: 'beranda' };
+    }
+
+    function muatHalaman(karenaHash) {
+      bersihkanAnimasi();
+      tutupSemuaDialog(false);
+
+      const pita = document.getElementById('pita-kosong');
+      const kosong = modeKosong();
+      if (pita) pita.hidden = !kosong;
+      if (kepalaSitus) kepalaSitus.classList.toggle('berpita', kosong);
+
+      const rute = bacaRute();
+      document.querySelectorAll('#nav-utama a, #nav-seluler a').forEach((a) => {
+        if (a.dataset.rute === rute.nav) a.setAttribute('aria-current', 'page');
+        else a.removeAttribute('aria-current');
+      });
+      gerakkanPilNav(rute.nav, !karenaHash);
+
+      if (rute.jenis === 'beranda') {
+        utama.innerHTML = renderBeranda();
+        animasikanBeranda();
+      } else if (rute.jenis === 'profil') {
+        utama.innerHTML = renderProfil();
+      } else if (rute.jenis === 'kalender') {
+        utama.innerHTML = renderKalender();
+        animasikanRentangDi(document.getElementById('panggung-bulan'));
+      } else if (rute.jenis === 'dokumentasi') {
+        utama.innerHTML = renderDokumentasiDaftar();
+        pasangInteraksiDesktop();
+      } else if (rute.jenis === 'dokumentasi-detail') {
+        utama.innerHTML = renderDokumentasiDetail(rute.slug);
+        state.albumAktif = kosong ? null : (ALBUM_CONTOH.find((a) => a.slug === rute.slug) || null);
+      } else if (rute.jenis === 'artikel') {
+        utama.innerHTML = renderArtikelDaftar();
+        pasangInteraksiDesktop();
+      } else if (rute.jenis === 'artikel-baca') {
+        utama.innerHTML = renderArtikelBaca(rute.slug);
+      }
+
+      if (karenaHash && ruteSebelumnya !== rute.jenis) {
+        window.scrollTo({ top: 0, behavior: 'auto' });
+        if (rute.jenis !== 'beranda') jalankanMotion(utama, { opacity: [0.4, 1], y: [10, 0] }, { duration: 0.24 });
+        utama.focus({ preventScroll: true });
+      }
+      if (ST) ST.refresh();
+      onScroll();
+      ruteSebelumnya = rute.jenis;
+    }
+
+    /* ================= DIALOG, MODAL PWA & PENAMPIL FOTO ================= */
+    let pemicuDialog = null;
+    function bukaLembar(elDialog, elLembar, tombolPemicu) {
+      pemicuDialog = tombolPemicu || document.activeElement;
+      elDialog.hidden = false;
+      document.body.style.overflow = 'hidden';
+      jalankanMotion(elLembar, { y: [30, 0], opacity: [0.35, 1] }, { duration: 0.22, ease: [0.22, 1, 0.36, 1] });
+      const f = elLembar.querySelector('button, a[href], [tabindex="0"]');
+      if (f) f.focus();
+    }
+    function tutupLembar(elDialog, pulihkan) {
+      if (elDialog.hidden) return;
+      elDialog.hidden = true;
+      document.body.style.overflow = '';
+      if (pulihkan && pemicuDialog && pemicuDialog.focus) pemicuDialog.focus();
+    }
+
+    const dialogMenu = document.getElementById('dialog-menu');
+    const lembarMenu = document.getElementById('lembar-menu');
+    const tblBukaMenu = document.getElementById('tbl-buka-menu');
+    function tutupMenu(pulihkan) { tutupLembar(dialogMenu, pulihkan); tblBukaMenu.setAttribute('aria-expanded', 'false'); }
+    tblBukaMenu.addEventListener('click', () => { tblBukaMenu.setAttribute('aria-expanded', 'true'); bukaLembar(dialogMenu, lembarMenu, tblBukaMenu); });
+    document.getElementById('tbl-tutup-menu').addEventListener('click', () => tutupMenu(true));
+    dialogMenu.addEventListener('click', (e) => { if (e.target === dialogMenu) tutupMenu(true); });
+    dialogMenu.querySelectorAll('a[href^="#"]').forEach((a) => a.addEventListener('click', () => tutupMenu(false)));
+
+    // Modal Instal PWA
+    const dialogPwa = document.getElementById('dialog-pwa');
+    const lembarPwa = document.getElementById('lembar-pwa');
+    const pwaPanel = document.getElementById('pwa-panel-langkah');
+    function setTabPwaModal(plat) {
+      state.platformPasang = plat;
+      document.getElementById('pwa-tab-android').setAttribute('aria-selected', plat === 'android' ? 'true' : 'false');
+      document.getElementById('pwa-tab-iphone').setAttribute('aria-selected', plat === 'iphone' ? 'true' : 'false');
+      pwaPanel.innerHTML = htmlLangkahPasang(plat);
+    }
+    function bukaModalPwa(pemicu) {
+      tutupMenu(false);
+      setTabPwaModal(state.platformPasang);
+      bukaLembar(dialogPwa, lembarPwa, pemicu);
+    }
+    document.getElementById('tbl-tutup-pwa').addEventListener('click', () => tutupLembar(dialogPwa, true));
+    dialogPwa.addEventListener('click', (e) => { if (e.target === dialogPwa) tutupLembar(dialogPwa, true); });
+    dialogPwa.addEventListener('click', (e) => {
+      const t = e.target.closest('[data-pwa-plat]');
+      if (t) { setTabPwaModal(t.dataset.pwaPlat); jalankanMotion(pwaPanel, { opacity: [0.4, 1], x: [t.dataset.pwaPlat === 'android' ? -10 : 10, 0] }, { duration: 0.18 }); }
+    });
+
+    // Dialog rincian kegiatan + salin WA + unduh .ics
+    const dialogKegiatan = document.getElementById('dialog-kegiatan');
+    const lembarKegiatan = document.getElementById('lembar-kegiatan');
+    document.getElementById('tbl-tutup-kegiatan').addEventListener('click', () => tutupLembar(dialogKegiatan, true));
+    dialogKegiatan.addEventListener('click', (e) => { if (e.target === dialogKegiatan) tutupLembar(dialogKegiatan, true); });
+
+    function buatTeksWa(item) {
+      const b = [item.judul, 'Tanggal: ' + formatRentangTeks(item.mulai, item.akhir)];
+      if (item.jam) b.push('Jam: ' + item.jam);
+      if (item.tempat) b.push('Tempat: ' + item.tempat);
+      if (item.peserta) b.push('Peserta: ' + item.peserta);
+      if (item.catatan) b.push('Catatan: ' + item.catatan);
+      b.push('Sumber: ' + NAMA_APP + ' (qiraatisidoarjo.com)');
+      return b.join('\n');
+    }
+    function unduhICS(item) {
+      const mulai = item.mulai.replace(/-/g, '');
+      const akhirDt = parseTgl(item.akhir || item.mulai); akhirDt.setDate(akhirDt.getDate() + 1);
+      const akhir = [akhirDt.getFullYear(), String(akhirDt.getMonth() + 1).padStart(2, '0'), String(akhirDt.getDate()).padStart(2, '0')].join('');
+      const desk = [item.jam ? 'Jam: ' + item.jam : '', item.peserta ? 'Peserta: ' + item.peserta : '', item.catatan || ''].filter(Boolean).join('\\n');
+      const ics = ['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Qiraati Cabang Sidoarjo//qiraatisidoarjo.com//ID', 'BEGIN:VEVENT', 'UID:' + item.uid + '@qiraatisidoarjo.com', 'DTSTART;VALUE=DATE:' + mulai, 'DTEND;VALUE=DATE:' + akhir, 'SUMMARY:' + item.judul, item.tempat ? 'LOCATION:' + item.tempat : '', desk ? 'DESCRIPTION:' + desk : '', 'END:VEVENT', 'END:VCALENDAR'].filter(Boolean).join('\r\n');
+      const blob = new Blob([ics], { type: 'text/calendar;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a'); a.href = url; a.download = (item.judul.toLowerCase().replace(/[^a-z0-9]+/g, '-') || 'kegiatan') + '.ics';
+      document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+    function bukaRincianAgenda(uid, pemicu) {
+      const item = semuaAgenda().find((a) => a.uid === uid);
+      if (!item) return;
+      const jenisEl = document.getElementById('jenis-rincian');
+      jenisEl.textContent = item.jenis === 'libur' ? 'Hari libur nasional' : 'Kegiatan cabang';
+      jenisEl.className = 'label-jenis' + (item.jenis === 'libur' ? ' libur' : '');
+      document.getElementById('judul-rincian').textContent = item.judul;
+      const infoH = D.hari && D.hari[item.mulai];
+      const hijri = infoH ? `${infoH.hTgl} ${(D.bulanHijri || [])[infoH.hBulan - 1] || ''} ${infoH.hTahun} H, ${infoH.pasaran}` : '';
+      const baris = [{ k: 'Tanggal', v: formatRentangTeks(item.mulai, item.akhir) + (hijri ? ` (${hijri})` : '') }];
+      if (item.jam) baris.push({ k: 'Jam', v: item.jam });
+      if (item.tempat) baris.push({ k: 'Tempat', v: item.tempat });
+      if (item.peserta) baris.push({ k: 'Peserta', v: item.peserta });
+      if (item.catatan) baris.push({ k: 'Catatan', v: item.catatan });
+      document.getElementById('isi-rincian').innerHTML = baris.map((b) => `<div><dt>${esc(b.k)}</dt><dd>${esc(b.v)}</dd></div>`).join('');
+      document.getElementById('aksi-rincian').innerHTML = `
+        <button type="button" class="tbl tbl-gelap" id="tbl-salin-agenda">${IKON.salin}<span>Salin rincian</span></button>
+        <button type="button" class="tbl tbl-garis" id="tbl-ics-agenda">${IKON.kalender}<span>Simpan ke kalender (.ics)</span></button>
+        <span class="pesan-salin" id="pesan-salin" role="status" aria-live="polite"></span>
+      `;
+      document.getElementById('tbl-salin-agenda').addEventListener('click', () => {
+        const teks = buatTeksWa(item);
+        const done = () => { document.getElementById('pesan-salin').textContent = 'Rincian kegiatan tersalin, siap ditempel ke WhatsApp.'; };
+        if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(teks).then(done).catch(() => { const t = document.createElement('textarea'); t.value = teks; document.body.append(t); t.select(); try { document.execCommand('copy'); } catch (_) {} t.remove(); done(); });
+        else done();
+      });
+      document.getElementById('tbl-ics-agenda').addEventListener('click', () => { unduhICS(item); document.getElementById('pesan-salin').textContent = 'Berkas kalender (.ics) diunduh.'; });
+      bukaLembar(dialogKegiatan, lembarKegiatan, pemicu);
+    }
+
+    // Penampil foto fullscreen
+    const penampil = document.getElementById('penampil-foto');
+    const penampilPosisi = document.getElementById('penampil-posisi');
+    const penampilBingkai = document.getElementById('penampil-bingkai');
+    const penampilKet = document.getElementById('penampil-ket');
+    const penampilPanggung = document.getElementById('penampil-panggung');
+    const tblFotoSeb = document.getElementById('tbl-foto-seb');
+    const tblFotoBer = document.getElementById('tbl-foto-ber');
+    const tblTutupPenampil = document.getElementById('tbl-tutup-penampil');
+
+    function tampilkanFoto(arah) {
+      const alb = state.albumAktif;
+      if (!alb) return;
+      const ft = alb.foto[state.indeksFoto];
+      if (!ft) return;
+      penampilPosisi.textContent = `Foto ${state.indeksFoto + 1} dari ${alb.foto.length}`;
+      penampilBingkai.innerHTML = `<div class="bidang-foto ${ft.warna} ${ft.rasio}"><strong>Foto contoh</strong><small>Foto ${state.indeksFoto + 1} dari ${alb.foto.length}</small></div>`;
+      penampilKet.innerHTML = `${esc(ft.ket)}<small>${esc(alb.judul)}, ${esc(formatRentangTeks(alb.tanggalMulai, alb.tanggalAkhir))}</small>`;
+      tblFotoSeb.disabled = state.indeksFoto <= 0;
+      tblFotoBer.disabled = state.indeksFoto >= alb.foto.length - 1;
+      if (arah) jalankanMotion(penampilBingkai, { x: [arah * 38, 0], opacity: [0.3, 1] }, { duration: 0.22 });
+    }
+    function bukaPenampil(idx, pemicu) {
+      if (!state.albumAktif) return;
+      state.indeksFoto = Math.max(0, Math.min(idx, state.albumAktif.foto.length - 1));
+      pemicuDialog = pemicu || document.activeElement;
+      penampil.hidden = false;
+      document.body.style.overflow = 'hidden';
+      tampilkanFoto(0);
+      jalankanMotion(penampil, { opacity: [0.2, 1] }, { duration: 0.18 });
+      tblTutupPenampil.focus();
+    }
+    function geserFoto(langkah) {
+      if (!state.albumAktif || penampil.hidden) return;
+      const n = state.indeksFoto + langkah;
+      if (n < 0 || n >= state.albumAktif.foto.length) return;
+      state.indeksFoto = n;
+      tampilkanFoto(langkah > 0 ? 1 : -1);
+    }
+    tblFotoSeb.addEventListener('click', () => geserFoto(-1));
+    tblFotoBer.addEventListener('click', () => geserFoto(1));
+    tblTutupPenampil.addEventListener('click', () => tutupLembar(penampil, true));
+    penampilPanggung.addEventListener('click', (e) => { if (e.target === penampilPanggung) tutupLembar(penampil, true); });
+
+    let sx = null, sy = null;
+    penampilPanggung.addEventListener('pointerdown', (e) => { if (!e.button) { sx = e.clientX; sy = e.clientY; } });
+    penampilPanggung.addEventListener('pointerup', (e) => {
+      if (sx === null) return;
+      const dx = e.clientX - sx, dy = e.clientY - sy;
+      sx = null; sy = null;
+      if (Math.abs(dx) >= 44 && Math.abs(dx) > Math.abs(dy)) geserFoto(dx < 0 ? 1 : -1);
+    });
+
+    function tutupSemuaDialog(pulihkan) {
+      tutupMenu(pulihkan);
+      tutupLembar(dialogPwa, pulihkan);
+      tutupLembar(dialogKegiatan, pulihkan);
+      tutupLembar(penampil, pulihkan);
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        if (!penampil.hidden) { e.preventDefault(); tutupLembar(penampil, true); return; }
+        if (!dialogKegiatan.hidden) { e.preventDefault(); tutupLembar(dialogKegiatan, true); return; }
+        if (!dialogPwa.hidden) { e.preventDefault(); tutupLembar(dialogPwa, true); return; }
+        if (!dialogMenu.hidden) { e.preventDefault(); tutupMenu(true); return; }
+      }
+      if (!penampil.hidden) {
+        if (e.key === 'ArrowLeft') { e.preventDefault(); geserFoto(-1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); geserFoto(1); }
+      }
+    });
+
+    function perbaruiKalender(arah) {
+      const panggung = document.getElementById('panggung-bulan');
+      const judul = document.getElementById('judul-bulan-aktif');
+      const idx = DAFTAR_BULAN.indexOf(state.bulanKalender);
+      if (judul) judul.textContent = formatBulanTahun(state.bulanKalender);
+      const seb = document.getElementById('tbl-bulan-seb'), ini = document.getElementById('tbl-bulan-ini'), ber = document.getElementById('tbl-bulan-ber');
+      if (seb) seb.disabled = idx <= 0;
+      if (ini) ini.disabled = state.bulanKalender === BULAN_AWAL;
+      if (ber) ber.disabled = idx >= DAFTAR_BULAN.length - 1;
+      document.querySelectorAll('[data-saring-kal]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.saringKal === state.saringKalender ? 'true' : 'false'));
+      if (panggung) {
+        panggung.innerHTML = renderIsiBulanKalender(state.bulanKalender);
+        if (arah) jalankanMotion(panggung, { x: [arah * 28, 0], opacity: [0.35, 1] }, { duration: 0.24 });
+        animasikanRentangDi(panggung);
+      }
+    }
+
+    // Delegasi klik global (termasuk tombol Buka Aplikasi di header, menu HP, dan footer)
+    document.addEventListener('click', (e) => {
+      const btnPwa = e.target.closest('[data-buka-pwa]');
+      if (btnPwa) { bukaModalPwa(btnPwa); return; }
+
+      const tabBeranda = e.target.closest('[data-tab-beranda]');
+      if (tabBeranda) {
+        const next = tabBeranda.dataset.tabBeranda;
+        if (next !== state.tabBeranda) {
+          state.tabBeranda = next;
+          document.querySelectorAll('[data-tab-beranda]').forEach((b) => b.setAttribute('aria-selected', b.dataset.tabBeranda === next ? 'true' : 'false'));
+          const p = document.getElementById('panggung-kabar-beranda');
+          const tArsip = document.getElementById('tautan-arsip-kabar');
+          if (p) {
+            p.innerHTML = htmlPanelKabarBeranda(next);
+            jalankanMotion(p, { opacity: [0.3, 1], y: [10, 0] }, { duration: 0.24 });
+            animasikanRentangDi(p);
+            pasangInteraksiDesktop();
+          }
+          if (tArsip) {
+            tArsip.href = next === 'agenda' ? '#/kalender' : '#/dokumentasi';
+            tArsip.textContent = next === 'agenda' ? 'Kalender lengkap' : 'Semua album';
+          }
+        }
+        return;
+      }
+
+      const tabPlat = e.target.closest('[data-platform]');
+      if (tabPlat) {
+        state.platformPasang = tabPlat.dataset.platform;
+        const isA = state.platformPasang === 'android';
+        const tA = document.getElementById('tab-android'), tI = document.getElementById('tab-iphone'), p = document.getElementById('panel-pasang');
+        if (tA) tA.setAttribute('aria-selected', isA ? 'true' : 'false');
+        if (tI) tI.setAttribute('aria-selected', isA ? 'false' : 'true');
+        if (p) { p.innerHTML = htmlLangkahPasang(state.platformPasang); jalankanMotion(p, { opacity: [0.35, 1], x: [isA ? -12 : 12, 0] }, { duration: 0.2 }); }
+        return;
+      }
+
+      const btnAgenda = e.target.closest('[data-buka-agenda]');
+      if (btnAgenda) { bukaRincianAgenda(btnAgenda.dataset.bukaAgenda, btnAgenda); return; }
+
+      const btnFoto = e.target.closest('[data-buka-foto]');
+      if (btnFoto) { bukaPenampil(Number(btnFoto.dataset.bukaFoto), btnFoto); return; }
+
+      const sAlb = e.target.closest('[data-saring-album]');
+      if (sAlb) { state.saringAlbum = sAlb.dataset.saringAlbum; utama.innerHTML = renderDokumentasiDaftar(); pasangInteraksiDesktop(); return; }
+
+      const sArt = e.target.closest('[data-saring-artikel]');
+      if (sArt) { state.saringArtikel = sArt.dataset.saringArtikel; utama.innerHTML = renderArtikelDaftar(); pasangInteraksiDesktop(); return; }
+
+      const btnBulan = e.target.closest('[data-pilih-bulan]');
+      if (btnBulan) {
+        const ym = btnBulan.dataset.pilihBulan;
+        const arah = DAFTAR_BULAN.indexOf(ym) > DAFTAR_BULAN.indexOf(state.bulanKalender) ? 1 : -1;
+        state.bulanKalender = ym;
+        perbaruiKalender(arah);
+        return;
+      }
+      if (e.target.closest('#tbl-bulan-ini')) { state.bulanKalender = BULAN_AWAL; perbaruiKalender(0); return; }
+      if (e.target.closest('#tbl-bulan-seb')) {
+        const i = DAFTAR_BULAN.indexOf(state.bulanKalender);
+        if (i > 0) { state.bulanKalender = DAFTAR_BULAN[i - 1]; perbaruiKalender(-1); }
+        return;
+      }
+      if (e.target.closest('#tbl-bulan-ber')) {
+        const i = DAFTAR_BULAN.indexOf(state.bulanKalender);
+        if (i < DAFTAR_BULAN.length - 1) { state.bulanKalender = DAFTAR_BULAN[i + 1]; perbaruiKalender(1); }
+        return;
+      }
+      const sKal = e.target.closest('[data-saring-kal]');
+      if (sKal) { state.saringKalender = sKal.dataset.saringKal; perbaruiKalender(0); }
+    });
+
+    window.addEventListener('hashchange', () => muatHalaman(true));
+    muatHalaman(false);
+  })();
+  </script>
+</body>
+</html>
