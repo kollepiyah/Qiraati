@@ -173,8 +173,8 @@ export interface PengaturanWeb {
 }
 
 export const PENGATURAN_BAWAAN: PengaturanWeb = {
-	versi: '2',
-	diperbarui_pada: '2026-12-24T07:00:00Z',
+	versi: '3',
+	diperbarui_pada: '2026-12-24T07:15:00Z',
 	koreksi_hijriah: 0,
 	identitas: {
 		nama_situs: 'Qiraati - Informasi Qiraati Cabang Sidoarjo',
@@ -213,11 +213,11 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		judul_sorotan: "Hafal Al-Qur'an tanpa menghafal",
 		subjudul:
 			"Pusat informasi resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Memuat profil lima pilar pendidikan, jadwal MMQ, Imtas, tashih guru, dokumentasi, dan aplikasi pendamping mengajar.",
-		bg_hero_url: '',
-		foto_hero_url: '',
-		foto_hero_alt: 'Foto Kiai Qiraati',
-		foto_hero_nama: 'KH. Dachlan Salim Zarkasyi',
-		foto_hero_keterangan: 'Penyusun Metode Qiraati',
+		bg_hero_url: '/img/bg-hero-qiraati.webp',
+		foto_hero_url: '/img/foto-kiai-hero.webp',
+		foto_hero_alt: 'Foto KH. Dachlan Salim Zarkasyi dan Ust. H. Bunyamin Dachlan',
+		foto_hero_nama: 'KH. Dachlan Salim Zarkasyi & Ust. H. Bunyamin Dachlan',
+		foto_hero_keterangan: 'Penyusun & Koordinator Pusat Metode Qiraati',
 		foto_hero_blender: true,
 		teks_tombol_utama: 'Buka Aplikasi',
 		teks_tombol_sekunder: 'Lihat Kalender Kegiatan',

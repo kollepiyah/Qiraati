@@ -109,11 +109,13 @@
 				<img
 					src={bgHero}
 					alt=""
+					width="1350"
+					height="1080"
 					fetchpriority="high"
-					class="h-full w-full object-cover object-center"
+					class="h-full w-full object-cover object-[center_18%]"
 				/>
-				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/78 via-[#1a2332]/72 to-[#111824]/95"></div>
-				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/82 via-[#1a2332]/40 to-transparent"></div>
+				<div class="absolute inset-0 bg-gradient-to-b from-[#111824]/42 via-[#1a2332]/36 to-[#111824]/92"></div>
+				<div class="absolute inset-0 bg-gradient-to-r from-[#111824]/72 via-[#1a2332]/28 to-transparent"></div>
 			</div>
 		{/if}
 
@@ -218,7 +220,7 @@
 				<!-- Kolom Kanan Hero: Slot Foto Kiai (nanti diisi setelah Boss mengirim foto) -->
 				<div id="hero-kolom-kanan" class="order-2 flex flex-col items-center justify-end lg:col-span-5">
 					{#if fotoHero}
-						<div class="relative flex flex-col items-center justify-end">
+						<div class="relative flex w-full flex-col items-center justify-end">
 							<div
 								aria-hidden="true"
 								class="pointer-events-none absolute inset-x-4 top-4 bottom-2 rounded-full"
@@ -227,18 +229,20 @@
 							<img
 								src={fotoHero}
 								alt={hero.foto_hero_alt || hero.foto_hero_nama || idt.nama_situs}
+								width="903"
+								height="673"
 								fetchpriority="high"
-								class="relative z-10 mx-auto max-h-[300px] sm:max-h-[380px] lg:max-h-[430px] w-auto object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.42)] {hero.foto_hero_blender
+								class="relative z-10 mx-auto h-auto w-full max-w-[320px] object-contain drop-shadow-[0_18px_28px_rgba(0,0,0,0.45)] sm:max-w-[400px] lg:max-w-[470px] {hero.foto_hero_blender
 									? 'blender-bawah'
-									: 'rounded-2xl border border-[#e5bc91]/25'}"
+									: ''}"
 							/>
 							{#if hero.foto_hero_nama || hero.foto_hero_keterangan}
-								<div class="relative z-20 -mt-3 rounded-2xl border border-[#e5bc91]/28 bg-[#121925]/90 px-4 py-2 text-center shadow-lg">
+								<div class="relative z-20 mt-2 max-w-[360px] rounded-2xl border border-[#e5bc91]/25 bg-[#111824]/82 px-4 py-2 text-center shadow-lg">
 									{#if hero.foto_hero_nama}
-										<div class="font-serif-judul text-sm font-semibold text-white sm:text-base">{hero.foto_hero_nama}</div>
+										<div class="font-serif-judul text-xs font-semibold text-white sm:text-sm">{hero.foto_hero_nama}</div>
 									{/if}
 									{#if hero.foto_hero_keterangan}
-										<div class="text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
+										<div class="mt-0.5 text-[11px] font-semibold text-[#e5bc91]">{hero.foto_hero_keterangan}</div>
 									{/if}
 								</div>
 							{/if}
