@@ -2,7 +2,7 @@
 
 Cakupan: web publik, aplikasi guru `/app`, panel `/admin`, kesiapan Android.
 
-**Status 25 Desember 2026, sesudah gelombang 4:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Beres di kode, belum tayang: poin **19–21**. Masih terbuka: 6, 12, 13, 17, 18, 22–32, dan sitemap.
+**Status 25 Desember 2026:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Beres di kode, belum tayang: poin **19–21**. Masih terbuka: 6, 12, 13, 17, 18, 22–32, dan sitemap.
 
 Tanda: **[uji]** = dibuktikan dengan percobaan. **[kode]** = terbaca dari kode, belum dicoba. **✔** = sudah diperbaiki dan diuji ulang.
 Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya sudah disampaikan langsung ke Boss.
@@ -48,12 +48,12 @@ Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya suda
 28. Pembaca memakai kotak centang, Pengaturan memakai sakelar. Kotak pencarian berbeda ukuran.
 29. Istilah pengembang masih terlihat: "Supabase", "Unduh JSON", "Bookmark".
 30. Logika kembar di beberapa berkas (jenis tanda, daftar qari, kategori album, slug). Dua berkas lebih dari 2.000 baris (`admin/+page.svelte` dan pembaca mushaf).
-31. Belum ada tes untuk penyimpanan data dan formulir. Dari service worker baru aturannya yang bertes (gelombang 4).
+31. Belum ada tes untuk penyimpanan data dan formulir. Dari service worker baru aturannya yang bertes.
 32. **[uji] Kartu artikel tanpa sampul menyisakan ruang kosong** di beranda desktop bila bersebelahan dengan kartu bersampul.
 
 ## Sudah beres (v.1.0.0, tayang 25 Desember 2026)
 
-Gelombang 1: paragraf beranda desktop, menu samping `/app` dihapus, navbar berlekuk, mushaf mendatar selebar layar, jarak atas dan bawah iPhone, warna bilah status mengikuti tema. Gelombang 2: poin bertanda ✔ di atas, kecuali 19–21 yang baru beres di gelombang 4 dan belum tayang. Rinciannya di `CHANGELOG.md`.
+Gelombang 1: paragraf beranda desktop, menu samping `/app` dihapus, navbar berlekuk, mushaf mendatar selebar layar, jarak atas dan bawah iPhone, warna bilah status mengikuti tema. Gelombang 2: poin bertanda ✔ di atas, kecuali 19–21 yang beres sesudahnya dan belum tayang. Rinciannya di `CHANGELOG.md`.
 
 ## Yang sudah baik
 

@@ -1,6 +1,6 @@
 ---
 name: Tombol Kembali, buka tanpa internet & unduhan mushaf
-description: Satu pembantu tombol Kembali untuk semua lapisan /app, aturan simpanan service worker, satu keadaan unduhan mushaf, dan cara mengujinya (gelombang 4, 25 Des 2026)
+description: Satu pembantu tombol Kembali untuk semua lapisan /app, aturan simpanan service worker, satu keadaan unduhan mushaf, dan cara mengujinya (25 Des 2026)
 ---
 
 # Tombol Kembali, buka tanpa internet & unduhan mushaf
