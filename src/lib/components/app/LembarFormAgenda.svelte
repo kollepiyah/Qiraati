@@ -3,6 +3,7 @@
 	import { untrack } from 'svelte';
 	import type { AgendaItem, JenisAgenda } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 
 	interface Props {
 		terbuka: boolean;
@@ -14,6 +15,11 @@
 	}
 
 	let { terbuka, agendaEdit, tanggalBawaan, daftarKorcam, onTutup, onSelesai }: Props = $props();
+
+	tutupDenganKembali(
+		() => terbuka,
+		() => onTutup()
+	);
 
 	let judul = $state('');
 	let jenis = $state<JenisAgenda>('umum');

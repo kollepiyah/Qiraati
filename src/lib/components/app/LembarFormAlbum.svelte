@@ -4,6 +4,7 @@
 	import type { AlbumDokumentasi, FotoAlbum } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import { unggahMediaQiraati } from '#lib/supabase/client';
 	import { slugUnik } from '#lib/utils/artikel';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
@@ -16,6 +17,11 @@
 	}
 
 	let { terbuka, albumEdit, onTutup, onSelesai }: Props = $props();
+
+	tutupDenganKembali(
+		() => terbuka,
+		() => onTutup()
+	);
 
 	const KATEGORI_LIST: AlbumDokumentasi['kategori'][] = [
 		'Pembinaan',

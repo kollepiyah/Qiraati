@@ -5,6 +5,7 @@
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import {
 		artikelKeHtml,
 		buatSlug,
@@ -94,8 +95,22 @@
 		return () => clearTimeout(timerDraf);
 	});
 
-	// Tombol Kembali HP meninggalkan halaman tanpa lewat "Tutup"
+	// Halaman bisa ditinggalkan tanpa lewat "Tutup", mis. lewat tombol Maju atau alamat lain
 	onMount(() => () => simpanDraf());
+
+	// Tombol Kembali HP mudah tertekan tanpa sengaja: kalau drafnya gagal disimpan, formulir tetap terbuka
+	tutupDenganKembali(
+		() => terbuka,
+		() => {
+			const draf = simpanDraf();
+			if (draf === 'gagal') {
+				galat =
+					'Tulisan ini tidak bisa disimpan sebagai draf di perangkat ini. Ketuk Simpan dulu, atau Tutup untuk meninggalkannya.';
+				return;
+			}
+			onTutup(draf === 'tersimpan');
+		}
+	);
 
 	function bukaForm() {
 		galat = '';
@@ -109,25 +124,25 @@
 		if (draf) pasangDraf(draf);
 	}
 
-	/** Mengembalikan true bila ada tulisan yang belum tersimpan ke database. */
-	function simpanDraf(): boolean {
+	/** 'gagal' berarti ada tulisan baru yang ditolak penyimpanan perangkat, jadi masih bisa hilang. */
+	function simpanDraf(): 'tidak-berubah' | 'tersimpan' | 'gagal' {
 		clearTimeout(timerDraf);
-		if (!terbuka) return false;
+		if (!terbuka) return 'tidak-berubah';
 		const isi = isian();
 		if (JSON.stringify(isi) === isiAwal) {
 			hapusDrafArtikel(idItem);
 			infoDraf = '';
-			return false;
+			return 'tidak-berubah';
 		}
 		const waktu = simpanDrafArtikel(isi);
 		infoDraf = waktu
 			? `Draf tersimpan ${labelWaktuDraf(waktu)}`
 			: 'Draf tidak bisa disimpan di perangkat ini';
-		return Boolean(waktu);
+		return waktu ? 'tersimpan' : 'gagal';
 	}
 
 	function tutup() {
-		onTutup(simpanDraf());
+		onTutup(simpanDraf() === 'tersimpan');
 	}
 
 	function buangDraf() {

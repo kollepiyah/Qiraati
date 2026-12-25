@@ -16,6 +16,7 @@ import {
 import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
 import { pesanGalatSupabase } from '#lib/supabase/pemetaan';
 import { WAQAF_BAWAAN } from '#lib/data/waqafBawaan';
+import { GalatTampil, pesanGagalAmbil } from '#lib/utils/unduhanMushaf';
 import {
 	siapkanIndeksArab,
 	type BarisArabMentah,
@@ -54,6 +55,9 @@ const KEY_VERSI_IDB = '__versi_data';
 const CACHE_HALAMAN = 'qiraati-quran-halaman-v1';
 const MAKS_URL_GAMBAR = 24;
 
+const PONSEL_PENUH = 'Ruang penyimpanan di ponsel penuh. Kosongkan sebagian ruang, lalu coba lagi.';
+const TANPA_SIMPANAN = 'Perangkat ini belum mendukung penyimpanan mushaf tanpa internet.';
+
 export interface RiwayatHalaman {
 	halaman: number;
 	surahNama: string;
@@ -85,6 +89,8 @@ export interface StatusSimpananQuran {
 	jumlahGambar: number;
 	total: number;
 	juzTersimpan: number[];
+	/** Unduhan lengkap pernah diminta; bila belum `siap`, berarti terhenti di tengah. */
+	pernahDimulai: boolean;
 }
 
 export interface ProgresUnduhQuran {
@@ -120,8 +126,8 @@ const _imgInflight = new Map<number, Promise<string>>();
 
 let _dbPromise: Promise<IDBDatabase | null> | null = null;
 let _versiDicek: Promise<void> | null = null;
-let _unduhSemuaJalan: Promise<StatusSimpananQuran> | null = null;
-const _pendengarUnduh = new Set<(p: ProgresUnduhQuran) => void>();
+// Yang sudah diganti pada putaran "Perbarui" ini, supaya putaran yang terhenti tidak mengulang dari awal
+const _sudahDiperbarui = new Set<string>();
 
 export function halamanGambarUsang(versiLama: number, versiKini = VERSI_DATA_QURAN): number[] {
 	const hasil = new Set<number>();
@@ -285,31 +291,40 @@ function simpanUrlGambarMem(p: number, url: string): void {
 	}
 }
 
-async function ambilDataResmi<T>(fname: string, { paksa = false } = {}): Promise<T> {
+interface PilihanAmbil {
+	paksa?: boolean;
+	sinyal?: AbortSignal;
+}
+
+/** Mencoba sumbernya satu per satu. Jawaban berupa halaman HTML berarti berkasnya tidak ada di sana. */
+async function ambilDariSumber<T>(
+	apa: string,
+	daftarUrl: string[],
+	baca: (res: Response) => Promise<T>,
+	{ paksa = false, sinyal }: PilihanAmbil = {}
+): Promise<T> {
+	let galatAkhir: unknown = null;
+	for (const url of daftarUrl) {
+		try {
+			const res = await fetch(url, { signal: sinyal, cache: paksa ? 'reload' : 'default' });
+			const ct = res.headers.get('content-type') || '';
+			if (res.ok && !ct.includes('text/html')) return await baca(res);
+		} catch (e) {
+			if (sinyal?.aborted) throw e;
+			galatAkhir = e;
+		}
+	}
+	throw new GalatTampil(pesanGagalAmbil(apa, galatAkhir), { cause: galatAkhir });
+}
+
+async function ambilDataResmi<T>(fname: string, pilihan: PilihanAmbil = {}): Promise<T> {
 	const q = `?v=${VERSI_DATA_QURAN}`;
 	// Hanya meta.json yang dibundel lokal; berkas juz/indeks langsung dari sumber resmi Ammu agar bebas 404
 	const daftarUrl =
 		fname === 'meta.json'
 			? [`${LOCAL_DATA_BASE}${fname}${q}`, `${REMOTE_QURAN_BASE}${fname}${q}`]
 			: [`${REMOTE_QURAN_BASE}${fname}${q}`, `${LOCAL_DATA_BASE}${fname}${q}`];
-	let galatAkhir: unknown = null;
-	for (const url of daftarUrl) {
-		try {
-			const res = await fetch(url, paksa ? { cache: 'reload' } : undefined);
-			if (res.ok) {
-				const ct = res.headers.get('content-type') || '';
-				if (!ct.includes('text/html')) {
-					return (await res.json()) as T;
-				}
-			}
-			galatAkhir = new Error('Gagal mengambil data bacaan');
-		} catch (e) {
-			galatAkhir = e;
-		}
-	}
-	throw galatAkhir instanceof Error
-		? galatAkhir
-		: new Error("Gagal mengambil data Al-Qur'an. Periksa sambungan internet Anda.");
+	return ambilDariSumber("Data Al-Qur'an", daftarUrl, (res) => res.json() as Promise<T>, pilihan);
 }
 
 async function muatBerkasData<T>(fname: string): Promise<T> {
@@ -321,29 +336,12 @@ async function muatBerkasData<T>(fname: string): Promise<T> {
 	return data;
 }
 
-async function ambilGambarHalamanMentah(halaman: number, { paksa = false } = {}): Promise<Blob> {
+async function ambilGambarHalamanMentah(halaman: number, pilihan: PilihanAmbil = {}): Promise<Blob> {
 	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
 	const fname = `${String(p).padStart(3, '0')}.webp?v=${VERSI_DATA_QURAN}`;
 	// Utamakan sumber resmi gambar mushaf agar tidak terhambat 404 lokal; fallback lokal tetap dicek
 	const daftarUrl = [`${REMOTE_QURAN_BASE}pages/${fname}`, `${LOCAL_DATA_BASE}pages/${fname}`];
-	let galatAkhir: unknown = null;
-	for (const url of daftarUrl) {
-		try {
-			const res = await fetch(url, paksa ? { cache: 'reload' } : undefined);
-			if (res.ok) {
-				const ct = res.headers.get('content-type') || '';
-				if (!ct.includes('text/html')) {
-					return await res.blob();
-				}
-			}
-			galatAkhir = new Error(`Halaman ${p} belum dapat dimuat`);
-		} catch (e) {
-			galatAkhir = e;
-		}
-	}
-	throw galatAkhir instanceof Error
-		? galatAkhir
-		: new Error(`Halaman ${p} belum dapat dibuka. Periksa sambungan internet Anda.`);
+	return ambilDariSumber(`Halaman ${p}`, daftarUrl, (res) => res.blob(), pilihan);
 }
 
 export function ambilMetaCepat(): MetaQuran | null {
@@ -499,9 +497,11 @@ export async function muatTafsirSurah(surahNo: number): Promise<Record<string, s
 		_tafsirMem.set(n, tersimpan);
 		return tersimpan;
 	}
-	const res = await fetch(`https://equran.id/api/v2/tafsir/${n}`);
-	if (!res.ok) throw new Error('Tafsir belum dapat dimuat. Pastikan ponsel terhubung internet.');
-	const data = (await res.json()) as { data?: { tafsir?: Array<{ ayat: number; teks: string }> } };
+	const data = await ambilDariSumber(
+		'Tafsir',
+		[`https://equran.id/api/v2/tafsir/${n}`],
+		(res) => res.json() as Promise<{ data?: { tafsir?: Array<{ ayat: number; teks: string }> } }>
+	);
 	const peta: Record<string, string> = {};
 	for (const t of data?.data?.tafsir || []) {
 		peta[String(t.ayat)] = t.teks || '';
@@ -610,8 +610,34 @@ export async function ambilTafsirTersimpanLokal(): Promise<ItemTafsirTersimpan[]
 
 // ── Status & unduh simpanan baca tanpa internet (seluruh mushaf atau per juz) ──
 
+export const SIMPANAN_KOSONG: StatusSimpananQuran = {
+	siap: false,
+	jumlahJuz: 0,
+	jumlahGambar: 0,
+	total: 604,
+	juzTersimpan: [],
+	pernahDimulai: false
+};
+
+/** Catatan unduhan lengkap: `null` belum pernah diminta, '0' dimulai, '1' tuntas. */
+function bacaCatatanUnduh(): string | null {
+	try {
+		return localStorage.getItem(KEY_SIMPAN_PENUH);
+	} catch {
+		return null;
+	}
+}
+
+function tulisCatatanUnduh(nilai: '0' | '1'): void {
+	try {
+		localStorage.setItem(KEY_SIMPAN_PENUH, nilai);
+	} catch {
+		// Abaikan bila penyimpanan lokal dibatasi
+	}
+}
+
 export async function cekStatusOfflineQuran(): Promise<StatusSimpananQuran> {
-	if (!browser) return { siap: false, jumlahJuz: 0, jumlahGambar: 0, total: 604, juzTersimpan: [] };
+	if (!browser) return { ...SIMPANAN_KOSONG };
 	const keys = await idbKeys();
 	const juzSet = new Set<number>();
 	for (const k of keys) {
@@ -659,23 +685,21 @@ export async function cekStatusOfflineQuran(): Promise<StatusSimpananQuran> {
 	}
 
 	const jumlahGambar = gambarTersimpan.size;
+	const catatan = bacaCatatanUnduh();
 	const siap =
 		juzSet.size >= 30 &&
 		jumlahGambar >= 604 &&
 		(keys.includes('meta.json') || Boolean(_metaMem)) &&
-		localStorage.getItem(KEY_SIMPAN_PENUH) === '1';
+		catatan === '1';
 
 	return {
 		siap,
 		jumlahJuz: juzSet.size,
 		jumlahGambar,
 		total: 604,
-		juzTersimpan
+		juzTersimpan,
+		pernahDimulai: catatan !== null
 	};
-}
-
-export function sedangMengunduhQuran(): boolean {
-	return Boolean(_unduhSemuaJalan);
 }
 
 /** Mengunduh satu juz lengkap (data ayat dan seluruh gambar halaman juz tersebut). */
@@ -687,7 +711,7 @@ export async function unduhJuzQuran(
 	const jNo = Math.min(30, Math.max(1, Math.trunc(Number(juzNo) || 1)));
 	const simpanan = await bukaSimpananHalaman();
 	if (!simpanan) {
-		throw new Error('Perangkat ini belum mendukung penyimpanan mushaf tanpa internet.');
+		throw new GalatTampil(TANPA_SIMPANAN);
 	}
 	await pastikanVersiData();
 	const meta = await muatMetaQuran();
@@ -715,7 +739,7 @@ export async function unduhJuzQuran(
 	const fnameJuz = `pages-juz-${String(jNo).padStart(2, '0')}.json`;
 	const dataJuz = await ambilDataResmi<HalamanQuranData[]>(fnameJuz, { paksa });
 	if (!(await idbSet(fnameJuz, dataJuz))) {
-		throw new Error('Ruang penyimpanan di ponsel penuh.');
+		throw new GalatTampil(PONSEL_PENUH);
 	}
 	_juzMem.set(jNo, new Map(dataJuz.map((pg) => [pg.p, pg])));
 	selesai += 1;
@@ -745,7 +769,7 @@ export async function unduhJuzQuran(
 					try {
 						await simpanan.put(kunci, new Response(blob, { headers: { 'Content-Type': 'image/webp' } }));
 					} catch {
-						throw new Error('Ruang penyimpanan di ponsel penuh.');
+						throw new GalatTampil(PONSEL_PENUH);
 					}
 				}
 				selesai += 1;
@@ -755,33 +779,20 @@ export async function unduhJuzQuran(
 	}
 
 	const status = await cekStatusOfflineQuran();
-	if (status.jumlahJuz >= 30 && status.jumlahGambar >= 604) {
-		try {
-			localStorage.setItem(KEY_SIMPAN_PENUH, '1');
-		} catch {
-			// Abaikan
-		}
-	}
+	if (status.jumlahJuz >= 30 && status.jumlahGambar >= 604) tulisCatatanUnduh('1');
 	lapor(`Juz ${jNo} tersimpan di ponsel.`);
 	return cekStatusOfflineQuran();
 }
 
-/** Mengunduh seluruh 30 Juz dan 604 halaman mushaf agar terbuka penuh tanpa internet. */
-export function unduhSemuaDataQuran(
-	onProgress?: (info: ProgresUnduhQuran) => void,
-	{ paksa = false } = {}
+/**
+ * Mengunduh seluruh 30 Juz dan 604 halaman mushaf agar terbuka penuh tanpa internet.
+ * Yang sudah tersimpan dilewati, jadi memanggilnya lagi sesudah terhenti berarti melanjutkan.
+ * Layar memanggilnya lewat store `unduhanMushaf`, supaya tidak ada dua unduhan bersamaan.
+ */
+export async function unduhSemuaDataQuran(
+	onProgress: (info: ProgresUnduhQuran) => void,
+	{ paksa = false, sinyal }: PilihanAmbil = {}
 ): Promise<StatusSimpananQuran> {
-	if (typeof onProgress === 'function') _pendengarUnduh.add(onProgress);
-	if (!_unduhSemuaJalan) {
-		_unduhSemuaJalan = jalankanUnduhSemua({ paksa }).finally(() => {
-			_unduhSemuaJalan = null;
-			_pendengarUnduh.clear();
-		});
-	}
-	return _unduhSemuaJalan;
-}
-
-async function jalankanUnduhSemua({ paksa }: { paksa: boolean }): Promise<StatusSimpananQuran> {
 	const daftarBerkas = [
 		'meta.json',
 		...Array.from({ length: 30 }, (_, i) => `pages-juz-${String(i + 1).padStart(2, '0')}.json`),
@@ -793,38 +804,33 @@ async function jalankanUnduhSemua({ paksa }: { paksa: boolean }): Promise<Status
 	let selesai = 0;
 
 	const lapor = (label: string) => {
-		const info: ProgresUnduhQuran = {
-			selesai,
-			total,
-			persen: Math.min(100, Math.round((selesai / total) * 100)),
-			label
-		};
-		for (const fn of _pendengarUnduh) {
-			try {
-				fn(info);
-			} catch {
-				// Abaikan bila tampilan sudah ditutup
-			}
-		}
+		// Dibulatkan ke bawah: 100% hanya kalau benar-benar tuntas
+		onProgress({ selesai, total, persen: Math.floor((selesai / total) * 100), label });
+	};
+	// Diperiksa juga di luar permintaan jaringan: saat melewati yang sudah tersimpan tidak ada yang bisa diputus
+	const pastikanLanjut = () => {
+		if (sinyal?.aborted) throw new GalatTampil('Unduhan dibatalkan.');
 	};
 
 	lapor("Menyiapkan penyimpanan Al-Qur'an...");
 	const simpanan = await bukaSimpananHalaman();
 	if (!simpanan) {
-		throw new Error('Perangkat ini belum mendukung penyimpanan mushaf tanpa internet.');
+		throw new GalatTampil(TANPA_SIMPANAN);
 	}
 	await pastikanVersiData();
-	const adaBerkas = new Set(paksa ? [] : await idbKeys());
+	if (!paksa) tulisCatatanUnduh('0');
+	const adaBerkas = paksa ? _sudahDiperbarui : new Set(await idbKeys());
 
 	const BATCH_DATA = 4;
 	for (let i = 0; i < daftarBerkas.length; i += BATCH_DATA) {
 		const chunk = daftarBerkas.slice(i, i + BATCH_DATA);
 		await Promise.all(
 			chunk.map(async (fname) => {
+				pastikanLanjut();
 				if (!adaBerkas.has(fname)) {
-					const data = await ambilDataResmi<unknown>(fname, { paksa });
+					const data = await ambilDataResmi<unknown>(fname, { paksa, sinyal });
 					if (!(await idbSet(fname, data))) {
-						throw new Error('Ruang penyimpanan di ponsel penuh.');
+						throw new GalatTampil(PONSEL_PENUH);
 					}
 					if (fname === 'meta.json') _metaMem = data as MetaQuran;
 					else if (fname === 'search.json') _searchMem = data as BarisTerjemahMentah[];
@@ -835,43 +841,45 @@ async function jalankanUnduhSemua({ paksa }: { paksa: boolean }): Promise<Status
 							_juzMem.set(juzNo, new Map((data as HalamanQuranData[]).map((pg) => [pg.p, pg])));
 						}
 					}
+					if (paksa) _sudahDiperbarui.add(fname);
 				}
+				pastikanLanjut();
 				selesai += 1;
 				lapor("Menyimpan indeks dan terjemah Al-Qur'an...");
 			})
 		);
 	}
 
-	const adaUrls = new Set(paksa ? [] : (await simpanan.keys()).map((r) => r.url));
+	const adaUrls = paksa ? _sudahDiperbarui : new Set((await simpanan.keys()).map((r) => r.url));
 	const BATCH_IMG = 8;
 	for (let p = 1; p <= 604; p += BATCH_IMG) {
 		const chunk: number[] = [];
 		for (let k = p; k < p + BATCH_IMG && k <= 604; k++) chunk.push(k);
 		await Promise.all(
 			chunk.map(async (pnum) => {
+				pastikanLanjut();
 				const kunci = kunciSimpanHalaman(pnum);
 				if (!adaUrls.has(kunci)) {
-					const blob = await ambilGambarHalamanMentah(pnum, { paksa });
+					const blob = await ambilGambarHalamanMentah(pnum, { paksa, sinyal });
 					try {
 						await simpanan.put(kunci, new Response(blob, { headers: { 'Content-Type': 'image/webp' } }));
 					} catch {
-						throw new Error('Ruang penyimpanan di ponsel penuh.');
+						throw new GalatTampil(PONSEL_PENUH);
 					}
+					if (paksa) _sudahDiperbarui.add(kunci);
 				}
+				pastikanLanjut();
 				selesai += 1;
 				lapor(`Menyimpan halaman mushaf (${Math.min(604, pnum)} dari 604)...`);
 			})
 		);
 	}
 
-	try {
-		localStorage.setItem(KEY_SIMPAN_PENUH, '1');
-	} catch {
-		// Abaikan
-	}
+	_sudahDiperbarui.clear();
+	tulisCatatanUnduh('1');
 	const status = await cekStatusOfflineQuran();
 	if (status.jumlahJuz < 30 || status.jumlahGambar < 604) {
-		throw new Error('Sebagian halaman belum tersimpan. Silakan coba lagi.');
+		throw new GalatTampil('Sebagian halaman belum tersimpan. Silakan coba lagi.');
 	}
 	lapor("Seluruh Al-Qur'an tersimpan di ponsel.");
 	return status;

@@ -1,6 +1,7 @@
 <script lang="ts">
 	// Sheet Terjemah & Tafsir ayat (disamakan dengan QuranBacaView Ammu, mendukung tema gelap & terang).
 	import { muatTafsirSurah } from '#lib/quran/layanan';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import type { AyatPosisi } from '#lib/quran/waqaf';
 
 	let {
@@ -22,6 +23,11 @@
 		onTutup: () => void;
 		onInfo: (pesan: string) => void;
 	} = $props();
+
+	tutupDenganKembali(
+		() => terbuka && Boolean(ayat),
+		() => onTutup()
+	);
 
 	let tabAktif = $state<'terjemah' | 'tafsir'>('terjemah');
 	let tafsirTeks = $state('');

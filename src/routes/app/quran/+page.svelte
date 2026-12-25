@@ -1,10 +1,12 @@
 <script lang="ts">
 	// Indeks Al-Qur'an 15 baris disamakan 1-to-1 dengan konsep QuranIndeksView Ammu
 	// dalam tema Qahwa (Gelap & Terang), tanpa lencana "Tersimpan" dan tanpa kotak unduh penuh.
-	import { browser } from '$app/env';
+	import { untrack } from 'svelte';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
+	import { unduhanMushaf } from '#lib/stores/unduhanMushaf.svelte';
 	import {
 		kelompokSurahPerJuz,
 		manzilHariIni,
@@ -29,23 +31,17 @@
 		bacaRecentPages,
 		bacaRiwayatCari,
 		catatRiwayatCari,
-		cekStatusOfflineQuran,
 		hapusRiwayatCari,
 		muatIndeksArab,
 		muatIndeksPencarian,
 		muatMetaQuran,
-		sedangMengunduhQuran,
 		toggleBookmark,
-		unduhSemuaDataQuran,
 		type PenandaAyat,
-		type ProgresUnduhQuran,
-		type RiwayatHalaman,
-		type StatusSimpananQuran
+		type RiwayatHalaman
 	} from '#lib/quran/layanan';
 
 	type TabIndeks = 'juz' | 'surah' | 'bookmark' | 'cari';
 
-	const KUNCI_TAWAR_UNDUH = 'iqiraati_quran_tawar_unduh';
 	const idt = $derived(situs.pengaturan.identitas);
 	const manzilKini = $derived(manzilHariIni());
 
@@ -56,18 +52,15 @@
 	let recent = $state<RiwayatHalaman[]>([]);
 	let bookmarks = $state<PenandaAyat[]>([]);
 
-	// Tawaran & banner unduh offline ringkas ala Ammu
-	let statusSimpanan = $state<StatusSimpananQuran>({
-		siap: true,
-		jumlahJuz: 0,
-		jumlahGambar: 0,
-		total: 604,
-		juzTersimpan: []
-	});
+	// Dialog unduhan hanya terbuka kalau tawaran di bawah layar diketuk, tidak pernah dengan sendirinya
 	let modalUnduhBuka = $state(false);
-	let sedangUnduh = $state(false);
-	let progresUnduh = $state<ProgresUnduhQuran>({ selesai: 0, total: 638, persen: 0, label: '' });
-	let galatUnduh = $state('');
+	const tahapUnduh = $derived(unduhanMushaf.tahap);
+	const tawaranTampil = $derived(modalUnduhBuka ? null : unduhanMushaf.tawaran);
+
+	tutupDenganKembali(
+		() => modalUnduhBuka,
+		() => (modalUnduhBuka = false)
+	);
 
 	// Pencarian Al-Qur'an
 	const SERING_DICARI = ['Ayat Kursi', 'Yasin', 'Al-Mulk', "Al-Waqi'ah", 'Al-Kahfi'];
@@ -242,92 +235,68 @@
 		bookmarks = list;
 	}
 
-	async function mulaiUnduhData() {
-		if (sedangUnduh) return;
-		sedangUnduh = true;
-		galatUnduh = '';
+	async function muatIndeks() {
 		try {
-			const hasil = await unduhSemuaDataQuran((p) => {
-				progresUnduh = p;
-			});
-			statusSimpanan = hasil;
-			if (!meta.surah.length) {
-				meta = await muatMetaQuran();
-			}
-			setTimeout(() => {
-				modalUnduhBuka = false;
-			}, 450);
+			meta = await muatMetaQuran();
+			galat = '';
 		} catch (e) {
-			galatUnduh =
+			galat =
 				e instanceof Error
 					? e.message
-					: "Gagal mengunduh data Al-Qur'an. Periksa sambungan internet Anda.";
+					: "Indeks Al-Qur'an belum dapat dimuat. Periksa sambungan internet Anda.";
 		} finally {
-			sedangUnduh = false;
+			memuat = false;
 		}
 	}
 
+	async function mulaiUnduh() {
+		// Indeks yang tadi gagal dimuat kini ada di perangkat
+		if ((await unduhanMushaf.mulai()) && !meta.surah.length) await muatIndeks();
+	}
+
 	$effect(() => {
-		if (!browser) return;
 		recent = bacaRecentPages();
 		bookmarks = bacaBookmarks();
 		riwayatCari = bacaRiwayatCari();
-
-		const qTab = page.url.searchParams.get('tab');
-		const qCari = page.url.searchParams.get('q');
-		if (qTab === 'surah' || qTab === 'bookmark' || qTab === 'cari' || qTab === 'juz') {
-			tab = qTab;
-		}
-		if (qCari) {
-			cariTeks = qCari;
-			kueriAktif = rapikanKueri(qCari);
-			tab = 'cari';
-		}
-		if (tab === 'cari') void siapkanIndeksCari();
-
-		let batal = false;
-		(async () => {
-			try {
-				const st = await cekStatusOfflineQuran();
-				if (batal) return;
-				statusSimpanan = st;
-				if (sedangMengunduhQuran()) {
-					modalUnduhBuka = true;
-					void mulaiUnduhData();
-				} else if (!st.siap && !sessionStorage.getItem(KUNCI_TAWAR_UNDUH)) {
-					modalUnduhBuka = true;
-					try {
-						sessionStorage.setItem(KUNCI_TAWAR_UNDUH, '1');
-					} catch {
-						// Abaikan bila sessionStorage dibatasi
-					}
-				}
-				const m = await muatMetaQuran();
-				if (!batal) meta = m;
-			} catch (e) {
-				if (!batal) {
-					galat =
-						e instanceof Error
-							? e.message
-							: "Indeks Al-Qur'an belum dapat dimuat. Periksa sambungan internet Anda.";
-				}
-			} finally {
-				if (!batal) memuat = false;
-			}
-		})();
+		void unduhanMushaf.periksa();
+		void muatIndeks();
 
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape' && modalUnduhBuka && !sedangUnduh) {
-				modalUnduhBuka = false;
-			}
+			if (e.key === 'Escape') modalUnduhBuka = false;
 		};
 		window.addEventListener('keydown', onKey);
 
 		return () => {
-			batal = true;
 			if (timerKetik) clearTimeout(timerKetik);
 			window.removeEventListener('keydown', onKey);
 		};
+	});
+
+	// Yang dipantau teksnya, bukan objek alamatnya: Kembali membuat objek baru walau isinya sama,
+	// dan tab pilihan pembaca tidak boleh tertarik lagi ke tab yang tertulis di alamat
+	const tabDiAlamat = $derived(page.url.searchParams.get('tab'));
+	const cariDiAlamat = $derived(page.url.searchParams.get('q'));
+
+	$effect(() => {
+		const kueri = cariDiAlamat;
+		const tujuan = kueri ? 'cari' : tabDiAlamat;
+		untrack(() => {
+			if (kueri) {
+				cariTeks = kueri;
+				kueriAktif = rapikanKueri(kueri);
+			}
+			if (tujuan === 'surah' || tujuan === 'bookmark' || tujuan === 'cari' || tujuan === 'juz') {
+				ubahTab(tujuan);
+			}
+		});
+	});
+
+	// Sesudah tuntas, beri waktu sebentar untuk melihat 100% lalu tutup sendiri.
+	// Pesan gagal saat memperbarui jangan ikut hilang.
+	$effect(() => {
+		if (!modalUnduhBuka || tahapUnduh !== 'siap' || unduhanMushaf.galat) return;
+		const timer = setTimeout(() => (modalUnduhBuka = false), 900);
+		return () => clearTimeout(timer);
 	});
 </script>
 
@@ -437,7 +406,7 @@
 
 	<div
 		class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-4 sm:px-6 sm:pt-5"
-		style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + {!statusSimpanan.siap && !modalUnduhBuka ? '84px' : '32px'});"
+		style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + {tawaranTampil ? '84px' : '32px'});"
 	>
 		{#if memuat}
 			<div class="py-14 text-center text-sm" style="color: var(--app-muted);">
@@ -1169,14 +1138,14 @@
 		{/if}
 	</div>
 
-	<!-- Banner kecil jika dialog unduh ditutup (sama konsep dengan Ammu) -->
-	{#if !statusSimpanan.siap && !modalUnduhBuka}
+	<!-- Tawaran kecil di bawah layar: satu-satunya jalan ke dialog unduhan -->
+	{#if tawaranTampil}
 		<div
 			class="fixed inset-x-3 z-30 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 shadow-xl"
 			style="bottom: max(14px, env(safe-area-inset-bottom, 14px)); background-color: var(--app-surface); border: 1px solid var(--app-accent-border);"
 		>
-			<p class="m-0 truncate text-xs font-extrabold" style="color: var(--app-ink);">
-				Unduh Data Al-Qur'an
+			<p class="angka m-0 truncate text-xs font-extrabold" style="color: var(--app-ink);">
+				{tawaranTampil.teks}
 			</p>
 			<button
 				type="button"
@@ -1184,12 +1153,12 @@
 				class="min-h-[34px] shrink-0 rounded-xl px-3.5 text-xs font-extrabold"
 				style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
 			>
-				Unduh
+				{tawaranTampil.tombol}
 			</button>
 		</div>
 	{/if}
 
-	<!-- Modal Unduh Data Al-Qur'an ala Ammu (tampil 1x per sesi bila belum lengkap offline) -->
+	<!-- Dialog Unduh Data Al-Qur'an: boleh ditutup kapan saja, unduhannya tetap berjalan -->
 	{#if modalUnduhBuka}
 		<div
 			role="dialog"
@@ -1201,7 +1170,6 @@
 			<button
 				type="button"
 				aria-label="Tutup dialog unduh"
-				disabled={sedangUnduh}
 				onclick={() => (modalUnduhBuka = false)}
 				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
@@ -1213,18 +1181,26 @@
 			>
 				<div class="space-y-1 text-center">
 					<h2 class="font-serif-judul m-0 text-[18px] font-bold">Unduh Data Al-Qur'an</h2>
-					<p class="m-0 text-xs" style="color: var(--app-muted);">
-						Sekitar 50 MB &middot; disarankan memakai Wi-Fi
+					<p class="angka m-0 text-xs" style="color: var(--app-muted);">
+						{#if tahapUnduh === 'mengunduh'}
+							Boleh ditutup, unduhan tetap berjalan
+						{:else if tahapUnduh === 'terhenti'}
+							{unduhanMushaf.keterangan} &middot; tinggal dilanjutkan
+						{:else if tahapUnduh === 'siap'}
+							{unduhanMushaf.keterangan}
+						{:else}
+							Sekitar 50 MB &middot; disarankan memakai Wi-Fi
+						{/if}
 					</p>
 				</div>
 
-				{#if sedangUnduh || progresUnduh.persen > 0}
+				{#if tahapUnduh === 'mengunduh' || unduhanMushaf.progres.persen === 100}
 					<div class="space-y-1.5">
 						<div class="flex items-center justify-between text-[11px] font-bold">
 							<span class="truncate" style="color: var(--app-accent-teks);">
-								{progresUnduh.label || 'Mengunduh…'}
+								{unduhanMushaf.progres.label || 'Mengunduh…'}
 							</span>
-							<span class="angka">{progresUnduh.persen}%</span>
+							<span class="angka">{unduhanMushaf.progres.persen}%</span>
 						</div>
 						<div
 							class="h-2 overflow-hidden rounded-full"
@@ -1232,41 +1208,48 @@
 						>
 							<div
 								class="h-full transition-all duration-200"
-								style="width: {progresUnduh.persen}%; background-color: var(--app-accent);"
+								style="width: {unduhanMushaf.progres.persen}%; background-color: var(--app-accent);"
 							></div>
 						</div>
 					</div>
 				{/if}
 
-				{#if galatUnduh}
+				{#if unduhanMushaf.galat}
 					<p
 						role="alert"
 						class="m-0 rounded-xl px-3 py-2 text-xs font-semibold text-rose-500"
 						style="background-color: rgba(225, 29, 72, 0.12);"
 					>
-						{galatUnduh}
+						{unduhanMushaf.galat}
 					</p>
 				{/if}
 
 				<div class="flex items-center gap-2 pt-1">
-					{#if !sedangUnduh}
+					{#if tahapUnduh !== 'siap'}
 						<button
 							type="button"
-							onclick={() => (modalUnduhBuka = false)}
+							onclick={() =>
+								tahapUnduh === 'mengunduh' ? unduhanMushaf.batalkan() : (modalUnduhBuka = false)}
 							class="min-h-[42px] flex-1 rounded-xl text-xs font-bold"
 							style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line); color: var(--app-muted);"
 						>
-							Nanti Saja
+							{tahapUnduh === 'mengunduh' ? 'Batalkan' : 'Nanti Saja'}
 						</button>
 					{/if}
 					<button
 						type="button"
-						disabled={sedangUnduh}
-						onclick={mulaiUnduhData}
-						class="min-h-[42px] flex-1 rounded-xl text-xs font-extrabold disabled:opacity-60"
+						onclick={() =>
+							tahapUnduh === 'mengunduh' || tahapUnduh === 'siap'
+								? (modalUnduhBuka = false)
+								: mulaiUnduh()}
+						class="min-h-[42px] flex-1 rounded-xl text-xs font-extrabold"
 						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
 					>
-						{sedangUnduh ? 'Mengunduh…' : 'Unduh Sekarang'}
+						{#if tahapUnduh === 'mengunduh' || tahapUnduh === 'siap'}
+							Tutup
+						{:else}
+							{tahapUnduh === 'terhenti' ? 'Lanjutkan' : 'Unduh Sekarang'}
+						{/if}
 					</button>
 				</div>
 			</div>

@@ -4,11 +4,12 @@
 	// ketuk layar untuk bilah navigasi, tekan lama ayat untuk Menu Mengambang Tindakan Ayat,
 	// kaki minimalis (Kiri / No / Kanan), mode tablet & landscape gulir vertikal.
 	import { browser } from '$app/env';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { gantiAlamat, tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
+	import { unduhanMushaf } from '#lib/stores/unduhanMushaf.svelte';
 	import LapisanWaqaf from '#lib/components/app/LapisanWaqaf.svelte';
 	import LembarAyat from '#lib/components/app/LembarAyat.svelte';
 	import LembarPengaturanBaca from '#lib/components/app/LembarPengaturanBaca.svelte';
@@ -40,7 +41,6 @@
 		bacaDaftarQariAktif,
 		bacaPrefsQuran,
 		catatRecentPage,
-		cekStatusOfflineQuran,
 		KUNCI_QARI_CABANG,
 		KUNCI_WAQAF_CABANG,
 		muatBatasHalaman,
@@ -54,12 +54,9 @@
 		simpanPrefsQuran,
 		simpanWaqafHalamanLangsung,
 		toggleBookmark,
-		unduhSemuaDataQuran,
 		waqafSudahSegar,
 		type PenandaAyat,
-		type PengaturanBacaQuran,
-		type ProgresUnduhQuran,
-		type StatusSimpananQuran
+		type PengaturanBacaQuran
 	} from '#lib/quran/layanan';
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -67,6 +64,8 @@
 		Math.min(604, Math.max(1, Math.trunc(Number(page.params.halaman)) || 1))
 	);
 	const halamanKanan = $derived(halaman % 2 === 1);
+	// Teks, bukan page.url: menutup lembar lewat Kembali mengganti objek alamatnya walau isinya sama
+	const ayatDiAlamat = $derived(page.url.searchParams.get('ayat') ?? '');
 
 	let meta = $state<MetaQuran>({ surah: [], juz: [], manzil: [], p2j: {} });
 	let pageData = $state<HalamanQuranData | null>(null);
@@ -85,16 +84,6 @@
 	});
 	let daftarQari = $state<QariItem[]>([]);
 	let bookmarks = $state<PenandaAyat[]>([]);
-	let statusSimpanan = $state<StatusSimpananQuran>({
-		siap: false,
-		jumlahJuz: 0,
-		jumlahGambar: 0,
-		total: 604,
-		juzTersimpan: []
-	});
-	let sedangUnduh = $state(false);
-	let progresUnduh = $state<ProgresUnduhQuran>({ selesai: 0, total: 638, persen: 0, label: '' });
-	let galatUnduh = $state('');
 
 	// Kontrol antarmuka identik Ammu: langsung full screen bersih saat dibuka
 	let kontrol = $state(false);
@@ -127,6 +116,19 @@
 	let tabLompat = $state<'halaman' | 'juz' | 'surah'>('halaman');
 	let infoToast = $state('');
 	let timerToast: ReturnType<typeof setTimeout> | null = null;
+
+	tutupDenganKembali(
+		() => menuAyatBuka && Boolean(ayatAktif),
+		() => (menuAyatBuka = false)
+	);
+	tutupDenganKembali(
+		() => daftarAyatBuka,
+		() => (daftarAyatBuka = false)
+	);
+	tutupDenganKembali(
+		() => lompatBuka,
+		() => (lompatBuka = false)
+	);
 
 	// Audio murottal
 	let audioEl: HTMLAudioElement | null = null;
@@ -223,9 +225,7 @@
 		return (redoPerHal.get(halaman)?.length ?? 0) > 0;
 	});
 
-	const kunciSorot = $derived(
-		ayatAktif?.key || (page.url.searchParams.get('ayat') ?? '')
-	);
+	const kunciSorot = $derived(ayatAktif?.key || ayatDiAlamat);
 	const kotakSorot = $derived.by(() => {
 		if (!kunciSorot || batasUntukHal !== halaman || !batasHalaman) return [];
 		return kotakAyat(batasHalaman, kunciSorot);
@@ -337,7 +337,7 @@
 		daftarAyatBuka = false;
 		lompatBuka = false;
 		const manzilQ = page.url.searchParams.get('manzil');
-		goto(`/app/quran/${p}${manzilQ ? `?manzil=${manzilQ}` : ''}`, { replaceState: true });
+		void gantiAlamat(`/app/quran/${p}${manzilQ ? `?manzil=${manzilQ}` : ''}`);
 	}
 
 	// ── Editor Waqaf · Washal · Ibtida' presisi kotak kata (1-to-1 Ammu) ──
@@ -739,22 +739,7 @@
 	}
 
 	async function simpanSemuaOffline() {
-		if (sedangUnduh) return;
-		sedangUnduh = true;
-		galatUnduh = '';
-		try {
-			statusSimpanan = await unduhSemuaDataQuran(
-				(p) => {
-					progresUnduh = p;
-				},
-				{ paksa: statusSimpanan.siap }
-			);
-			tampilInfo("604 halaman Al-Qur'an berhasil disimpan offline.");
-		} catch (e) {
-			galatUnduh = e instanceof Error ? e.message : 'Gagal mengunduh data offline.';
-		} finally {
-			sedangUnduh = false;
-		}
+		if (await unduhanMushaf.mulai()) tampilInfo("604 halaman Al-Qur'an berhasil disimpan offline.");
 	}
 
 	function jalankanLompatHalaman(e: SubmitEvent) {
@@ -902,9 +887,8 @@
 				})
 				.catch(() => {});
 
-			const qAyat = page.url.searchParams.get('ayat');
-			if (qAyat) {
-				const [sStr, aStr] = qAyat.split(':');
+			if (ayatDiAlamat) {
+				const [sStr, aStr] = ayatDiAlamat.split(':');
 				const sNo = Number(sStr);
 				const aNo = Number(aStr);
 				if (sNo && aNo) {
@@ -962,9 +946,7 @@
 		if (!browser) return;
 		prefs = bacaPrefsQuran();
 		bookmarks = bacaBookmarks();
-		cekStatusOfflineQuran()
-			.then((st) => (statusSimpanan = st))
-			.catch(() => {});
+		void unduhanMushaf.periksa();
 
 		const onKey = (e: KeyboardEvent) => {
 			const target = e.target as HTMLElement | null;
@@ -2014,10 +1996,6 @@
 		terbuka={pengaturanBuka}
 		{prefs}
 		{daftarQari}
-		{statusSimpanan}
-		{sedangUnduh}
-		{progresUnduh}
-		{galatUnduh}
 		onTutup={() => (pengaturanBuka = false)}
 		onUbahPrefs={ubahPrefs}
 		onUnduhSemua={simpanSemuaOffline}

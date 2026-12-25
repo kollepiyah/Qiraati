@@ -8,6 +8,7 @@
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import LembarFormAgenda from '#lib/components/app/LembarFormAgenda.svelte';
 	import { buatKontenIcs, namaBerkasIcs } from '#lib/utils/ics';
 	import {
@@ -35,6 +36,8 @@
 	const idt = $derived(situs.pengaturan.identitas);
 	const hariIniIso = $derived(appGuru.hariIni);
 	const bulanHariIni = $derived(hariIniIso.slice(0, 7));
+	// Teks, bukan page.url: menutup lembar lewat Kembali mengganti objek alamatnya walau isinya sama
+	const tanggalDiAlamat = $derived(page.url.searchParams.get('tanggal') ?? '');
 
 	let bulanAktif = $state(appGuru.hariIni.slice(0, 7));
 	let tanggalTerpilih = $state(appGuru.hariIni);
@@ -49,6 +52,11 @@
 	let sedangSimpanKoreksi = $state(false);
 	let toast = $state('');
 	let timerToast: ReturnType<typeof setTimeout> | null = null;
+
+	tutupDenganKembali(
+		() => lembarTerbuka,
+		() => (lembarTerbuka = false)
+	);
 
 	const KORCAM_BAWAAN = [
 		'Waru',
@@ -210,10 +218,9 @@
 
 	$effect(() => {
 		if (!browser) return;
-		const tglParam = page.url.searchParams.get('tanggal');
-		if (tglParam && /^\d{4}-\d{2}-\d{2}$/.test(tglParam)) {
-			tanggalTerpilih = tglParam;
-			bulanAktif = tglParam.slice(0, 7);
+		if (/^\d{4}-\d{2}-\d{2}$/.test(tanggalDiAlamat)) {
+			tanggalTerpilih = tanggalDiAlamat;
+			bulanAktif = tanggalDiAlamat.slice(0, 7);
 		}
 		const onKey = (e: KeyboardEvent) => {
 			if (e.key === 'Escape') {

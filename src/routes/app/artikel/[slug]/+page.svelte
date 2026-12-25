@@ -1,10 +1,10 @@
 <script lang="ts">
 	// Layar penuh baca artikel di dalam aplikasi /app iQiraati (tema Qahwa Gelap/Terang).
 	import { browser } from '$app/env';
-	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { gantiAlamat } from '#lib/stores/langkahKembali.svelte';
 	import LembarFormArtikel from '#lib/components/app/LembarFormArtikel.svelte';
 	import { formatTanggalSingkat } from '#lib/utils/tanggal';
 	import {
@@ -288,7 +288,7 @@
 			formEditBuka = false;
 			tampilkanToast(pesan);
 			if (artikel.slug !== page.params.slug) {
-				void goto(`/app/artikel/${artikel.slug}`, { replaceState: true });
+				void gantiAlamat(`/app/artikel/${artikel.slug}`);
 			}
 		}}
 	/>

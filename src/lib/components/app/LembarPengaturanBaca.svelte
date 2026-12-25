@@ -1,20 +1,14 @@
 <script lang="ts">
 	// Modal Pengaturan Baca Al-Qur'an (disamakan persis dengan QuranBacaView Ammu).
 	import { qariTerpakai, type QariItem } from '#lib/quran/waqaf';
-	import type {
-		PengaturanBacaQuran,
-		ProgresUnduhQuran,
-		StatusSimpananQuran
-	} from '#lib/quran/layanan';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
+	import { unduhanMushaf } from '#lib/stores/unduhanMushaf.svelte';
+	import type { PengaturanBacaQuran } from '#lib/quran/layanan';
 
 	let {
 		terbuka = false,
 		prefs,
 		daftarQari = [],
-		statusSimpanan,
-		sedangUnduh = false,
-		progresUnduh,
-		galatUnduh = '',
 		onTutup,
 		onUbahPrefs,
 		onUnduhSemua
@@ -22,14 +16,15 @@
 		terbuka: boolean;
 		prefs: PengaturanBacaQuran;
 		daftarQari: QariItem[];
-		statusSimpanan: StatusSimpananQuran;
-		sedangUnduh: boolean;
-		progresUnduh: ProgresUnduhQuran;
-		galatUnduh: string;
 		onTutup: () => void;
 		onUbahPrefs: (patch: Partial<PengaturanBacaQuran>) => void;
 		onUnduhSemua: () => void;
 	} = $props();
+
+	tutupDenganKembali(
+		() => terbuka,
+		() => onTutup()
+	);
 
 	const PILIHAN_LATAR = [
 		{ v: 'auto', l: 'Ikuti Tema' },
@@ -60,7 +55,7 @@
 			aria-modal="true"
 			aria-label="Pengaturan baca Al-Qur'an"
 			tabindex="-1"
-			class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl p-4 shadow-2xl sm:rounded-3xl"
+			class="relative z-10 max-h-[82dvh] w-full max-w-md space-y-4 overflow-y-auto rounded-t-3xl p-4 shadow-2xl sm:rounded-3xl"
 			style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: calc(1.1rem + var(--aman-lembar));"
 		>
 			<div class="flex items-center justify-between">
@@ -150,29 +145,25 @@
 			>
 				<div class="min-w-0">
 					<p class="m-0 text-xs font-bold">Data Al-Qur'an Offline</p>
-					<p class="m-0 truncate text-[11px]" style="color: var(--app-muted);">
-						{#if sedangUnduh}
-							Mengunduh… <span class="angka">{progresUnduh.persen}%</span>
-						{:else if statusSimpanan.siap}
-							Tersimpan offline di perangkat
-						{:else}
-							Belum diunduh ke perangkat
-						{/if}
+					<p class="angka m-0 text-[11px]" style="color: var(--app-muted);">
+						{unduhanMushaf.keterangan}
 					</p>
 				</div>
 				<button
 					type="button"
-					disabled={sedangUnduh}
-					onclick={onUnduhSemua}
-					class="min-h-[36px] shrink-0 rounded-xl px-3 text-xs font-bold disabled:opacity-50"
+					onclick={() =>
+						unduhanMushaf.tahap === 'mengunduh' ? unduhanMushaf.batalkan() : onUnduhSemua()}
+					class="min-h-[36px] shrink-0 rounded-xl px-3 text-xs font-bold"
 					style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
 				>
-					{statusSimpanan.siap ? 'Perbarui' : 'Unduh'}
+					{unduhanMushaf.labelTombol}
 				</button>
 			</div>
 
-			{#if galatUnduh}
-				<p class="m-0 text-[11px] font-semibold" style="color: var(--app-ahad);">{galatUnduh}</p>
+			{#if unduhanMushaf.galat}
+				<p role="alert" class="m-0 text-[11px] font-semibold" style="color: var(--app-ahad);">
+					{unduhanMushaf.galat}
+				</p>
 			{/if}
 
 			<p class="m-0 text-center text-[10.5px]" style="color: var(--app-muted);">

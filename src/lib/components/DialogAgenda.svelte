@@ -2,6 +2,7 @@
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import { gerakCepat } from '#lib/utils/animasi';
 	import { buatKontenIcs, namaBerkasIcs } from '#lib/utils/ics';
 	import {
@@ -21,6 +22,11 @@
 	const pasaran = $derived(item ? hitungPasaran(item.mulai) : '');
 	const gelapApp = $derived(
 		page.url.pathname.startsWith('/app') && appGuru.temaAktual === 'gelap'
+	);
+
+	tutupDenganKembali(
+		() => Boolean(item),
+		() => situs.tutupRincianAgenda()
 	);
 
 	$effect(() => {

@@ -8,6 +8,10 @@ declare global {
 			artikel?: ArtikelItem | null;
 			album?: AlbumDokumentasi | null;
 		}
+		// Banyaknya lembar/dialog yang punya langkah riwayat, lihat stores/langkahKembali.svelte.ts
+		interface PageState {
+			lapisan?: number;
+		}
 		interface Platform {
 			env?: {
 				ASSETS?: unknown;

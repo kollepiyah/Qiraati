@@ -4,10 +4,11 @@
 	// Mode 2: Baca per Ayat cepat (muat meta lokal + halaman juz terkait + tafsir Kemenag paralel
 	// tanpa menunggu indeks pencarian penuh), teks Arab resmi Ammu (LPMQ Isep Misbah), pemilih 114 surah/ayat,
 	// pengatur ukuran teks aA, tautan Buka di Mushaf, dan 3 tab Terjemah / Tahlili / Wajiz.
-	import { browser } from '$app/env';
+	import { untrack } from 'svelte';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import IkonMenu3D from '#lib/components/app/IkonMenu3D.svelte';
 	import {
 		ambilTafsirTersimpanLokal,
@@ -43,8 +44,12 @@
 	}
 
 	const idt = $derived(situs.pengaturan.identitas);
+	// Teks, bukan page.url: menutup lembar lewat Kembali mengganti objek alamatnya walau isinya sama
+	const kueriAlamat = $derived(page.url.search);
 
 	let mode = $state<ModeTafsir>('cari');
+	// Dibuka langsung dari tautan berarti tidak ada hasil pencarian untuk didatangi lagi
+	let ayatDariCari = $state(false);
 	let tab = $state<TabIsiTafsir>('terjemah');
 	let surahNo = $state(1);
 	let ayatNo = $state(1);
@@ -72,8 +77,22 @@
 	let pemilihTerbuka = $state(false);
 	let cariSurahPemilih = $state('');
 	let surahDiPemilih = $state<SurahMeta | null>(null);
+	let ayatDariDaftarSurah = $state(false);
 	let timerKetik: ReturnType<typeof setTimeout> | null = null;
 	let tiketAyat = 0;
+
+	tutupDenganKembali(
+		() => mode === 'ayat' && ayatDariCari,
+		() => (mode = 'cari')
+	);
+	tutupDenganKembali(
+		() => pemilihTerbuka,
+		() => (pemilihTerbuka = false)
+	);
+	tutupDenganKembali(
+		() => pemilihTerbuka && surahDiPemilih !== null && ayatDariDaftarSurah,
+		() => (surahDiPemilih = null)
+	);
 
 	const surahByNo = $derived(new Map<number, SurahMeta>(meta.surah.map((s) => [s.no, s])));
 	const surahAktif = $derived(surahByNo.get(surahNo) ?? null);
@@ -332,6 +351,7 @@
 		const maks = surahByNo.get(surahNo)?.ayat || 286;
 		ayatNo = Math.min(maks, Math.max(1, a));
 		if (targetTab) tab = targetTab;
+		if (mode === 'cari') ayatDariCari = true;
 		mode = 'ayat';
 		pemilihTerbuka = false;
 		surahDiPemilih = null;
@@ -374,9 +394,7 @@
 		}
 	}
 
-	$effect(() => {
-		if (!browser) return;
-		const params = page.url.searchParams;
+	function bukaDariAlamat(params: URLSearchParams) {
 		const qParam = params.get('q') || '';
 		const mParam = params.get('mode');
 		const sParam = Number(params.get('surah') || 0);
@@ -400,6 +418,7 @@
 			if (aParam >= 1) aAwal = aParam;
 		}
 		mode = modeAwal;
+		ayatDariCari = false;
 		surahNo = sAwal;
 		ayatNo = aAwal;
 
@@ -412,7 +431,12 @@
 			if (qParam) void siapkanIndeksCari();
 			void ambilTafsirTersimpanLokal().then((d) => (daftarTafsirLokal = d));
 		}
+	}
 
+	// Hanya alamat yang memicunya: data yang selesai dimuat tidak boleh mengembalikan layar ke awal
+	$effect(() => {
+		const params = new URLSearchParams(kueriAlamat);
+		untrack(() => bukaDariAlamat(params));
 		return () => {
 			if (timerKetik) clearTimeout(timerKetik);
 		};
@@ -732,6 +756,7 @@
 				type="button"
 				onclick={() => {
 					surahDiPemilih = surahAktif;
+					ayatDariDaftarSurah = false;
 					pemilihTerbuka = true;
 				}}
 				class="angka rounded-[10px] px-2.5 py-1.5 text-[13.8px] font-bold"
@@ -958,7 +983,10 @@
 						{#each daftarSurahPemilih as s (s.no)}
 							<button
 								type="button"
-								onclick={() => (surahDiPemilih = s)}
+								onclick={() => {
+									surahDiPemilih = s;
+									ayatDariDaftarSurah = true;
+								}}
 								class="flex w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left"
 								style="background-color: {s.no === surahNo ? 'var(--app-accent-soft)' : 'var(--app-surface)'}; border-bottom: 1px solid var(--app-line);"
 							>

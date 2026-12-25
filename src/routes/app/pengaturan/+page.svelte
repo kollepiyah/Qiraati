@@ -4,6 +4,8 @@
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru, type PilihanTemaApp } from '#lib/stores/appGuru.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
+	import { unduhanMushaf } from '#lib/stores/unduhanMushaf.svelte';
 	import {
 		DAFTAR_KOTA,
 		METODE,
@@ -14,11 +16,8 @@
 	import {
 		bacaDaftarQariAktif,
 		bacaPrefsQuran,
-		cekStatusOfflineQuran,
 		simpanPrefsQuran,
-		unduhSemuaDataQuran,
-		type PengaturanBacaQuran,
-		type StatusSimpananQuran
+		type PengaturanBacaQuran
 	} from '#lib/quran/layanan';
 
 	const idt = $derived(situs.pengaturan.identitas);
@@ -37,17 +36,6 @@
 		layarMenyala: false
 	});
 	let daftarQari = $state<QariItem[]>([]);
-	let statusSimpanan = $state<StatusSimpananQuran>({
-		siap: false,
-		jumlahJuz: 0,
-		jumlahGambar: 0,
-		total: 604,
-		juzTersimpan: []
-	});
-	let cekSelesai = $state(false);
-	let sedangUnduh = $state(false);
-	let persenUnduh = $state(0);
-	let galatUnduh = $state('');
 	let pesanLokasi = $state('');
 
 	// Modal login Amanah Cabang langsung di dalam app (ringkas, tanpa pindah ke /admin)
@@ -56,6 +44,11 @@
 	let inputSandi = $state('');
 	let galatMasuk = $state('');
 	let sedangMasuk = $state(false);
+
+	tutupDenganKembali(
+		() => modalMasukBuka,
+		() => (modalMasukBuka = false)
+	);
 
 	function bukaModalMasuk() {
 		galatMasuk = '';
@@ -97,25 +90,6 @@
 		prefsQuran = simpanPrefsQuran(patch);
 	}
 
-	async function unduhMushaf() {
-		if (sedangUnduh) return;
-		sedangUnduh = true;
-		persenUnduh = 0;
-		galatUnduh = '';
-		try {
-			statusSimpanan = await unduhSemuaDataQuran(
-				(p) => {
-					persenUnduh = p.persen;
-				},
-				{ paksa: statusSimpanan.siap }
-			);
-		} catch (e) {
-			galatUnduh = e instanceof Error ? e.message : 'Gagal mengunduh data offline.';
-		} finally {
-			sedangUnduh = false;
-		}
-	}
-
 	async function perbaruiSekarang() {
 		pesanLokasi = '';
 		const ok = await appGuru.perbaruiLokasi({ paksa: true });
@@ -139,14 +113,7 @@
 	$effect(() => {
 		if (!browser) return;
 		prefsQuran = bacaPrefsQuran();
-		cekStatusOfflineQuran()
-			.then((st) => {
-				statusSimpanan = st;
-			})
-			.catch(() => {})
-			.finally(() => {
-				cekSelesai = true;
-			});
+		void unduhanMushaf.periksa();
 	});
 
 	// Daftar cabang bisa tiba dari database sesudah halaman terbuka
@@ -323,33 +290,23 @@
 					<strong class="block text-[13.5px]" style="color: var(--app-ink);">
 						604 halaman mushaf
 					</strong>
-					<small class="block text-[12px]" style="color: var(--app-muted);">
-						{#if sedangUnduh}
-							Mengunduh… <span class="angka">{persenUnduh}%</span>
-						{:else if !cekSelesai}
-							Memeriksa…
-						{:else if statusSimpanan.siap}
-							Tersimpan di HP, bisa dibaca tanpa internet
-						{:else if statusSimpanan.jumlahGambar > 0}
-							<span class="angka">{statusSimpanan.jumlahGambar}</span> / 604 halaman tersimpan
-						{:else}
-							Belum diunduh ke HP
-						{/if}
+					<small class="angka block text-[12px]" style="color: var(--app-muted);">
+						{unduhanMushaf.keterangan}
 					</small>
-					{#if galatUnduh}
-						<small class="block text-[11.5px] font-semibold" style="color: var(--app-ahad);">
-							{galatUnduh}
+					{#if unduhanMushaf.galat}
+						<small role="alert" class="block text-[11.5px] font-semibold" style="color: var(--app-ahad);">
+							{unduhanMushaf.galat}
 						</small>
 					{/if}
 				</div>
 				<button
 					type="button"
-					disabled={sedangUnduh}
-					onclick={unduhMushaf}
-					class="min-h-[36px] shrink-0 rounded-[10px] px-3.5 text-[12.5px] font-bold disabled:opacity-50"
+					onclick={() =>
+						unduhanMushaf.tahap === 'mengunduh' ? unduhanMushaf.batalkan() : void unduhanMushaf.mulai()}
+					class="min-h-[36px] shrink-0 rounded-[10px] px-3.5 text-[12.5px] font-bold"
 					style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
 				>
-					{statusSimpanan.siap ? 'Perbarui' : 'Unduh'}
+					{unduhanMushaf.labelTombol}
 				</button>
 			</div>
 

@@ -4,6 +4,7 @@
 	import type { AlbumDokumentasi, FotoAlbum } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { tutupDenganKembali } from '#lib/stores/langkahKembali.svelte';
 	import { fotoTampil, labelJumlahFoto, sampulAlbum } from '#lib/utils/album';
 	import { formatRentangTanggal } from '#lib/utils/tanggal';
 	import LembarFormAlbum from '#lib/components/app/LembarFormAlbum.svelte';
@@ -33,6 +34,15 @@
 		if (!albumTerbuka) return null;
 		return situs.album.find((a) => a.slug === albumTerbuka?.slug) ?? null;
 	});
+
+	tutupDenganKembali(
+		() => Boolean(albumDetailKini),
+		() => (albumTerbuka = null)
+	);
+	tutupDenganKembali(
+		() => Boolean(fotoPerbesar?.url),
+		() => (fotoPerbesar = null)
+	);
 
 	function tampilToast(teks: string) {
 		toast = teks;
