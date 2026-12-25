@@ -16,6 +16,29 @@ Nomor versi naik hanya kalau versi sebelumnya sudah tayang. Yang terbaru di atas
 **Web publik**
 - Beranda desktop: paragraf "Dalam pandangan Islam…" pindah ke bawah foto Kyai supaya kolom kanan tidak kosong. Urutan di HP tidak berubah.
 
+### Gelombang 2: perbaikan hasil audit
+
+Butuh dua migrasi (`20261225130000` dan `20261225131000`) lewat `supabase db push` **sebelum** deploy. Kalau terbalik, situs menulis "Data belum bisa dimuat".
+
+**Isi yang tampil ke pengunjung**
+- Agenda, album, dan artikel hanya dari database. Isi contoh tidak lagi tampil di situs yang tayang; layar yang kosong atau gagal dimuat mengatakannya apa adanya. Sebabnya tabel punya RLS tetapi belum punya hak akses (`GRANT`), jadi pengunjung selalu mendapat contoh.
+- Dua artikel panduan yang dulu hanya tersimpan di kode disalin ke database supaya tetap tampil dan bisa disunting.
+- "Hari ini", agenda terdekat, dan kalender web publik memakai tanggal sebenarnya (WIB). Dulu berhenti di 24 Desember. Kalender publik bisa dibuka ke bulan mana pun.
+- Alamat dan surel dengan domain yang belum terdaftar tidak tampil lagi. Keduanya muncul sendiri begitu diisi di panel.
+- Jumlah foto album dihitung dari foto yang benar-benar terunggah.
+- Tautan yang dibagikan ke WhatsApp membawa judul, ringkasan, dan gambar. Artikel dan album memakai sampulnya sendiri.
+- Menu web publik di HP bisa digulir saat HP rebah, jadi tombol "Amanah" terjangkau.
+
+**Panel dan penyuntingan di aplikasi**
+- Beranda dan Profil tidak bisa mati lagi karena FAQ kosong atau nomor pilar kembar. Baris kosong dibuang saat disimpan.
+- Hapus agenda, hapus album, dan Kembalikan Bawaan bertanya dulu.
+- Simpan selalu ke database dulu. Kalau gagal, isian tetap di form dan alasannya ditulis merah; tidak ada lagi "berhasil disimpan" yang sebenarnya hanya di perangkat itu.
+- Peramban memperingatkan bila tab panel ditutup saat ada suntingan atau draf waqaf yang belum disimpan.
+- Terbit waqaf yang gagal tidak menghapus drafnya.
+- Tulisan artikel di aplikasi tersimpan otomatis sebagai draf di HP itu dan muncul lagi saat dibuka. Tombol "Buang Draf" untuk mulai dari kosong.
+- Qari yang dinonaktifkan di panel hilang dari aplikasi guru, urutannya ikut panel. Guru yang memakai qari itu pindah ke qari pertama.
+- Menu Akun Amanah meminta akun sendiri didaftarkan lebih dulu, dan memberi tahu akun yang belum terdaftar bahwa suntingannya tidak akan tersimpan.
+
 ## 0.1.0 — tayang 24–25 Desember 2026
 
 Web publik, aplikasi guru (`/app`), dan panel Amanah Cabang (`/admin`) versi pertama.

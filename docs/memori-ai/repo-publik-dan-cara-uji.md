@@ -6,7 +6,7 @@ description: Repo GitHub ini publik (celah keamanan jangan ditulis di berkas/com
 # Repo publik & cara uji yang benar
 
 - **Repo GitHub ini PUBLIK.** Temuan keamanan tidak ditulis di berkas repo, pesan commit, atau CHANGELOG; sampaikan langsung ke Boss.
-- **Tabel baru Supabase butuh `GRANT` eksplisit** selain RLS, dalam migrasi yang sama. Tanda kurang `GRANT`: galat `42501 permission denied for table`. Migrasi GRANT dijalankan Boss, sesudah Boss menyetujui urutannya.
+- **Tabel baru Supabase butuh `GRANT` eksplisit** selain RLS, dalam migrasi yang sama. Tanda kurang `GRANT`: galat `42501 permission denied for table`. Contoh susunannya: `supabase/migrations/20261225130000_hak_akses_tabel.sql` (dijalankan Boss, selalu sebelum deploy).
 - **Hasil audit lengkap:** `docs/AUDIT-25DES2026.md`. Coret poin yang sudah dibereskan di sana.
 
 **Jebakan uji (pernah memberi hasil palsu)**

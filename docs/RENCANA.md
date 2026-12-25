@@ -51,7 +51,7 @@ Berlaku untuk versi peramban sekarang **dan** versi Android nanti.
 5. Sambungan sinkronisasi tanda waqaf ke Ammu.
 
 ## Belum beres sebelum tayang
-ID aplikasi Android, izin nama/logo Qiraati, tashih LPMQ dan izin sumber mushaf, slot proyek gratis Supabase.
+Akun developer Play Store **sudah ada**. ID aplikasi Android, izin nama/logo Qiraati, tashih, dan lainnya **menyusul** (Boss 25 Des 2026): bukan penghalang untuk pekerjaan web dan aplikasi guru, jadi tidak perlu ditanyakan lagi sampai Boss membukanya. Domain `qiraatisidoarjo.com` belum terdaftar; alamat dan surelnya diisi di panel sesudah ada.
 
 ## Catatan dari mockup
 - Tanggal Hijriah mockup maju 1 hari dari tangkapan layar Ammu (23 Des 2026 = 14 Rajab di mockup, 13 Rajab di Ammu). Dugaan: Ammu memakai koreksi Hijriah -1, mockup 0. Pastikan nilai awal koreksi bersama cabang.
