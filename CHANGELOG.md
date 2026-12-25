@@ -47,6 +47,30 @@ Butuh dua migrasi (`20261225130000` dan `20261225131000`) lewat `supabase db pus
 
 - Nomor versi tampil sebagai `v.1.0.0` di Pengaturan aplikasi (seksi Tentang iQiraati) dan di kartu masuk panel Amanah. Sumbernya satu, `package.json`, jadi tidak ada layar yang tertinggal di nomor lama.
 
+### Gelombang 4: tiga syarat sebelum versi Android
+
+**Belum tayang.** Tanpa migrasi; cukup `npm run deploy`. Semuanya di aplikasi guru (`/app`).
+
+**Tombol Kembali HP**
+- Kembali menutup lembar, dialog, atau foto besar yang sedang terbuka dulu, baru meninggalkan layar. Yang bertumpuk ditutup satu per satu.
+- Menutup lewat tombol atau latar tidak menyisakan langkah kosong, jadi Kembali berikutnya langsung ke layar sebelumnya.
+- Kembali di formulir artikel menyimpan tulisannya sebagai draf. Kalau HP itu menolak menyimpan draf, formulirnya tetap terbuka dan memberi tahu.
+
+**Dibuka tanpa internet**
+- Cukup satu kunjungan. Dulu baru terbuka sesudah kunjungan kedua, karena halamannya belum ikut disimpan saat aplikasi dipasang.
+- Alamat yang belum tersimpan mengantar ke Beranda aplikasi. Halaman `/admin` dan jawaban `/api` tidak pernah disimpan di HP.
+
+**Unduhan mushaf (±50 MB)**
+- Tidak muncul sendiri lagi. Yang tampil hanya tawaran kecil di bawah layar Al-Qur'an.
+- Boleh ditutup selama mengunduh; unduhannya tetap berjalan, juga saat pindah layar. "Batalkan" menghentikannya.
+- Yang terhenti dilanjutkan dari halaman terakhir, juga sesudah aplikasi ditutup. Halaman yang sudah ada tidak diunduh dua kali.
+- Pesan gagalnya berbahasa Indonesia dan menyebut apa yang perlu dilakukan, dulu "Failed to fetch". Halaman mushaf dan tafsir yang gagal dimuat ikut memakainya.
+- Status dan tombolnya sama di layar Al-Qur'an, Pengaturan Baca, dan Pengaturan.
+
+**Ketemu saat menguji**
+- Layar Al-Qur'an yang dibuka dari "Daftar Penanda Ayat" di Pengaturan tidak terkunci lagi di tab penanda.
+- Pengaturan Baca di HP mendatar bisa digulir. Dulu bagian atasnya terpotong.
+
 ## [v.0.1.0] — 2026-12-24 — Versi pertama
 
 Tayang 24–25 Desember 2026.
