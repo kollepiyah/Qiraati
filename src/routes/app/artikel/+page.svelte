@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Daftar Artikel & Kajian di dalam aplikasi /app i-Qiraati (tema Qahwa Gelap/Terang).
+	// Daftar Artikel & Kajian di dalam aplikasi /app iQiraati (tema Qahwa Gelap/Terang).
 	import { situs } from '#lib/stores/situs.svelte';
 	import { formatTanggalSingkat } from '#lib/utils/tanggal';
 
@@ -32,7 +32,7 @@
 </script>
 
 <svelte:head>
-	<title>Artikel &amp; Kajian - {idt.nama_navbar || 'i-Qiraati'}</title>
+	<title>Artikel &amp; Kajian - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[680px]">

@@ -146,7 +146,7 @@ export const AGENDA_AWAL: AgendaItem[] = [
 		jam: '08.00-15.30',
 		tempat: 'Aula pembinaan cabang (menyesuaikan undangan)',
 		peserta: 'Kepala lembaga dan guru bersyahadah se-Sidoarjo',
-		catatan: "Mushaf Al-Qur'an Waqaf Ibtida' pada aplikasi i-Qiraati digunakan sebagai bahan simak bersama.",
+		catatan: "Mushaf Al-Qur'an Waqaf Ibtida' pada aplikasi iQiraati digunakan sebagai bahan simak bersama.",
 		jenis: 'umum'
 	},
 	{
@@ -470,15 +470,15 @@ export const ARTIKEL_AWAL: ArtikelItem[] = [
 	{
 		id: 'art-3',
 		slug: 'panduan-aplikasi-guru-dan-kalender-cabang',
-		judul: 'Panduan Memasang Aplikasi i-Qiraati dan Menyimpan Jadwal ke Ponsel',
+		judul: 'Panduan Memasang Aplikasi iQiraati dan Menyimpan Jadwal ke Ponsel',
 		kategori: 'Panduan',
 		tanggal: '2026-12-08',
 		waktuBaca: '3 menit baca',
 		penulis: 'Amanah Cabang Qiraati Sidoarjo',
 		ringkasan:
-			'Cara singkat memasang aplikasi i-Qiraati di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan khataman ke grup lembaga.',
+			'Cara singkat memasang aplikasi iQiraati di ponsel Android atau iPhone tanpa akun serta membagikan jadwal MMQ, Imtas, dan khataman ke grup lembaga.',
 		isi: [
-			"Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman dan kalender Hijriah lengkap tersedia di aplikasi i-Qiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.",
+			"Agar mudah dijangkau saat mengajar maupun menghadiri MMQ, Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman dan kalender Hijriah lengkap tersedia di aplikasi iQiraati Cabang Sidoarjo tanpa perlu mendaftar akun atau memasukkan kata sandi.",
 			'Untuk memasangnya di ponsel Android, ketuk tombol Buka Aplikasi di bagian bawah beranda atau kaki situs saat memakai Chrome lalu pilih Pasang ke layar utama. Di iPhone, buka situs ini lewat Safari, ketuk Bagikan, lalu pilih Tambahkan ke Layar Utama.',
 			'Untuk membagikan jadwal MMQ, Tashih, Imtas, atau khataman Korcam ke grup WhatsApp lembaga, buka menu Kalender, ketuk Rincian pada kegiatan yang dimaksud, lalu pilih Salin rincian atau Simpan ke kalender HP agar pengingat muncul otomatis.'
 		],

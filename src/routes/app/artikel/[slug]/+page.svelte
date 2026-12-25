@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Layar penuh baca artikel di dalam aplikasi /app i-Qiraati (tema Qahwa Gelap/Terang).
+	// Layar penuh baca artikel di dalam aplikasi /app iQiraati (tema Qahwa Gelap/Terang).
 	import { browser } from '$app/env';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
@@ -64,7 +64,7 @@
 </script>
 
 <svelte:head>
-	<title>{art ? art.judul : 'Artikel tidak ditemukan'} - {idt.nama_navbar || 'i-Qiraati'}</title>
+	<title>{art ? art.judul : 'Artikel tidak ditemukan'} - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="mx-auto flex min-h-dvh w-full max-w-[680px] flex-col">

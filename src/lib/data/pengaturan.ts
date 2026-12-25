@@ -247,17 +247,17 @@ export interface PengaturanWeb {
 }
 
 export const PENGATURAN_BAWAAN: PengaturanWeb = {
-	versi: '6',
+	versi: '7',
 	diperbarui_pada: '2026-12-24T12:35:00Z',
 	koreksi_hijriah: 0,
 	identitas: {
-		nama_situs: 'i-Qiraati - Informasi Qiraati Cabang Sidoarjo',
-		nama_navbar: 'i-Qiraati',
+		nama_situs: 'iQiraati - Informasi Qiraati Cabang Sidoarjo',
+		nama_navbar: 'iQiraati',
 		sub_navbar: 'Cabang Sidoarjo',
 		cabang: 'Cabang Sidoarjo',
 		tagline: "Pusat informasi Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo.",
 		deskripsi_seo:
-			"Situs resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Profil lima pilar Qiraati, jadwal MMQ, Imtas, tashih calon guru, dokumentasi, kajian, dan aplikasi i-Qiraati.",
+			"Situs resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Profil lima pilar Qiraati, jadwal MMQ, Imtas, tashih calon guru, dokumentasi, kajian, dan aplikasi iQiraati.",
 		domain: 'qiraatisidoarjo.com',
 		logo_url: '/img/logo-sm.png',
 		alamat: 'Sekretariat Qiraati Cabang Sidoarjo',
@@ -294,7 +294,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		foto_hero_blender: true,
 		teks_tombol_utama: 'Buka Aplikasi',
 		teks_tombol_sekunder: 'Lihat Kalender Kegiatan',
-		kartu_aplikasi_judul: 'i-Qiraati Cabang Sidoarjo',
+		kartu_aplikasi_judul: 'iQiraati Cabang Sidoarjo',
 		kartu_aplikasi_deskripsi: "Mushaf 15 baris, Al-Qur'an Waqaf Ibtida', dan kalender Hijriah di HP",
 		kartu_aplikasi_tombol: 'Pasang di HP'
 	},
@@ -533,7 +533,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		label_baca_artikel: 'Baca panduan',
 		faq_label: 'Pertanyaan Umum',
 		faq_judul: 'Seputar Qiraati',
-		faq_sorotan: 'dan aplikasi i-Qiraati',
+		faq_sorotan: 'dan aplikasi iQiraati',
 		footer_kolom_layanan: 'Amanah & Layanan Cabang',
 		footer_kolom_tautan: 'Tautan Cepat',
 		footer_kolom_kontak: 'Kontak Resmi',
@@ -547,9 +547,9 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			judul: 'Kalender kegiatan',
 			subjudul:
 				'Daftar agenda umum cabang dan agenda Korcam (seperti khataman, MMQ, dan pembinaan) per bulan. Kegiatan beberapa hari ditandai garis bertitik dari tanggal mulai hingga selesai.',
-			kartu_aplikasi_judul: 'Kalender lengkap ada di aplikasi i-Qiraati',
+			kartu_aplikasi_judul: 'Kalender lengkap ada di aplikasi iQiraati',
 			kartu_aplikasi_isi:
-				'Tampilan kalender bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di aplikasi i-Qiraati.'
+				'Tampilan kalender bulanan lengkap dengan tanggal Hijriah Arab, pasaran Jawa, dan tetap terbaca saat tanpa internet tersedia di aplikasi iQiraati.'
 		},
 		dokumentasi: {
 			label: 'Arsip Foto Cabang',
@@ -565,15 +565,15 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		kebijakan_privasi: {
 			judul: 'Kebijakan Privasi',
 			subjudul:
-				'Penjelasan ringkas mengenai cara situs dan aplikasi i-Qiraati Cabang Sidoarjo menghormati privasi guru dan pengunjung.',
+				'Penjelasan ringkas mengenai cara situs dan aplikasi iQiraati Cabang Sidoarjo menghormati privasi guru dan pengunjung.',
 			bagian: [
 				{
 					judul: '1. Tanpa akun dan tanpa pengumpulan data pribadi guru',
-					isi: 'Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi i-Qiraati tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke pihak mana pun.'
+					isi: 'Guru, wali santri, dan masyarakat dapat mengakses seluruh informasi kegiatan, panduan, serta aplikasi iQiraati tanpa membuat akun dan tanpa masuk memakai kata sandi. Kami tidak mengumpulkan nomor telepon, lokasi pribadi, ataupun riwayat bacaan guru ke pihak mana pun.'
 				},
 				{
 					judul: '2. Penyimpanan lokal di perangkat Anda',
-					isi: 'Pada aplikasi i-Qiraati, penanda halaman terakhir dibaca, daftar tanda ayat, dan pilihan tema baca disimpan hanya di dalam ponsel Anda sendiri agar tetap nyaman digunakan saat tanpa internet.'
+					isi: 'Pada aplikasi iQiraati, penanda halaman terakhir dibaca, daftar tanda ayat, dan pilihan tema baca disimpan hanya di dalam ponsel Anda sendiri agar tetap nyaman digunakan saat tanpa internet.'
 				},
 				{
 					judul: '3. Akses Amanah Cabang',
@@ -588,14 +588,14 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 	},
 	aplikasi: {
 		label: 'Aplikasi Pendamping Mengajar',
-		label_modal: 'Aplikasi i-Qiraati',
+		label_modal: 'Aplikasi iQiraati',
 		judul: 'Buka dan pasang aplikasi',
-		judul_sorotan: 'i-Qiraati di HP',
-		judul_modal: 'Pasang i-Qiraati',
+		judul_sorotan: 'iQiraati di HP',
+		judul_modal: 'Pasang iQiraati',
 		deskripsi:
-			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi i-Qiraati agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman.",
+			"Mushaf Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap dibuka khusus lewat aplikasi iQiraati agar lebih ringan, mudah dijangkau dari layar utama ponsel, dan tetap nyaman.",
 		deskripsi_modal:
-			"Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap tersedia langsung di aplikasi i-Qiraati tanpa perlu akun atau kata sandi. Pasang ke layar utama HP Anda agar mudah dibuka kapan saja.",
+			"Al-Qur'an Waqaf Ibtida' 15 baris dan kalender Hijriah lengkap tersedia langsung di aplikasi iQiraati tanpa perlu akun atau kata sandi. Pasang ke layar utama HP Anda agar mudah dibuka kapan saja.",
 		manfaat: [
 			"Al-Qur'an Waqaf Ibtida' 15 baris 604 halaman yang diselaraskan oleh Amanah Tashih cabang.",
 			'Kalender bulanan lengkap dengan tanggal Hijriah, pasaran Jawa, agenda umum cabang, dan agenda Korcam.',
@@ -604,7 +604,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		langkah_android: [
 			'Ketuk tombol Pasang ke Layar Utama di bawah saat memakai Chrome di ponsel Android.',
 			'Bila jendela pasang belum muncul, ketuk titik tiga di pojok kanan atas Chrome lalu pilih Tambahkan ke layar utama atau Instal aplikasi.',
-			'Ikon i-Qiraati langsung tampil di layar utama ponsel dan siap dipakai.'
+			'Ikon iQiraati langsung tampil di layar utama ponsel dan siap dipakai.'
 		],
 		langkah_iphone: [
 			'Buka qiraatisidoarjo.com menggunakan peramban Safari di iPhone.',
@@ -612,12 +612,12 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			'Pilih Tambahkan ke Layar Utama, lalu ketuk Tambah di pojok kanan atas.'
 		],
 		catatan_bawah:
-			'Aplikasi Android i-Qiraati di Google Play Store sedang disiapkan. Sementara ini, guru sudah dapat memasangnya langsung ke layar utama ponsel lewat langkah di atas.',
+			'Aplikasi Android iQiraati di Google Play Store sedang disiapkan. Sementara ini, guru sudah dapat memasangnya langsung ke layar utama ponsel lewat langkah di atas.',
 		status_playstore: 'Segera di Play Store'
 	},
 	faq: [
 		{
-			tanya: 'Bagaimana cara guru memasang aplikasi i-Qiraati di ponsel?',
+			tanya: 'Bagaimana cara guru memasang aplikasi iQiraati di ponsel?',
 			jawab:
 				'Ketuk tombol Buka Aplikasi di bagian bawah beranda atau kaki situs. Di Chrome Android pilih Pasang ke layar utama, sedangkan di Safari iPhone ketuk Bagikan lalu pilih Tambahkan ke Layar Utama.'
 		},
@@ -629,7 +629,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		{
 			tanya: 'Apakah mushaf dan jadwal kegiatan tetap bisa dibuka saat tanpa internet?',
 			jawab:
-				'Bisa. Setelah dibuka atau disimpan ke ponsel melalui aplikasi i-Qiraati, lembaran mushaf dan jadwal kegiatan terakhir tetap terbaca saat sinyal lemah atau tanpa internet.'
+				'Bisa. Setelah dibuka atau disimpan ke ponsel melalui aplikasi iQiraati, lembaran mushaf dan jadwal kegiatan terakhir tetap terbaca saat sinyal lemah atau tanpa internet.'
 		},
 		{
 			tanya: 'Bagaimana alur calon guru untuk memperoleh Syahadah Qiraati?',

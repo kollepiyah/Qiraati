@@ -397,7 +397,7 @@
 			item: [{ id: 'analitik', label: 'Analitik Pengunjung' }]
 		},
 		{
-			judul: 'Aplikasi i-Qiraati',
+			judul: 'Aplikasi iQiraati',
 			item: [
 				{ id: 'waqaf', label: "Al-Qur'an Waqaf Ibtida'" },
 				{ id: 'qari', label: 'Qari Murottal' }
@@ -449,32 +449,28 @@
 	</div>
 {:else if !sudahMasuk}
 	<div class="flex min-h-dvh items-center justify-center bg-[#f7f2ea] px-4 py-10">
-		<div class="w-full max-w-md rounded-[24px] border border-[#e4dbc9] bg-white p-6 shadow-xl sm:p-8">
+		<div class="w-full max-w-sm rounded-[24px] border border-[#e4dbc9] bg-white p-6 shadow-xl sm:p-7">
 			<div class="flex items-center gap-3">
-				<img src="/img/logo-sm.png" alt="Logo Qiraati" width="44" height="44" class="h-11 w-11 object-contain" />
+				<img src="/img/logo-sm.png" alt="Logo Qiraati" width="42" height="42" class="h-10 w-10 object-contain" />
 				<div>
-					<h1 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Pengelolaan Situs Cabang</h1>
-					<p class="text-xs text-[#4f5b6d]">i-Qiraati - Informasi Qiraati Cabang Sidoarjo</p>
+					<h1 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Amanah Cabang</h1>
+					<p class="text-xs text-[#4f5b6d]">iQiraati Cabang Sidoarjo</p>
 				</div>
 			</div>
 
-			{#if modeSupabase}
+			{#if !modeSupabase}
 				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
-					Masuk menggunakan <strong class="text-[#1a2332]">username &amp; kata sandi Amanah Cabang</strong> (cukup ketik username tanpa <code>@</code>, seperti di Ammu).
-				</div>
-			{:else}
-				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
-					Mode pratinjau lokal: ketik sandi <strong class="text-[#1a2332]">contoh</strong> (atau pakai tombol masuk cepat di bawah). Data disimpan sementara di perangkat ini, bukan data resmi cabang.
+					Mode pratinjau lokal: sandi <strong class="text-[#1a2332]">contoh</strong>.
 				</div>
 			{/if}
 
-			<form onsubmit={prosesMasuk} class="mt-5 space-y-4">
+			<form onsubmit={prosesMasuk} class="mt-5 space-y-3.5">
 				<label class="block space-y-1.5">
-					<span class="text-xs font-bold text-[#1a2332]">Username amanah</span>
+					<span class="text-xs font-bold text-[#1a2332]">Username</span>
 					<input
 						type="text"
 						bind:value={emailMasuk}
-						placeholder="Contoh: tashih"
+						placeholder="Username"
 						autocomplete="username"
 						autocapitalize="none"
 						spellcheck="false"
@@ -488,7 +484,7 @@
 					<input
 						type="password"
 						bind:value={sandiMasuk}
-						placeholder={modeSupabase ? 'Masukkan kata sandi amanah' : 'contoh'}
+						placeholder={modeSupabase ? 'Kata sandi' : 'contoh'}
 						autocomplete="current-password"
 						required
 						class="min-h-[44px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3.5 text-sm text-[#1a2332]"
@@ -501,7 +497,7 @@
 
 				<div class="flex flex-col gap-2 pt-1">
 					<button type="submit" disabled={sedangMasuk} class="btn btn-md btn-gelap btn-kotak w-full">
-						{sedangMasuk ? 'Memeriksa akun...' : 'Masuk Pengelolaan'}
+						{sedangMasuk ? 'Memeriksa...' : 'Masuk'}
 					</button>
 					{#if !modeSupabase}
 						<button
@@ -512,11 +508,11 @@
 							}}
 							class="btn btn-md btn-garis btn-kotak w-full"
 						>
-							Buka Pratinjau Pengaturan Langsung
+							Buka Pratinjau Langsung
 						</button>
 					{/if}
 					<a href="/" class="mt-1 text-center text-xs font-semibold text-[#7d4e21] underline">
-						Kembali ke Beranda Situs
+						Kembali ke Beranda
 					</a>
 				</div>
 			</form>
@@ -1476,7 +1472,7 @@
 								['agenda_dokumentasi', 'Informasi: Agenda & Dokumentasi'],
 								['artikel', 'Artikel & Panduan'],
 								['faq', 'Pertanyaan Umum (FAQ)'],
-								['ajakan_aplikasi', 'Banner Pasang i-Qiraati'],
+								['ajakan_aplikasi', 'Banner Pasang iQiraati'],
 								['lencana_pengunjung', 'Lencana Pengunjung di Footer']
 							] as [kunci, label]}
 								<label class="flex items-center justify-between gap-2 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] px-3.5 py-3 text-xs font-bold">
@@ -1932,7 +1928,7 @@
 							<div>
 								<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Kalender Kegiatan &amp; Koreksi Hijriah</h2>
 								<p class="mt-0.5 text-xs text-[#4f5b6d]">
-									Kalender dipakai bersama oleh situs cabang dan aplikasi i-Qiraati (hanya Agenda Umum &amp; Agenda Korcam, tanpa libur nasional).
+									Kalender dipakai bersama oleh situs cabang dan aplikasi iQiraati (hanya Agenda Umum &amp; Agenda Korcam, tanpa libur nasional).
 								</p>
 							</div>
 							<div class="rounded-2xl border border-[#e4dbc9] bg-[#f7f2ea] px-4 py-2.5 text-xs">

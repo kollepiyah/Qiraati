@@ -1,4 +1,4 @@
-// Store tunggal reaktif Svelte 5 untuk seluruh aplikasi /app i-Qiraati (tanpa login).
+// Store tunggal reaktif Svelte 5 untuk seluruh aplikasi /app iQiraati (tanpa login).
 // Menyimpan tema Qahwa, lokasi & metode jadwal sholat, filter Korcam kalender,
 // serta ukuran teks tafsir di perangkat lokal tanpa menyentuh server.
 

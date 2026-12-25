@@ -1,10 +1,13 @@
 <script lang="ts">
-	// Layar Baca Mushaf 15 Baris (halaman 1 sampai 604) dengan lapisan tanda waqaf metode Ibu Sa'ad,
-	// navigasi arah mushaf (berikutnya di kiri, sebelumnya di kanan), lembar ayat, audio murottal, dan mode gelap.
+	// Layar Baca Mushaf Standar Indonesia 15 Baris (halaman 1..604) disamakan persis dengan
+	// QuranBacaView stabil Ammu: render <canvas> 2D bebas artefak, safe-area rapi iOS/Android,
+	// ketuk layar untuk bilah navigasi, tekan lama ayat untuk Menu Mengambang Tindakan Ayat,
+	// kaki minimalis (Kiri / No / Kanan), mode tablet & landscape gulir vertikal.
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
+	import { appGuru } from '#lib/stores/appGuru.svelte';
 	import LapisanWaqaf from '#lib/components/app/LapisanWaqaf.svelte';
 	import LembarAyat from '#lib/components/app/LembarAyat.svelte';
 	import LembarPengaturanBaca from '#lib/components/app/LembarPengaturanBaca.svelte';
@@ -60,11 +63,10 @@
 	let memuat = $state(true);
 	let galat = $state('');
 
-	// Preferensi baca, qari aktif, dan status simpanan tanpa internet
 	let prefs = $state<PengaturanBacaQuran>({
 		tampilWaqaf: true,
 		qari: 'Alafasy_128kbps',
-		temaKertas: 'terang',
+		temaKertas: 'auto',
 		layarMenyala: false
 	});
 	let daftarQari = $state<QariItem[]>([]);
@@ -80,13 +82,15 @@
 	let progresUnduh = $state<ProgresUnduhQuran>({ selesai: 0, total: 638, persen: 0, label: '' });
 	let galatUnduh = $state('');
 
-	// Kontrol tampilan bilah alat & lembar bawah
-	let bilahTerbuka = $state(false);
+	// Kontrol antarmuka identik Ammu: langsung full screen bersih saat dibuka
+	let kontrol = $state(false);
 	let ayatAktif = $state<AyatPosisi | null>(null);
-	let lembarAyatBuka = $state(false);
+	let menuAyatBuka = $state(false);
+	let sheetTerjemahBuka = $state(false);
+	let sheetTabAwal = $state<'terjemah' | 'tafsir'>('terjemah');
+	let daftarAyatBuka = $state(false);
 	let pengaturanBuka = $state(false);
 	let lompatBuka = $state(false);
-	let daftarAyatBuka = $state(false);
 	let inputLompatHal = $state('1');
 	let tabLompat = $state<'halaman' | 'juz' | 'surah'>('halaman');
 	let infoToast = $state('');
@@ -99,24 +103,37 @@
 	let audioRepeat = $state(false);
 	let audioMemuat = $state(false);
 
-	// WakeLock agar layar tidak meredup saat membaca
 	let wakeLockSentinel: { release: () => Promise<void> } | null = null;
-	const wakeLockDidukung = $derived(browser && 'wakeLock' in navigator);
 
-	let layarEl = $state<HTMLElement | null>(null);
+	// Elemen DOM & <canvas> 2D untuk render mushaf tanpa CSS invert/blend glitch
+	let shellEl = $state<HTMLElement | null>(null);
 	let kanvasEl = $state<HTMLElement | null>(null);
+	let mushafCanvasEl = $state<HTMLCanvasElement | null>(null);
+	let offCanvas: HTMLCanvasElement | null = null;
+	let renderSeq = 0;
+
+	// Gestur sentuh (geser halaman + tekan lama ayat 450ms)
 	let sentuhMulaiX = 0;
 	let sentuhMulaiY = 0;
+	let lpTimer: ReturnType<typeof setTimeout> | null = null;
+	let lpStartX = 0;
+	let lpStartY = 0;
+	let baruLongPress = false;
 	let seqMuat = 0;
 
-	const sedangGelap = $derived(prefs.temaKertas === 'gelap');
+	const sedangGelap = $derived.by(() => {
+		if (prefs.temaKertas === 'gelap') return true;
+		if (prefs.temaKertas === 'kertas') return false;
+		return appGuru.temaAktual === 'gelap';
+	});
+
+	const temaKelas = $derived(sedangGelap ? 'mushaf-gelap' : 'mushaf-kertas');
+
 	const surahByNo = $derived(new Map<number, SurahMeta>(meta.surah.map((s) => [s.no, s])));
 	const surahUtama = $derived.by<SurahMeta | null>(() => {
 		const sn = pageData?.s?.[0];
 		if (sn) return surahByNo.get(sn) ?? null;
-		// Cadangan dari indeks meta bila data baris belum selesai dimuat
-		const cocok = meta.surah.filter((s) => s.hal <= halaman).at(-1);
-		return cocok ?? null;
+		return meta.surah.filter((s) => s.hal <= halaman).at(-1) ?? null;
 	});
 	const juzKini = $derived(pageData?.j || Number(meta.p2j?.[String(halaman)]) || 1);
 
@@ -137,15 +154,13 @@
 
 	const bookmarkSet = $derived(new Set(bookmarks.map((b) => b.key)));
 
-	// Sorotan ayat hanya tampil saat ayat benar-benar dipilih guru (hilang saat lembar ditutup / ganti halaman)
-	const kotakSorot = $derived.by(() => {
-		if (!ayatAktif || batasUntukHal !== halaman || !batasHalaman) return [];
-		return kotakAyat(batasHalaman, ayatAktif.key);
-	});
-
-	const indeksAyatAktif = $derived(
-		ayatAktif ? daftarAyatHalaman.findIndex((a) => a.key === ayatAktif?.key) : -1
+	const kunciSorot = $derived(
+		ayatAktif?.key || (page.url.searchParams.get('ayat') ?? '')
 	);
+	const kotakSorot = $derived.by(() => {
+		if (!kunciSorot || batasUntukHal !== halaman || !batasHalaman) return [];
+		return kotakAyat(batasHalaman, kunciSorot);
+	});
 
 	function labelGolongan(tempat?: string): string {
 		const t = String(tempat || '').toLowerCase();
@@ -204,7 +219,7 @@
 				if (!audioKey) return;
 				audioMemuat = false;
 				audioSedangMain = false;
-				tampilInfo('Suara murottal belum dapat diputar. Periksa sambungan internet.');
+				tampilInfo('Gagal memutar audio murottal (cek koneksi internet).');
 			});
 			audioEl.addEventListener('ended', () => {
 				if (audioRepeat && audioEl) {
@@ -233,6 +248,7 @@
 			audioMemuat = false;
 			audioSedangMain = false;
 		});
+		menuAyatBuka = false;
 	}
 
 	function toggleJedaAudio() {
@@ -246,23 +262,39 @@
 		if (p === halaman) return;
 		hentikanAudio();
 		ayatAktif = null;
-		lembarAyatBuka = false;
+		menuAyatBuka = false;
+		sheetTerjemahBuka = false;
 		daftarAyatBuka = false;
 		lompatBuka = false;
 		const manzilQ = page.url.searchParams.get('manzil');
 		goto(`/app/quran/${p}${manzilQ ? `?manzil=${manzilQ}` : ''}`, { replaceState: true });
 	}
 
-	function geserAyat(arah: 1 | -1) {
-		if (!ayatAktif || indeksAyatAktif < 0) return;
-		const tujuan = daftarAyatHalaman[indeksAyatAktif + arah];
+	function geserAyatAktif(arah: 1 | -1) {
+		const list = daftarAyatHalaman;
+		if (!list.length || !ayatAktif) return;
+		const idx = list.findIndex((x) => x.key === ayatAktif?.key);
+		if (idx < 0) return;
+		const tujuan = list[idx + arah];
 		if (tujuan) ayatAktif = tujuan;
 	}
 
-	function tutupLembarAyat() {
-		lembarAyatBuka = false;
-		// Lepas sorotan ayat ketika lembar ditutup agar halaman kembali bersih
-		if (!audioKey) ayatAktif = null;
+	function bukaTerjemahTafsir(tabAwal: 'terjemah' | 'tafsir' = 'terjemah') {
+		if (!ayatAktif) return;
+		menuAyatBuka = false;
+		sheetTabAwal = tabAwal;
+		sheetTerjemahBuka = true;
+	}
+
+	function putarDariDaftar(a: AyatPosisi) {
+		daftarAyatBuka = false;
+		putarAyat(a.surah, a.ayat, false);
+	}
+
+	function bukaTafsirDariDaftar(a: AyatPosisi) {
+		ayatAktif = a;
+		daftarAyatBuka = false;
+		bukaTerjemahTafsir('tafsir');
 	}
 
 	function aksiBookmark() {
@@ -276,32 +308,109 @@
 			surahArab: s?.arab || ''
 		});
 		bookmarks = list;
-		tampilInfo(added ? 'Ayat disimpan ke penanda.' : 'Penanda ayat dihapus.');
+		menuAyatBuka = false;
+		tampilInfo(added ? 'Ayat ditandai.' : 'Penanda ayat dihapus.');
 	}
 
-	function onKetukKanvas(e: MouseEvent) {
-		const el = kanvasEl;
-		if (!el) {
-			bilahTerbuka = !bilahTerbuka;
-			return;
-		}
-		const r = el.getBoundingClientRect();
-		if (!r.width || !r.height) {
-			bilahTerbuka = !bilahTerbuka;
-			return;
-		}
-		const x = Math.min(100, Math.max(0, ((e.clientX - r.left) / r.width) * 100));
-		const y = Math.min(100, Math.max(0, ((e.clientY - r.top) / r.height) * 100));
+	function teksSalinAyat(): string {
+		if (!ayatAktif) return '';
+		const { surah, ayat, key } = ayatAktif;
+		const s = surahByNo.get(surah);
+		const arab = teksArabAyat(surah, ayat);
+		const tr = pageData?.tr?.[key] || '';
+		return `${arab}\n\n"${tr}"\n(QS. ${s?.nama || surah}: ${ayat})`;
+	}
 
-		// Ketuk area ayat memilih ayat dan membuka lembar ayat; bila tidak mengenai ayat, buka/tutup bilah alat
-		const tepat = batasUntukHal === halaman ? ayatDiTitik(batasHalaman, x, y) : null;
-		const ketemu = tepat || (pageData ? ayatDariPosisiBaris(pageData, y, x) : null);
-		if (ketemu && !bilahTerbuka) {
+	async function salinAyat() {
+		const teks = teksSalinAyat();
+		menuAyatBuka = false;
+		try {
+			await navigator.clipboard.writeText(teks);
+			tampilInfo('Ayat disalin.');
+		} catch {
+			tampilInfo('Salin tidak didukung di perangkat ini.');
+		}
+	}
+
+	async function bagikanAyat() {
+		const teks = teksSalinAyat();
+		menuAyatBuka = false;
+		if (typeof navigator !== 'undefined' && navigator.share) {
+			try {
+				await navigator.share({ text: teks });
+				return;
+			} catch {
+				return;
+			}
+		}
+		await salinAyat();
+	}
+
+	// ── Interaksi persis Ammu: ketuk layar = bilah navigasi, tekan lama 450ms = Menu Ayat ──
+	function koordinatPersen(ev: PointerEvent): { x: number; y: number } | null {
+		const el = kanvasEl;
+		if (!el) return null;
+		const r = el.getBoundingClientRect();
+		if (!r.width || !r.height) return null;
+		const x = Math.min(100, Math.max(0, ((ev.clientX - r.left) / r.width) * 100));
+		const y = Math.min(100, Math.max(0, ((ev.clientY - r.top) / r.height) * 100));
+		return { x: Math.round(x * 100) / 100, y: Math.round(y * 100) / 100 };
+	}
+
+	function batalLongPress() {
+		if (lpTimer) {
+			clearTimeout(lpTimer);
+			lpTimer = null;
+		}
+	}
+
+	function onKanvasPointerDown(ev: PointerEvent) {
+		batalLongPress();
+		lpStartX = ev.clientX || 0;
+		lpStartY = ev.clientY || 0;
+		const pt = koordinatPersen(ev);
+		if (!pt) return;
+		lpTimer = setTimeout(() => {
+			lpTimer = null;
+			const tepat = batasUntukHal === halaman ? ayatDiTitik(batasHalaman, pt.x, pt.y) : null;
+			const ketemu =
+				tepat ||
+				(pageData ? ayatDariPosisiBaris(pageData, pt.y, pt.x) : null) ||
+				daftarAyatHalaman[0] ||
+				null;
+			if (!ketemu) return;
+			baruLongPress = true;
 			ayatAktif = ketemu;
-			lembarAyatBuka = true;
+			menuAyatBuka = true;
+			try {
+				navigator.vibrate?.(15);
+			} catch {
+				// Abaikan bila getar tidak didukung
+			}
+			setTimeout(() => {
+				baruLongPress = false;
+			}, 350);
+		}, 450);
+	}
+
+	function onKanvasPointerMove(ev: PointerEvent) {
+		if (!lpTimer) return;
+		const dx = Math.abs((ev.clientX || 0) - lpStartX);
+		const dy = Math.abs((ev.clientY || 0) - lpStartY);
+		if (dx > 10 || dy > 10) batalLongPress();
+	}
+
+	function onKanvasPointerUp() {
+		batalLongPress();
+	}
+
+	function onKetukLayar() {
+		if (baruLongPress) return;
+		if (menuAyatBuka) {
+			menuAyatBuka = false;
 			return;
 		}
-		bilahTerbuka = !bilahTerbuka;
+		kontrol = !kontrol;
 	}
 
 	function onSentuhMulai(e: TouchEvent) {
@@ -311,13 +420,15 @@
 	}
 
 	function onSentuhSelesai(e: TouchEvent) {
-		if (lembarAyatBuka || pengaturanBuka || lompatBuka || daftarAyatBuka) return;
+		if (menuAyatBuka || sheetTerjemahBuka || pengaturanBuka || lompatBuka || daftarAyatBuka) {
+			return;
+		}
 		const t = e.changedTouches?.[0];
 		if (!t) return;
 		const dx = t.clientX - sentuhMulaiX;
 		const dy = t.clientY - sentuhMulaiY;
 		if (Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.4) {
-			// Arah baca mushaf Arab: geser ke kanan = halaman berikutnya; geser ke kiri = sebelumnya
+			// Arah mushaf Arab: geser ke kanan = halaman berikutnya; geser ke kiri = sebelumnya
 			if (dx > 0) pindahHalaman(halaman + 1);
 			else pindahHalaman(halaman - 1);
 		}
@@ -334,12 +445,9 @@
 				},
 				{ paksa: statusSimpanan.siap }
 			);
-			tampilInfo("Seluruh 604 halaman Al-Qur'an tersimpan di ponsel.");
+			tampilInfo("604 halaman Al-Qur'an berhasil disimpan offline.");
 		} catch (e) {
-			galatUnduh =
-				e instanceof Error
-					? e.message
-					: "Gagal menyimpan Al-Qur'an. Periksa sambungan internet Anda.";
+			galatUnduh = e instanceof Error ? e.message : 'Gagal mengunduh data offline.';
 		} finally {
 			sedangUnduh = false;
 		}
@@ -351,7 +459,98 @@
 		pindahHalaman(target);
 	}
 
-	// Muat halaman setiap kali nomor halaman berubah
+	// Render gambar mushaf ke <canvas> 2D transparan (identik Ammu, bebas artefak invert/blend)
+	function renderMushafKeKanvas(url: string, cv: HTMLCanvasElement, gelap: boolean) {
+		const seq = ++renderSeq;
+		const im = new Image();
+		im.crossOrigin = 'anonymous';
+		im.onload = () => {
+			if (seq !== renderSeq) return;
+			const w = im.naturalWidth || 720;
+			const h = im.naturalHeight || 1355;
+			if (!offCanvas) offCanvas = document.createElement('canvas');
+			if (offCanvas.width !== w || offCanvas.height !== h) {
+				offCanvas.width = w;
+				offCanvas.height = h;
+			}
+			const offCtx = offCanvas.getContext('2d', { willReadFrequently: true });
+			if (!offCtx) return;
+			offCtx.drawImage(im, 0, 0, w, h);
+			try {
+				const imgData = offCtx.getImageData(0, 0, w, h);
+				const d = imgData.data;
+				const fgR = gelap ? 240 : 27;
+				const fgG = gelap ? 236 : 25;
+				const fgB = gelap ? 226 : 22;
+				for (let i = 0; i < d.length; i += 4) {
+					const alpha = 255 - d[i]!;
+					d[i] = fgR;
+					d[i + 1] = fgG;
+					d[i + 2] = fgB;
+					d[i + 3] = alpha;
+				}
+				if (cv.width !== w || cv.height !== h) {
+					cv.width = w;
+					cv.height = h;
+				}
+				const ctx = cv.getContext('2d');
+				if (ctx) ctx.putImageData(imgData, 0, 0);
+			} catch {
+				// Cadangan bila peramban menolak getImageData
+				if (cv.width !== w || cv.height !== h) {
+					cv.width = w;
+					cv.height = h;
+				}
+				const ctx = cv.getContext('2d');
+				if (ctx) ctx.drawImage(im, 0, 0, w, h);
+			}
+		};
+		im.onerror = () => {
+			if (seq !== renderSeq) return;
+			const p = halaman;
+			muatGambarHalaman(p)
+				.then((u) => {
+					if (halaman === p && u && u !== url) imgUrl = u;
+					else if (halaman === p) galat = 'Gagal menampilkan halaman mushaf.';
+				})
+				.catch(() => {
+					if (halaman === p) galat = 'Gagal menampilkan halaman mushaf.';
+				});
+		};
+		im.src = url;
+	}
+
+	$effect(() => {
+		if (!browser) return;
+		const url = imgUrl;
+		const cv = mushafCanvasEl;
+		const gelap = sedangGelap;
+		if (!url || !cv) return;
+		renderMushafKeKanvas(url, cv, gelap);
+	});
+
+	// Samakan warna bilah status iOS/Android dengan latar kertas/gelap mushaf
+	$effect(() => {
+		if (!browser) return;
+		const warna = sedangGelap ? '#0c0e12' : '#fbf8f1';
+		const metaTema = document.querySelector('meta[name="theme-color"]');
+		if (metaTema) metaTema.setAttribute('content', warna);
+	});
+
+	// Gulir ke ayat tujuan pada mode mendatar (landscape) saat membuka dari pencarian/penanda
+	$effect(() => {
+		if (!browser || memuat) return;
+		const k = kotakSorot;
+		if (!k.length || !shellEl || !kanvasEl) return;
+		if (shellEl.scrollHeight <= shellEl.clientHeight + 4) return;
+		const r = kanvasEl.getBoundingClientRect();
+		const atas = r.top - shellEl.getBoundingClientRect().top + shellEl.scrollTop;
+		shellEl.scrollTo({
+			top: Math.max(0, atas + (k[0]!.y / 100) * r.height - shellEl.clientHeight * 0.3)
+		});
+	});
+
+	// Muat data halaman setiap kali nomor halaman berubah
 	$effect(() => {
 		if (!browser) return;
 		const p = halaman;
@@ -361,7 +560,9 @@
 		waqafItems = muatWaqafHalaman(p);
 
 		const selesaiSiapkan = (m: MetaQuran, pg: HalamanQuranData | null) => {
-			const s0 = pg?.s?.[0] ? m.surah.find((x) => x.no === pg.s?.[0]) : m.surah.filter((x) => x.hal <= p).at(-1);
+			const s0 = pg?.s?.[0]
+				? m.surah.find((x) => x.no === pg.s?.[0])
+				: m.surah.filter((x) => x.hal <= p).at(-1);
 			catatRecentPage({
 				halaman: p,
 				surahNama: s0?.nama || `Halaman ${p}`,
@@ -372,6 +573,7 @@
 			pramuatHalaman(p + 2);
 			pramuatHalaman(p - 1);
 			pramuatHalaman(p - 2);
+			shellEl?.scrollTo?.({ top: 0 });
 
 			muatBatasHalaman(p)
 				.then((b) => {
@@ -430,7 +632,7 @@
 		})();
 	});
 
-	// Inisialisasi preferensi, qari, simpanan, pintasan keyboard, dan sinkronisasi tanda waqaf cabang
+	// Inisialisasi preferensi, qari, simpanan, pintasan keyboard, & sinkronisasi cabang
 	$effect(() => {
 		if (!browser) return;
 		prefs = bacaPrefsQuran();
@@ -443,8 +645,9 @@
 		const onKey = (e: KeyboardEvent) => {
 			const target = e.target as HTMLElement | null;
 			if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
-			if (lembarAyatBuka || pengaturanBuka || lompatBuka || daftarAyatBuka) {
+			if (menuAyatBuka || sheetTerjemahBuka || pengaturanBuka || lompatBuka || daftarAyatBuka) {
 				if (e.key === 'Escape') {
+					menuAyatBuka = false;
 					lompatBuka = false;
 					daftarAyatBuka = false;
 				}
@@ -464,15 +667,16 @@
 		return () => {
 			window.removeEventListener('keydown', onKey);
 			window.removeEventListener('storage', onStorage);
+			batalLongPress();
 			hentikanAudio();
 			if (timerToast) clearTimeout(timerToast);
 		};
 	});
 
-	// Pasang pendengar sentuhan pasif pada pembungkus layar untuk geser halaman mushaf
+	// Pendengar sentuh pasif untuk geser halaman mushaf
 	$effect(() => {
-		if (!browser || !layarEl) return;
-		const el = layarEl;
+		if (!browser || !shellEl) return;
+		const el = shellEl;
 		el.addEventListener('touchstart', onSentuhMulai, { passive: true });
 		el.addEventListener('touchend', onSentuhSelesai, { passive: true });
 		return () => {
@@ -481,7 +685,7 @@
 		};
 	});
 
-	// Kelola WakeLock agar layar tetap menyala bila diaktifkan guru
+	// WakeLock agar layar tidak meredup saat membaca
 	$effect(() => {
 		if (!browser || !('wakeLock' in navigator)) return;
 		const aktif = prefs.layarMenyala;
@@ -489,7 +693,11 @@
 		async function mintaKunci() {
 			if (!aktif || document.visibilityState !== 'visible') return;
 			try {
-				const wl = (navigator as unknown as { wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> } }).wakeLock;
+				const wl = (
+					navigator as unknown as {
+						wakeLock?: { request: (t: string) => Promise<{ release: () => Promise<void> }> };
+					}
+				).wakeLock;
 				if (wl) wakeLockSentinel = await wl.request('screen');
 			} catch {
 				// Abaikan bila peramban menolak sementara
@@ -503,11 +711,11 @@
 			}
 		}
 
-		if (aktif) mintaKunci();
+		if (aktif) void mintaKunci();
 		else lepasKunci();
 
 		const onVis = () => {
-			if (document.visibilityState === 'visible' && aktif) mintaKunci();
+			if (document.visibilityState === 'visible' && aktif) void mintaKunci();
 		};
 		document.addEventListener('visibilitychange', onVis);
 		return () => {
@@ -521,185 +729,166 @@
 	<title>Halaman {halaman} - Al-Qur'an 15 Baris - {idt.nama_situs}</title>
 </svelte:head>
 
+<!-- svelte-ignore a11y_click_events_have_key_events -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <div
-	bind:this={layarEl}
-	class="mushaf-layar relative flex h-dvh flex-col overflow-hidden select-none {sedangGelap
-		? 'mushaf-gelap bg-[#121823] text-[#f4efe6]'
-		: 'mushaf-terang bg-[#fcf9f2] text-[#1a2332]'}"
+	bind:this={shellEl}
+	onclick={onKetukLayar}
+	class="mushaf-shell relative flex h-dvh flex-col overflow-hidden select-none {temaKelas}"
 >
-	<!-- Bilah alat atas (muncul saat layar atau tombol atas diketuk) -->
-	{#if bilahTerbuka}
+	<!-- ===== BILAH ATAS (muncul saat layar diketuk; tanpa blur agar tajam di iOS 26) ===== -->
+	{#if kontrol}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<header
-			class="fixed inset-x-0 top-0 z-40 border-b px-3 py-2 shadow-md {sedangGelap
-				? 'border-[#e5bc91]/18 bg-[#1a2332]/96 text-[#f4efe6]'
-				: 'border-[#e4dbc9] bg-[#f7f2ea]/96 text-[#1a2332]'}"
-			style="padding-top: max(0.5rem, env(safe-area-inset-top, 0px));"
+			onclick={(e) => e.stopPropagation()}
+			class="mushaf-header fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pb-2"
+			style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem); background: var(--mushaf-bg); border-bottom: 1px solid var(--mushaf-border);"
 		>
-			<div class="mx-auto flex max-w-2xl items-center justify-between gap-2">
-				<a
-					href="/app/quran"
-					aria-label="Kembali ke daftar Juz dan Surah"
-					class="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl transition {sedangGelap
-						? 'hover:bg-white/10'
-						: 'hover:bg-[#efe6d8]'}"
+			<a
+				href="/app/quran"
+				aria-label="Kembali ke indeks Al-Qur'an"
+				class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl no-underline transition hover:bg-black/5"
+				style="color: var(--mushaf-fg);"
+			>
+				<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<path d="m15 18-6-6 6-6" />
+				</svg>
+			</a>
+
+			<button
+				type="button"
+				onclick={() => (lompatBuka = true)}
+				class="min-w-0 flex-1 rounded-xl px-2 py-1 text-center transition hover:bg-black/5"
+				style="color: var(--mushaf-fg);"
+			>
+				<p class="m-0 truncate text-xs font-extrabold">
+					{surahUtama?.nama || `Halaman ${halaman}`}
+				</p>
+				<p class="angka m-0 truncate text-[10.5px] opacity-70">
+					Juz {juzKini} &middot; Hal. {halaman} / 604
+				</p>
+			</button>
+
+			<div class="flex shrink-0 items-center gap-0.5">
+				<button
+					type="button"
+					aria-label="Daftar ayat halaman ini"
+					title="Daftar ayat & terjemahan halaman ini"
+					onclick={() => (daftarAyatBuka = true)}
+					class="inline-flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-black/5"
+					style="color: var(--mushaf-fg);"
 				>
-					<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M15 18l-6-6 6-6" />
+					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="8" y1="6" x2="21" y2="6" />
+						<line x1="8" y1="12" x2="21" y2="12" />
+						<line x1="8" y1="18" x2="21" y2="18" />
+						<circle cx="4" cy="6" r="1" fill="currentColor" />
+						<circle cx="4" cy="12" r="1" fill="currentColor" />
+						<circle cx="4" cy="18" r="1" fill="currentColor" />
+					</svg>
+				</button>
+
+				<a
+					href="/app/quran?tab=cari"
+					aria-label="Cari ayat"
+					title="Cari ayat"
+					class="inline-flex h-10 w-10 items-center justify-center rounded-xl no-underline transition hover:bg-black/5"
+					style="color: var(--mushaf-fg);"
+				>
+					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<circle cx="11" cy="11" r="7.5" />
+						<path d="m20 20-3.8-3.8" />
 					</svg>
 				</a>
 
 				<button
 					type="button"
-					onclick={() => (lompatBuka = true)}
-					class="min-h-[44px] min-w-0 flex-1 rounded-xl px-2 text-center transition {sedangGelap
-						? 'hover:bg-white/10'
-						: 'hover:bg-[#efe6d8]'}"
+					aria-label="Pengaturan baca"
+					title="Pengaturan baca"
+					onclick={() => (pengaturanBuka = true)}
+					class="inline-flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-black/5"
+					style="color: var(--mushaf-fg);"
 				>
-					<span class="block truncate text-sm font-bold">
-						{surahUtama?.nama || `Halaman ${halaman}`}
-					</span>
-					<span class="angka block truncate text-xs opacity-75">
-						Juz {juzKini}, Hal. {halaman} / 604
-					</span>
+					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<line x1="4" y1="21" x2="4" y2="14" />
+						<line x1="4" y1="10" x2="4" y2="3" />
+						<line x1="12" y1="21" x2="12" y2="12" />
+						<line x1="12" y1="8" x2="12" y2="3" />
+						<line x1="20" y1="21" x2="20" y2="16" />
+						<line x1="20" y1="12" x2="20" y2="3" />
+						<line x1="1" y1="14" x2="7" y2="14" />
+						<line x1="9" y1="8" x2="15" y2="8" />
+						<line x1="17" y1="16" x2="23" y2="16" />
+					</svg>
 				</button>
-
-				<div class="flex shrink-0 items-center gap-1">
-					<button
-						type="button"
-						aria-label="Daftar ayat di halaman ini"
-						onclick={() => (daftarAyatBuka = true)}
-						class="inline-flex h-11 w-11 items-center justify-center rounded-xl transition {sedangGelap
-							? 'hover:bg-white/10'
-							: 'hover:bg-[#efe6d8]'}"
-					>
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<line x1="8" y1="6" x2="21" y2="6" />
-							<line x1="8" y1="12" x2="21" y2="12" />
-							<line x1="8" y1="18" x2="21" y2="18" />
-							<circle cx="4" cy="6" r="1" fill="currentColor" />
-							<circle cx="4" cy="12" r="1" fill="currentColor" />
-							<circle cx="4" cy="18" r="1" fill="currentColor" />
-						</svg>
-					</button>
-
-					<button
-						type="button"
-						aria-label={prefs.tampilWaqaf ? 'Sembunyikan tanda waqaf' : 'Tampilkan tanda waqaf'}
-						aria-pressed={prefs.tampilWaqaf}
-						onclick={() => {
-							ubahPrefs({ tampilWaqaf: !prefs.tampilWaqaf });
-							tampilInfo(prefs.tampilWaqaf ? 'Tanda waqaf ditampilkan.' : 'Tanda waqaf disembunyikan.');
-						}}
-						class="inline-flex h-11 items-center justify-center rounded-xl px-2.5 text-xs font-bold transition {prefs.tampilWaqaf
-							? 'bg-[#c58f5c] text-[#171008]'
-							: sedangGelap
-								? 'border border-[#e5bc91]/25 text-[#cdd4df]'
-								: 'border border-[#b9ae9c] text-[#4f5b6d]'}"
-					>
-						Waqaf
-					</button>
-
-					<button
-						type="button"
-						aria-label="Pengaturan baca"
-						onclick={() => (pengaturanBuka = true)}
-						class="inline-flex h-11 w-11 items-center justify-center rounded-xl transition {sedangGelap
-							? 'hover:bg-white/10'
-							: 'hover:bg-[#efe6d8]'}"
-					>
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<line x1="4" y1="21" x2="4" y2="14" />
-							<line x1="4" y1="10" x2="4" y2="3" />
-							<line x1="12" y1="21" x2="12" y2="12" />
-							<line x1="12" y1="8" x2="12" y2="3" />
-							<line x1="20" y1="21" x2="20" y2="16" />
-							<line x1="20" y1="12" x2="20" y2="3" />
-							<line x1="1" y1="14" x2="7" y2="14" />
-							<line x1="9" y1="8" x2="15" y2="8" />
-							<line x1="17" y1="16" x2="23" y2="16" />
-						</svg>
-					</button>
-				</div>
 			</div>
 		</header>
 	{/if}
 
-	<!-- Kanvas Mushaf Utama -->
-	<main class="mx-auto flex min-h-0 w-full max-w-[500px] flex-1 flex-col justify-between px-4 py-2 sm:px-6">
-		<!-- Kepala tipis mushaf (tap untuk memunculkan bilah alat cepat) -->
-		<div class="flex shrink-0 items-center justify-between gap-2 py-1 text-xs {sedangGelap ? 'text-[#cdd4df]' : 'text-[#4f5b6d]'}">
-			<button
-				type="button"
-				onclick={() => (bilahTerbuka = !bilahTerbuka)}
-				class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-1.5 text-left transition {sedangGelap
-					? 'hover:bg-white/8'
-					: 'hover:bg-[#efe6d8]'}"
-			>
+	<!-- ===== KANVAS MUSHAF (MARGIN LEGA DI PORTRAIT, FULL-WIDTH SCROLL VERTIKAL DI LANDSCAPE) ===== -->
+	<main
+		class="mushaf-main mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col justify-between px-6 sm:px-8"
+		style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem); padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);"
+	>
+		<!-- Kepala tipis mushaf — persis Ammu: Kiri (Golongan · Juz), Kanan (No. Surah · Arab · jml ayat) -->
+		<div class="mushaf-meta-bar flex shrink-0 items-center justify-between gap-2 pt-1 pb-1 text-[11px]">
+			<div class="flex min-w-0 items-center gap-1 truncate">
 				{#if surahUtama?.tempat}
 					<span class="font-semibold">{labelGolongan(surahUtama.tempat)}</span>
-					<span>/</span>
+					<span>&middot;</span>
 				{/if}
-				<span class="angka font-semibold">Juz {juzKini}</span>
-			</button>
-
-			<button
-				type="button"
-				onclick={() => (bilahTerbuka = !bilahTerbuka)}
-				class="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg px-1.5 text-right transition {sedangGelap
-					? 'hover:bg-white/8'
-					: 'hover:bg-[#efe6d8]'}"
-			>
-				{#if surahUtama}
+				<span class="angka">Juz {juzKini}</span>
+			</div>
+			{#if surahUtama}
+				<div class="flex shrink-0 items-center gap-1.5">
 					<span class="font-semibold">{surahUtama.no}. {surahUtama.nama}</span>
-					<span class="font-[family-name:var(--font-arab)] text-base leading-none">
-						{surahUtama.arab}
-					</span>
-				{:else}
-					<span class="angka font-semibold">Halaman {halaman}</span>
-				{/if}
-			</button>
+					{#if surahUtama.arab}
+						<span class="font-arab-meta text-sm leading-none">{surahUtama.arab}</span>
+					{/if}
+					<span class="angka opacity-80">&middot; {surahUtama.ayat} ayat</span>
+				</div>
+			{:else}
+				<span class="angka font-semibold">Hal. {halaman}</span>
+			{/if}
 		</div>
 
-		<!-- Area gambar halaman mushaf 15 baris + sorotan ayat + lapisan tanda waqaf -->
-		<div class="flex min-h-0 flex-1 items-center justify-center py-1">
-			{#if memuat}
-				<div class="text-center text-sm opacity-75">
-					Memuat halaman <span class="angka">{halaman}</span>...
-				</div>
-			{:else if galat}
-				<div class="max-w-xs space-y-3 rounded-2xl border border-[#e4dbc9] bg-white p-5 text-center text-[#1a2332]">
-					<p class="text-sm font-semibold">{galat}</p>
-					<div class="flex flex-wrap justify-center gap-2">
-						<button
-							type="button"
-							onclick={() => window.location.reload()}
-							class="btn btn-sm btn-tembaga"
-						>
-							Coba Lagi
-						</button>
-						<a href="/app/quran" class="btn btn-sm btn-garis">
-							Kembali ke Indeks
-						</a>
-					</div>
-				</div>
-			{:else if imgUrl}
-				<!-- svelte-ignore a11y_click_events_have_key_events -->
-				<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<!-- Area halaman mushaf 15 baris + sorotan ayat + lapisan tanda waqaf -->
+		{#if memuat}
+			<div class="flex flex-1 items-center justify-center text-sm opacity-60">
+				Memuat halaman <span class="angka ml-1">{halaman}</span>…
+			</div>
+		{:else if galat}
+			<div class="flex flex-1 flex-col items-center justify-center gap-2.5 px-4 text-center">
+				<p class="m-0 text-xs font-semibold text-[#e06c64]">{galat}</p>
+				<button
+					type="button"
+					onclick={(e) => {
+						e.stopPropagation();
+						window.location.reload();
+					}}
+					class="min-h-[38px] rounded-xl bg-[#c58f5c] px-4 text-xs font-bold text-[#171008]"
+				>
+					Coba Lagi
+				</button>
+			</div>
+		{:else if imgUrl}
+			<div class="mushaf-stage flex min-h-0 flex-1 items-center justify-center px-2 py-3 sm:px-4 sm:py-5">
 				<div
 					bind:this={kanvasEl}
-					role="application"
-					aria-label="Halaman {halaman} mushaf 15 baris. Ketuk ayat untuk membuka murottal dan tafsir."
-					onclick={onKetukKanvas}
-					class="relative inline-flex max-h-full max-w-full cursor-pointer items-center justify-center"
+					onpointerdown={onKanvasPointerDown}
+					onpointermove={onKanvasPointerMove}
+					onpointerup={onKanvasPointerUp}
+					onpointercancel={batalLongPress}
+					oncontextmenu={(e) => e.preventDefault()}
+					class="mushaf-frame relative inline-flex"
 				>
-					<!-- Sorotan ayat terpilih memakai tembaga lembut (tidak menyentuh 4 warna sakral tanda waqaf) -->
+					<!-- Sorotan ayat terpilih, di belakang kanvas tulisan transparan -->
 					{#if kotakSorot.length > 0}
-						<div aria-hidden="true" class="pointer-events-none absolute inset-0 z-10">
+						<div aria-hidden="true" class="pointer-events-none absolute inset-0">
 							{#each kotakSorot as k, idx (idx)}
 								<span
-									class="absolute rounded {sedangGelap
-										? 'border border-[#e5bc91]/60 bg-[#c58f5c]/28'
-										: 'border border-[#7d4e21]/45 bg-[#c58f5c]/22'}"
+									class="q-sorot"
 									style:left="{k.x}%"
 									style:top="{k.y}%"
 									style:width="{k.w}%"
@@ -709,121 +898,95 @@
 						</div>
 					{/if}
 
-					<img
-						src={imgUrl}
-						alt="Mushaf Al-Qur'an 15 baris halaman {halaman}"
-						draggable="false"
-						class="mushaf-img relative block h-auto w-auto max-w-full pointer-events-none"
-					/>
+					<canvas
+						bind:this={mushafCanvasEl}
+						width="720"
+						height="1355"
+						aria-label="Halaman {halaman} Al-Qur'an"
+						class="mushaf-img pointer-events-none relative block h-auto w-auto max-w-full"
+					></canvas>
 
 					<LapisanWaqaf items={waqafItems} tampil={prefs.tampilWaqaf} gelap={sedangGelap} />
 				</div>
-			{/if}
+			</div>
+		{/if}
+
+		<!-- Kaki halaman minimalis persis Ammu: ◀ Kiri · Nomor halaman · Kanan ▶ -->
+		<div class="mushaf-meta-bar grid shrink-0 grid-cols-3 items-center pt-1 pb-0.5 text-[11px]">
+			<div class="text-left">
+				{#if !halamanKanan}
+					<span class="inline-flex items-center gap-1 font-semibold opacity-80">
+						<span aria-hidden="true" class="text-[9px]">◀</span>Kiri
+					</span>
+				{/if}
+			</div>
+			<div class="angka text-center text-xs font-bold opacity-75" style="color: var(--mushaf-fg);">
+				{halaman}
+			</div>
+			<div class="text-right">
+				{#if halamanKanan}
+					<span class="inline-flex items-center gap-1 font-semibold opacity-80">
+						Kanan<span aria-hidden="true" class="text-[9px]">▶</span>
+					</span>
+				{/if}
+			</div>
 		</div>
-
-		<!-- Kaki halaman mushaf: Berikutnya di KIRI, nomor halaman di tengah, Sebelumnya di KANAN -->
-		<footer class="grid shrink-0 grid-cols-3 items-center gap-1 py-1">
-			<div class="justify-self-start">
-				<button
-					type="button"
-					disabled={halaman >= 604}
-					onclick={() => pindahHalaman(halaman + 1)}
-					class="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2.5 text-xs font-bold transition disabled:opacity-35 {sedangGelap
-						? 'text-[#e5bc91] hover:bg-white/8'
-						: 'text-[#7d4e21] hover:bg-[#efe6d8]'}"
-				>
-					<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M15 18l-6-6 6-6" />
-					</svg>
-					<span>Berikutnya</span>
-				</button>
-			</div>
-
-			<div class="justify-self-center text-center">
-				<button
-					type="button"
-					aria-label="Tampilkan atau sembunyikan bilah navigasi, halaman {halaman}"
-					onclick={() => (bilahTerbuka = !bilahTerbuka)}
-					class="angka inline-flex min-h-[44px] min-w-[68px] flex-col items-center justify-center rounded-xl px-2 text-xs font-bold transition {sedangGelap
-						? 'text-[#f4efe6] hover:bg-white/8'
-						: 'text-[#1a2332] hover:bg-[#efe6d8]'}"
-				>
-					<span>{halaman}</span>
-					<span class="text-[10px] font-medium opacity-70">{halamanKanan ? 'Kanan' : 'Kiri'}</span>
-				</button>
-			</div>
-
-			<div class="justify-self-end">
-				<button
-					type="button"
-					disabled={halaman <= 1}
-					onclick={() => pindahHalaman(halaman - 1)}
-					class="inline-flex min-h-[44px] items-center gap-1 rounded-xl px-2.5 text-xs font-bold transition disabled:opacity-35 {sedangGelap
-						? 'text-[#e5bc91] hover:bg-white/8'
-						: 'text-[#7d4e21] hover:bg-[#efe6d8]'}"
-				>
-					<span>Sebelumnya</span>
-					<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="M9 18l6-6-6-6" />
-					</svg>
-				</button>
-			</div>
-		</footer>
 	</main>
 
-	<!-- Bilah bawah: pemutar murottal mini & penggeser halaman RTL -->
-	{#if bilahTerbuka || audioKey}
-		<div
-			class="fixed inset-x-0 bottom-0 z-40 border-t px-4 py-2.5 shadow-lg {sedangGelap
-				? 'border-[#e5bc91]/18 bg-[#1a2332]/96 text-[#f4efe6]'
-				: 'border-[#e4dbc9] bg-[#f7f2ea]/96 text-[#1a2332]'}"
-			style="padding-bottom: max(0.65rem, env(safe-area-inset-bottom, 0px));"
+	<!-- ===== BILAH BAWAH: AUDIO MINI + SLIDER HALAMAN RTL ===== -->
+	{#if kontrol || audioKey}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<footer
+			onclick={(e) => e.stopPropagation()}
+			class="fixed inset-x-0 bottom-0 z-30 px-3 pt-2 backdrop-blur-md"
+			style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.65rem); background: var(--mushaf-bar); border-top: 1px solid var(--mushaf-border);"
 		>
-			<div class="mx-auto max-w-2xl space-y-2.5">
+			<div class="mx-auto max-w-xl space-y-2">
 				{#if audioKey}
-					<div class="flex items-center justify-between gap-2 rounded-2xl border border-[#c58f5c]/45 bg-[#1a2332] px-3 py-2 text-[#f7f2ea]">
-						<div class="flex min-w-0 items-center gap-2.5">
+					<div
+						class="flex items-center justify-between gap-2 rounded-xl px-3 py-1.5 text-xs"
+						style="background-color: rgba(197, 143, 92, 0.18);"
+					>
+						<div class="flex min-w-0 items-center gap-2">
 							<button
 								type="button"
-								aria-label={audioSedangMain ? 'Jeda murottal' : 'Lanjutkan murottal'}
+								aria-label={audioSedangMain ? 'Jeda audio' : 'Putar audio'}
 								onclick={toggleJedaAudio}
-								class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#c58f5c] text-[#171008]"
+								class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#c58f5c] text-[#171008]"
 							>
-								{#if audioSedangMain}
-									<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+								{#if audioMemuat}
+									<span class="text-[10px] font-bold">…</span>
+								{:else if audioSedangMain}
+									<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 										<rect x="6" y="5" width="4" height="14" rx="1" />
 										<rect x="14" y="5" width="4" height="14" rx="1" />
 									</svg>
 								{:else}
-									<svg class="h-4 w-4" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+									<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
 										<polygon points="7 5 19 12 7 19 7 5" />
 									</svg>
 								{/if}
 							</button>
-							<div class="min-w-0">
-								<p class="truncate text-xs font-bold text-white">
-									QS. {audioKey}
-									{#if audioRepeat}
-										<span class="ml-1 text-[#e5bc91]">(Diulang)</span>
-									{/if}
-								</p>
-								<p class="truncate text-[11px] text-[#cdd4df]">
-									{audioMemuat ? 'Menyiapkan suara...' : audioSedangMain ? 'Murottal diputar' : 'Dijeda'}
-								</p>
-							</div>
+							<span class="truncate font-bold">
+								QS {audioKey}
+								{#if audioRepeat}
+									<span class="ml-1 text-[10px] text-[#c58f5c]">(Ulang)</span>
+								{/if}
+							</span>
 						</div>
-
 						<div class="flex shrink-0 items-center gap-1">
 							<button
 								type="button"
 								aria-label="Ulangi ayat"
 								aria-pressed={audioRepeat}
 								onclick={() => (audioRepeat = !audioRepeat)}
-								class="inline-flex h-10 w-10 items-center justify-center rounded-xl transition {audioRepeat
-									? 'bg-[#c58f5c] text-[#171008]'
-									: 'text-[#cdd4df] hover:bg-white/10'}"
+								class="inline-flex h-9 min-w-9 items-center justify-center rounded-lg px-2 text-xs font-bold"
+								style="background-color: {audioRepeat ? '#c58f5c' : 'transparent'}; color: {audioRepeat
+									? '#171008'
+									: 'var(--mushaf-fg)'};"
 							>
-								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
 									<path d="M17 2l4 4-4 4" />
 									<path d="M3 11v-1a4 4 0 0 1 4-4h14" />
 									<path d="M7 22l-4-4 4-4" />
@@ -832,11 +995,12 @@
 							</button>
 							<button
 								type="button"
-								aria-label="Hentikan murottal"
+								aria-label="Hentikan audio"
 								onclick={hentikanAudio}
-								class="inline-flex h-10 w-10 items-center justify-center rounded-xl text-[#cdd4df] hover:bg-white/10"
+								class="inline-flex h-9 w-9 items-center justify-center opacity-75 hover:opacity-100"
+								style="color: var(--mushaf-fg);"
 							>
-								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
 									<path d="M18 6L6 18M6 6l12 12" />
 								</svg>
 							</button>
@@ -844,48 +1008,387 @@
 					</div>
 				{/if}
 
-				{#if bilahTerbuka}
-					<div class="flex items-center gap-2.5">
+				{#if kontrol}
+					<div class="flex items-center gap-2">
 						<button
 							type="button"
 							disabled={halaman >= 604}
 							aria-label="Halaman berikutnya"
 							onclick={() => pindahHalaman(halaman + 1)}
-							class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-xl border px-2.5 text-xs font-bold disabled:opacity-35 {sedangGelap
-								? 'border-[#e5bc91]/25 text-[#f4efe6]'
-								: 'border-[#b9ae9c] bg-white text-[#1a2332]'}"
+							class="inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-2.5 text-xs font-bold disabled:opacity-30"
+							style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
 						>
-							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-								<path d="M15 18l-6-6 6-6" />
+							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m15 18-6-6 6-6" />
 							</svg>
 						</button>
-
 						<input
 							type="range"
 							min="1"
 							max="604"
 							dir="rtl"
 							value={halaman}
-							aria-label="Geser untuk berpindah halaman mushaf"
+							aria-label="Penggeser halaman mushaf"
 							onchange={(e) => pindahHalaman(Number((e.currentTarget as HTMLInputElement).value))}
-							class="h-2 flex-1 cursor-pointer accent-[#c58f5c]"
+							class="flex-1 cursor-pointer accent-[#c58f5c]"
 						/>
-
 						<button
 							type="button"
 							disabled={halaman <= 1}
 							aria-label="Halaman sebelumnya"
 							onclick={() => pindahHalaman(halaman - 1)}
-							class="inline-flex h-11 min-w-[44px] items-center justify-center rounded-xl border px-2.5 text-xs font-bold disabled:opacity-35 {sedangGelap
-								? 'border-[#e5bc91]/25 text-[#f4efe6]'
-								: 'border-[#b9ae9c] bg-white text-[#1a2332]'}"
+							class="inline-flex h-9 shrink-0 items-center justify-center rounded-lg px-2.5 text-xs font-bold disabled:opacity-30"
+							style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
 						>
-							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-								<path d="M9 18l6-6-6-6" />
+							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m9 18 6-6-6-6" />
 							</svg>
 						</button>
 					</div>
 				{/if}
+			</div>
+		</footer>
+	{/if}
+
+	<!-- ===== MENU MENGAMBANG TEKAN LAMA AYAT (PERSIS AMMU / QURAN.COM) ===== -->
+	{#if menuAyatBuka && ayatAktif}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Menu tindakan ayat"
+			tabindex="-1"
+			onclick={(e) => {
+				e.stopPropagation();
+				menuAyatBuka = false;
+			}}
+			class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+		>
+			<div
+				onclick={(e) => e.stopPropagation()}
+				class="w-full max-w-xs overflow-hidden rounded-2xl shadow-2xl"
+				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line);"
+			>
+				<div
+					class="flex items-center justify-between gap-2 px-3 py-2.5 text-xs font-extrabold"
+					style="background-color: var(--app-surface-alt); border-bottom: 1px solid var(--app-line);"
+				>
+					<button
+						type="button"
+						aria-label="Ayat berikutnya"
+						onclick={() => geserAyatAktif(1)}
+						class="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+						style="color: var(--app-ink);"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m15 18-6-6 6-6" />
+						</svg>
+					</button>
+					<span class="truncate">
+						QS. {surahByNo.get(ayatAktif.surah)?.nama || `Surah ${ayatAktif.surah}`} : <span class="angka">{ayatAktif.ayat}</span>
+					</span>
+					<button
+						type="button"
+						aria-label="Ayat sebelumnya"
+						onclick={() => geserAyatAktif(-1)}
+						class="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+						style="color: var(--app-ink);"
+					>
+						<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m9 18 6-6-6-6" />
+						</svg>
+					</button>
+				</div>
+
+				<div class="divide-y" style="border-color: var(--app-line);">
+					<button
+						type="button"
+						onclick={() => ayatAktif && putarAyat(ayatAktif.surah, ayatAktif.ayat, false)}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg class="h-4 w-4 shrink-0" style="color: var(--app-accent-teks);" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+							<polygon points="7 5 19 12 7 19 7 5" />
+						</svg>
+						<span>Putar Audio <span class="font-normal opacity-65">lanjut di halaman ini</span></span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => ayatAktif && putarAyat(ayatAktif.surah, ayatAktif.ayat, true)}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg class="h-4 w-4 shrink-0" style="color: var(--app-accent-teks);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M17 2l4 4-4 4" />
+							<path d="M3 11v-1a4 4 0 0 1 4-4h14" />
+							<path d="M7 22l-4-4 4-4" />
+							<path d="M21 13v1a4 4 0 0 1-4 4H3" />
+						</svg>
+						<span>Ulang Ayat <span class="font-normal opacity-65">ayat terpilih</span></span>
+					</button>
+
+					<button
+						type="button"
+						onclick={() => bukaTerjemahTafsir('terjemah')}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg class="h-4 w-4 shrink-0" style="color: var(--app-accent-teks);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M2 5.5A2.5 2.5 0 0 1 4.5 3H10a2 2 0 0 1 2 2v16a1.5 1.5 0 0 0-1.5-1.5H4.5A2.5 2.5 0 0 1 2 17V5.5Z" />
+							<path d="M22 5.5A2.5 2.5 0 0 0 19.5 3H14a2 2 0 0 0-2 2v16a1.5 1.5 0 0 1 1.5-1.5h6A2.5 2.5 0 0 0 22 17V5.5Z" />
+						</svg>
+						<span>Terjemah &amp; Tafsir</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={aksiBookmark}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg
+							class="h-4 w-4 shrink-0"
+							style="color: {bookmarkSet.has(ayatAktif.key) ? '#f59e0b' : 'var(--app-accent-teks)'};"
+							viewBox="0 0 24 24"
+							fill={bookmarkSet.has(ayatAktif.key) ? 'currentColor' : 'none'}
+							stroke="currentColor"
+							stroke-width="2"
+							stroke-linecap="round"
+							stroke-linejoin="round"
+							aria-hidden="true"
+						>
+							<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+						</svg>
+						<span>{bookmarkSet.has(ayatAktif.key) ? 'Hapus Penanda (Bookmark)' : 'Tandai Ayat (Bookmark)'}</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={salinAyat}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg class="h-4 w-4 shrink-0" style="color: var(--app-accent-teks);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<rect x="9" y="9" width="13" height="13" rx="2" />
+							<path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+						</svg>
+						<span>Salin Ayat &amp; Terjemah</span>
+					</button>
+
+					<button
+						type="button"
+						onclick={bagikanAyat}
+						class="flex min-h-[46px] w-full items-center gap-3 px-4 py-3 text-left text-xs font-bold transition hover:opacity-85"
+						style="border-color: var(--app-line);"
+					>
+						<svg class="h-4 w-4 shrink-0" style="color: var(--app-accent-teks);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="18" cy="5" r="3" />
+							<circle cx="6" cy="12" r="3" />
+							<circle cx="18" cy="19" r="3" />
+							<line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+							<line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+						</svg>
+						<span>Bagikan…</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- ===== SHEET DAFTAR AYAT HALAMAN INI (PERSIS AMMU) ===== -->
+	{#if daftarAyatBuka}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Daftar ayat halaman ini"
+			tabindex="-1"
+			onclick={(e) => {
+				e.stopPropagation();
+				daftarAyatBuka = false;
+			}}
+			class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+		>
+			<div
+				onclick={(e) => e.stopPropagation()}
+				class="flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
+				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: env(safe-area-inset-bottom, 0px);"
+			>
+				<div
+					class="flex items-center justify-between px-4 py-3"
+					style="border-bottom: 1px solid var(--app-line);"
+				>
+					<h3 class="m-0 text-sm font-bold">Ayat di Halaman <span class="angka">{halaman}</span></h3>
+					<button
+						type="button"
+						aria-label="Tutup daftar ayat"
+						onclick={() => (daftarAyatBuka = false)}
+						class="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+						style="color: var(--app-muted);"
+					>
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+							<path d="M18 6L6 18M6 6l12 12" />
+						</svg>
+					</button>
+				</div>
+
+				<div class="flex-1 overflow-y-auto divide-y" style="border-color: var(--app-line);">
+					{#if daftarAyatHalaman.length === 0}
+						<p class="px-4 py-8 text-center text-xs" style="color: var(--app-muted);">
+							Daftar ayat halaman ini membutuhkan data teks mushaf.
+						</p>
+					{:else}
+						{#each daftarAyatHalaman as a (a.key)}
+							<div class="space-y-1.5 px-4 py-3" style="border-color: var(--app-line);">
+								<div class="flex items-center justify-between gap-2">
+									<span class="text-xs font-extrabold" style="color: var(--app-accent-teks);">
+										QS. {surahByNo.get(a.surah)?.nama || `Surah ${a.surah}`} : <span class="angka">{a.ayat}</span>
+									</span>
+									<div class="flex items-center gap-1.5">
+										<button
+											type="button"
+											onclick={() => putarDariDaftar(a)}
+											class="min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold"
+											style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
+										>
+											▶ Audio
+										</button>
+										<button
+											type="button"
+											onclick={() => bukaTafsirDariDaftar(a)}
+											class="min-h-[30px] rounded-lg px-2.5 text-[11px] font-bold"
+											style="background-color: var(--app-surface-alt); color: var(--app-ink);"
+										>
+											Tafsir
+										</button>
+									</div>
+								</div>
+								<p class="m-0 text-xs leading-relaxed select-text" style="color: var(--app-muted);">
+									{pageData?.tr?.[a.key] || ''}
+								</p>
+							</div>
+						{/each}
+					{/if}
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- ===== LEMBAR LOMPAT HALAMAN / JUZ / SURAH ===== -->
+	{#if lompatBuka}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_static_element_interactions -->
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Pindah halaman mushaf"
+			tabindex="-1"
+			onclick={(e) => {
+				e.stopPropagation();
+				lompatBuka = false;
+			}}
+			class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+		>
+			<div
+				onclick={(e) => e.stopPropagation()}
+				class="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
+				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: env(safe-area-inset-bottom, 0px);"
+			>
+				<div
+					class="flex items-center justify-between px-4 py-3"
+					style="border-bottom: 1px solid var(--app-line);"
+				>
+					<h3 class="m-0 text-sm font-bold">Pindah Halaman Mushaf</h3>
+					<button
+						type="button"
+						aria-label="Tutup jendela pindah halaman"
+						onclick={() => (lompatBuka = false)}
+						class="inline-flex h-9 w-9 items-center justify-center rounded-lg"
+						style="color: var(--app-muted);"
+					>
+						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" aria-hidden="true">
+							<path d="M18 6L6 18M6 6l12 12" />
+						</svg>
+					</button>
+				</div>
+
+				<div class="grid grid-cols-3 gap-1.5 px-4 py-2.5" style="border-bottom: 1px solid var(--app-line);">
+					{#each [
+						{ id: 'halaman', label: 'Halaman' },
+						{ id: 'juz', label: 'Juz' },
+						{ id: 'surah', label: 'Surah' }
+					] as t (t.id)}
+						<button
+							type="button"
+							onclick={() => (tabLompat = t.id as 'halaman' | 'juz' | 'surah')}
+							class="min-h-[36px] rounded-xl text-xs font-bold"
+							style="background-color: {tabLompat === t.id
+								? 'var(--app-accent)'
+								: 'var(--app-surface-alt)'}; color: {tabLompat === t.id
+								? 'var(--app-accent-btn-ink)'
+								: 'var(--app-muted)'};"
+						>
+							{t.label}
+						</button>
+					{/each}
+				</div>
+
+				<div class="flex-1 overflow-y-auto p-4">
+					{#if tabLompat === 'halaman'}
+						<form onsubmit={jalankanLompatHalaman} class="space-y-3">
+							<label for="input-lompat-halaman" class="block text-xs font-bold" style="color: var(--app-muted);">
+								Nomor halaman (1 sampai 604)
+							</label>
+							<input
+								id="input-lompat-halaman"
+								type="number"
+								min="1"
+								max="604"
+								bind:value={inputLompatHal}
+								class="angka min-h-[44px] w-full rounded-xl px-4 text-base font-bold outline-none"
+								style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"
+							/>
+							<button
+								type="submit"
+								class="min-h-[44px] w-full rounded-xl text-sm font-bold"
+								style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+							>
+								Buka Halaman
+							</button>
+						</form>
+					{:else if tabLompat === 'juz'}
+						<div class="grid grid-cols-3 gap-2">
+							{#each meta.juz as j (j.juz)}
+								<button
+									type="button"
+									onclick={() => pindahHalaman(j.hal)}
+									class="min-h-[48px] rounded-xl px-2 text-xs font-bold"
+									style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line); color: var(--app-ink);"
+								>
+									<span class="angka block">Juz {j.juz}</span>
+									<span class="angka text-[10px] font-normal" style="color: var(--app-muted);">Hal. {j.hal}</span>
+								</button>
+							{/each}
+						</div>
+					{:else}
+						<div class="overflow-hidden rounded-2xl divide-y" style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);">
+							{#each meta.surah as s (s.no)}
+								<button
+									type="button"
+									onclick={() => pindahHalaman(s.hal)}
+									class="flex min-h-[46px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-xs"
+									style="border-color: var(--app-line); color: var(--app-ink);"
+								>
+									<span class="truncate font-semibold">{s.no}. {s.nama}</span>
+									<span class="angka shrink-0" style="color: var(--app-muted);">Hal. {s.hal}</span>
+								</button>
+							{/each}
+						</div>
+					{/if}
+				</div>
 			</div>
 		</div>
 	{/if}
@@ -900,202 +1403,19 @@
 		</div>
 	{/if}
 
-	<!-- Lembar Daftar Ayat di Halaman Ini -->
-	{#if daftarAyatBuka}
-		<div class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4">
-			<button
-				type="button"
-				aria-label="Tutup daftar ayat"
-				onclick={() => (daftarAyatBuka = false)}
-				class="fixed inset-0 bg-[#0d131d]/60"
-			></button>
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label="Daftar ayat di halaman {halaman}"
-				tabindex="-1"
-				class="relative z-10 flex max-h-[82dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-[#e4dbc9] bg-[#fcf9f2] text-[#1a2332] shadow-2xl sm:rounded-3xl"
-			>
-				<div class="flex items-center justify-between border-b border-[#e4dbc9] bg-[#f7f2ea] px-4 py-3">
-					<h3 class="font-serif-judul text-base font-bold">Ayat di Halaman <span class="angka">{halaman}</span></h3>
-					<button
-						type="button"
-						aria-label="Tutup daftar ayat"
-						onclick={() => (daftarAyatBuka = false)}
-						class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#4f5b6d] hover:bg-[#efe6d8]"
-					>
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-							<path d="M18 6L6 18M6 6l12 12" />
-						</svg>
-					</button>
-				</div>
-
-				<div class="flex-1 overflow-y-auto divide-y divide-[#e4dbc9]">
-					{#if daftarAyatHalaman.length === 0}
-						<p class="px-4 py-8 text-center text-sm text-[#4f5b6d]">
-							Daftar ayat halaman ini membutuhkan data teks mushaf.
-						</p>
-					{:else}
-						{#each daftarAyatHalaman as a (a.key)}
-							<button
-								type="button"
-								onclick={() => {
-									ayatAktif = a;
-									daftarAyatBuka = false;
-									lembarAyatBuka = true;
-								}}
-								class="block w-full space-y-1.5 px-4 py-3.5 text-left transition hover:bg-[#f7f2ea]"
-							>
-								<p class="text-xs font-bold text-[#7d4e21]">
-									QS. {surahByNo.get(a.surah)?.nama || `Surah ${a.surah}`} : <span class="angka">{a.ayat}</span>
-								</p>
-								{#if pageData?.tr?.[a.key]}
-									<p class="line-clamp-2 text-xs leading-relaxed text-[#4f5b6d]">
-										{pageData.tr[a.key]}
-									</p>
-								{/if}
-							</button>
-						{/each}
-					{/if}
-				</div>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Lembar Lompat Halaman / Juz / Surah -->
-	{#if lompatBuka}
-		<div class="fixed inset-0 z-[70] flex items-end justify-center p-0 sm:items-center sm:p-4">
-			<button
-				type="button"
-				aria-label="Tutup jendela pindah halaman"
-				onclick={() => (lompatBuka = false)}
-				class="fixed inset-0 bg-[#0d131d]/60"
-			></button>
-			<div
-				role="dialog"
-				aria-modal="true"
-				aria-label="Lompat ke halaman, juz, atau surah"
-				tabindex="-1"
-				class="relative z-10 flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl border border-[#e4dbc9] bg-[#fcf9f2] text-[#1a2332] shadow-2xl sm:rounded-3xl"
-			>
-				<div class="flex items-center justify-between border-b border-[#e4dbc9] bg-[#f7f2ea] px-4 py-3">
-					<h3 class="font-serif-judul text-base font-bold">Pindah Halaman Mushaf</h3>
-					<button
-						type="button"
-						aria-label="Tutup jendela pindah halaman"
-						onclick={() => (lompatBuka = false)}
-						class="inline-flex h-11 w-11 items-center justify-center rounded-xl text-[#4f5b6d] hover:bg-[#efe6d8]"
-					>
-						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-							<path d="M18 6L6 18M6 6l12 12" />
-						</svg>
-					</button>
-				</div>
-
-				<div class="grid grid-cols-3 gap-1 border-b border-[#e4dbc9] bg-[#f7f2ea] px-4 py-2">
-					<button
-						type="button"
-						onclick={() => (tabLompat = 'halaman')}
-						class="min-h-[40px] rounded-xl text-xs font-bold {tabLompat === 'halaman'
-							? 'bg-[#1a2332] text-[#f7f2ea]'
-							: 'text-[#4f5b6d]'}"
-					>
-						Halaman
-					</button>
-					<button
-						type="button"
-						onclick={() => (tabLompat = 'juz')}
-						class="min-h-[40px] rounded-xl text-xs font-bold {tabLompat === 'juz'
-							? 'bg-[#1a2332] text-[#f7f2ea]'
-							: 'text-[#4f5b6d]'}"
-					>
-						Juz
-					</button>
-					<button
-						type="button"
-						onclick={() => (tabLompat = 'surah')}
-						class="min-h-[40px] rounded-xl text-xs font-bold {tabLompat === 'surah'
-							? 'bg-[#1a2332] text-[#f7f2ea]'
-							: 'text-[#4f5b6d]'}"
-					>
-						Surah
-					</button>
-				</div>
-
-				<div class="flex-1 overflow-y-auto p-4">
-					{#if tabLompat === 'halaman'}
-						<form onsubmit={jalankanLompatHalaman} class="space-y-3">
-							<label for="input-lompat-halaman" class="block text-sm font-semibold text-[#1a2332]">
-								Masukkan nomor halaman (1 sampai 604)
-							</label>
-							<input
-								id="input-lompat-halaman"
-								type="number"
-								min="1"
-								max="604"
-								bind:value={inputLompatHal}
-								class="angka min-h-[48px] w-full rounded-xl border border-[#b9ae9c] bg-white px-4 text-base font-bold text-[#1a2332]"
-							/>
-							<button type="submit" class="btn btn-lg btn-tembaga w-full">
-								Buka Halaman
-							</button>
-						</form>
-					{:else if tabLompat === 'juz'}
-						<div class="grid grid-cols-3 gap-2">
-							{#each meta.juz as j (j.juz)}
-								<button
-									type="button"
-									onclick={() => pindahHalaman(j.hal)}
-									class="min-h-[48px] rounded-xl border border-[#e4dbc9] bg-white px-2 text-xs font-bold text-[#1a2332] hover:bg-[#f2e5d3]"
-								>
-									<span class="angka block">Juz {j.juz}</span>
-									<span class="angka text-[10px] font-normal text-[#4f5b6d]">Hal. {j.hal}</span>
-								</button>
-							{/each}
-						</div>
-					{:else}
-						<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-							{#each meta.surah as s (s.no)}
-								<button
-									type="button"
-									onclick={() => pindahHalaman(s.hal)}
-									class="flex min-h-[48px] w-full items-center justify-between gap-2 px-3.5 py-2 text-left text-sm hover:bg-[#fcf9f2]"
-								>
-									<span class="truncate font-semibold text-[#1a2332]">{s.no}. {s.nama}</span>
-									<span class="angka shrink-0 text-xs text-[#4f5b6d]">Hal. {s.hal}</span>
-								</button>
-							{/each}
-						</div>
-					{/if}
-				</div>
-			</div>
-		</div>
-	{/if}
-
-	<!-- Lembar Ayat (Murottal, Ulangi, Terjemah, Tafsir Kemenag, Penanda, Salin, Bagikan) -->
+	<!-- Sheet Terjemah & Tafsir -->
 	<LembarAyat
-		terbuka={lembarAyatBuka}
+		terbuka={sheetTerjemahBuka}
+		tabAwal={sheetTabAwal}
 		ayat={ayatAktif}
 		surahNama={ayatAktif ? surahByNo.get(ayatAktif.surah)?.nama || `Surah ${ayatAktif.surah}` : ''}
-		surahArab={ayatAktif ? surahByNo.get(ayatAktif.surah)?.arab || '' : ''}
-		{halaman}
 		teksArab={ayatAktif ? teksArabAyat(ayatAktif.surah, ayatAktif.ayat) : ''}
 		terjemah={ayatAktif ? pageData?.tr?.[ayatAktif.key] || '' : ''}
-		sudahDitandai={ayatAktif ? bookmarkSet.has(ayatAktif.key) : false}
-		sedangPutar={Boolean(ayatAktif && audioKey === ayatAktif.key && audioSedangMain)}
-		{audioRepeat}
-		{audioMemuat}
-		bisaSebelumnya={indeksAyatAktif > 0}
-		bisaBerikutnya={indeksAyatAktif >= 0 && indeksAyatAktif + 1 < daftarAyatHalaman.length}
-		onTutup={tutupLembarAyat}
-		onGeserAyat={geserAyat}
-		onPutar={(repeat) => ayatAktif && putarAyat(ayatAktif.surah, ayatAktif.ayat, repeat)}
-		onHentikanAudio={hentikanAudio}
-		onToggleBookmark={aksiBookmark}
+		onTutup={() => (sheetTerjemahBuka = false)}
 		onInfo={tampilInfo}
 	/>
 
-	<!-- Lembar Pengaturan Baca -->
+	<!-- Modal Pengaturan Baca -->
 	<LembarPengaturanBaca
 		terbuka={pengaturanBuka}
 		{prefs}
@@ -1104,7 +1424,6 @@
 		{sedangUnduh}
 		{progresUnduh}
 		{galatUnduh}
-		{wakeLockDidukung}
 		onTutup={() => (pengaturanBuka = false)}
 		onUbahPrefs={ubahPrefs}
 		onUnduhSemua={simpanSemuaOffline}
@@ -1112,20 +1431,93 @@
 </div>
 
 <style>
+	.font-arab-meta {
+		font-family: var(--font-arab);
+	}
+
+	/* Tema kertas lembut vs gelap Obsidian nyaman (persis QuranBacaView Ammu) */
+	.mushaf-kertas {
+		--mushaf-bg: #fbf8f1;
+		--mushaf-fg: #1b1916;
+		--mushaf-muted: #6b655c;
+		--mushaf-bar: rgba(251, 248, 241, 0.94);
+		--mushaf-border: rgba(27, 25, 22, 0.2);
+		background: var(--mushaf-bg);
+		color: var(--mushaf-fg);
+	}
+	.mushaf-gelap {
+		--mushaf-bg: #0c0e12;
+		--mushaf-fg: #f0ece2;
+		--mushaf-muted: #9e988d;
+		--mushaf-bar: rgba(12, 14, 18, 0.96);
+		--mushaf-border: rgba(240, 236, 226, 0.16);
+		background: var(--mushaf-bg);
+		color: var(--mushaf-fg);
+	}
+	.mushaf-meta-bar {
+		color: var(--mushaf-muted);
+	}
+
+	.mushaf-frame {
+		max-width: 100%;
+		max-height: 100%;
+	}
 	.mushaf-img {
-		max-height: calc(100dvh - 118px);
+		max-height: calc(100dvh - 148px);
 		aspect-ratio: 720 / 1355;
-		object-fit: contain;
 	}
 
-	/* Menyatu lembut dengan kertas krem Qahwa di mode terang */
-	.mushaf-terang .mushaf-img {
-		mix-blend-mode: multiply;
+	.q-sorot {
+		position: absolute;
+		background: rgba(251, 191, 36, 0.38);
+		border-radius: 3px;
+	}
+	.mushaf-gelap .q-sorot {
+		background: rgba(217, 119, 6, 0.4);
 	}
 
-	/* Teks mushaf terang nyaman di atas latar malam gelap */
-	.mushaf-gelap .mushaf-img {
-		filter: invert(1) brightness(0.92);
-		mix-blend-mode: screen;
+	/* Tablet tegak: lebarkan bingkai sampai setinggi layar */
+	@media (orientation: portrait) and (min-width: 600px) {
+		.mushaf-main {
+			max-width: min(100%, calc((100dvh - 148px) * 0.5314 + 6rem));
+		}
+	}
+
+	/* Mode Landscape (HP & tablet mendatar): penuh selebar layar & gulir vertikal seperti Ammu */
+	@media (orientation: landscape) and (max-height: 600px),
+		(orientation: landscape) and (pointer: coarse) {
+		.mushaf-shell {
+			height: 100dvh;
+			overflow-y: auto;
+			overflow-x: hidden;
+			-webkit-overflow-scrolling: touch;
+		}
+		.mushaf-main {
+			max-width: min(860px, 100%);
+			flex: none;
+			height: auto;
+			padding-left: max(2.25rem, env(safe-area-inset-left, 0px)) !important;
+			padding-right: max(2.25rem, env(safe-area-inset-right, 0px)) !important;
+			padding-top: max(0.75rem, env(safe-area-inset-top, 0px)) !important;
+			padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
+		}
+		.mushaf-stage {
+			flex: none;
+			padding: 0.5rem 0 1rem;
+		}
+		.mushaf-frame {
+			width: 100%;
+			max-height: none;
+		}
+		.mushaf-img {
+			width: 100%;
+			height: auto;
+			max-height: none;
+		}
+		.mushaf-header {
+			padding-top: max(0.45rem, env(safe-area-inset-top, 0px)) !important;
+			padding-left: max(1.25rem, env(safe-area-inset-left, 0px)) !important;
+			padding-right: max(1.25rem, env(safe-area-inset-right, 0px)) !important;
+		}
 	}
 </style>

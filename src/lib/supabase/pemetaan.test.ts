@@ -21,7 +21,7 @@ import {
 	waqafRiwayatKeBaris
 } from './pemetaan';
 
-describe('Pemetaan baris Supabase i-Qiraati', () => {
+describe('Pemetaan baris Supabase iQiraati', () => {
 	it('memetakan AgendaItem pulang-pergi tanpa kehilangan korcam', () => {
 		const asal = {
 			id: 'kc-99',

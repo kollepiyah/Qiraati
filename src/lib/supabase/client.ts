@@ -1,4 +1,4 @@
-// Klien Supabase resmi i-Qiraati Cabang Sidoarjo (Auth Amanah, Database, dan Storage Media).
+// Klien Supabase resmi iQiraati Cabang Sidoarjo (Auth Amanah, Database, dan Storage Media).
 // Memakai import.meta.env.VITE_* agar stabil di SvelteKit 3.7, Vite 8, Vitest, dan Cloudflare Workers.
 
 import { browser } from '$app/env';

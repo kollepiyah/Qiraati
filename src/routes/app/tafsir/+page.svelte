@@ -420,7 +420,7 @@
 </script>
 
 <svelte:head>
-	<title>Terjemah &amp; Tafsir - {idt.nama_navbar || 'i-Qiraati'}</title>
+	<title>Terjemah &amp; Tafsir - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col">

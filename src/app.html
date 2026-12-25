@@ -8,7 +8,7 @@
 		<link rel="manifest" href="%sveltekit.assets%/manifest.webmanifest" />
 		<meta name="apple-mobile-web-app-capable" content="yes" />
 		<meta name="mobile-web-app-capable" content="yes" />
-		<meta name="apple-mobile-web-app-title" content="i-Qiraati" />
+		<meta name="apple-mobile-web-app-title" content="iQiraati" />
 		<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 		<meta name="theme-color" content="#1a2332" />
 		<script>
@@ -30,6 +30,7 @@
 					html.dataset.appShell = '1';
 					html.dataset.appTema = gelap ? 'gelap' : 'terang';
 					html.classList.add('app-splash-aktif');
+					window.__iqSplashStart = Date.now();
 					var meta = document.querySelector('meta[name="theme-color"]');
 					if (meta) meta.setAttribute('content', gelap ? '#131a26' : '#f7f2ea');
 					// Pengaman agar splash screen tidak pernah nyangkut jika skrip lambat
@@ -40,9 +41,9 @@
 							window.setTimeout(function () {
 								html.classList.remove('app-splash-aktif');
 								html.classList.add('app-splash-selesai');
-							}, 360);
+							}, 400);
 						}
-					}, 2200);
+					}, 4200);
 				} catch (e) {}
 			})();
 		</script>
@@ -82,7 +83,7 @@
 				-webkit-user-drag: none;
 				user-select: none;
 				filter: drop-shadow(0 10px 24px rgba(0, 0, 0, 0.35));
-				animation: iqSplashLogoIn 0.6s cubic-bezier(0.33, 0, 0.2, 1) forwards;
+				animation: iqSplashLogoIn 0.65s cubic-bezier(0.33, 0, 0.2, 1) forwards;
 			}
 			html.app-splash-aktif[data-app-tema='terang'] #app-splash-screen .splash-logo {
 				filter: drop-shadow(0 8px 18px rgba(26, 35, 50, 0.16));
@@ -97,7 +98,7 @@
 				align-items: center;
 				gap: 5px;
 				opacity: 0;
-				animation: iqSplashFadeIn 0.4s 0.16s ease-out forwards;
+				animation: iqSplashFadeIn 0.45s 0.2s ease-out forwards;
 			}
 			html.app-splash-aktif #app-splash-screen .splash-brand-by {
 				font-family: 'Figtree', system-ui, -apple-system, sans-serif;
@@ -123,7 +124,7 @@
 				filter: none;
 			}
 			html.app-splash-aktif #app-splash-screen.fade-out {
-				animation: iqSplashFadeOut 0.35s ease-out forwards;
+				animation: iqSplashFadeOut 0.4s ease-out forwards;
 				pointer-events: none;
 			}
 			html.app-splash-selesai #app-splash-screen {

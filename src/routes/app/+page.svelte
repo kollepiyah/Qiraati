@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Beranda PWA i-Qiraati (tema Qahwa Gelap/Terang, tanpa login):
+	// Beranda PWA iQiraati (tema Qahwa Gelap/Terang, tanpa login):
 	// Bingkai setengah bintang 8 sudut Qiraati (hanya logo tunggal di tengah atas),
 	// blok lokasi otomatis & jadwal sholat hidup (tanpa notif adzan), 4 menu 3D ala Ammu,
 	// pencarian cepat, Lanjutkan Membaca, Agenda Terdekat sesuai Korcam, dan Artikel & Kajian.
@@ -172,7 +172,7 @@
 </script>
 
 <svelte:head>
-	<title>{idt.nama_navbar || 'i-Qiraati'} - {idt.cabang}</title>
+	<title>{idt.nama_navbar || 'iQiraati'} - {idt.cabang}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[540px]">
@@ -295,7 +295,7 @@
 	</header>
 
 	<!-- ================= 4 MENU CEPAT 3D + PENCARIAN ================= -->
-	<section aria-label="Menu cepat aplikasi i-Qiraati" class="px-3.5 pt-3.5 pb-4">
+	<section aria-label="Menu cepat aplikasi iQiraati" class="px-3.5 pt-3.5 pb-4">
 		<div class="grid grid-cols-4 gap-x-1.5 gap-y-2">
 			<a
 				href="/app/quran"

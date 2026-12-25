@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Kalender Kegiatan & Hijriah i-Qiraati (gaya kisi-nu Ammu HP dalam tema Qahwa Gelap/Terang).
+	// Kalender Kegiatan & Hijriah iQiraati (gaya kisi-nu Ammu HP dalam tema Qahwa Gelap/Terang).
 	// Otomatis menyaring Agenda Umum + Agenda Korcam sesuai lokasi pengguna (dengan tombol Semua),
 	// tanpa hari libur nasional, memakai Ahad dan pasaran Jawa.
 	import { browser } from '$app/env';
@@ -136,7 +136,7 @@
 </script>
 
 <svelte:head>
-	<title>Kalender - {idt.nama_navbar || 'i-Qiraati'}</title>
+	<title>Kalender - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="mx-auto w-full max-w-[680px]">

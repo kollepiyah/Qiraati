@@ -1,5 +1,5 @@
 <!-- BEGIN:aturan-kyai -->
-# Aturan Kerja — i-Qiraati (Qiraati Cabang Sidoarjo)
+# Aturan Kerja — iQiraati (Qiraati Cabang Sidoarjo)
 
 Berkas ini **satu sumber aturan** untuk semua asisten AI (Claude Code, Antigravity/Gemini, dll.).
 `CLAUDE.md` dan `GEMINI.md` hanya menunjuk ke sini. Gaya kerja umum Kyai (panggilan, bahasa,
@@ -26,7 +26,7 @@ Git, pembagian tugas) ada di aturan global masing-masing alat — ringkasnya diu
 - Repo `D:\Aplikasi Project\Ammu` dan `D:\Aplikasi Project\Almanshur Web` hanya boleh **DIBACA** dari pekerjaan di sini, kecuali Boss meminta.
 - Teks Al-Qur'an tidak pernah diketik ulang atau dibuat sendiri: hanya dari gambar mushaf dan data Ammu.
 - Empat warna tanda waqaf (merah `#EF4444`, biru `#4285F4`, hijau `#84CC16`, kuning `#EAB308`) bersifat sakral dan tidak dipakai untuk arti lain.
-- Istilah baku wajib: nama aplikasi & header **`i-Qiraati`** (`Cabang Sidoarjo`), mushaf **`Al-Qur'an Waqaf Ibtida'`**, peran cabang selalu **`amanah`** / **`Amanah Cabang`** (**jangan pernah pakai kata "pengurus" atau "kepengurusan"** di teks tampilan), dan kalender hanya memuat **`Agenda Umum`** & **`Agenda Korcam`** tanpa hari libur nasional.
+- Istilah baku wajib: nama aplikasi & header **`iQiraati`** (`Cabang Sidoarjo`), mushaf **`Al-Qur'an Waqaf Ibtida'`**, peran cabang selalu **`amanah`** / **`Amanah Cabang`** (**jangan pernah pakai kata "pengurus" atau "kepengurusan"** di teks tampilan), dan kalender hanya memuat **`Agenda Umum`** & **`Agenda Korcam`** tanpa hari libur nasional.
 - Build & deploy memakai SvelteKit 3.7 + `@sveltejs/adapter-cloudflare` v10 + `cloudflare.config.ts` (`npm run deploy` = `vite build && cf deploy`). Pakai `#lib/*`, `$app/env`, `$app/state`, dan hindari `{@const}`.
 
 ## Menyimpan pelajaran baru

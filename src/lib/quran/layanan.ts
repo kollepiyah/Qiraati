@@ -71,7 +71,7 @@ export interface PenandaAyat {
 export interface PengaturanBacaQuran {
 	tampilWaqaf: boolean;
 	qari: string;
-	temaKertas: 'terang' | 'gelap';
+	temaKertas: 'auto' | 'kertas' | 'gelap';
 	layarMenyala: boolean;
 }
 
@@ -1049,18 +1049,27 @@ export function hapusRiwayatCari(teks: string): string[] {
 const PREFS_BAWAAN: PengaturanBacaQuran = {
 	tampilWaqaf: true,
 	qari: DAFTAR_QARI[0]!.id,
-	temaKertas: 'terang',
+	temaKertas: 'auto',
 	layarMenyala: false
 };
 
 export function bacaPrefsQuran(): PengaturanBacaQuran {
 	if (!browser) return { ...PREFS_BAWAAN };
 	try {
-		const mentah = JSON.parse(localStorage.getItem(KEY_PREFS) || '{}') as Partial<PengaturanBacaQuran>;
+		const mentah = JSON.parse(localStorage.getItem(KEY_PREFS) || '{}') as Partial<
+			Omit<PengaturanBacaQuran, 'temaKertas'> & { temaKertas?: string }
+		>;
+		const temaRaw = mentah.temaKertas;
+		const temaKertas: PengaturanBacaQuran['temaKertas'] =
+			temaRaw === 'gelap'
+				? 'gelap'
+				: temaRaw === 'kertas' || temaRaw === 'terang'
+					? 'kertas'
+					: 'auto';
 		return {
 			tampilWaqaf: typeof mentah.tampilWaqaf === 'boolean' ? mentah.tampilWaqaf : PREFS_BAWAAN.tampilWaqaf,
 			qari: typeof mentah.qari === 'string' && mentah.qari ? mentah.qari : PREFS_BAWAAN.qari,
-			temaKertas: mentah.temaKertas === 'gelap' ? 'gelap' : 'terang',
+			temaKertas,
 			layarMenyala: typeof mentah.layarMenyala === 'boolean' ? mentah.layarMenyala : PREFS_BAWAAN.layarMenyala
 		};
 	} catch {

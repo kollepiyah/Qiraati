@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Layar penuh Jadwal Sholat i-Qiraati (tanpa notifikasi adzan).
+	// Layar penuh Jadwal Sholat iQiraati (tanpa notifikasi adzan).
 	// Menghitung 8 waktu sholat di perangkat dari lokasi & metode hisab aktif (default Falakiyah NU).
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
@@ -34,7 +34,7 @@
 </script>
 
 <svelte:head>
-	<title>Jadwal Sholat - {idt.nama_navbar || 'i-Qiraati'}</title>
+	<title>Jadwal Sholat - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col">

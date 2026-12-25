@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Empat ikon 3D bergaya IkonIbadah Ammu untuk menu cepat Beranda i-Qiraati.
+	// Empat ikon 3D bergaya IkonIbadah Ammu untuk menu cepat Beranda iQiraati.
 	// Setiap instance memakai id unik ($props.id) agar gradien SVG tidak bentrok.
 
 	export type JenisIkonMenu3D = 'quran' | 'sholat' | 'kalender' | 'tafsir';

@@ -60,7 +60,7 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 	it('menyusun teks bagikan WhatsApp tanpa em dash', () => {
 		const teks = buatTeksBagikanAgenda(
 			AGENDA_AWAL[0]!,
-			'i-Qiraati - Informasi Qiraati Cabang Sidoarjo',
+			'iQiraati - Informasi Qiraati Cabang Sidoarjo',
 			'qiraatisidoarjo.com'
 		);
 		expect(teks).toContain('MMQ Guru Qiraati Korcam Waru');

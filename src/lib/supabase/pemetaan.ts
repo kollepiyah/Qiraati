@@ -1,5 +1,5 @@
 // Fungsi pure satu sumber untuk pemetaan baris database Supabase (snake_case)
-// <-> model domain TypeScript i-Qiraati (camelCase) serta penerjemah galat ramah Bahasa Indonesia.
+// <-> model domain TypeScript iQiraati (camelCase) serta penerjemah galat ramah Bahasa Indonesia.
 
 import type {
 	AgendaItem,

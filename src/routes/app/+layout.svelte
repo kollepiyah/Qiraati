@@ -1,5 +1,5 @@
 <script lang="ts">
-	// Shell khusus aplikasi /app i-Qiraati (tema Qahwa Gelap/Terang) dengan Floating Capsule Dock 5 tab:
+	// Shell khusus aplikasi /app iQiraati (tema Qahwa Gelap/Terang) dengan Floating Capsule Dock 5 tab:
 	// Beranda, Al-Qur'an, Artikel, Kalender, dan Pengaturan.
 	// Navigasi disembunyikan otomatis saat berada di layar penuh (seluruh /app/quran, tafsir, sholat, baca artikel).
 	import { onMount, untrack } from 'svelte';
@@ -75,19 +75,21 @@
 		window.addEventListener('online', saatOnline);
 		window.addEventListener('offline', saatOffline);
 
-		// Tutup splash screen detik-0 secara halus sekali saat /app siap
+		// Tutup splash screen setelah durasi minimal ~1.35s + 0.4s fade-out (setara Ammu & Lek Kopi App)
 		const splash = document.getElementById('app-splash-screen');
 		const html = document.documentElement;
 		let tMulai: ReturnType<typeof setTimeout> | null = null;
 		let tSelesai: ReturnType<typeof setTimeout> | null = null;
 		if (splash && html.classList.contains('app-splash-aktif') && !html.classList.contains('app-splash-selesai')) {
+			const mulai = (window as unknown as { __iqSplashStart?: number }).__iqSplashStart ?? Date.now();
+			const sisa = Math.max(0, 1350 - (Date.now() - mulai));
 			tMulai = setTimeout(() => {
 				splash.classList.add('fade-out');
 				tSelesai = setTimeout(() => {
 					html.classList.remove('app-splash-aktif');
 					html.classList.add('app-splash-selesai');
-				}, 360);
-			}, 380);
+				}, 400);
+			}, sisa);
 		}
 
 		return () => {
@@ -102,6 +104,8 @@
 	$effect(() => {
 		if (!browser) return;
 		if (document.documentElement.classList.contains('app-splash-aktif')) return;
+		// Biarkan layar baca mushaf (/app/quran/<halaman>) mengatur warna status bar sesuai latar kertas/gelap
+		if (/^\/app\/quran\/\d+\/?$/.test(pathKini)) return;
 		const meta = document.querySelector('meta[name="theme-color"]');
 		if (meta) meta.setAttribute('content', warnaStatusBar);
 	});
@@ -116,7 +120,7 @@
 	{#if !modePenuh}
 		<!-- Bilah samping desktop Qahwa Midnight -->
 		<aside
-			aria-label="Menu aplikasi i-Qiraati"
+			aria-label="Menu aplikasi iQiraati"
 			class="hidden lg:sticky lg:top-0 lg:flex lg:h-dvh lg:w-64 lg:shrink-0 lg:flex-col lg:border-r lg:border-[#e5bc91]/20 lg:bg-[#1a2332] lg:text-[#f7f2ea]"
 		>
 			<div class="flex items-center gap-3 border-b border-[#e5bc91]/18 px-5 py-5">
@@ -129,7 +133,7 @@
 				/>
 				<div class="min-w-0">
 					<p class="font-serif-judul truncate text-base font-bold text-white">
-						{idt.nama_navbar || 'i-Qiraati'}
+						{idt.nama_navbar || 'iQiraati'}
 					</p>
 					<p class="truncate text-xs font-medium text-[#e5bc91]">
 						{idt.cabang}
@@ -137,7 +141,7 @@
 				</div>
 			</div>
 
-			<nav aria-label="Navigasi utama i-Qiraati" class="flex-1 space-y-1.5 px-3 py-4">
+			<nav aria-label="Navigasi utama iQiraati" class="flex-1 space-y-1.5 px-3 py-4">
 				{#each menuApp as item (item.id)}
 					<a
 						href={item.href}
@@ -225,7 +229,7 @@
 			style="padding-bottom: max(10px, env(safe-area-inset-bottom, 10px)); background: linear-gradient(to top, var(--app-bg) 32%, transparent 100%);"
 		>
 			<nav
-				aria-label="Navigasi bawah i-Qiraati"
+				aria-label="Navigasi bawah iQiraati"
 				class="pointer-events-auto mx-auto grid max-w-[440px] grid-cols-5 items-center rounded-[24px] px-1.5 py-1.5 backdrop-blur-xl"
 				style="background-color: var(--app-nav-bg); border: 1px solid var(--app-accent-border); box-shadow: {appGuru.temaAktual === 'gelap'
 					? '0 14px 32px -10px rgba(0, 0, 0, 0.65), inset 0 1px 0 rgba(255, 255, 255, 0.08)'
