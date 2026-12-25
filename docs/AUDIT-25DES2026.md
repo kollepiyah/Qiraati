@@ -2,7 +2,7 @@
 
 Cakupan: web publik, aplikasi guru `/app`, panel `/admin`, kesiapan Android.
 
-**Status 25 Desember 2026:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Beres di kode, belum tayang: poin **19–21**. Masih terbuka: 6, 12, 13, 17, 18, 22–32, dan sitemap.
+**Status 25 Desember 2026:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Beres di kode (`v.1.0.1`), belum tayang: poin **19–21**. Masih terbuka: 6, 12, 13, 17, 18, 22–32, dan sitemap.
 
 Tanda: **[uji]** = dibuktikan dengan percobaan. **[kode]** = terbaca dari kode, belum dicoba. **✔** = sudah diperbaiki dan diuji ulang.
 Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya sudah disampaikan langsung ke Boss.

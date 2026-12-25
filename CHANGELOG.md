@@ -2,7 +2,7 @@
 
 Gaya nomornya sama dengan Ammu (Boss, 25 Des 2026): `v.MAJOR.MINOR.PATCH`, PATCH berhenti di 9 (sesudah `v.1.0.9` rilis berikutnya `v.1.1.0`), dan satu nomor untuk web, PWA, dan Android nanti. Nomor naik hanya kalau versi sebelumnya sudah tayang. Yang terbaru di atas.
 
-## [Unreleased]
+## [v.1.0.1] — 2026-12-25 — Tombol Kembali, buka tanpa internet, dan unduhan mushaf
 
 Tiga syarat sebelum versi Android, semuanya di aplikasi guru (`/app`). **Belum tayang.** Tanpa migrasi; cukup `npm run deploy`.
 
@@ -25,6 +25,7 @@ Tiga syarat sebelum versi Android, semuanya di aplikasi guru (`/app`). **Belum t
 **Ketemu saat menguji**
 - Layar Al-Qur'an yang dibuka dari "Daftar Penanda Ayat" di Pengaturan tidak terkunci lagi di tab penanda.
 - Pengaturan Baca di HP mendatar bisa digulir. Dulu bagian atasnya terpotong.
+- Juz dan nama surah di kepala mushaf selalu milik halaman yang dibuka. Dulu halaman yang belum atau gagal dimuat tertulis "Juz 1" (contohnya halaman 300, seharusnya Juz 15) atau memakai label halaman sebelumnya. Daftar lompat ke juz dan surah juga tidak kosong lagi saat itu.
 
 ## [v.1.0.0] — 2026-12-25 — Aplikasi guru tanpa menu samping, isi dari database
 
@@ -67,7 +68,7 @@ Butuh dua migrasi (`20261225130000` dan `20261225131000`) lewat `supabase db pus
 
 ### Gelombang 3: nomor versi
 
-**Belum tayang.** Tanpa migrasi; cukup `npm run deploy`.
+**Tayang 25 Des** (build 14.29).
 
 - Nomor versi tampil sebagai `v.1.0.0` di Pengaturan aplikasi (seksi Tentang iQiraati) dan di kartu masuk panel Amanah. Sumbernya satu, `package.json`, jadi tidak ada layar yang tertinggal di nomor lama.
 

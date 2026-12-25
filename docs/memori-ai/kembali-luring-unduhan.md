@@ -17,6 +17,10 @@ description: Satu pembantu tombol Kembali untuk semua lapisan /app, aturan simpa
 - HTML SvelteKit membawa layarnya sendiri. HTML `/app` yang disajikan untuk alamat lain menampilkan layar yang salah, jadi yang tidak punya salinan dialihkan ke `/app`.
 - Mencari di simpanan butuh `ignoreVary`. Server yang mengirim `Vary: Origin` membuat skrip dan huruf dianggap tidak tersimpan.
 
+**Label di pembaca mushaf**
+- Selama halaman baru dimuat, `pageData` masih milik halaman sebelumnya. Yang tampil di bawah nomor halaman harus memeriksa `pageData.p === halaman`.
+- Juz diambil lewat `juzHalaman()`. Kosong kalau indeksnya belum ada; jangan diberi nilai cadangan 1, karena pembaca mengiranya benar.
+
 **Unduhan mushaf** (`stores/unduhanMushaf.svelte.ts`, aturannya di `utils/unduhanMushaf.ts`)
 - Satu keadaan untuk layar Al-Qur'an, Pengaturan Baca, dan Pengaturan. Layar tidak memanggil `unduhSemuaDataQuran` langsung.
 - Catatan `qiraati_quran_simpan_penuh_v1`: tidak ada = belum pernah diminta, `0` = dimulai, `1` = tuntas. Dari sini "Unduh" dibedakan dari "Lanjutkan".
@@ -25,6 +29,9 @@ description: Satu pembantu tombol Kembali untuk semua lapisan /app, aturan simpa
 **Cara menguji**
 - Kembali: kirim tombol tetikus "back" lewat CDP, itu tombol Kembali peramban sungguhan. Layarnya harus dibuka dengan ketukan sungguhan juga, sebab Chrome melompati langkah yang dibuat tanpa ketukan pengguna. Periksa pula posisi riwayat supaya langkah kosong ketahuan.
 - Tanpa internet: matikan servernya, bukan hanya sambungan di DevTools. Mode pratinjau saja tidak cukup, sebab isi contohnya ada di kode dan selalu tampil. Ulangi dengan database tiruan untuk memastikan agenda dan artikel asli terbaca dari salinan di HP.
+- Mematikan server belum memutus sumber mushaf (penyimpanan Ammu). Untuk luring penuh, matikan server **dan** sambungan peramban.
+- Pembaruan versi: pasang hasil build lama dulu, lalu nyalakan yang baru di port yang sama. Simpanan `qiraati-app-*` lama harus hilang, `qiraati-quran-halaman-v1` harus tetap ada.
+- Pembaca mushaf tampil polos sampai layarnya diketuk, dan halamannya digambar sebagai latar, bukan `<img>`. Ketuk dulu sebelum mencari tombol, dan periksa halamannya lewat foto.
 - Unduhan: tiru sumber mushaf lewat CDP `Fetch` dengan gambar rekaan. 50 MB tidak ditarik berulang dari Ammu dan tidak ada teks Al-Qur'an yang diketik.
 - Tema bawaan aplikasi gelap, tidak mengikuti sistem. Untuk melihat tema terang, setel pilihan temanya di aplikasi.
 - Lembar yang tinggi harus punya `max-h-[82dvh] overflow-y-auto`; tanpa itu bagian atasnya terpotong di HP mendatar.
