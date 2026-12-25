@@ -127,9 +127,10 @@
 		<LatarBintang varian="hero" tampilWatermark={!fotoHero} />
 
 		<div class="relative z-10 mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
-			<div class="grid grid-cols-1 items-start gap-y-4 lg:grid-cols-12 lg:grid-rows-[auto_1fr] lg:gap-x-10 lg:gap-y-3">
+			<!-- Desktop: baris 1fr di atas & bawah menengahkan judul + kartu terhadap kolom kanan yang lebih tinggi -->
+			<div class="grid grid-cols-1 items-start gap-y-4 lg:grid-cols-12 lg:grid-rows-[1fr_auto_auto_1fr] lg:gap-x-10 lg:gap-y-0">
 				<!-- Blok 1: Eyebrow + Judul Utama (paling atas di semua layar) -->
-				<div class="order-1 space-y-2.5 sm:space-y-3 lg:col-start-1 lg:col-span-7 lg:row-start-1">
+				<div class="order-1 space-y-2.5 sm:space-y-3 lg:col-start-1 lg:col-span-7 lg:row-start-2">
 					{#if hero.eyebrow}
 						<div class="hero-masuk hero-d1 inline-flex items-center gap-2.5 text-xs sm:text-sm font-bold text-[#e5bc91]">
 							<span id="hero-garis-wilayah" class="h-[2px] w-8 rounded-full bg-[#c58f5c]" aria-hidden="true"></span>
@@ -148,13 +149,14 @@
 					{/if}
 				</div>
 
-				<!-- Blok 2: Foto Kiai (HP & panel samping: langsung di bawah judul; Desktop: di kanan atas dengan animasi apung gaya almanshur.id) -->
+				<!-- Blok 2: Foto Kiai + subjudul. HP: pembungkusnya "contents", jadi urutannya judul, foto, subjudul, kartu.
+				     Desktop: satu kolom kanan, subjudul mengisi ruang kosong di bawah foto. -->
 				<div
 					id="hero-kolom-kanan"
-					class="order-2 flex flex-col items-center justify-start lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-2 lg:self-start lg:pt-1"
+					class="contents lg:col-start-8 lg:col-span-5 lg:row-start-1 lg:row-span-4 lg:flex lg:flex-col lg:items-center lg:gap-y-5 lg:pt-1"
 				>
 					{#if fotoHero}
-						<div class="relative flex w-full flex-col items-center justify-end">
+						<div class="relative order-2 flex w-full flex-col items-center justify-end">
 							<div
 								aria-hidden="true"
 								class="pointer-events-none absolute inset-x-4 top-4 bottom-6 rounded-full"
@@ -190,7 +192,7 @@
 						</div>
 					{:else}
 						<div
-							class="relative mx-auto flex aspect-[4/5] w-full max-w-[240px] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-[#e5bc91]/32 bg-gradient-to-b from-white/[0.08] via-[#1a2332]/75 to-[#0f1622]/90 p-6 text-center shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] sm:max-w-[300px] lg:max-w-[330px]"
+							class="relative order-2 mx-auto flex aspect-[4/5] w-full max-w-[240px] flex-col items-center justify-center overflow-hidden rounded-[26px] border border-[#e5bc91]/32 bg-gradient-to-b from-white/[0.08] via-[#1a2332]/75 to-[#0f1622]/90 p-6 text-center shadow-[0_24px_48px_-24px_rgba(0,0,0,0.55)] sm:max-w-[300px] lg:max-w-[330px]"
 						>
 							<div aria-hidden="true" class="pola-bintang-gelap pointer-events-none absolute inset-0 opacity-45"></div>
 							<div class="relative z-10 flex flex-col items-center gap-3.5">
@@ -225,20 +227,20 @@
 							</div>
 						</div>
 					{/if}
-				</div>
 
-				<!-- Blok 3: Subjudul dan Kartu Kalender Hari Ini (di bawah Foto pada HP/panel samping; di kiri bawah judul pada Desktop) -->
-				<div class="order-3 space-y-4 lg:col-start-1 lg:col-span-7 lg:row-start-2">
 					{#if hero.subjudul}
-						<p class="hero-masuk hero-d3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px]">
+						<p class="hero-masuk hero-d3 order-3 max-w-xl text-sm leading-relaxed text-[#cdd4df] sm:text-[15px] lg:max-w-[440px] lg:text-center lg:text-pretty">
 							{hero.subjudul}
 						</p>
 					{/if}
+				</div>
 
+				<!-- Blok 3: Kartu Kalender Hari Ini (paling bawah pada HP; di bawah judul pada Desktop) -->
+				<div class="order-4 lg:col-start-1 lg:col-span-7 lg:row-start-3 lg:mt-6">
 					{#if aktif.kartu_hari_ini}
 						<div
 							data-spotlight
-							class="hero-masuk hero-d4 kaca-qahwa relative mt-1 max-w-xl rounded-[22px] p-4 sm:p-5"
+							class="hero-masuk hero-d4 kaca-qahwa relative max-w-xl rounded-[22px] p-4 sm:p-5"
 						>
 							<div class="border-beam">
 								<span class="beam-atas"></span>
