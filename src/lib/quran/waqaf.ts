@@ -131,6 +131,11 @@ export interface MetaQuran {
 	p2j: Record<string, number>;
 }
 
+/** Juz tempat sebuah halaman berada. `null` bila indeksnya belum dimuat: label kosong lebih baik daripada juz yang salah. */
+export function juzHalaman(meta: Pick<MetaQuran, 'p2j'>, halaman: number): number | null {
+	return Number(meta.p2j[String(halaman)]) || null;
+}
+
 // Tuple kata dari data halaman resmi: [surah, ayat, kataIdx, teks, isEnd?]
 export type KataBaris = [number, number, number, string, number?];
 

@@ -18,6 +18,7 @@
 		DAFTAR_JENIS_TANDA,
 		hitungDraftKotakKata,
 		JENIS_TANDA,
+		juzHalaman,
 		susunGarisTanda,
 		urlAudioAyat,
 		type AyatPosisi,
@@ -164,12 +165,14 @@
 	const temaKelas = $derived(sedangGelap ? 'mushaf-gelap' : 'mushaf-kertas');
 
 	const surahByNo = $derived(new Map<number, SurahMeta>(meta.surah.map((s) => [s.no, s])));
+	// Selama halaman baru dimuat, pageData masih milik halaman sebelumnya; label tidak boleh memakainya
+	const dataHalamanIni = $derived(pageData?.p === halaman ? pageData : null);
 	const surahUtama = $derived.by<SurahMeta | null>(() => {
-		const sn = pageData?.s?.[0];
+		const sn = dataHalamanIni?.s?.[0];
 		if (sn) return surahByNo.get(sn) ?? null;
 		return meta.surah.filter((s) => s.hal <= halaman).at(-1) ?? null;
 	});
-	const juzKini = $derived(pageData?.j || Number(meta.p2j?.[String(halaman)]) || 1);
+	const juzKini = $derived(dataHalamanIni?.j || juzHalaman(meta, halaman));
 
 	const daftarAyatHalaman = $derived.by<AyatPosisi[]>(() => {
 		const out: AyatPosisi[] = [];
@@ -867,7 +870,7 @@
 				halaman: p,
 				surahNama: s0?.nama || `Halaman ${p}`,
 				surahArab: s0?.arab || '',
-				juz: pg?.j || Number(m.p2j?.[String(p)]) || 1
+				juz: pg?.j || juzHalaman(m, p) || 1
 			});
 			pramuatHalaman(p + 1);
 			pramuatHalaman(p + 2);
@@ -913,17 +916,23 @@
 		(async () => {
 			try {
 				const [m, urlGbr, pgRes] = await Promise.all([
-					muatMetaQuran(),
+					// Dipasang begitu ada: gambar yang gagal dimuat tidak boleh ikut menghilangkan juz dan daftar surah
+					muatMetaQuran().then((indeks) => {
+						meta = indeks;
+						return indeks;
+					}),
 					muatGambarHalaman(p),
 					muatHalamanQuran(p).catch(() => null)
 				]);
 				if (seq !== seqMuat) return;
-				meta = m;
 				imgUrl = urlGbr;
 				pageData = pgRes;
 				selesaiSiapkan(m, pgRes);
 			} catch (e) {
 				if (seq === seqMuat) {
+					// Ayat dan gambar halaman sebelumnya jangan tertinggal di bawah nomor halaman ini
+					pageData = null;
+					imgUrl = '';
 					galat =
 						e instanceof Error
 							? e.message
@@ -1086,7 +1095,7 @@
 					{surahUtama?.nama || `Halaman ${halaman}`}
 				</p>
 				<p class="angka m-0 truncate text-[10.5px] opacity-70">
-					Juz {juzKini} &middot; Hal. {halaman} / 604
+					{juzKini ? `Juz ${juzKini} · ` : ''}Hal. {halaman} / 604
 				</p>
 			</button>
 
@@ -1179,7 +1188,9 @@
 					<span class="font-semibold">{labelGolongan(surahUtama.tempat)}</span>
 					<span>&middot;</span>
 				{/if}
-				<span class="angka">Juz {juzKini}</span>
+				{#if juzKini}
+					<span class="angka">Juz {juzKini}</span>
+				{/if}
 			</div>
 			{#if surahUtama}
 				<div class="flex shrink-0 items-center gap-1.5">

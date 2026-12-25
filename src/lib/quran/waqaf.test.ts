@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import metaMushaf from '../../../static/data/quran/meta.json';
 import {
 	angkaArab,
 	ayatDariPosisiBaris,
@@ -8,6 +9,7 @@ import {
 	hitungDraftKotakKata,
 	JENIS_TANDA,
 	jumlahTandaLama,
+	juzHalaman,
 	kelompokSurahPerJuz,
 	manzilHariIni,
 	qariTerpakai,
@@ -250,5 +252,16 @@ describe('Pencarian Al-Qur\'an (Latin, Arab tanpa harakat, rujukan, dan batas ay
 		expect(ayatDiTitik(batas, 50, 25)?.key).toBe('1:2');
 		expect(ayatDiTitik(batas, 5, 15)).toBeNull();
 		expect(kotakAyat(batas, '1:1')).toEqual([{ x: 30, y: 10, w: 50, h: 10 }]);
+	});
+});
+
+describe('Juz dari nomor halaman mushaf', () => {
+	it('mengikuti indeks mushaf, termasuk tepat di batas juz', () => {
+		const juz = [1, 21, 22, 300, 581, 582, 604].map((p) => juzHalaman(metaMushaf, p));
+		expect(juz).toEqual([1, 1, 2, 15, 29, 30, 30]);
+	});
+
+	it('kosong bila indeksnya belum dimuat, bukan menebak Juz 1', () => {
+		expect(juzHalaman({ p2j: {} }, 300)).toBeNull();
 	});
 });
