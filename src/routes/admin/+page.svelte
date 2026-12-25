@@ -20,6 +20,7 @@
 		pantauSesiAmanah,
 		supabaseTersedia
 	} from '#lib/supabase/client';
+	import { tampilUsernameAmanah } from '#lib/supabase/pemetaan';
 
 	const KUNCI_ADMIN_AKTIF = 'qiraati_sidoarjo_admin_aktif';
 
@@ -41,9 +42,10 @@
 	let memeriksaSesi = $state(modeSupabase);
 	let sedangMasuk = $state(false);
 	let sudahMasuk = $state(false);
-	let emailMasuk = $state(modeSupabase ? '' : 'amanah@qiraatisidoarjo.com');
+	let emailMasuk = $state(modeSupabase ? '' : 'tashih');
 	let sandiMasuk = $state('');
 	let galatMasuk = $state('');
+	const namaAkunTampil = $derived(tampilUsernameAmanah(emailMasuk) || 'Amanah Cabang');
 
 	let menuAktif = $state<MenuAdmin>('hero');
 	let menuHpTerbuka = $state(false);
@@ -193,7 +195,7 @@
 		if (!target) return;
 
 		if (aksi === 'terbitkan') {
-			const hasil = await waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Amanah Cabang');
+			const hasil = await waqafAdmin.terbitkanSemuaDraf(namaAkunTampil);
 			if (hasil.totalPerubahan > 0) {
 				pesanSimpan = hasil.galat
 					? `Perubahan tanda waqaf (${hasil.ringkas}) tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
@@ -224,7 +226,7 @@
 		e.preventDefault();
 		galatMasuk = '';
 		if (!emailMasuk.trim()) {
-			galatMasuk = 'Isi surel amanah terlebih dahulu.';
+			galatMasuk = 'Isi username amanah terlebih dahulu.';
 			return;
 		}
 
@@ -458,7 +460,7 @@
 
 			{#if modeSupabase}
 				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
-					Masuk menggunakan akun <strong class="text-[#1a2332]">Amanah Cabang</strong> yang terdaftar di Supabase untuk menyunting isi web, agenda, artikel, dan tanda waqaf resmi.
+					Masuk menggunakan <strong class="text-[#1a2332]">username &amp; kata sandi Amanah Cabang</strong> (cukup ketik username tanpa <code>@</code>, seperti di Ammu).
 				</div>
 			{:else}
 				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
@@ -468,12 +470,14 @@
 
 			<form onsubmit={prosesMasuk} class="mt-5 space-y-4">
 				<label class="block space-y-1.5">
-					<span class="text-xs font-bold text-[#1a2332]">Surel amanah</span>
+					<span class="text-xs font-bold text-[#1a2332]">Username amanah</span>
 					<input
-						type="email"
+						type="text"
 						bind:value={emailMasuk}
-						placeholder="amanah@qiraatisidoarjo.com"
-						autocomplete="email"
+						placeholder="Contoh: tashih"
+						autocomplete="username"
+						autocapitalize="none"
+						spellcheck="false"
 						required
 						class="min-h-[44px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3.5 text-sm text-[#1a2332]"
 					/>
@@ -527,7 +531,7 @@
 				<div class="min-w-0">
 					<div class="font-serif-judul truncate text-sm font-bold text-white">Amanah Cabang</div>
 					<div class="truncate text-[11px] text-[#e5bc91]">
-						{modeSupabase ? emailMasuk || 'Terhubung ke Supabase' : 'Mode Pratinjau Lokal'}
+						{modeSupabase ? `@${namaAkunTampil}` : 'Mode Pratinjau Lokal'}
 					</div>
 				</div>
 			</div>
@@ -700,7 +704,7 @@
 					<AnalitikPengunjungAdmin />
 				{:else if menuAktif === 'waqaf'}
 					<EditorWaqafAdmin
-						namaPengurus={emailMasuk || 'Amanah Cabang'}
+						namaPengurus={namaAkunTampil}
 						onPesan={(teks) => (pesanSimpan = teks)}
 					/>
 				{:else if menuAktif === 'qari'}

@@ -22,6 +22,11 @@ import {
 	type RiwayatWaqafItem,
 	type TandaWaqaf
 } from '#lib/data/waqafBawaan';
+import {
+	bangunEmailAuthAmanah,
+	bersihkanUsername,
+	tampilUsernameAmanah
+} from '#lib/supabase/pemetaan';
 
 export interface GarisWaqaf {
 	id: string;
@@ -350,11 +355,24 @@ export function validasiPengurusBaru(
 	masukan: { nama: string; surel: string; peran: PeranPengurus }
 ): { daftar?: AkunPengurusItem[]; galat?: string } {
 	const nama = String(masukan.nama || '').trim();
-	const surel = String(masukan.surel || '').trim().toLowerCase();
+	const mentah = String(masukan.surel || '').trim().toLowerCase();
 	if (!nama) return { galat: 'Nama amanah wajib diisi.' };
-	if (!POLA_SUREL.test(surel)) return { galat: 'Masukkan alamat surel yang sah.' };
-	if (daftarLama.some((p) => p.surel.toLowerCase() === surel)) {
-		return { galat: 'Surel ini sudah terdaftar dalam daftar amanah.' };
+
+	const surel = bangunEmailAuthAmanah(mentah);
+	if (!surel) {
+		return {
+			galat:
+				'Masukkan username yang sah (huruf, angka, titik, garis bawah, atau tanda hubung, minimal 2 karakter).'
+		};
+	}
+	const username = mentah.includes('@') ? tampilUsernameAmanah(surel) : bersihkanUsername(mentah);
+	if (
+		daftarLama.some((p) => {
+			const uLama = p.username ? bersihkanUsername(p.username) : tampilUsernameAmanah(p.surel);
+			return p.surel.toLowerCase() === surel || (Boolean(username) && uLama === username);
+		})
+	) {
+		return { galat: 'Username atau akun ini sudah terdaftar dalam daftar amanah.' };
 	}
 	return {
 		daftar: [
@@ -362,6 +380,7 @@ export function validasiPengurusBaru(
 			{
 				id: `adm-${Date.now().toString(36)}`,
 				nama,
+				username,
 				surel,
 				peran: masukan.peran,
 				status: 'menunggu',

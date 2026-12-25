@@ -8,11 +8,15 @@ import {
 	amanahKeBaris,
 	artikelDariBaris,
 	artikelKeBaris,
+	bangunEmailAuthAmanah,
+	bersihkanUsername,
+	DOMAIN_EMAIL_AMANAH,
 	pesanGalatSupabase,
 	petaWaqafDariBaris,
 	qariDariBaris,
 	qariKeBaris,
 	tabelBelumSiap,
+	tampilUsernameAmanah,
 	waqafRiwayatDariBaris,
 	waqafRiwayatKeBaris
 } from './pemetaan';
@@ -97,17 +101,32 @@ describe('Pemetaan baris Supabase i-Qiraati', () => {
 		expect(qariDariBaris(qariKeBaris(qari, 0))).toEqual(qari);
 	});
 
-	it('menandai akunSaya pada Amanah Cabang saat surel cocok', () => {
+	it('membangun dan menampilkan username internal pola Ammu (@iqiraati.local)', () => {
+		expect(DOMAIN_EMAIL_AMANAH).toBe('@iqiraati.local');
+		expect(bersihkanUsername(' @Tashih_01 ')).toBe('tashih_01');
+		expect(bangunEmailAuthAmanah('tashih')).toBe('tashih@iqiraati.local');
+		expect(bangunEmailAuthAmanah('Admin.Cabang')).toBe('admin.cabang@iqiraati.local');
+		expect(bangunEmailAuthAmanah('boss@gmail.com')).toBe('boss@gmail.com');
+		expect(bangunEmailAuthAmanah('a')).toBe('');
+		expect(bangunEmailAuthAmanah('ada spasi')).toBe('adaspasi@iqiraati.local');
+		expect(tampilUsernameAmanah('tashih@iqiraati.local')).toBe('tashih');
+		expect(tampilUsernameAmanah('boss@gmail.com')).toBe('boss@gmail.com');
+	});
+
+	it('menandai akunSaya pada Amanah Cabang saat username atau surel cocok', () => {
 		const baris = amanahKeBaris({
 			id: 'adm-1',
 			nama: 'Ustadz Anas',
-			surel: 'Sekretariat@QiraatiSidoarjo.com',
+			username: 'sekretariat',
+			surel: 'sekretariat@iqiraati.local',
 			peran: 'Amanah Sekretaris',
 			status: 'aktif'
 		});
-		expect(baris.surel).toBe('sekretariat@qiraatisidoarjo.com');
-		const hasil = amanahDariBaris(baris, 'SEKRETARIAT@qiraatisidoarjo.com');
+		expect(baris.username).toBe('sekretariat');
+		expect(baris.surel).toBe('sekretariat@iqiraati.local');
+		const hasil = amanahDariBaris(baris, 'SEKRETARIAT@iqiraati.local');
 		expect(hasil.akunSaya).toBe(true);
+		expect(hasil.username).toBe('sekretariat');
 		expect(hasil.peran).toBe('Amanah Sekretaris');
 	});
 
@@ -143,7 +162,7 @@ describe('Pemetaan baris Supabase i-Qiraati', () => {
 		expect(tabelBelumSiap({ code: '42P01', message: 'relation does not exist' })).toBe(true);
 		expect(tabelBelumSiap({ code: '42501', message: 'permission denied' })).toBe(false);
 
-		expect(pesanGalatSupabase({ message: 'Invalid login credentials' })).toContain('Surel atau kata sandi');
+		expect(pesanGalatSupabase({ message: 'Invalid login credentials' })).toContain('Username atau kata sandi');
 		expect(pesanGalatSupabase({ code: '42501', message: 'row-level security' })).toContain('Amanah Cabang aktif');
 		expect(pesanGalatSupabase({ code: 'PGRST205' })).toContain('migrasi SQL');
 	});

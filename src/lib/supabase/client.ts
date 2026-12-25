@@ -3,7 +3,7 @@
 
 import { browser } from '$app/env';
 import { createClient, type Session, type SupabaseClient } from '@supabase/supabase-js';
-import { pesanGalatSupabase } from './pemetaan';
+import { bangunEmailAuthAmanah, pesanGalatSupabase } from './pemetaan';
 
 export const BUCKET_MEDIA_QIRAATI = 'media-qiraati';
 export type FolderMediaQiraati = 'hero' | 'artikel' | 'album' | 'identitas' | 'umum';
@@ -73,22 +73,30 @@ export async function ambilSesiAmanah(): Promise<Session | null> {
 }
 
 export async function masukAmanah(
-	surel: string,
+	masukanAkun: string,
 	sandi: string
 ): Promise<{ sesi: Session | null; galat?: string }> {
 	const sb = ambilSupabase();
 	if (!sb) {
 		return { sesi: null, galat: 'Konfigurasi Supabase belum tersedia.' };
 	}
+	const emailAuth = bangunEmailAuthAmanah(masukanAkun);
+	if (!emailAuth) {
+		return {
+			sesi: null,
+			galat:
+				'Username hanya boleh berisi huruf, angka, titik, garis bawah, atau tanda hubung (minimal 2 karakter).'
+		};
+	}
 	try {
 		const { data, error } = await sb.auth.signInWithPassword({
-			email: surel.trim().toLowerCase(),
+			email: emailAuth,
 			password: sandi
 		});
 		if (error || !data.session) {
 			return {
 				sesi: null,
-				galat: pesanGalatSupabase(error, 'Surel atau kata sandi Amanah Cabang belum sesuai.')
+				galat: pesanGalatSupabase(error, 'Username atau kata sandi Amanah Cabang belum sesuai.')
 			};
 		}
 		return { sesi: data.session };

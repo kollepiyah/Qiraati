@@ -15,7 +15,10 @@
 	import {
 		amanahDariBaris,
 		amanahKeBaris,
+		bangunEmailAuthAmanah,
+		DOMAIN_EMAIL_AMANAH,
 		pesanGalatSupabase,
+		tampilUsernameAmanah,
 		type BarisAmanahDb
 	} from '#lib/supabase/pemetaan';
 
@@ -38,10 +41,13 @@
 	let tersambungSupabase = $state(false);
 	let tabelKosongBootstrap = $state(false);
 	let namaBaru = $state('');
-	let surelBaru = $state('');
+	let usernameBaru = $state('');
 	let peranBaru = $state<PeranPengurus>('Amanah Tashih');
 	let galatTambah = $state('');
 	let konfirmasiCabut = $state<AkunPengurusItem | null>(null);
+
+	const pratinjauEmailAuth = $derived(bangunEmailAuthAmanah(usernameBaru));
+	const usernameAktifTampil = $derived(tampilUsernameAmanah(surelAktif));
 
 	onMount(() => {
 		if (!browser) return;
@@ -57,7 +63,7 @@
 		try {
 			const { data, error } = await sb
 				.from('amanah_cabang')
-				.select('id, user_id, nama, surel, peran, status')
+				.select('*')
 				.order('dibuat_pada', { ascending: true });
 			if (error) return;
 			tersambungSupabase = true;
@@ -80,31 +86,40 @@
 		galatTambah = '';
 		const res = validasiPengurusBaru(daftarAmanah, {
 			nama: namaBaru,
-			surel: surelBaru,
+			surel: usernameBaru,
 			peran: peranBaru
 		});
 		if (res.galat || !res.daftar) {
 			galatTambah = res.galat || 'Periksa kembali data amanah.';
 			return;
 		}
-		const emailSimpan = surelBaru.trim().toLowerCase();
 		const entriBaru = res.daftar[res.daftar.length - 1]!;
 		const surelSesi = surelAktif.trim().toLowerCase();
+		const userSesi = tampilUsernameAmanah(surelSesi);
+		const cocokSaya = Boolean(
+			surelSesi && (entriBaru.surel === surelSesi || entriBaru.username === userSesi)
+		);
 		const itemSiap: AkunPengurusItem = {
 			...entriBaru,
 			status: 'aktif',
-			akunSaya: Boolean(surelSesi && emailSimpan === surelSesi)
+			akunSaya: cocokSaya
 		};
 		const daftarBaru = [...daftarAmanah, itemSiap];
 
 		const sb = ambilSupabase();
 		const sesi = sb ? await ambilSesiAmanah() : null;
 		if (sb && sesi) {
-			const { error } = await sb.from('amanah_cabang').upsert({
+			const barisLengkap = {
 				...amanahKeBaris(itemSiap),
 				user_id: itemSiap.akunSaya ? sesi.user.id : null,
 				diperbarui_pada: new Date().toISOString()
-			});
+			};
+			let { error } = await sb.from('amanah_cabang').upsert(barisLengkap);
+			// Fallback jika migrasi kolom username (20261225074000) belum dijalankan di Supabase
+			if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+				const { username: _abaikan, ...tanpaUsername } = barisLengkap;
+				({ error } = await sb.from('amanah_cabang').upsert(tanpaUsername));
+			}
 			if (error) {
 				galatTambah = pesanGalatSupabase(error);
 				return;
@@ -116,11 +131,12 @@
 		daftarAmanah = daftarBaru;
 		simpanPengurusLokal(daftarBaru);
 		namaBaru = '';
-		surelBaru = '';
+		usernameBaru = '';
+		const labelUser = itemSiap.username || tampilUsernameAmanah(itemSiap.surel);
 		onPesan(
 			tersambungSupabase
-				? `Amanah Cabang ${emailSimpan} tersimpan di Supabase. Pastikan akun login surel tersebut juga dibuat di Dashboard Supabase (Authentication -> Users).`
-				: `Amanah Cabang dicatat untuk ${emailSimpan} (pratinjau lokal).`
+				? `Amanah Cabang "${labelUser}" tersimpan di Supabase. Di Dashboard Supabase (Authentication -> Users), buat akunnya memakai alamat ${itemSiap.surel} dan centang Auto Confirm User.`
+				: `Amanah Cabang "${labelUser}" dicatat (pratinjau lokal).`
 		);
 	}
 
@@ -194,7 +210,7 @@
 		simpanPengurusLokal(baru);
 		onPesan(
 			target.status === 'menunggu'
-				? `Undangan untuk ${target.surel} dibatalkan.`
+				? `Undangan untuk ${target.username || tampilUsernameAmanah(target.surel)} dibatalkan.`
 				: `Akses amanah ${target.nama} telah dicabut.`
 		);
 	}
@@ -206,7 +222,7 @@
 		<p class="mt-0.5 text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
 			Kelola daftar amanah yang berhak menyunting Al-Qur'an Waqaf Ibtida', kalender kegiatan, dan isi situs cabang.
 			{#if supabaseTersedia()}
-				Pembuatan kata sandi akun baru tetap dilakukan melalui Dashboard Supabase (<strong>Authentication &rarr; Users</strong>), lalu surelnya didaftarkan di bawah ini agar berhak menyunting data.
+				Pembuatan kata sandi akun baru dilakukan melalui Dashboard Supabase (<strong>Authentication &rarr; Users</strong>) memakai format <code>&lt;username&gt;{DOMAIN_EMAIL_AMANAH}</code> (centang <strong>Auto Confirm User</strong>), lalu username-nya didaftarkan di bawah ini. Saat masuk ke <code>/admin</code>, cukup ketik username saja.
 			{:else}
 				Pada mode pratinjau lokal ini, perubahan tersimpan sementara di perangkat Anda.
 			{/if}
@@ -215,7 +231,7 @@
 
 	{#if tabelKosongBootstrap}
 		<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
-			<strong>Daftar Amanah Cabang di Supabase masih kosong:</strong> Tambahkan dulu surel akun Anda sendiri ({surelAktif || 'surel yang sedang dipakai masuk'}) dan surel Amanah Cabang lainnya di bawah ini agar hak tulis terkunci khusus untuk daftar resmi tersebut.
+			<strong>Daftar Amanah Cabang di Supabase masih kosong:</strong> Tambahkan dulu username akun Anda sendiri (<strong>{usernameAktifTampil || 'username yang sedang dipakai masuk'}</strong>) dan username Amanah Cabang lainnya di bawah ini agar hak tulis terkunci khusus untuk daftar resmi tersebut.
 		</div>
 	{/if}
 
@@ -242,7 +258,12 @@
 										: 'Nonaktif'}
 							</span>
 						</div>
-						<div class="text-xs text-[#4f5b6d]">{p.surel}</div>
+						<div class="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-[#4f5b6d]">
+							<span class="font-semibold text-[#1a2332]">
+								@{p.username || tampilUsernameAmanah(p.surel)}
+							</span>
+							<span class="text-[11px] text-[#6d7786]">({p.surel})</span>
+						</div>
 					</div>
 
 					<div class="flex flex-wrap items-center gap-2">
@@ -300,11 +321,13 @@
 				/>
 			</label>
 			<label class="block space-y-1">
-				<span class="text-xs font-bold text-[#1a2332]">Alamat surel</span>
+				<span class="text-xs font-bold text-[#1a2332]">Username masuk</span>
 				<input
-					type="email"
-					bind:value={surelBaru}
-					placeholder="amanah2@qiraatisidoarjo.com"
+					type="text"
+					bind:value={usernameBaru}
+					placeholder="Contoh: ahmad"
+					autocapitalize="none"
+					spellcheck="false"
 					required
 					class="min-h-[42px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3 text-sm text-[#1a2332]"
 				/>
@@ -321,6 +344,11 @@
 				</select>
 			</label>
 		</div>
+		{#if pratinjauEmailAuth}
+			<p class="text-[11px] text-[#4f5b6d]">
+				Alamat Auth di Dashboard Supabase: <strong class="font-mono text-[#1a2332]">{pratinjauEmailAuth}</strong>
+			</p>
+		{/if}
 		{#if galatTambah}
 			<p class="text-xs font-bold text-[#b42318]">{galatTambah}</p>
 		{/if}
@@ -349,7 +377,7 @@
 				{konfirmasiCabut.status === 'menunggu' ? 'Batalkan undangan amanah?' : 'Cabut akses amanah ini?'}
 			</h3>
 			<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-				<strong>{konfirmasiCabut.nama}</strong> ({konfirmasiCabut.surel}) tidak akan lagi terdaftar di halaman Amanah Cabang.
+				<strong>{konfirmasiCabut.nama}</strong> (@{konfirmasiCabut.username || tampilUsernameAmanah(konfirmasiCabut.surel)}) tidak akan lagi terdaftar di halaman Amanah Cabang.
 			</p>
 			<div class="flex flex-wrap justify-end gap-2">
 				<button

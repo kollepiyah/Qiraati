@@ -176,27 +176,37 @@ describe('Validasi Qari Murottal dan Akun Pengurus', () => {
 		expect(asal).toEqual(['A', 'B', 'C']);
 	});
 
-	it('memvalidasi penambahan pengurus baru dan menolak surel ganda atau tak sah', () => {
-		const salahEmail = validasiPengurusBaru(PENGURUS_BAWAAN, {
+	it('memvalidasi penambahan amanah baru memakai username polos atau surel dan menolak duplikat', () => {
+		const terlaluPendek = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Budi',
-			surel: 'bukan-surel',
+			surel: 'a',
 			peran: 'Operator Cabang'
 		});
-		expect(salahEmail.galat).toBeDefined();
+		expect(terlaluPendek.galat).toBeDefined();
 
 		const ganda = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Ganda',
-			surel: 'tashih@qiraatisidoarjo.com',
+			surel: 'tashih',
 			peran: 'Operator Cabang'
 		});
 		expect(ganda.galat).toBeDefined();
 
-		const sah = validasiPengurusBaru(PENGURUS_BAWAAN, {
+		const sahUsername = validasiPengurusBaru(PENGURUS_BAWAAN, {
 			nama: 'Ustadz Ahmad',
-			surel: 'ahmad@qiraatisidoarjo.com',
+			surel: 'ahmad',
 			peran: 'Amanah Tashih'
 		});
-		expect(sah.galat).toBeUndefined();
-		expect(sah.daftar).toHaveLength(PENGURUS_BAWAAN.length + 1);
+		expect(sahUsername.galat).toBeUndefined();
+		expect(sahUsername.daftar).toHaveLength(PENGURUS_BAWAAN.length + 1);
+		const baru = sahUsername.daftar?.[sahUsername.daftar.length - 1];
+		expect(baru?.username).toBe('ahmad');
+		expect(baru?.surel).toBe('ahmad@iqiraati.local');
+
+		const sahSurel = validasiPengurusBaru(PENGURUS_BAWAAN, {
+			nama: 'Ustadz Hasan',
+			surel: 'hasan@qiraatisidoarjo.com',
+			peran: 'Amanah Buku'
+		});
+		expect(sahSurel.galat).toBeUndefined();
 	});
 });

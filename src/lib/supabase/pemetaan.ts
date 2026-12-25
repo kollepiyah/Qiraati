@@ -91,10 +91,48 @@ export interface BarisQariDb {
 	urutan: number | null;
 }
 
+export const DOMAIN_EMAIL_AMANAH = '@iqiraati.local';
+const POLA_USERNAME_SAH = /^[a-z0-9][a-z0-9._-]{1,39}$/;
+
+/** Membersihkan masukan username (huruf kecil, tanpa spasi/simbol selain . _ -). */
+export function bersihkanUsername(masukan: string): string {
+	return String(masukan || '')
+		.trim()
+		.toLowerCase()
+		.replace(/^@+/, '')
+		.replace(/[^a-z0-9._-]/g, '');
+}
+
+/**
+ * Mengubah username polos menjadi alamat Auth internal (`<username>@iqiraati.local`),
+ * menyamai pola `@ammu.local` di Ammu. Masukan yang sudah berupa surel lengkap tetap diterima.
+ */
+export function bangunEmailAuthAmanah(masukan: string): string {
+	const mentah = String(masukan || '').trim().toLowerCase();
+	if (!mentah) return '';
+	if (mentah.includes('@')) {
+		return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mentah) ? mentah : '';
+	}
+	const bersih = bersihkanUsername(mentah);
+	if (!POLA_USERNAME_SAH.test(bersih)) return '';
+	return `${bersih}${DOMAIN_EMAIL_AMANAH}`;
+}
+
+/** Menampilkan username bersih bila memakai domain internal `@iqiraati.local`. */
+export function tampilUsernameAmanah(emailAtauUsername: string): string {
+	const mentah = String(emailAtauUsername || '').trim().toLowerCase();
+	if (!mentah) return '';
+	if (mentah.endsWith(DOMAIN_EMAIL_AMANAH)) {
+		return mentah.slice(0, -DOMAIN_EMAIL_AMANAH.length);
+	}
+	return mentah;
+}
+
 export interface BarisAmanahDb {
 	id: string;
 	user_id?: string | null;
 	nama: string;
+	username?: string | null;
 	surel: string;
 	peran: string | null;
 	status: string | null;
@@ -155,7 +193,7 @@ export function pesanGalatSupabase(
 	const rendah = msg.toLowerCase();
 
 	if (rendah.includes('invalid login credentials')) {
-		return 'Surel atau kata sandi Amanah Cabang belum sesuai.';
+		return 'Username atau kata sandi Amanah Cabang belum sesuai.';
 	}
 	if (rendah.includes('email not confirmed')) {
 		return 'Surel akun ini belum dikonfirmasi di Supabase Auth.';
@@ -346,21 +384,35 @@ export function amanahDariBaris(row: BarisAmanahDb, surelAktif = ''): AkunPengur
 				? 'menunggu'
 				: 'aktif';
 	const surel = String(row.surel ?? '').trim().toLowerCase();
+	const username = row.username
+		? bersihkanUsername(String(row.username))
+		: tampilUsernameAmanah(surel);
+	const aktifBersih = surelAktif.trim().toLowerCase();
+	const aktifUser = tampilUsernameAmanah(aktifBersih);
+	const cocok =
+		Boolean(aktifBersih) &&
+		(surel === aktifBersih || (Boolean(username) && username === aktifUser));
 	return {
 		id: String(row.id),
 		nama: String(row.nama ?? ''),
+		username,
 		surel,
 		peran,
 		status,
-		akunSaya: Boolean(surelAktif && surel === surelAktif.trim().toLowerCase())
+		akunSaya: cocok
 	};
 }
 
 export function amanahKeBaris(item: AkunPengurusItem): BarisAmanahDb {
+	const surel = bangunEmailAuthAmanah(item.surel || item.username || '') || item.surel.trim().toLowerCase();
+	const username = item.username
+		? bersihkanUsername(item.username)
+		: tampilUsernameAmanah(surel);
 	return {
 		id: item.id,
 		nama: item.nama.trim(),
-		surel: item.surel.trim().toLowerCase(),
+		username,
+		surel,
 		peran: item.peran,
 		status: item.status
 	};

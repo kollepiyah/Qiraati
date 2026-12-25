@@ -50,6 +50,7 @@ export type PeranPengurus =
 export interface AkunPengurusItem {
 	id: string;
 	nama: string;
+	username?: string;
 	surel: string;
 	peran: PeranPengurus;
 	status: 'aktif' | 'nonaktif' | 'menunggu';
@@ -233,7 +234,8 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-1',
 		nama: 'Ustadzah Hj. Siti Rufaidah',
-		surel: 'tashih@qiraatisidoarjo.com',
+		username: 'tashih',
+		surel: 'tashih@iqiraati.local',
 		peran: 'Amanah Tashih',
 		status: 'aktif',
 		akunSaya: true
@@ -241,7 +243,8 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-2',
 		nama: 'Ustadzah Hj. Hanif Mufidah',
-		surel: 'buku@qiraatisidoarjo.com',
+		username: 'buku',
+		surel: 'buku@iqiraati.local',
 		peran: 'Amanah Buku',
 		status: 'aktif',
 		akunSaya: false
@@ -249,7 +252,8 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-3',
 		nama: "Ustadzah Hj. Mas'adah",
-		surel: 'metodologi@qiraatisidoarjo.com',
+		username: 'metodologi',
+		surel: 'metodologi@iqiraati.local',
 		peran: 'Amanah Metodologi',
 		status: 'aktif',
 		akunSaya: false
@@ -257,7 +261,8 @@ export const PENGURUS_BAWAAN: AkunPengurusItem[] = [
 	{
 		id: 'adm-4',
 		nama: 'Ustadz Anas Bachtiar',
-		surel: 'sekretariat@qiraatisidoarjo.com',
+		username: 'sekretariat',
+		surel: 'sekretariat@iqiraati.local',
 		peran: 'Amanah Sekretaris',
 		status: 'aktif',
 		akunSaya: false
