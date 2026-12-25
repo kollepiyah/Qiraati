@@ -248,17 +248,23 @@
 		}
 	}
 
-	function konfirmasiTerbitkan(e: SubmitEvent) {
+	async function konfirmasiTerbitkan(e: SubmitEvent) {
 		e.preventDefault();
-		const hasil = waqafAdmin.terbitkanSemuaDraf(namaPengurus, catatanTerbit);
+		const hasil = await waqafAdmin.terbitkanSemuaDraf(namaPengurus, catatanTerbit);
 		dialogTerbitTerbuka = false;
 		catatanTerbit = '';
 		pratinjauBaru = null;
 		tandaTerpilihIds = [];
 		if (hasil.totalPerubahan > 0) {
-			onPesan(
-				`Perubahan tanda waqaf (${hasil.ringkas}) berhasil diterbitkan. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
-			);
+			if (hasil.galat) {
+				onPesan(
+					`Perubahan tanda waqaf (${hasil.ringkas}) tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
+				);
+			} else {
+				onPesan(
+					`Perubahan tanda waqaf (${hasil.ringkas}) berhasil diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
+				);
+			}
 		}
 	}
 

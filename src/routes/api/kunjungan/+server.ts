@@ -1,6 +1,6 @@
-// Endpoint analitik pengunjung qiraatisidoarjo.com (mengikuti pola almanshur.id).
-// Mode pratinjau lokal memakai penyimpan memori proses agar kunjungan langsung terhitung
-// di lencana footer & panel admin, dan siap dihubungkan ke RPC Supabase saat deploy.
+// Endpoint analitik pengunjung qiraatisidoarjo.com (mengikuti pola aman almanshur.id).
+// Kunjungan produksi dicatat lewat RPC Supabase; pengujian di localhost/127.0.0.1 tetap
+// disimpan di memori lokal agar tidak pernah mengotori statistik pengunjung produksi.
 
 import type { RequestHandler } from './$types';
 import {
@@ -14,15 +14,26 @@ import {
 	type BarisKunjunganDetail,
 	type BarisKunjunganHarian
 } from '#lib/utils/kunjungan';
+import { buatSupabaseServer, supabaseTersedia } from '#lib/supabase/client';
 
 const BATAS_LAJU_MS = 60_000;
 const BATAS_LAJU_MAKS = 30;
 const catatanLajuIp = new Map<string, { mulai: number; hitung: number }>();
 
-// Penyimpan sementara khusus mode pratinjau lokal sebelum proyek Supabase dihubungkan
+// Penyimpan cadangan untuk localhost atau saat migrasi SQL Supabase belum dijalankan
 const memoriHarian = new Map<string, BarisKunjunganHarian>();
 const memoriDetail = new Map<string, BarisKunjunganDetail>();
 const memoriSidik = new Set<string>();
+
+function adalahHostLokal(hostname: string): boolean {
+	return hostname === 'localhost' || hostname === '127.0.0.1' || hostname === '::1';
+}
+
+function ekstrakBearerToken(authHeader: string | null): string | undefined {
+	if (!authHeader) return undefined;
+	const cocok = authHeader.match(/^Bearer\s+(.+)$/i);
+	return cocok?.[1]?.trim() || undefined;
+}
 
 function lewatiBatasLaju(ip: string, sekarangMs = Date.now()): boolean {
 	if (catatanLajuIp.size > 500) {
@@ -102,21 +113,86 @@ function ambilRingkasanMemori() {
 }
 
 /** GET /api/kunjungan — ringkasan publik untuk lencana footer, atau ?rinci=1 untuk dashboard admin. */
-export const GET: RequestHandler = async ({ url }) => {
-	const ringkasan = ambilRingkasanMemori();
+export const GET: RequestHandler = async ({ request, url }) => {
 	const rinci = url.searchParams.get('rinci') === '1';
 
 	if (rinci) {
+		const token = ekstrakBearerToken(request.headers.get('authorization'));
+		if (supabaseTersedia() && token) {
+			const sb = buatSupabaseServer(token);
+			if (sb) {
+				try {
+					const batasDetail = new Date(Date.now() - 35 * 86_400_000).toISOString().slice(0, 10);
+					const [resHarian, resDetail] = await Promise.all([
+						sb
+							.from('web_kunjungan_harian')
+							.select('tanggal, pengunjung_unik, tayangan, perangkat_hp, perangkat_desktop')
+							.order('tanggal', { ascending: true }),
+						sb
+							.from('web_kunjungan_detail')
+							.select('tanggal, jalur, sumber, tayangan')
+							.gte('tanggal', batasDetail)
+					]);
+
+					if (!resHarian.error && !resDetail.error) {
+						const ringkasanDb = hitungRingkasanInsight(
+							(resHarian.data as BarisKunjunganHarian[] | null) ?? [],
+							(resDetail.data as BarisKunjunganDetail[] | null) ?? [],
+							new Date()
+						);
+						return Response.json(
+							{
+								ok: true,
+								sumberData: 'supabase',
+								ringkasan: ringkasanDb
+							},
+							{ headers: { 'Cache-Control': 'no-store' } }
+						);
+					}
+				} catch {
+					// Jatuh ke memori lokal bila jaringan atau migrasi belum siap
+				}
+			}
+		}
+
 		return Response.json(
 			{
 				ok: true,
 				sumberData: 'memori_lokal',
-				ringkasan
+				ringkasan: ambilRingkasanMemori()
 			},
 			{ headers: { 'Cache-Control': 'no-store' } }
 		);
 	}
 
+	// Ringkasan publik untuk lencana footer
+	if (supabaseTersedia() && !adalahHostLokal(url.hostname)) {
+		const sb = buatSupabaseServer();
+		if (sb) {
+			try {
+				const { data, error } = await sb.rpc('web_ringkasan_pengunjung_publik', {
+					p_tanggal: tanggalWibIso(new Date())
+				});
+				if (!error && data && typeof data === 'object') {
+					const r = data as { hari_ini?: number; total?: number; total_tayangan?: number };
+					return Response.json(
+						{
+							ok: true,
+							sumberData: 'supabase',
+							hariIni: Number(r.hari_ini) || 0,
+							total: Number(r.total) || 0,
+							totalTayangan: Number(r.total_tayangan) || 0
+						},
+						{ headers: { 'Cache-Control': 'no-store' } }
+					);
+				}
+			} catch {
+				// Jatuh ke memori lokal bila RPC belum terpasang
+			}
+		}
+	}
+
+	const ringkasan = ambilRingkasanMemori();
 	return Response.json(
 		{
 			ok: true,
@@ -173,6 +249,33 @@ export const POST: RequestHandler = async ({ request, url }) => {
 		const sidik = await buatSidikHarian(tanggal, ip, ua, 'qiraati-sidoarjo-web-v1');
 		const sumber = sumberDariPerujuk(typeof body.perujuk === 'string' ? body.perujuk : '');
 		const hp = adalahPerangkatHp(ua);
+
+		// Penjaga pengujian lokal: jangan pernah menulis kunjungan localhost ke database produksi
+		if (supabaseTersedia() && !adalahHostLokal(url.hostname)) {
+			const sb = buatSupabaseServer();
+			if (sb) {
+				try {
+					const { data, error } = await sb.rpc('web_catat_kunjungan', {
+						p_tanggal: tanggal,
+						p_sidik: sidik,
+						p_jalur: jalur,
+						p_sumber: sumber,
+						p_hp: hp
+					});
+					if (!error) {
+						const unikBaru = Boolean((data as { unik_baru?: boolean } | null)?.unik_baru);
+						return Response.json({
+							ok: true,
+							dicatat: true,
+							unikBaru,
+							sumberData: 'supabase'
+						});
+					}
+				} catch {
+					// Jatuh ke memori lokal bila migrasi belum dijalankan
+				}
+			}
+		}
 
 		const hasil = catatKeMemoriLokal({ tanggal, sidik, jalur, sumber, hp });
 

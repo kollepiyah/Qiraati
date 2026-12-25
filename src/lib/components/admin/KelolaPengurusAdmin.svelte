@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import {
 		PENGURUS_BAWAAN,
@@ -10,12 +11,20 @@
 		simpanPengurusLokal,
 		validasiPengurusBaru
 	} from '#lib/utils/waqafAdmin';
+	import { ambilSesiAmanah, ambilSupabase, supabaseTersedia } from '#lib/supabase/client';
+	import {
+		amanahDariBaris,
+		amanahKeBaris,
+		pesanGalatSupabase,
+		type BarisAmanahDb
+	} from '#lib/supabase/pemetaan';
 
 	interface Props {
+		surelAktif?: string;
 		onPesan: (teks: string) => void;
 	}
 
-	let { onPesan }: Props = $props();
+	let { surelAktif = '', onPesan }: Props = $props();
 
 	const DAFTAR_PERAN: PeranPengurus[] = [
 		'Amanah Tashih',
@@ -25,28 +34,51 @@
 		'Operator Cabang'
 	];
 
-	let daftarPengurus = $state<AkunPengurusItem[]>(structuredClone(PENGURUS_BAWAAN));
+	let daftarAmanah = $state<AkunPengurusItem[]>(structuredClone(PENGURUS_BAWAAN));
+	let tersambungSupabase = $state(false);
+	let tabelKosongBootstrap = $state(false);
 	let namaBaru = $state('');
 	let surelBaru = $state('');
 	let peranBaru = $state<PeranPengurus>('Amanah Tashih');
 	let galatTambah = $state('');
 	let konfirmasiCabut = $state<AkunPengurusItem | null>(null);
 
-	$effect(() => {
+	onMount(() => {
 		if (!browser) return;
-		daftarPengurus = muatPengurusLokal();
+		daftarAmanah = muatPengurusLokal();
+		void muatDariSupabase();
 	});
 
-	function simpanDaftar(baru: AkunPengurusItem[], pesan: string) {
-		daftarPengurus = baru;
-		simpanPengurusLokal(baru);
-		onPesan(pesan);
+	async function muatDariSupabase() {
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (!sb || !sesi) return;
+
+		try {
+			const { data, error } = await sb
+				.from('amanah_cabang')
+				.select('id, user_id, nama, surel, peran, status')
+				.order('dibuat_pada', { ascending: true });
+			if (error) return;
+			tersambungSupabase = true;
+			const surelSesi = (sesi.user.email || surelAktif || '').trim().toLowerCase();
+			if (!data || data.length === 0) {
+				tabelKosongBootstrap = true;
+				daftarAmanah = [];
+				return;
+			}
+			tabelKosongBootstrap = false;
+			daftarAmanah = (data as BarisAmanahDb[]).map((r) => amanahDariBaris(r, surelSesi));
+			simpanPengurusLokal(daftarAmanah);
+		} catch {
+			// Tetap gunakan data lokal bila offline
+		}
 	}
 
-	function tambahPengurus(e: SubmitEvent) {
+	async function tambahAmanah(e: SubmitEvent) {
 		e.preventDefault();
 		galatTambah = '';
-		const res = validasiPengurusBaru(daftarPengurus, {
+		const res = validasiPengurusBaru(daftarAmanah, {
 			nama: namaBaru,
 			surel: surelBaru,
 			peran: peranBaru
@@ -56,37 +88,111 @@
 			return;
 		}
 		const emailSimpan = surelBaru.trim().toLowerCase();
+		const entriBaru = res.daftar[res.daftar.length - 1]!;
+		const surelSesi = surelAktif.trim().toLowerCase();
+		const itemSiap: AkunPengurusItem = {
+			...entriBaru,
+			status: 'aktif',
+			akunSaya: Boolean(surelSesi && emailSimpan === surelSesi)
+		};
+		const daftarBaru = [...daftarAmanah, itemSiap];
+
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (sb && sesi) {
+			const { error } = await sb.from('amanah_cabang').upsert({
+				...amanahKeBaris(itemSiap),
+				user_id: itemSiap.akunSaya ? sesi.user.id : null,
+				diperbarui_pada: new Date().toISOString()
+			});
+			if (error) {
+				galatTambah = pesanGalatSupabase(error);
+				return;
+			}
+			tersambungSupabase = true;
+			tabelKosongBootstrap = false;
+		}
+
+		daftarAmanah = daftarBaru;
+		simpanPengurusLokal(daftarBaru);
 		namaBaru = '';
 		surelBaru = '';
-		simpanDaftar(res.daftar, `Undangan Amanah Cabang dicatat untuk ${emailSimpan} (pratinjau lokal).`);
+		onPesan(
+			tersambungSupabase
+				? `Amanah Cabang ${emailSimpan} tersimpan di Supabase. Pastikan akun login surel tersebut juga dibuat di Dashboard Supabase (Authentication -> Users).`
+				: `Amanah Cabang dicatat untuk ${emailSimpan} (pratinjau lokal).`
+		);
 	}
 
-	function ubahPeran(id: string, peran: PeranPengurus) {
-		const target = daftarPengurus.find((p) => p.id === id);
+	async function ubahPeran(id: string, peran: PeranPengurus) {
+		const target = daftarAmanah.find((p) => p.id === id);
 		if (!target) return;
-		const baru = daftarPengurus.map((p) => (p.id === id ? { ...p, peran } : p));
-		simpanDaftar(baru, `Peran ${target.nama} diubah menjadi ${peran}.`);
+		const baru = daftarAmanah.map((p) => (p.id === id ? { ...p, peran } : p));
+
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (sb && sesi) {
+			const { error } = await sb
+				.from('amanah_cabang')
+				.update({ peran, diperbarui_pada: new Date().toISOString() })
+				.eq('id', id);
+			if (error) {
+				onPesan(`Gagal memperbarui peran di Supabase: ${pesanGalatSupabase(error)}`);
+				return;
+			}
+		}
+
+		daftarAmanah = baru;
+		simpanPengurusLokal(baru);
+		onPesan(`Peran ${target.nama} diubah menjadi ${peran}.`);
 	}
 
-	function ubahStatus(id: string) {
-		const target = daftarPengurus.find((p) => p.id === id);
+	async function ubahStatus(id: string) {
+		const target = daftarAmanah.find((p) => p.id === id);
 		if (!target || target.akunSaya) return;
 		const statusBaru: AkunPengurusItem['status'] =
 			target.status === 'aktif' ? 'nonaktif' : 'aktif';
-		const baru = daftarPengurus.map((p) => (p.id === id ? { ...p, status: statusBaru } : p));
-		simpanDaftar(
-			baru,
+		const baru = daftarAmanah.map((p) => (p.id === id ? { ...p, status: statusBaru } : p));
+
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (sb && sesi) {
+			const { error } = await sb
+				.from('amanah_cabang')
+				.update({ status: statusBaru, diperbarui_pada: new Date().toISOString() })
+				.eq('id', id);
+			if (error) {
+				onPesan(`Gagal memperbarui status di Supabase: ${pesanGalatSupabase(error)}`);
+				return;
+			}
+		}
+
+		daftarAmanah = baru;
+		simpanPengurusLokal(baru);
+		onPesan(
 			`Akun ${target.nama} ${statusBaru === 'aktif' ? 'diaktifkan kembali' : 'dinonaktifkan'}.`
 		);
 	}
 
-	function jalankanCabut() {
+	async function jalankanCabut() {
 		if (!konfirmasiCabut) return;
 		const target = konfirmasiCabut;
 		konfirmasiCabut = null;
-		const baru = daftarPengurus.filter((p) => p.id !== target.id);
-		simpanDaftar(
-			baru,
+
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (sb && sesi) {
+			const { error } = await sb.from('amanah_cabang').delete().eq('id', target.id);
+			if (error) {
+				onPesan(`Gagal mencabut akses di Supabase: ${pesanGalatSupabase(error)}`);
+				return;
+			}
+		}
+
+		const baru = daftarAmanah.filter((p) => p.id !== target.id);
+		daftarAmanah = baru;
+		simpanPengurusLokal(baru);
+		onPesan(
 			target.status === 'menunggu'
 				? `Undangan untuk ${target.surel} dibatalkan.`
 				: `Akses amanah ${target.nama} telah dicabut.`
@@ -98,77 +204,90 @@
 	<div>
 		<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Akun Amanah Cabang</h2>
 		<p class="mt-0.5 text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-			Kelola daftar amanah yang berhak menyunting Al-Qur'an Waqaf Ibtida', kalender kegiatan, dan isi situs cabang. Pada mode pratinjau lokal ini, perubahan tersimpan sementara di perangkat Anda.
+			Kelola daftar amanah yang berhak menyunting Al-Qur'an Waqaf Ibtida', kalender kegiatan, dan isi situs cabang.
+			{#if supabaseTersedia()}
+				Pembuatan kata sandi akun baru tetap dilakukan melalui Dashboard Supabase (<strong>Authentication &rarr; Users</strong>), lalu surelnya didaftarkan di bawah ini agar berhak menyunting data.
+			{:else}
+				Pada mode pratinjau lokal ini, perubahan tersimpan sementara di perangkat Anda.
+			{/if}
 		</p>
 	</div>
 
-	<div class="divide-y divide-[#e4dbc9] overflow-hidden rounded-2xl border border-[#e4dbc9]">
-		{#each daftarPengurus as p (p.id)}
-			<div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4">
-				<div class="min-w-0 flex-1 space-y-1">
-					<div class="flex flex-wrap items-center gap-2">
-						<span class="text-sm font-bold text-[#1a2332]">
-							{p.nama}{p.akunSaya ? ' (akun Anda)' : ''}
-						</span>
-						<span
-							class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {p.status === 'aktif'
-								? 'bg-[#ecfdf5] text-[#1d6b43]'
-								: p.status === 'menunggu'
-									? 'bg-[#f2e5d3] text-[#7d4e21]'
-									: 'bg-[#f3f4f6] text-[#4f5b6d]'}"
-						>
-							{p.status === 'aktif'
-								? 'Aktif'
-								: p.status === 'menunggu'
-									? 'Menunggu konfirmasi'
-									: 'Nonaktif'}
-						</span>
+	{#if tabelKosongBootstrap}
+		<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
+			<strong>Daftar Amanah Cabang di Supabase masih kosong:</strong> Tambahkan dulu surel akun Anda sendiri ({surelAktif || 'surel yang sedang dipakai masuk'}) dan surel Amanah Cabang lainnya di bawah ini agar hak tulis terkunci khusus untuk daftar resmi tersebut.
+		</div>
+	{/if}
+
+	{#if daftarAmanah.length > 0}
+		<div class="divide-y divide-[#e4dbc9] overflow-hidden rounded-2xl border border-[#e4dbc9]">
+			{#each daftarAmanah as p (p.id)}
+				<div class="flex flex-wrap items-center justify-between gap-3 bg-white p-4">
+					<div class="min-w-0 flex-1 space-y-1">
+						<div class="flex flex-wrap items-center gap-2">
+							<span class="text-sm font-bold text-[#1a2332]">
+								{p.nama}{p.akunSaya ? ' (akun Anda)' : ''}
+							</span>
+							<span
+								class="rounded-full px-2.5 py-0.5 text-[11px] font-bold {p.status === 'aktif'
+									? 'bg-[#ecfdf5] text-[#1d6b43]'
+									: p.status === 'menunggu'
+										? 'bg-[#f2e5d3] text-[#7d4e21]'
+										: 'bg-[#f3f4f6] text-[#4f5b6d]'}"
+							>
+								{p.status === 'aktif'
+									? 'Aktif'
+									: p.status === 'menunggu'
+										? 'Menunggu konfirmasi'
+										: 'Nonaktif'}
+							</span>
+						</div>
+						<div class="text-xs text-[#4f5b6d]">{p.surel}</div>
 					</div>
-					<div class="text-xs text-[#4f5b6d]">{p.surel}</div>
-				</div>
 
-				<div class="flex flex-wrap items-center gap-2">
-					<label class="sr-only" for="peran-{p.id}">Peran {p.nama}</label>
-					<select
-						id="peran-{p.id}"
-						value={p.peran}
-						onchange={(e) => ubahPeran(p.id, (e.currentTarget as HTMLSelectElement).value as PeranPengurus)}
-						class="min-h-[36px] rounded-xl border border-[#b9ae9c] bg-white px-2.5 text-xs font-bold text-[#1a2332]"
-					>
-						{#each DAFTAR_PERAN as peran}
-							<option value={peran}>{peran}</option>
-						{/each}
-					</select>
+					<div class="flex flex-wrap items-center gap-2">
+						<label class="sr-only" for="peran-{p.id}">Peran {p.nama}</label>
+						<select
+							id="peran-{p.id}"
+							value={p.peran}
+							onchange={(e) => ubahPeran(p.id, (e.currentTarget as HTMLSelectElement).value as PeranPengurus)}
+							class="min-h-[36px] rounded-xl border border-[#b9ae9c] bg-white px-2.5 text-xs font-bold text-[#1a2332]"
+						>
+							{#each DAFTAR_PERAN as peran}
+								<option value={peran}>{peran}</option>
+							{/each}
+						</select>
 
-					{#if p.akunSaya}
-						<span class="text-xs text-[#4f5b6d]">Akun utama aktif</span>
-					{:else}
-						<button
-							type="button"
-							onclick={() => ubahStatus(p.id)}
-							class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-3 !text-xs"
-						>
-							{p.status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}
-						</button>
-						<button
-							type="button"
-							onclick={() => (konfirmasiCabut = p)}
-							class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-3 !text-xs !text-[#b42318]"
-						>
-							{p.status === 'menunggu' ? 'Batalkan' : 'Cabut Akses'}
-						</button>
-					{/if}
+						{#if p.akunSaya}
+							<span class="text-xs text-[#4f5b6d]">Akun utama aktif</span>
+						{:else}
+							<button
+								type="button"
+								onclick={() => ubahStatus(p.id)}
+								class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-3 !text-xs"
+							>
+								{p.status === 'aktif' ? 'Nonaktifkan' : 'Aktifkan'}
+							</button>
+							<button
+								type="button"
+								onclick={() => (konfirmasiCabut = p)}
+								class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-3 !text-xs !text-[#b42318]"
+							>
+								{p.status === 'menunggu' ? 'Batalkan' : 'Cabut Akses'}
+							</button>
+						{/if}
+					</div>
 				</div>
-			</div>
-		{/each}
-	</div>
+			{/each}
+		</div>
+	{/if}
 
 	<!-- Form Tambah Amanah Cabang -->
 	<form
-		onsubmit={tambahPengurus}
+		onsubmit={tambahAmanah}
 		class="space-y-3 rounded-2xl border border-[#e4dbc9] bg-[#fdfcfa] p-4"
 	>
-		<div class="text-sm font-bold text-[#1a2332]">Tambah atau Undang Amanah</div>
+		<div class="text-sm font-bold text-[#1a2332]">Tambah Amanah Cabang</div>
 		<div class="grid grid-cols-1 gap-3 sm:grid-cols-3">
 			<label class="block space-y-1">
 				<span class="text-xs font-bold text-[#1a2332]">Nama lengkap</span>
@@ -216,7 +335,7 @@
 	<div
 		role="dialog"
 		aria-modal="true"
-		aria-labelledby="judul-cabut-pengurus"
+		aria-labelledby="judul-cabut-amanah"
 		class="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
 	>
 		<button
@@ -226,7 +345,7 @@
 			class="fixed inset-0 border-0 bg-[#0b1019]/60 p-0"
 		></button>
 		<div class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl border border-[#e4dbc9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-6">
-			<h3 id="judul-cabut-pengurus" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
+			<h3 id="judul-cabut-amanah" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
 				{konfirmasiCabut.status === 'menunggu' ? 'Batalkan undangan amanah?' : 'Cabut akses amanah ini?'}
 			</h3>
 			<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { formatAngkaId, type RingkasanInsight } from '#lib/utils/kunjungan';
+	import { ambilSesiAmanah } from '#lib/supabase/client';
 
 	let memuat = $state(true);
 	let galat = $state('');
@@ -32,7 +33,12 @@
 		memuat = true;
 		galat = '';
 		try {
-			const res = await fetch('/api/kunjungan?rinci=1');
+			const sesi = await ambilSesiAmanah();
+			const headers: Record<string, string> = {};
+			if (sesi?.access_token) {
+				headers.Authorization = `Bearer ${sesi.access_token}`;
+			}
+			const res = await fetch('/api/kunjungan?rinci=1', { headers });
 			if (!res.ok) throw new Error('Gagal mengambil data analitik.');
 			const j = (await res.json()) as {
 				ok?: boolean;
@@ -75,7 +81,7 @@
 
 	{#if sumberData === 'memori_lokal'}
 		<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
-			<strong>Mode pratinjau lokal:</strong> Kunjungan dicatat nyata selama sesi pengembangan ini berjalan. Setelah proyek Supabase dihubungkan dengan skema <code>docs/sql-analitik-kunjungan.sql</code>, seluruh riwayat pengunjung tersimpan permanen lintas hari.
+			<strong>Mode pratinjau lokal:</strong> Data saat ini masih dibaca dari memori sementara (host lokal atau migrasi SQL belum dijalankan). Setelah migrasi <code>supabase/migrations/20261224234500_skema_awal_iqiraati.sql</code> dipasang di Supabase dan Anda masuk memakai akun Amanah Cabang, riwayat pengunjung tersimpan permanen lintas hari.
 		</div>
 	{/if}
 

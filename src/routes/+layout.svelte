@@ -16,6 +16,7 @@
 
 	$effect(() => {
 		situs.muatDariPeramban();
+		void situs.muatDariSupabase();
 		const onPrompt = (e: Event) => {
 			e.preventDefault();
 			situs.promptPasang = e as unknown as typeof situs.promptPasang;

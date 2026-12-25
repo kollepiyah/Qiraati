@@ -8,6 +8,7 @@
 	import TextAlign from '@tiptap/extension-text-align';
 	import Image from '@tiptap/extension-image';
 	import { urlAman } from '#lib/utils/keamanan';
+	import { unggahMediaQiraati } from '#lib/supabase/client';
 
 	interface Props {
 		value: string;
@@ -154,34 +155,25 @@
 		panelTautanTerbuka = false;
 	}
 
-	function unggahFotoInline(e: Event) {
+	async function unggahFotoInline(e: Event) {
 		const input = e.currentTarget as HTMLInputElement;
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file || !editor) return;
 		galatUnggah = '';
-		if (!file.type.startsWith('image/') || file.type === 'image/svg+xml') {
-			galatUnggah = 'Pilih berkas gambar PNG, JPG, atau WebP.';
-			return;
-		}
-		if (file.size > 3 * 1024 * 1024) {
-			galatUnggah = 'Ukuran gambar melebihi 3 MB. Perkecil gambar terlebih dahulu.';
-			return;
-		}
 		sedangUnggah = true;
-		const altBersih = file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Foto artikel';
-		const reader = new FileReader();
-		reader.onload = () => {
-			sedangUnggah = false;
-			if (typeof reader.result === 'string' && editor) {
-				editor.chain().focus().setImage({ src: reader.result, alt: altBersih }).run();
+		const altBersih =
+			file.name.replace(/\.[^.]+$/, '').replace(/[-_]+/g, ' ').trim() || 'Foto artikel';
+		try {
+			const res = await unggahMediaQiraati(file, 'artikel');
+			if (res.galat || !res.url) {
+				galatUnggah = res.galat || 'Gagal mengunggah gambar.';
+				return;
 			}
-		};
-		reader.onerror = () => {
+			editor?.chain().focus().setImage({ src: res.url, alt: altBersih }).run();
+		} finally {
 			sedangUnggah = false;
-			galatUnggah = 'Gagal membaca berkas gambar.';
-		};
-		reader.readAsDataURL(file);
+		}
 	}
 </script>
 

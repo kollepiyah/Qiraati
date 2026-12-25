@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import { QARI_BAWAAN, type QariItem } from '#lib/data/waqafBawaan';
 	import {
@@ -8,6 +9,13 @@
 		urlAudioContohQari,
 		validasiQariBaru
 	} from '#lib/utils/waqafAdmin';
+	import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
+	import {
+		pesanGalatSupabase,
+		qariDariBaris,
+		qariKeBaris,
+		type BarisQariDb
+	} from '#lib/supabase/pemetaan';
 
 	interface Props {
 		onPesan: (teks: string) => void;
@@ -25,18 +33,56 @@
 
 	const jumlahAktif = $derived(daftarQari.filter((q) => q.aktif).length);
 
-	$effect(() => {
+	onMount(() => {
 		if (!browser) return;
 		daftarQari = muatQariLokal();
+		void muatQariSupabase();
 	});
 
-	function simpanDaftar(baru: QariItem[], pesan?: string) {
+	async function muatQariSupabase() {
+		const sb = ambilSupabase();
+		if (!sb) return;
+		try {
+			const { data, error } = await sb
+				.from('qari_murottal')
+				.select('id, nama, aktif, bawaan, urutan')
+				.order('urutan', { ascending: true });
+			if (error || !data || data.length === 0) return;
+			const hasil = (data as BarisQariDb[]).map(qariDariBaris);
+			daftarQari = hasil;
+			simpanQariLokal(hasil);
+		} catch {
+			// Tetap gunakan daftar lokal bila offline atau tabel belum siap
+		}
+	}
+
+	async function simpanDaftar(baru: QariItem[], pesan?: string, idDihapus?: string) {
 		daftarQari = baru;
 		simpanQariLokal(baru);
+
+		const sb = ambilSupabase();
+		const sesi = sb ? await ambilSesiAmanah() : null;
+		if (sb && sesi) {
+			const waktu = new Date().toISOString();
+			if (idDihapus) {
+				const { error: errHapus } = await sb.from('qari_murottal').delete().eq('id', idDihapus);
+				if (errHapus) {
+					onPesan(`Tersimpan lokal, namun gagal menghapus di Supabase: ${pesanGalatSupabase(errHapus)}`);
+					return;
+				}
+			}
+			const baris = baru.map((q, idx) => ({ ...qariKeBaris(q, idx), diperbarui_pada: waktu }));
+			const { error } = await sb.from('qari_murottal').upsert(baris);
+			if (error) {
+				onPesan(`Tersimpan lokal, namun belum tersinkron ke Supabase: ${pesanGalatSupabase(error)}`);
+				return;
+			}
+		}
+
 		if (pesan) onPesan(pesan);
 	}
 
-	function toggleAktif(id: string) {
+	async function toggleAktif(id: string) {
 		const target = daftarQari.find((q) => q.id === id);
 		if (!target) return;
 		if (target.aktif && jumlahAktif <= 1) {
@@ -44,18 +90,18 @@
 			return;
 		}
 		const baru = daftarQari.map((q) => (q.id === id ? { ...q, aktif: !q.aktif } : q));
-		simpanDaftar(
+		await simpanDaftar(
 			baru,
 			`${target.nama} ${target.aktif ? 'dinonaktifkan' : 'diaktifkan'} pada daftar murottal guru.`
 		);
 	}
 
-	function geserQari(idx: number, arah: -1 | 1) {
+	async function geserQari(idx: number, arah: -1 | 1) {
 		const baru = geserUrutan(daftarQari, idx, arah);
-		simpanDaftar(baru, 'Urutan qari murottal diperbarui.');
+		await simpanDaftar(baru, 'Urutan qari murottal diperbarui.');
 	}
 
-	function tambahQari(e: SubmitEvent) {
+	async function tambahQari(e: SubmitEvent) {
 		e.preventDefault();
 		galatTambah = '';
 		const hasil = validasiQariBaru(daftarQari, { id: idFolderBaru, nama: namaBaru });
@@ -66,10 +112,10 @@
 		const namaSimpan = namaBaru.trim();
 		namaBaru = '';
 		idFolderBaru = '';
-		simpanDaftar(hasil.daftar, `Qari "${namaSimpan}" ditambahkan ke daftar murottal cabang.`);
+		await simpanDaftar(hasil.daftar, `Qari "${namaSimpan}" ditambahkan ke daftar murottal cabang.`);
 	}
 
-	function hapusQari(id: string) {
+	async function hapusQari(id: string) {
 		const target = daftarQari.find((q) => q.id === id);
 		if (!target || target.bawaan) return;
 		const sisa = daftarQari.filter((q) => q.id !== id);
@@ -77,7 +123,7 @@
 			sisa[0] = { ...sisa[0], aktif: true };
 		}
 		if (qariDiputar === id) hentikanAudio();
-		simpanDaftar(sisa, `Qari "${target.nama}" dihapus dari daftar.`);
+		await simpanDaftar(sisa, `Qari "${target.nama}" dihapus dari daftar.`, id);
 	}
 
 	function hentikanAudio() {

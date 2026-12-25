@@ -318,7 +318,7 @@
 		form.referensi = [...form.referensi, { judul: '', url: '' }];
 	}
 
-	function simpanArtikel(e: SubmitEvent) {
+	async function simpanArtikel(e: SubmitEvent) {
 		e.preventDefault();
 		galat = '';
 		const judulBersih = form.judul.trim();
@@ -372,31 +372,33 @@
 			status: form.status
 		};
 
-		const indeksAda = daftarLama.findIndex(
-			(a) => (form.id && (a.id === form.id || a.slug === slugAsli)) || a.slug === slugAsli
-		);
-		const daftarBaru =
-			indeksAda >= 0
-				? daftarLama.map((a, idx) => (idx === indeksAda ? itemBaru : a))
-				: [itemBaru, ...daftarLama];
-
-		situs.simpanArtikel(daftarBaru);
+		const hasil = await situs.simpanSatuArtikel(itemBaru, slugAsli);
 		hapusDrafLokal(form.id);
-		onPesan(
-			form.status === 'terbit'
-				? `Artikel "${judulBersih}" berhasil disimpan dan langsung terbit.`
-				: `Draf artikel "${judulBersih}" berhasil disimpan.`
-		);
+		if (!hasil.ok && hasil.galat) {
+			onPesan(
+				`Artikel "${judulBersih}" tersimpan sementara di perangkat ini, namun belum tersinkron ke Supabase: ${hasil.galat}`
+			);
+		} else {
+			onPesan(
+				form.status === 'terbit'
+					? `Artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung terbit.`
+					: `Draf artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''}.`
+			);
+		}
 		tutupForm();
 	}
 
-	function jalankanHapus() {
+	async function jalankanHapus() {
 		if (!konfirmasiHapus) return;
 		const target = konfirmasiHapus;
 		konfirmasiHapus = null;
-		situs.simpanArtikel($state.snapshot(situs.artikel).filter((a) => a.slug !== target.slug));
+		const hasil = await situs.hapusSatuArtikel({ id: target.id, slug: target.slug });
 		hapusDrafLokal(target.id || target.slug);
-		onPesan(`Artikel "${target.judul}" telah dihapus.`);
+		if (!hasil.ok && hasil.galat) {
+			onPesan(`Artikel "${target.judul}" dihapus lokal, namun gagal di Supabase: ${hasil.galat}`);
+		} else {
+			onPesan(`Artikel "${target.judul}" telah dihapus${hasil.tersinkron ? ' dari Supabase' : ''}.`);
+		}
 	}
 
 	function resetFilter() {

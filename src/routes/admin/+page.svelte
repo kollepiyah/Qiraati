@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
 	import type { PengaturanWeb } from '#lib/data/pengaturan';
@@ -12,6 +13,13 @@
 	import KelolaArtikelAdmin from '#lib/components/admin/KelolaArtikelAdmin.svelte';
 	import AnalitikPengunjungAdmin from '#lib/components/admin/AnalitikPengunjungAdmin.svelte';
 	import { waqafAdmin } from '#lib/components/admin/waqafState.svelte';
+	import {
+		ambilSesiAmanah,
+		keluarAmanah,
+		masukAmanah,
+		pantauSesiAmanah,
+		supabaseTersedia
+	} from '#lib/supabase/client';
 
 	const KUNCI_ADMIN_AKTIF = 'qiraati_sidoarjo_admin_aktif';
 
@@ -29,8 +37,11 @@
 		| 'artikel'
 		| 'dokumentasi';
 
+	const modeSupabase = supabaseTersedia();
+	let memeriksaSesi = $state(modeSupabase);
+	let sedangMasuk = $state(false);
 	let sudahMasuk = $state(false);
-	let emailMasuk = $state('amanah@qiraatisidoarjo.com');
+	let emailMasuk = $state(modeSupabase ? '' : 'amanah@qiraatisidoarjo.com');
 	let sandiMasuk = $state('');
 	let galatMasuk = $state('');
 
@@ -92,12 +103,61 @@
 		}
 	}
 
-	$effect(() => {
-		situs.muatDariPeramban();
-		waqafAdmin.muatDariPeramban();
-		if (situs.sudahMuatLokal && !adaPerubahan) {
+	async function muatDataSetelahMasuk() {
+		await Promise.all([
+			situs.muatDariSupabase(true),
+			situs.muatRiwayatPengaturanSupabase(),
+			waqafAdmin.muatDariSupabase(true)
+		]);
+		if (!adaPerubahan) {
 			form = structuredClone($state.snapshot(situs.pengaturan));
 		}
+	}
+
+	onMount(() => {
+		situs.muatDariPeramban();
+		waqafAdmin.muatDariPeramban();
+		if (!adaPerubahan) {
+			form = structuredClone($state.snapshot(situs.pengaturan));
+		}
+
+		if (!modeSupabase) {
+			memeriksaSesi = false;
+			return;
+		}
+
+		let aktif = true;
+		void ambilSesiAmanah().then((sesi) => {
+			if (!aktif) return;
+			memeriksaSesi = false;
+			if (sesi?.user) {
+				sudahMasuk = true;
+				emailMasuk = sesi.user.email || '';
+				setStatusAdminLokal(true);
+				void muatDataSetelahMasuk();
+			} else {
+				sudahMasuk = false;
+				setStatusAdminLokal(false);
+			}
+		});
+
+		const lepasAuth = pantauSesiAmanah((sesi) => {
+			if (!aktif) return;
+			if (sesi?.user) {
+				sudahMasuk = true;
+				emailMasuk = sesi.user.email || '';
+				setStatusAdminLokal(true);
+				void muatDataSetelahMasuk();
+			} else {
+				sudahMasuk = false;
+				setStatusAdminLokal(false);
+			}
+		});
+
+		return () => {
+			aktif = false;
+			lepasAuth();
+		};
 	});
 
 	function mintaPindahMenu(tujuan: MenuAdmin) {
@@ -115,7 +175,7 @@
 		pesanSimpan = '';
 	}
 
-	function mintaKeluar() {
+	async function mintaKeluar() {
 		if (jumlahDrafWaqaf > 0) {
 			menuHpTerbuka = false;
 			tujuanTertunda = { jenis: 'keluar' };
@@ -123,18 +183,21 @@
 		}
 		menuHpTerbuka = false;
 		setStatusAdminLokal(false);
+		if (modeSupabase) await keluarAmanah();
 		sudahMasuk = false;
 	}
 
-	function selesaikanTujuanTertunda(aksi: 'simpan_draf' | 'terbitkan' | 'abaikan') {
+	async function selesaikanTujuanTertunda(aksi: 'simpan_draf' | 'terbitkan' | 'abaikan') {
 		const target = tujuanTertunda;
 		tujuanTertunda = null;
 		if (!target) return;
 
 		if (aksi === 'terbitkan') {
-			const hasil = waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Amanah Cabang');
+			const hasil = await waqafAdmin.terbitkanSemuaDraf(emailMasuk || 'Amanah Cabang');
 			if (hasil.totalPerubahan > 0) {
-				pesanSimpan = `Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`;
+				pesanSimpan = hasil.galat
+					? `Perubahan tanda waqaf (${hasil.ringkas}) tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
+					: `Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`;
 			}
 		} else if (aksi === 'abaikan') {
 			waqafAdmin.buangSemuaDraf();
@@ -145,6 +208,7 @@
 
 		if (target.jenis === 'keluar') {
 			setStatusAdminLokal(false);
+			if (modeSupabase) await keluarAmanah();
 			sudahMasuk = false;
 		} else {
 			menuAktif = target.target;
@@ -156,13 +220,38 @@
 		pesanSimpan = '';
 	}
 
-	function prosesMasuk(e: SubmitEvent) {
+	async function prosesMasuk(e: SubmitEvent) {
 		e.preventDefault();
 		galatMasuk = '';
 		if (!emailMasuk.trim()) {
 			galatMasuk = 'Isi surel amanah terlebih dahulu.';
 			return;
 		}
+
+		if (modeSupabase) {
+			if (!sandiMasuk) {
+				galatMasuk = 'Isi kata sandi akun Amanah Cabang terlebih dahulu.';
+				return;
+			}
+			sedangMasuk = true;
+			try {
+				const res = await masukAmanah(emailMasuk, sandiMasuk);
+				if (res.galat || !res.sesi) {
+					galatMasuk = res.galat || 'Surel atau kata sandi belum sesuai.';
+					return;
+				}
+				sandiMasuk = '';
+				sudahMasuk = true;
+				emailMasuk = res.sesi.user.email || emailMasuk.trim();
+				setStatusAdminLokal(true);
+				adaPerubahan = false;
+				await muatDataSetelahMasuk();
+			} finally {
+				sedangMasuk = false;
+			}
+			return;
+		}
+
 		if (sandiMasuk.trim() !== 'contoh') {
 			galatMasuk = 'Sandi pratinjau lokal adalah "contoh".';
 			return;
@@ -173,13 +262,16 @@
 		adaPerubahan = false;
 	}
 
-	function simpanSemua() {
-		situs.simpanPengaturan(
+	async function simpanSemua() {
+		const hasil = await situs.simpanPengaturan(
 			structuredClone($state.snapshot(form)),
 			`Disimpan dari menu ${menuAktif}`
 		);
 		adaPerubahan = false;
-		pesanSimpan = 'Semua perubahan pengaturan web berhasil disimpan dan langsung aktif di situs.';
+		pesanSimpan =
+			!hasil.ok && hasil.galat
+				? `Pengaturan tersimpan di perangkat ini, namun belum tersinkron ke Supabase: ${hasil.galat}`
+				: `Semua perubahan pengaturan web berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung aktif di situs.`;
 	}
 
 	function unduhCadanganJson() {
@@ -207,7 +299,7 @@
 		pesanSimpan = 'Versi cadangan dimuat ke form. Tekan "Simpan Semua Perubahan" untuk menerapkan.';
 	}
 
-	function simpanAgendaBaru(e: SubmitEvent) {
+	async function simpanAgendaBaru(e: SubmitEvent) {
 		e.preventDefault();
 		galatAgenda = '';
 		if (!agendaBaru.judul.trim()) {
@@ -224,7 +316,7 @@
 			akhir: agendaBaru.akhir || agendaBaru.mulai,
 			korcam: agendaBaru.jenis === 'korcam' ? (agendaBaru.korcam || '').trim() : undefined
 		};
-		situs.simpanAgenda([baru, ...$state.snapshot(situs.agenda)]);
+		const hasil = await situs.simpanSatuAgenda(baru);
 		agendaBaru = {
 			id: '',
 			judul: '',
@@ -237,15 +329,21 @@
 			jenis: 'umum',
 			korcam: ''
 		};
-		pesanSimpan = 'Jadwal kegiatan berhasil ditambahkan dan langsung tampil di situs.';
+		pesanSimpan =
+			!hasil.ok && hasil.galat
+				? `Jadwal kegiatan tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
+				: `Jadwal kegiatan berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung tampil di situs.`;
 	}
 
-	function hapusAgenda(id: string) {
-		situs.simpanAgenda($state.snapshot(situs.agenda).filter((a) => a.id !== id));
-		pesanSimpan = 'Kegiatan dihapus dari daftar.';
+	async function hapusAgenda(id: string) {
+		const hasil = await situs.hapusSatuAgenda(id);
+		pesanSimpan =
+			!hasil.ok && hasil.galat
+				? `Kegiatan dihapus lokal, namun gagal dihapus di Supabase: ${hasil.galat}`
+				: `Kegiatan dihapus dari daftar${hasil.tersinkron ? ' dan Supabase' : ''}.`;
 	}
 
-	function tambahAlbum(e: SubmitEvent) {
+	async function tambahAlbum(e: SubmitEvent) {
 		e.preventDefault();
 		if (!albumBaru.judul.trim()) return;
 		const slug =
@@ -276,13 +374,19 @@
 					]
 				: []
 		};
-		situs.simpanAlbum([baru, ...$state.snapshot(situs.album)]);
+		const hasil = await situs.simpanSatuAlbum(baru);
 		albumBaru = { judul: '', kategori: 'Pembinaan', tanggalMulai: '2026-12-20', tempat: '', ringkasan: '', sampulUrl: '' };
-		pesanSimpan = 'Album dokumentasi berhasil ditambahkan.';
+		pesanSimpan =
+			!hasil.ok && hasil.galat
+				? `Album tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
+				: `Album dokumentasi berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''}.`;
 	}
 
-	function hapusAlbum(slug: string) {
-		situs.simpanAlbum($state.snapshot(situs.album).filter((a) => a.slug !== slug));
+	async function hapusAlbum(slug: string) {
+		const hasil = await situs.hapusSatuAlbum(slug);
+		if (!hasil.ok && hasil.galat) {
+			pesanSimpan = `Album dihapus lokal, namun gagal dihapus di Supabase: ${hasil.galat}`;
+		}
 	}
 
 	const KELOMPOK_MENU: { judul: string; item: { id: MenuAdmin; label: string }[] }[] = [
@@ -334,7 +438,14 @@
 	<title>Pengelolaan Situs - {situs.pengaturan.identitas.nama_situs}</title>
 </svelte:head>
 
-{#if !sudahMasuk}
+{#if memeriksaSesi}
+	<div class="flex min-h-dvh items-center justify-center bg-[#f7f2ea] px-4 py-10">
+		<div class="w-full max-w-sm rounded-[24px] border border-[#e4dbc9] bg-white p-6 text-center shadow-lg">
+			<img src="/img/logo-sm.png" alt="Logo Qiraati" width="44" height="44" class="mx-auto h-11 w-11 object-contain" />
+			<p class="mt-3 text-xs font-semibold text-[#4f5b6d]">Memeriksa sesi Amanah Cabang...</p>
+		</div>
+	</div>
+{:else if !sudahMasuk}
 	<div class="flex min-h-dvh items-center justify-center bg-[#f7f2ea] px-4 py-10">
 		<div class="w-full max-w-md rounded-[24px] border border-[#e4dbc9] bg-white p-6 shadow-xl sm:p-8">
 			<div class="flex items-center gap-3">
@@ -345,9 +456,15 @@
 				</div>
 			</div>
 
-			<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
-				Mode pratinjau lokal: ketik sandi <strong class="text-[#1a2332]">contoh</strong> (atau pakai tombol masuk cepat di bawah). Data disimpan sementara di perangkat ini, bukan data resmi cabang.
-			</div>
+			{#if modeSupabase}
+				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
+					Masuk menggunakan akun <strong class="text-[#1a2332]">Amanah Cabang</strong> yang terdaftar di Supabase untuk menyunting isi web, agenda, artikel, dan tanda waqaf resmi.
+				</div>
+			{:else}
+				<div class="mt-4 rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] p-3 text-xs text-[#4f5b6d]">
+					Mode pratinjau lokal: ketik sandi <strong class="text-[#1a2332]">contoh</strong> (atau pakai tombol masuk cepat di bawah). Data disimpan sementara di perangkat ini, bukan data resmi cabang.
+				</div>
+			{/if}
 
 			<form onsubmit={prosesMasuk} class="mt-5 space-y-4">
 				<label class="block space-y-1.5">
@@ -355,6 +472,8 @@
 					<input
 						type="email"
 						bind:value={emailMasuk}
+						placeholder="amanah@qiraatisidoarjo.com"
+						autocomplete="email"
 						required
 						class="min-h-[44px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3.5 text-sm text-[#1a2332]"
 					/>
@@ -365,28 +484,33 @@
 					<input
 						type="password"
 						bind:value={sandiMasuk}
-						placeholder="contoh"
+						placeholder={modeSupabase ? 'Masukkan kata sandi amanah' : 'contoh'}
+						autocomplete="current-password"
 						required
 						class="min-h-[44px] w-full rounded-xl border border-[#b9ae9c] bg-white px-3.5 text-sm text-[#1a2332]"
 					/>
 				</label>
 
 				{#if galatMasuk}
-					<p class="text-xs font-bold text-[#b42318]">{galatMasuk}</p>
+					<p role="alert" class="text-xs font-bold text-[#b42318]">{galatMasuk}</p>
 				{/if}
 
 				<div class="flex flex-col gap-2 pt-1">
-					<button type="submit" class="btn btn-md btn-gelap btn-kotak w-full">Masuk Pengelolaan</button>
-					<button
-						type="button"
-						onclick={() => {
-							sudahMasuk = true;
-							form = structuredClone($state.snapshot(situs.pengaturan));
-						}}
-						class="btn btn-md btn-garis btn-kotak w-full"
-					>
-						Buka Pratinjau Pengaturan Langsung
+					<button type="submit" disabled={sedangMasuk} class="btn btn-md btn-gelap btn-kotak w-full">
+						{sedangMasuk ? 'Memeriksa akun...' : 'Masuk Pengelolaan'}
 					</button>
+					{#if !modeSupabase}
+						<button
+							type="button"
+							onclick={() => {
+								sudahMasuk = true;
+								form = structuredClone($state.snapshot(situs.pengaturan));
+							}}
+							class="btn btn-md btn-garis btn-kotak w-full"
+						>
+							Buka Pratinjau Pengaturan Langsung
+						</button>
+					{/if}
 					<a href="/" class="mt-1 text-center text-xs font-semibold text-[#7d4e21] underline">
 						Kembali ke Beranda Situs
 					</a>
@@ -402,7 +526,9 @@
 				<img src="/img/logo-sm.png" alt="Logo Qiraati" width="38" height="38" class="h-9 w-9 object-contain" />
 				<div class="min-w-0">
 					<div class="font-serif-judul truncate text-sm font-bold text-white">Amanah Cabang</div>
-					<div class="truncate text-[11px] text-[#e5bc91]">qiraatisidoarjo.com</div>
+					<div class="truncate text-[11px] text-[#e5bc91]">
+						{modeSupabase ? emailMasuk || 'Terhubung ke Supabase' : 'Mode Pratinjau Lokal'}
+					</div>
 				</div>
 			</div>
 
@@ -526,12 +652,15 @@
 								</button>
 								<button
 									type="button"
-									onclick={() => {
-										situs.pulihkanPengaturanBawaan();
+									onclick={async () => {
+										const hasil = await situs.pulihkanPengaturanBawaan();
 										form = structuredClone($state.snapshot(situs.pengaturan));
 										adaPerubahan = false;
 										tampilRiwayat = false;
-										pesanSimpan = 'Pengaturan dikembalikan ke bawaan awal.';
+										pesanSimpan =
+											!hasil.ok && hasil.galat
+												? `Dikembalikan ke bawaan secara lokal, namun gagal di Supabase: ${hasil.galat}`
+												: `Pengaturan dikembalikan ke bawaan awal${hasil.tersinkron ? ' di Supabase' : ''}.`;
 									}}
 									class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
 								>
@@ -577,7 +706,7 @@
 				{:else if menuAktif === 'qari'}
 					<KelolaQariAdmin onPesan={(teks) => (pesanSimpan = teks)} />
 				{:else if menuAktif === 'pengurus'}
-					<KelolaPengurusAdmin onPesan={(teks) => (pesanSimpan = teks)} />
+					<KelolaPengurusAdmin surelAktif={emailMasuk} onPesan={(teks) => (pesanSimpan = teks)} />
 
 				<!-- ============================================================
 				     MENU 1: HERO, FOTO UTAMA (MUSHAF TERBUKA) & PITA BERJALAN
@@ -595,6 +724,7 @@
 							<InputGambar
 								label="Foto Latar Belakang Hero (opsional)"
 								bantu="Tampil penuh di belakang hero dengan lapisan gelap lembut agar teks tetap terbaca jelas."
+								folder="hero"
 								value={form.hero.bg_hero_url}
 								onchange={(v) => {
 									form.hero.bg_hero_url = v;
@@ -604,6 +734,7 @@
 							<InputGambar
 								label="Foto Kiai di Sisi Kanan Hero"
 								bantu="Tampil di sisi kanan hero. Cocok memakai PNG transparan atau potret tegak (rasio 4:5)."
+								folder="hero"
 								value={form.hero.foto_hero_url}
 								onchange={(v) => {
 									form.hero.foto_hero_url = v;
@@ -738,6 +869,7 @@
 						<InputGambar
 							label="Logo Cabang"
 							bantu="Kosongkan untuk memakai logo Qiraati bawaan."
+							folder="identitas"
 							value={form.identitas.logo_url}
 							onchange={(v) => {
 								form.identitas.logo_url = v;
@@ -1937,6 +2069,7 @@
 							</label>
 							<InputGambar
 								label="Foto sampul album (opsional)"
+								folder="album"
 								value={albumBaru.sampulUrl}
 								onchange={(v) => (albumBaru.sampulUrl = v)}
 							/>
