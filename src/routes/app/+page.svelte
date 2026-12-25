@@ -84,9 +84,9 @@
 	// Agenda terdekat tersaring otomatis mengikuti Korcam dari lokasi pengguna
 	const agendaTerdekat = $derived.by<AgendaItem[]>(() => {
 		const tersaring = saringAgendaWilayah(situs.agenda, appGuru.korcamAktif, 'wilayah');
-		const urut = urutkanAgenda(tersaring);
-		const mendatang = urut.filter((a) => (a.akhir || a.mulai) >= hariIso);
-		return (mendatang.length > 0 ? mendatang : urut).slice(0, 3);
+		return urutkanAgenda(tersaring)
+			.filter((a) => (a.akhir || a.mulai) >= hariIso)
+			.slice(0, 3);
 	});
 
 	const subFilterAgenda = $derived(
@@ -463,7 +463,7 @@
 					class="m-0 rounded-[14px] px-3.5 py-4 text-[13px]"
 					style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
 				>
-					Belum ada jadwal kegiatan untuk wilayah ini.
+					{situs.teksKosong('agenda', 'Belum ada jadwal kegiatan untuk wilayah ini.')}
 				</p>
 			{:else}
 				<div class="space-y-2.5">
@@ -583,6 +583,13 @@
 							{/if}
 						</div>
 					</a>
+				{:else}
+					<p
+						class="m-0 rounded-[14px] px-3.5 py-4 text-[13px]"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
+					>
+						{situs.teksKosong('artikel', 'Belum ada artikel yang diterbitkan.')}
+					</p>
 				{/each}
 			</div>
 		</section>

@@ -5,12 +5,13 @@ import {
 	bersihkanTanda,
 	DAFTAR_JENIS_TANDA,
 	DAFTAR_QARI,
-	gabungDaftarQari,
 	hitungDraftKotakKata,
 	JENIS_TANDA,
 	jumlahTandaLama,
 	kelompokSurahPerJuz,
 	manzilHariIni,
+	qariTerpakai,
+	susunDaftarQari,
 	susunGarisTanda,
 	tambahQariTambahan,
 	tandaKoordinat,
@@ -109,20 +110,41 @@ describe('Tanda waqaf metode Ibu Sa\'ad dan utilitas mushaf', () => {
 		expect(kelompok[0]?.surah).toHaveLength(2);
 	});
 
-	it('menggabungkan qari tambahan dengan validasi folder dan menyusun URL audio', () => {
+	it('memvalidasi folder qari tambahan dan menyusun URL audio', () => {
 		const tambah = tambahQariTambahan([], {
 			id: 'Abdul_Basit_Murattal_192kbps',
 			nama: 'Abdul Basith'
 		});
 		expect(tambah.galat).toBeUndefined();
-		const gabungan = gabungDaftarQari(tambah.daftar);
-		expect(gabungan.length).toBe(DAFTAR_QARI.length + 1);
-		expect(urlAudioAyat(2, 255, 'Abdul_Basit_Murattal_192kbps', gabungan)).toBe(
+		const daftar = susunDaftarQari([...DAFTAR_QARI, ...tambah.daftar!]);
+		expect(daftar.length).toBe(DAFTAR_QARI.length + 1);
+		expect(urlAudioAyat(2, 255, 'Abdul_Basit_Murattal_192kbps', daftar)).toBe(
 			'https://everyayah.com/data/Abdul_Basit_Murattal_192kbps/002255.mp3'
 		);
 
 		const buruk = tambahQariTambahan([], { id: '../hack', nama: 'Salah' });
 		expect(buruk.galat).toBeDefined();
+	});
+
+	it('mengikuti urutan cabang dan menyembunyikan qari yang dinonaktifkan', () => {
+		const [afasy, husary, sudais] = DAFTAR_QARI;
+		const daftar = susunDaftarQari([
+			{ ...husary, aktif: true },
+			{ ...afasy, aktif: false },
+			{ ...sudais, aktif: true },
+			{ ...husary, aktif: true },
+			{ id: '../hack', nama: 'Salah', aktif: true }
+		]);
+		expect(daftar.map((q) => q.id)).toEqual([husary!.id, sudais!.id]);
+		expect(qariTerpakai(daftar, sudais!.id)).toBe(sudais!.id);
+		// Qari pilihan guru yang sudah dinonaktifkan diganti qari teratas, juga untuk suaranya
+		expect(qariTerpakai(daftar, afasy!.id)).toBe(husary!.id);
+		expect(urlAudioAyat(1, 1, afasy!.id, daftar)).toContain(`/${husary!.id}/`);
+	});
+
+	it('memakai daftar bawaan selama cabang belum menyusun apa pun', () => {
+		expect(susunDaftarQari([])).toEqual(DAFTAR_QARI);
+		expect(susunDaftarQari([{ ...DAFTAR_QARI[0], aktif: false }])).toEqual(DAFTAR_QARI);
 	});
 
 	it('memperkirakan ayat dari posisi sentuhan baris secara RTL', () => {

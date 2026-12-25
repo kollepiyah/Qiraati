@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Lembar bawah tambah/edit Agenda Umum & Agenda Korcam langsung di dalam /app/kalender.
+	import { untrack } from 'svelte';
 	import type { AgendaItem, JenisAgenda } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 
@@ -26,8 +27,12 @@
 	let galat = $state('');
 	let sedangSimpan = $state(false);
 
+	// Diisi ulang hanya saat lembar dibuka: muat ulang data di latar tidak boleh menimpa ketikan
 	$effect(() => {
-		if (!terbuka) return;
+		if (terbuka) untrack(isiForm);
+	});
+
+	function isiForm() {
 		galat = '';
 		sedangSimpan = false;
 		if (agendaEdit) {
@@ -51,7 +56,7 @@
 			peserta = '';
 			catatan = '';
 		}
-	});
+	}
 
 	function ubahMulai(tglBaru: string) {
 		mulai = tglBaru;

@@ -1,5 +1,6 @@
 <script lang="ts">
 	// Layar overlay tulis & edit artikel langsung di dalam /app memakai Tiptap + InputGambar.
+	import { onMount, untrack } from 'svelte';
 	import type { ArtikelItem, ReferensiArtikel } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
@@ -12,13 +13,20 @@
 		normalisasiReferensi,
 		sanitizeHtml
 	} from '#lib/utils/artikel';
+	import {
+		bacaDrafArtikel,
+		hapusDrafArtikel,
+		labelWaktuDraf,
+		simpanDrafArtikel,
+		type DrafArtikel
+	} from '#lib/utils/drafArtikel';
 	import EditorArtikelTiptap from '#lib/components/admin/EditorArtikelTiptap.svelte';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 
 	interface Props {
 		terbuka: boolean;
 		artikelEdit: ArtikelItem | null;
-		onTutup: () => void;
+		onTutup: (adaDraf: boolean) => void;
 		onSelesai: (hasil: { artikel: ArtikelItem; pesan: string }) => void;
 	}
 
@@ -36,6 +44,8 @@
 	let tanggal = $state('');
 	let penulis = $state('');
 	let penulisKeterangan = $state('');
+	let penulisFotoUrl = $state('');
+	let unggulan = $state(false);
 	let gambarUrl = $state('');
 	let ringkasan = $state('');
 	let isiHtml = $state('');
@@ -45,10 +55,110 @@
 	let galat = $state('');
 	let sedangSimpan = $state(false);
 
+	let drafDilanjutkan = $state(''); // waktu draf yang dilanjutkan, '' bila form mulai dari versi tersimpan
+	let infoDraf = $state('');
+	let yakinBuang = $state(false);
+	let isiAwal = '';
+	let timerDraf: ReturnType<typeof setTimeout> | undefined;
+
+	const isian = (): Omit<DrafArtikel, 'disimpanPada'> => ({
+		id: idItem,
+		judul,
+		slug,
+		kategori,
+		penulis,
+		penulisKeterangan,
+		penulisFotoUrl,
+		ringkasan,
+		gambarUrl,
+		isiHtml,
+		referensi: $state.snapshot(referensi),
+		status,
+		tanggal,
+		unggulan,
+		ringkasDaftar: ringkasTeks
+			.split('\n')
+			.map((s) => s.trim())
+			.filter(Boolean)
+	});
+
+	// Diisi ulang hanya saat lembar dibuka: muat ulang data di latar tidak boleh menimpa ketikan
 	$effect(() => {
-		if (!terbuka) return;
+		if (terbuka) untrack(bukaForm);
+	});
+
+	$effect(() => {
+		const isi = JSON.stringify(isian());
+		if (!terbuka || isi === isiAwal) return;
+		timerDraf = setTimeout(simpanDraf, 600);
+		return () => clearTimeout(timerDraf);
+	});
+
+	// Tombol Kembali HP meninggalkan halaman tanpa lewat "Tutup"
+	onMount(() => () => simpanDraf());
+
+	function bukaForm() {
 		galat = '';
 		sedangSimpan = false;
+		yakinBuang = false;
+		infoDraf = '';
+		isiDariTersimpan();
+		isiAwal = JSON.stringify(isian());
+		const draf = bacaDrafArtikel(idItem);
+		drafDilanjutkan = draf ? labelWaktuDraf(draf.disimpanPada) : '';
+		if (draf) pasangDraf(draf);
+	}
+
+	/** Mengembalikan true bila ada tulisan yang belum tersimpan ke database. */
+	function simpanDraf(): boolean {
+		clearTimeout(timerDraf);
+		if (!terbuka) return false;
+		const isi = isian();
+		if (JSON.stringify(isi) === isiAwal) {
+			hapusDrafArtikel(idItem);
+			infoDraf = '';
+			return false;
+		}
+		const waktu = simpanDrafArtikel(isi);
+		infoDraf = waktu
+			? `Draf tersimpan ${labelWaktuDraf(waktu)}`
+			: 'Draf tidak bisa disimpan di perangkat ini';
+		return Boolean(waktu);
+	}
+
+	function tutup() {
+		onTutup(simpanDraf());
+	}
+
+	function buangDraf() {
+		if (!yakinBuang) {
+			yakinBuang = true;
+			return;
+		}
+		hapusDrafArtikel(idItem);
+		bukaForm();
+	}
+
+	function pasangDraf(d: DrafArtikel) {
+		judul = d.judul || '';
+		slug = d.slug || '';
+		slugManual = Boolean(d.slug);
+		kategori = d.kategori || 'Kajian';
+		status = d.status === 'draf' ? 'draf' : 'terbit';
+		tanggal = d.tanggal || appGuru.hariIni;
+		penulis = d.penulis || '';
+		penulisKeterangan = d.penulisKeterangan || '';
+		penulisFotoUrl = d.penulisFotoUrl || '';
+		unggulan = Boolean(d.unggulan);
+		gambarUrl = d.gambarUrl || '';
+		ringkasan = d.ringkasan || '';
+		isiHtml = d.isiHtml || '';
+		referensi = normalisasiReferensi(d.referensi);
+		ringkasTeks = (d.ringkasDaftar ?? []).join('\n');
+		bukaTambahan = referensi.length > 0 || ringkasTeks !== '' || penulisKeterangan !== '';
+	}
+
+	function isiDariTersimpan() {
 		if (artikelEdit) {
 			idItem = artikelEdit.id || artikelEdit.slug;
 			slugAsli = artikelEdit.slug;
@@ -60,6 +170,8 @@
 			tanggal = artikelEdit.tanggal || appGuru.hariIni;
 			penulis = artikelEdit.penulis || amanahApp.username || 'Amanah Cabang Qiraati Sidoarjo';
 			penulisKeterangan = artikelEdit.penulisKeterangan || '';
+			penulisFotoUrl = artikelEdit.penulisFotoUrl || '';
+			unggulan = Boolean(artikelEdit.unggulan);
 			gambarUrl = artikelEdit.gambarUrl || '';
 			ringkasan = artikelEdit.ringkasan || '';
 			isiHtml = artikelKeHtml(artikelEdit);
@@ -77,6 +189,8 @@
 			tanggal = appGuru.hariIni;
 			penulis = amanahApp.username || 'Amanah Cabang Qiraati Sidoarjo';
 			penulisKeterangan = '';
+			penulisFotoUrl = '';
+			unggulan = false;
 			gambarUrl = '';
 			ringkasan = '';
 			isiHtml = '';
@@ -84,7 +198,7 @@
 			ringkasTeks = '';
 			bukaTambahan = false;
 		}
-	});
+	}
 
 	function perbaruiSlugOtomatis() {
 		if (slugManual) return;
@@ -129,10 +243,6 @@
 
 		const menit = estimasiBacaMenit(isiAman);
 		const ringkasanAkhir = ringkasan.trim() || ekstrakRingkasanTeks(isiAman);
-		const daftarRingkas = ringkasTeks
-			.split('\n')
-			.map((s) => s.trim())
-			.filter(Boolean);
 
 		const itemBaru: ArtikelItem = {
 			id: idItem || `art-${Date.now()}`,
@@ -146,11 +256,11 @@
 			isiHtml: isiAman,
 			penulis: penulis.trim() || 'Amanah Cabang Qiraati Sidoarjo',
 			penulisKeterangan: penulisKeterangan.trim() || undefined,
-			penulisFotoUrl: artikelEdit?.penulisFotoUrl,
+			penulisFotoUrl: penulisFotoUrl || undefined,
 			gambarUrl: gambarUrl.trim() || undefined,
-			unggulan: Boolean(artikelEdit?.unggulan),
+			unggulan,
 			referensi: normalisasiReferensi(referensi),
-			ringkasDaftar: daftarRingkas,
+			ringkasDaftar: isian().ringkasDaftar ?? [],
 			tautanTerkait: artikelEdit?.tautanTerkait,
 			status
 		};
@@ -162,6 +272,8 @@
 				galat = res.galat;
 				return;
 			}
+			hapusDrafArtikel(idItem);
+			isiAwal = JSON.stringify(isian());
 			const pesan = artikelEdit
 				? `Artikel diperbarui${res.tersinkron ? ' ke Supabase' : ''}.`
 				: `Artikel disimpan${res.tersinkron ? ' ke Supabase' : ''}.`;
@@ -190,16 +302,21 @@
 			<div class="mx-auto flex h-[54px] max-w-[720px] items-center justify-between gap-2 px-3">
 				<button
 					type="button"
-					onclick={onTutup}
+					onclick={tutup}
 					class="min-h-[40px] rounded-[10px] px-2.5 text-[13px] font-bold"
 					style="color: var(--app-muted);"
 				>
 					Tutup
 				</button>
 
-				<h2 class="font-serif-judul m-0 truncate text-[16px] font-bold" style="color: var(--app-ink);">
-					{artikelEdit ? 'Edit Artikel' : 'Tulis Artikel'}
-				</h2>
+				<div class="min-w-0 text-center">
+					<h2 class="font-serif-judul m-0 truncate text-[16px] font-bold" style="color: var(--app-ink);">
+						{artikelEdit ? 'Edit Artikel' : 'Tulis Artikel'}
+					</h2>
+					{#if infoDraf}
+						<p class="angka m-0 truncate text-[11px]" style="color: var(--app-muted);">{infoDraf}</p>
+					{/if}
+				</div>
 
 				<button
 					type="button"
@@ -213,20 +330,44 @@
 			</div>
 		</header>
 
+		<!-- Di luar daerah gulir: tombol Simpan selalu terlihat, jadi sebab gagalnya juga harus terlihat -->
+		{#if galat}
+			<div class="shrink-0 px-3.5 pt-3">
+				<p
+					role="alert"
+					class="m-0 mx-auto max-w-[720px] rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-500"
+					style="background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);"
+				>
+					{galat}
+				</p>
+			</div>
+		{/if}
+
 		<form
 			onsubmit={simpan}
 			class="flex-1 overflow-y-auto px-3.5 py-4"
 			style="padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));"
 		>
 			<div class="mx-auto max-w-[720px] space-y-4">
-				{#if galat}
-					<p
-						role="alert"
-						class="m-0 rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-500"
-						style="background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);"
+				{#if drafDilanjutkan}
+					<div
+						class="flex flex-wrap items-center justify-between gap-2 rounded-[12px] px-3.5 py-2.5"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-accent-border);"
 					>
-						{galat}
-					</p>
+						<span class="text-[12.5px]" style="color: var(--app-ink);">
+							Melanjutkan draf yang belum disimpan ({drafDilanjutkan}).
+						</span>
+						<button
+							type="button"
+							onclick={buangDraf}
+							class="min-h-[34px] rounded-[9px] px-3 text-[12px] font-bold"
+							style={yakinBuang
+								? 'background-color: #be123c; color: #ffffff;'
+								: 'background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.32); color: #f43f5e;'}
+						>
+							{yakinBuang ? 'Yakin Buang?' : 'Buang Draf'}
+						</button>
+					</div>
 				{/if}
 
 				<!-- Status Terbit / Draf -->

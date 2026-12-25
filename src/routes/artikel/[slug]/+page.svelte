@@ -11,13 +11,16 @@
 	} from '#lib/utils/artikel';
 	import { urlAman } from '#lib/utils/keamanan';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	let toastBagikan = $state('');
 	let timerToast: ReturnType<typeof setTimeout> | null = null;
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const art = $derived(
-		situs.artikel.find((a) => a.slug === page.params.slug && a.status === 'terbit') ?? null
+		situs.artikel.find((a) => a.slug === page.params.slug && a.status === 'terbit') ?? data.artikel
 	);
 	const lainnya = $derived(
 		situs.artikel.filter((a) => a.status === 'terbit' && a.slug !== page.params.slug).slice(0, 3)
@@ -70,7 +73,7 @@
 </script>
 
 <svelte:head>
-	<title>{art ? art.judul : 'Artikel tidak ditemukan'} - {idt.nama_situs}</title>
+	<title>{art ? art.judul : 'Artikel & Panduan'} - {idt.nama_situs}</title>
 </svelte:head>
 
 <section
@@ -143,7 +146,9 @@
 				</div>
 			</div>
 		{:else}
-			<h1 class="font-serif-judul text-3xl font-semibold text-white">Artikel belum tersedia</h1>
+			<h1 class="font-serif-judul text-3xl font-semibold text-white">
+				{situs.statusMuat.artikel === 'memuat' ? 'Memuat artikel…' : 'Artikel belum tersedia'}
+			</h1>
 		{/if}
 	</div>
 </section>
@@ -152,7 +157,7 @@
 	{#if !art}
 		<div class="mx-auto max-w-3xl px-4 sm:px-6">
 			<div class="max-w-lg rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
-				<p class="text-sm text-[#4f5b6d]">Artikel yang diminta tidak tersedia.</p>
+				<p class="text-sm text-[#4f5b6d]">{situs.teksKosong('artikel', 'Artikel yang diminta tidak tersedia.')}</p>
 				<div class="mt-4"><a href="/artikel" class="btn btn-sm btn-gelap">Lihat daftar artikel</a></div>
 			</div>
 		</div>

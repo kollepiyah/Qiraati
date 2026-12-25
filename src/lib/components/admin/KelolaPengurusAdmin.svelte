@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
+	import type { SupabaseClient } from '@supabase/supabase-js';
 	import { browser } from '$app/env';
 	import {
 		PENGURUS_BAWAAN,
@@ -11,12 +12,18 @@
 		simpanPengurusLokal,
 		validasiPengurusBaru
 	} from '#lib/utils/waqafAdmin';
-	import { ambilSesiAmanah, ambilSupabase, supabaseTersedia } from '#lib/supabase/client';
+	import {
+		ambilSesiAmanah,
+		ambilSupabase,
+		siapkanTulisAmanah,
+		supabaseTersedia
+	} from '#lib/supabase/client';
 	import {
 		amanahDariBaris,
 		amanahKeBaris,
 		bangunEmailAuthAmanah,
 		DOMAIN_EMAIL_AMANAH,
+		galatTanpaBaris,
 		pesanGalatSupabase,
 		tampilUsernameAmanah,
 		type BarisAmanahDb
@@ -24,7 +31,7 @@
 
 	interface Props {
 		surelAktif?: string;
-		onPesan: (teks: string) => void;
+		onPesan: (teks: string, gagal?: boolean) => void;
 	}
 
 	let { surelAktif = '', onPesan }: Props = $props();
@@ -37,9 +44,14 @@
 		'Operator Cabang'
 	];
 
-	let daftarAmanah = $state<AkunPengurusItem[]>(structuredClone(PENGURUS_BAWAAN));
-	let tersambungSupabase = $state(false);
+	// Nama contoh hanya untuk pratinjau: di panel sungguhan orang fiktif terbaca sebagai pemegang akses
+	let daftarAmanah = $state<AkunPengurusItem[]>(
+		supabaseTersedia() ? [] : structuredClone(PENGURUS_BAWAAN)
+	);
+	let statusMuat = $state<'memuat' | 'siap' | 'galat'>(supabaseTersedia() ? 'memuat' : 'siap');
+	let sedangSimpan = $state(false);
 	let tabelKosongBootstrap = $state(false);
+	let belumTerdaftar = $state(false);
 	let namaBaru = $state('');
 	let usernameBaru = $state('');
 	let peranBaru = $state<PeranPengurus>('Amanah Tashih');
@@ -51,34 +63,61 @@
 
 	onMount(() => {
 		if (!browser) return;
-		daftarAmanah = muatPengurusLokal();
+		if (!supabaseTersedia()) daftarAmanah = muatPengurusLokal();
 		void muatDariSupabase();
 	});
 
 	async function muatDariSupabase() {
 		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (!sb || !sesi) return;
+		if (!sb) return;
+		const sesi = await ambilSesiAmanah();
+		if (!sesi) {
+			statusMuat = 'galat';
+			return;
+		}
 
 		try {
 			const { data, error } = await sb
 				.from('amanah_cabang')
 				.select('*')
 				.order('dibuat_pada', { ascending: true });
-			if (error) return;
-			tersambungSupabase = true;
+			if (error) {
+				statusMuat = 'galat';
+				return;
+			}
 			const surelSesi = (sesi.user.email || surelAktif || '').trim().toLowerCase();
 			if (!data || data.length === 0) {
-				tabelKosongBootstrap = true;
+				// RLS menyembunyikan daftar dari akun yang belum terdaftar, jadi nol baris belum tentu kosong
+				const hak = await sb.rpc('adalah_amanah_aktif');
+				statusMuat = hak.error ? 'galat' : 'siap';
+				tabelKosongBootstrap = hak.data === true;
+				belumTerdaftar = hak.data === false;
 				daftarAmanah = [];
 				return;
 			}
+			statusMuat = 'siap';
 			tabelKosongBootstrap = false;
+			belumTerdaftar = false;
 			daftarAmanah = (data as BarisAmanahDb[]).map((r) => amanahDariBaris(r, surelSesi));
-			simpanPengurusLokal(daftarAmanah);
 		} catch {
-			// Tetap gunakan data lokal bila offline
+			statusMuat = 'galat';
 		}
+	}
+
+	/** Pintu tulis bersama panel ini: database dulu. Mengembalikan pesan galat, atau '' bila tersimpan. */
+	async function tulisKeDatabase(
+		kerja: (sb: SupabaseClient, idPengguna: string) => Promise<unknown>
+	): Promise<string> {
+		const akses = await siapkanTulisAmanah();
+		if (akses.jenis === 'galat') return akses.galat;
+		if (akses.jenis === 'pratinjau') return '';
+		const galat = await kerja(akses.sb, akses.sesi.user.id);
+		return galat ? pesanGalatSupabase(galat) : '';
+	}
+
+	function pasangDaftar(baru: AkunPengurusItem[]) {
+		daftarAmanah = baru;
+		if (!supabaseTersedia()) simpanPengurusLokal(baru);
 	}
 
 	async function tambahAmanah(e: SubmitEvent) {
@@ -104,62 +143,63 @@
 			status: 'aktif',
 			akunSaya: cocokSaya
 		};
-		const daftarBaru = [...daftarAmanah, itemSiap];
-
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (sb && sesi) {
-			const barisLengkap = {
-				...amanahKeBaris(itemSiap),
-				user_id: itemSiap.akunSaya ? sesi.user.id : null,
-				diperbarui_pada: new Date().toISOString()
-			};
-			let { error } = await sb.from('amanah_cabang').upsert(barisLengkap);
-			// Fallback jika migrasi kolom username (20261225074000) belum dijalankan di Supabase
-			if (error && (error.code === '42703' || error.code === 'PGRST204')) {
-				const { username: _abaikan, ...tanpaUsername } = barisLengkap;
-				({ error } = await sb.from('amanah_cabang').upsert(tanpaUsername));
-			}
-			if (error) {
-				galatTambah = pesanGalatSupabase(error);
-				return;
-			}
-			tersambungSupabase = true;
-			tabelKosongBootstrap = false;
+		// Baris pertama langsung mengunci hak tulis ke daftar ini, jadi akun yang sedang masuk harus lebih dulu
+		if (tabelKosongBootstrap && !cocokSaya) {
+			galatTambah = `Daftarkan dulu akun Anda sendiri (${usernameAktifTampil || 'yang sedang masuk'}), baru amanah yang lain. Bila orang lain didahulukan, akun Anda tidak bisa menyimpan lagi.`;
+			return;
 		}
+		if (sedangSimpan) return;
+		sedangSimpan = true;
+		try {
+			galatTambah = await tulisKeDatabase(async (sb, idPengguna) => {
+				const barisLengkap = {
+					...amanahKeBaris(itemSiap),
+					user_id: itemSiap.akunSaya ? idPengguna : null,
+					diperbarui_pada: new Date().toISOString()
+				};
+				let { error } = await sb.from('amanah_cabang').upsert(barisLengkap);
+				// Fallback jika migrasi kolom username (20261225074000) belum dijalankan di Supabase
+				if (error && (error.code === '42703' || error.code === 'PGRST204')) {
+					const { username: _abaikan, ...tanpaUsername } = barisLengkap;
+					({ error } = await sb.from('amanah_cabang').upsert(tanpaUsername));
+				}
+				return error;
+			});
+		} finally {
+			sedangSimpan = false;
+		}
+		if (galatTambah) return;
 
-		daftarAmanah = daftarBaru;
-		simpanPengurusLokal(daftarBaru);
+		tabelKosongBootstrap = false;
+		pasangDaftar([...daftarAmanah, itemSiap]);
 		namaBaru = '';
 		usernameBaru = '';
 		const labelUser = itemSiap.username || tampilUsernameAmanah(itemSiap.surel);
 		onPesan(
-			tersambungSupabase
+			supabaseTersedia()
 				? `Amanah Cabang "${labelUser}" tersimpan di Supabase. Di Dashboard Supabase (Authentication -> Users), buat akunnya memakai alamat ${itemSiap.surel} dan centang Auto Confirm User.`
 				: `Amanah Cabang "${labelUser}" dicatat (pratinjau lokal).`
 		);
 	}
 
-	async function ubahPeran(id: string, peran: PeranPengurus) {
-		const target = daftarAmanah.find((p) => p.id === id);
-		if (!target) return;
-		const baru = daftarAmanah.map((p) => (p.id === id ? { ...p, peran } : p));
-
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (sb && sesi) {
-			const { error } = await sb
-				.from('amanah_cabang')
-				.update({ peran, diperbarui_pada: new Date().toISOString() })
-				.eq('id', id);
-			if (error) {
-				onPesan(`Gagal memperbarui peran di Supabase: ${pesanGalatSupabase(error)}`);
-				return;
-			}
+	async function ubahPeran(target: AkunPengurusItem, pilihan: HTMLSelectElement) {
+		const peran = pilihan.value as PeranPengurus;
+		const galat = await tulisKeDatabase(async (sb) =>
+			galatTanpaBaris(
+				await sb
+					.from('amanah_cabang')
+					.update({ peran, diperbarui_pada: new Date().toISOString() })
+					.eq('id', target.id)
+					.select('id')
+			)
+		);
+		if (galat) {
+			// Pilihan di layar dikembalikan ke yang masih tercatat di database
+			pilihan.value = target.peran;
+			onPesan(`Peran ${target.nama} belum berubah: ${galat}`, true);
+			return;
 		}
-
-		daftarAmanah = baru;
-		simpanPengurusLokal(baru);
+		pasangDaftar(daftarAmanah.map((p) => (p.id === target.id ? { ...p, peran } : p)));
 		onPesan(`Peran ${target.nama} diubah menjadi ${peran}.`);
 	}
 
@@ -168,23 +208,21 @@
 		if (!target || target.akunSaya) return;
 		const statusBaru: AkunPengurusItem['status'] =
 			target.status === 'aktif' ? 'nonaktif' : 'aktif';
-		const baru = daftarAmanah.map((p) => (p.id === id ? { ...p, status: statusBaru } : p));
-
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (sb && sesi) {
-			const { error } = await sb
-				.from('amanah_cabang')
-				.update({ status: statusBaru, diperbarui_pada: new Date().toISOString() })
-				.eq('id', id);
-			if (error) {
-				onPesan(`Gagal memperbarui status di Supabase: ${pesanGalatSupabase(error)}`);
-				return;
-			}
+		const galat = await tulisKeDatabase(async (sb) =>
+			galatTanpaBaris(
+				await sb
+					.from('amanah_cabang')
+					.update({ status: statusBaru, diperbarui_pada: new Date().toISOString() })
+					.eq('id', id)
+					.select('id')
+			)
+		);
+		if (galat) {
+			onPesan(`Status ${target.nama} belum berubah: ${galat}`, true);
+			return;
 		}
 
-		daftarAmanah = baru;
-		simpanPengurusLokal(baru);
+		pasangDaftar(daftarAmanah.map((p) => (p.id === id ? { ...p, status: statusBaru } : p)));
 		onPesan(
 			`Akun ${target.nama} ${statusBaru === 'aktif' ? 'diaktifkan kembali' : 'dinonaktifkan'}.`
 		);
@@ -195,19 +233,17 @@
 		const target = konfirmasiCabut;
 		konfirmasiCabut = null;
 
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (sb && sesi) {
-			const { error } = await sb.from('amanah_cabang').delete().eq('id', target.id);
-			if (error) {
-				onPesan(`Gagal mencabut akses di Supabase: ${pesanGalatSupabase(error)}`);
-				return;
-			}
+		const galat = await tulisKeDatabase(async (sb) =>
+			galatTanpaBaris(
+				await sb.from('amanah_cabang').delete().eq('id', target.id).select('id')
+			)
+		);
+		if (galat) {
+			onPesan(`Akses ${target.nama} belum tercabut: ${galat}`, true);
+			return;
 		}
 
-		const baru = daftarAmanah.filter((p) => p.id !== target.id);
-		daftarAmanah = baru;
-		simpanPengurusLokal(baru);
+		pasangDaftar(daftarAmanah.filter((p) => p.id !== target.id));
 		onPesan(
 			target.status === 'menunggu'
 				? `Undangan untuk ${target.username || tampilUsernameAmanah(target.surel)} dibatalkan.`
@@ -232,6 +268,10 @@
 	{#if tabelKosongBootstrap}
 		<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
 			<strong>Daftar Amanah Cabang di Supabase masih kosong:</strong> Tambahkan dulu username akun Anda sendiri (<strong>{usernameAktifTampil || 'username yang sedang dipakai masuk'}</strong>) dan username Amanah Cabang lainnya di bawah ini agar hak tulis terkunci khusus untuk daftar resmi tersebut.
+		</div>
+	{:else if belumTerdaftar}
+		<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
+			<strong>Akun ini belum terdaftar sebagai Amanah Cabang aktif:</strong> perubahan apa pun di panel ini tidak akan tersimpan. Minta amanah yang sudah terdaftar menambahkan username <strong>{usernameAktifTampil || 'yang sedang dipakai masuk'}</strong> lewat menu ini.
 		</div>
 	{/if}
 
@@ -271,7 +311,7 @@
 						<select
 							id="peran-{p.id}"
 							value={p.peran}
-							onchange={(e) => ubahPeran(p.id, (e.currentTarget as HTMLSelectElement).value as PeranPengurus)}
+							onchange={(e) => ubahPeran(p, e.currentTarget)}
 							class="min-h-[36px] rounded-xl border border-[#b9ae9c] bg-white px-2.5 text-xs font-bold text-[#1a2332]"
 						>
 							{#each DAFTAR_PERAN as peran}
@@ -301,6 +341,12 @@
 				</div>
 			{/each}
 		</div>
+	{:else if statusMuat !== 'siap'}
+		<p class="text-xs text-[#4f5b6d]">
+			{statusMuat === 'memuat'
+				? 'Memuat daftar amanah…'
+				: 'Daftar amanah belum bisa dimuat. Periksa sambungan internet, lalu buka ulang halaman ini.'}
+		</p>
 	{/if}
 
 	<!-- Form Tambah Amanah Cabang -->
@@ -353,7 +399,7 @@
 			<p class="text-xs font-bold text-[#b42318]">{galatTambah}</p>
 		{/if}
 		<div>
-			<button type="submit" class="btn btn-sm btn-gelap btn-kotak">Tambahkan Amanah</button>
+			<button type="submit" disabled={sedangSimpan || belumTerdaftar || statusMuat !== 'siap'} class="btn btn-sm btn-gelap btn-kotak">Tambahkan Amanah</button>
 		</div>
 	</form>
 </section>

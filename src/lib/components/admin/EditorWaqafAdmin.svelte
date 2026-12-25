@@ -19,7 +19,7 @@
 
 	interface Props {
 		namaPengurus: string;
-		onPesan: (teks: string) => void;
+		onPesan: (teks: string, gagal?: boolean) => void;
 	}
 
 	let { namaPengurus, onPesan }: Props = $props();
@@ -41,6 +41,8 @@
 	// Dialog konfirmasi terbit & buang draf
 	let dialogTerbitTerbuka = $state<boolean>(false);
 	let catatanTerbit = $state<string>('');
+	let galatTerbit = $state('');
+	let sedangTerbit = $state(false);
 	let dialogBuangTerbuka = $state<boolean>(false);
 
 	let kanvasEl = $state<HTMLElement | null>(null);
@@ -130,7 +132,7 @@
 		e.preventDefault();
 		const angka = Number(inputHalaman);
 		if (!Number.isFinite(angka) || angka < 1 || angka > 604) {
-			onPesan('Masukkan nomor halaman antara 1 sampai 604.');
+			onPesan('Masukkan nomor halaman antara 1 sampai 604.', true);
 			return;
 		}
 		pindahHalaman(angka);
@@ -250,21 +252,24 @@
 
 	async function konfirmasiTerbitkan(e: SubmitEvent) {
 		e.preventDefault();
+		if (sedangTerbit) return;
+		galatTerbit = '';
+		sedangTerbit = true;
 		const hasil = await waqafAdmin.terbitkanSemuaDraf(namaPengurus, catatanTerbit);
+		sedangTerbit = false;
+		if (hasil.galat) {
+			// Dialog dibiarkan terbuka: drafnya utuh, tinggal ditekan lagi
+			galatTerbit = `Belum terbit, drafnya masih ada di sini: ${hasil.galat}`;
+			return;
+		}
 		dialogTerbitTerbuka = false;
 		catatanTerbit = '';
 		pratinjauBaru = null;
 		tandaTerpilihIds = [];
 		if (hasil.totalPerubahan > 0) {
-			if (hasil.galat) {
-				onPesan(
-					`Perubahan tanda waqaf (${hasil.ringkas}) tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
-				);
-			} else {
-				onPesan(
-					`Perubahan tanda waqaf (${hasil.ringkas}) berhasil diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
-				);
-			}
+			onPesan(
+				`Perubahan tanda waqaf (${hasil.ringkas}) berhasil diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
+			);
 		}
 	}
 
@@ -1081,6 +1086,10 @@
 				/>
 			</label>
 
+			{#if galatTerbit}
+				<p role="alert" class="text-xs font-bold text-[#b42318]">{galatTerbit}</p>
+			{/if}
+
 			<div class="flex flex-wrap justify-end gap-2 pt-2">
 				<button
 					type="button"
@@ -1089,8 +1098,8 @@
 				>
 					Batal
 				</button>
-				<button type="submit" class="btn btn-sm btn-gelap btn-kotak">
-					Terbitkan Sekarang
+				<button type="submit" disabled={sedangTerbit} class="btn btn-sm btn-gelap btn-kotak">
+					{sedangTerbit ? 'Menerbitkan…' : 'Terbitkan Sekarang'}
 				</button>
 			</div>
 		</form>

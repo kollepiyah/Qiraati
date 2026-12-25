@@ -443,20 +443,28 @@ export function tandaUntukBaris(
 // Validasi nama folder EveryAyah agar tautan audio tidak bisa disusupi karakter berbahaya
 const POLA_FOLDER_QARI = /^[A-Za-z0-9][A-Za-z0-9_.-]{2,79}$/;
 
-/** Menggabungkan daftar qari bawaan dengan qari tambahan dari pengurus cabang. */
-export function gabungDaftarQari(tambahan: Partial<QariItem>[] = []): QariItem[] {
-	const out = [...DAFTAR_QARI];
-	const ada = new Set(out.map((q) => q.id));
-	for (const q of Array.isArray(tambahan) ? tambahan : []) {
+/**
+ * Qari yang boleh dipilih guru: daftar cabang apa adanya (urutannya, tanpa yang dinonaktifkan).
+ * Daftar bawaan hanya dipakai selama cabang belum menyusun apa pun.
+ */
+export function susunDaftarQari(
+	cabang: (Partial<QariItem> & { aktif?: boolean })[] = []
+): QariItem[] {
+	const out: QariItem[] = [];
+	for (const q of Array.isArray(cabang) ? cabang : []) {
 		const id = String(q?.id || '').trim();
 		const nama = String(q?.nama || '')
 			.trim()
 			.slice(0, 60);
-		if (!POLA_FOLDER_QARI.test(id) || !nama || ada.has(id)) continue;
-		ada.add(id);
-		out.push({ id, nama });
+		if (q?.aktif === false || !POLA_FOLDER_QARI.test(id) || !nama) continue;
+		if (!out.some((x) => x.id === id)) out.push({ id, nama });
 	}
-	return out;
+	return out.length > 0 ? out : [...DAFTAR_QARI];
+}
+
+/** Pilihan guru selama masih aktif di cabang, selain itu qari teratas. */
+export function qariTerpakai(daftar: QariItem[], id: string): string {
+	return (daftar.find((q) => q.id === id) ?? daftar[0] ?? DAFTAR_QARI[0]!).id;
 }
 
 /** Validasi dan penambahan satu qari tambahan ke daftar cabang. */
@@ -488,6 +496,5 @@ export function urlAudioAyat(
 ): string {
 	const s = String(Number(surah) || 1).padStart(3, '0');
 	const a = String(Number(ayat) || 1).padStart(3, '0');
-	const folder = daftar.find((q) => q.id === qariId)?.id || DAFTAR_QARI[0]!.id;
-	return `https://everyayah.com/data/${folder}/${s}${a}.mp3`;
+	return `https://everyayah.com/data/${qariTerpakai(daftar, qariId)}/${s}${a}.mp3`;
 }

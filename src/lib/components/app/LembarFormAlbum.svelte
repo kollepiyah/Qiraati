@@ -1,10 +1,11 @@
 <script lang="ts">
 	// Layar overlay tambah & edit album dokumentasi beserta unggah banyak foto ke Supabase Storage.
+	import { untrack } from 'svelte';
 	import type { AlbumDokumentasi, FotoAlbum } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
 	import { unggahMediaQiraati } from '#lib/supabase/client';
-	import { buatSlug } from '#lib/utils/artikel';
+	import { slugUnik } from '#lib/utils/artikel';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 
 	interface Props {
@@ -36,8 +37,12 @@
 	let galat = $state('');
 	let sedangSimpan = $state(false);
 
+	// Diisi ulang hanya saat lembar dibuka: muat ulang data di latar tidak boleh menimpa ketikan
 	$effect(() => {
-		if (!terbuka) return;
+		if (terbuka) untrack(isiForm);
+	});
+
+	function isiForm() {
 		galat = '';
 		infoUnggahFoto = '';
 		sedangSimpan = false;
@@ -61,7 +66,7 @@
 			sampulUrl = '';
 			daftarFoto = [];
 		}
-	});
+	}
 
 	function ubahMulai(tgl: string) {
 		tanggalMulai = tgl;
@@ -124,15 +129,6 @@
 		daftarFoto = salinan;
 	}
 
-	function buatSlugAlbumUnik(teksJudul: string): string {
-		const dasar = buatSlug(teksJudul) || `album-${Date.now()}`;
-		const terpakai = new Set(situs.album.map((a) => a.slug));
-		if (!terpakai.has(dasar)) return dasar;
-		let n = 2;
-		while (terpakai.has(`${dasar}-${n}`)) n += 1;
-		return `${dasar}-${n}`;
-	}
-
 	async function simpan(e?: SubmitEvent) {
 		e?.preventDefault();
 		galat = '';
@@ -149,7 +145,13 @@
 		}
 
 		// Pertahankan slug asli saat edit agar upsert Supabase memperbarui baris yang sama
-		const slugFinal = albumEdit ? albumEdit.slug : buatSlugAlbumUnik(judulBersih);
+		const slugFinal = albumEdit
+			? albumEdit.slug
+			: slugUnik(
+					judulBersih,
+					situs.album.map((a) => a.slug),
+					'album'
+				);
 		const fotoBersih = daftarFoto.map((f) => ({
 			...f,
 			keterangan: f.keterangan.trim() || judulBersih
@@ -241,22 +243,25 @@
 			</div>
 		</header>
 
+		<!-- Di luar daerah gulir: tombol Simpan selalu terlihat, jadi sebab gagalnya juga harus terlihat -->
+		{#if galat}
+			<div class="shrink-0 px-3.5 pt-3">
+				<p
+					role="alert"
+					class="m-0 mx-auto max-w-[720px] rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-500"
+					style="background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);"
+				>
+					{galat}
+				</p>
+			</div>
+		{/if}
+
 		<form
 			onsubmit={simpan}
 			class="flex-1 overflow-y-auto px-3.5 py-4"
 			style="padding-bottom: max(2rem, env(safe-area-inset-bottom, 0px));"
 		>
 			<div class="mx-auto max-w-[720px] space-y-4">
-				{#if galat}
-					<p
-						role="alert"
-						class="m-0 rounded-[12px] px-3.5 py-2.5 text-[12.5px] font-semibold text-rose-500"
-						style="background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);"
-					>
-						{galat}
-					</p>
-				{/if}
-
 				<label class="block space-y-1">
 					<span class="text-[12px] font-bold" style="color: var(--app-muted);">Judul album</span>
 					<input

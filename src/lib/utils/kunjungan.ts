@@ -1,6 +1,8 @@
 // Aturan murni pencatatan & pengolahan statistik pengunjung qiraatisidoarjo.com
 // (anti-bot, 1 pengunjung unik per hari WIB). Aman untuk Cloudflare Workers, browser, dan Vitest.
 
+import { ALAMAT_TAYANG } from '#lib/utils/alamat';
+
 const POLA_BOT =
 	/\b(?:ro)?bot\b|bot\/|googlebot|bingbot|adsbot|facebot|telegrambot|twitterbot|linkedinbot|discordbot|slackbot|applebot|duckduckbot|mj12bot|dotbot|petalbot|bytespider|gptbot|claudebot|ccbot|ahrefsbot|semrushbot|yandexbot|baiduspider|crawl|spider|slurp|mediapartners|bingpreview|facebookexternalhit|whatsapp|pinterest|yandex|semrush|ahrefs|headless|phantom|puppeteer|playwright|selenium|lighthouse|pagespeed|gtmetrix|pingdom|uptimerobot|statuscake|monitor|curl|wget|python|node-fetch|axios|go-http-client|java\/|okhttp|postman|insomnia|vercel|cloudflare-healthchecks/i;
 
@@ -34,7 +36,13 @@ export function sumberDariPerujuk(perujuk: string): string {
 	if (!t) return 'Langsung';
 	try {
 		const host = new URL(t).hostname.toLowerCase().replace(/^www\./, '');
-		if (!host || host === 'qiraatisidoarjo.com' || host === 'localhost' || host === '127.0.0.1') {
+		if (
+			!host ||
+			host === ALAMAT_TAYANG ||
+			host === 'qiraatisidoarjo.com' ||
+			host === 'localhost' ||
+			host === '127.0.0.1'
+		) {
 			return 'Langsung';
 		}
 		if (cocokDomain(host, 'almanshur.id')) return 'Al Manshur';

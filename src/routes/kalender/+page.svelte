@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { situs } from '#lib/stores/situs.svelte';
-	import { HARI_REFERENSI, type JenisAgenda } from '#lib/data/konten';
+	import type { JenisAgenda } from '#lib/data/konten';
+	import { geserBulanYm } from '#lib/components/kalender/helperKalender';
 	import { gerakCepat } from '#lib/utils/animasi';
+	import { tanggalWibIso } from '#lib/utils/kunjungan';
 	import {
 		formatBulanTahun,
 		formatHariSingkat,
@@ -15,24 +17,23 @@
 	} from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
 
-	const BULAN_TERSEDIA = ['2026-11', '2026-12', '2027-01', '2027-02', '2027-03'];
-	const BULAN_AWAL = '2026-12';
+	const hariIniIso = tanggalWibIso();
+	const bulanIni = hariIniIso.slice(0, 7);
 
-	let bulanAktif = $state(BULAN_AWAL);
+	let bulanAktif = $state(bulanIni);
 	let saringJenis = $state<'semua' | JenisAgenda>('semua');
 	let panggungEl = $state<HTMLElement | null>(null);
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const teks = $derived(situs.pengaturan.teks_bagian);
 	const hal = $derived(situs.pengaturan.halaman_lain.kalender);
-	const idxBulan = $derived(BULAN_TERSEDIA.indexOf(bulanAktif));
 	const daftarBulan = $derived(saringAgendaBulan(situs.agenda, bulanAktif, saringJenis));
-	const hijriIni = $derived(hitungHijriah(HARI_REFERENSI, situs.pengaturan.koreksi_hijriah));
-	const pasaranIni = $derived(hitungPasaran(HARI_REFERENSI));
+	const hijriIni = $derived(hitungHijriah(hariIniIso, situs.pengaturan.koreksi_hijriah));
+	const pasaranIni = hitungPasaran(hariIniIso);
 
 	function pindahBulan(ymBaru: string) {
-		if (!BULAN_TERSEDIA.includes(ymBaru) || ymBaru === bulanAktif) return;
-		const arah = BULAN_TERSEDIA.indexOf(ymBaru) > idxBulan ? 1 : -1;
+		if (ymBaru === bulanAktif) return;
+		const arah = ymBaru > bulanAktif ? 1 : -1;
 		bulanAktif = ymBaru;
 		requestAnimationFrame(() => {
 			if (panggungEl) gerakCepat(panggungEl, { x: [arah * 24, 0], opacity: [0.35, 1] }, 0.22);
@@ -73,8 +74,7 @@
 					<button
 						type="button"
 						aria-label="Bulan sebelumnya"
-						disabled={idxBulan <= 0}
-						onclick={() => pindahBulan(BULAN_TERSEDIA[idxBulan - 1]!)}
+						onclick={() => pindahBulan(geserBulanYm(bulanAktif, -1))}
 						class="btn btn-ikon btn-garis"
 					>
 						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -83,8 +83,8 @@
 					</button>
 					<button
 						type="button"
-						disabled={bulanAktif === BULAN_AWAL}
-						onclick={() => pindahBulan(BULAN_AWAL)}
+						disabled={bulanAktif === bulanIni}
+						onclick={() => pindahBulan(bulanIni)}
 						class="btn btn-sm btn-garis"
 					>
 						Bulan ini
@@ -92,8 +92,7 @@
 					<button
 						type="button"
 						aria-label="Bulan berikutnya"
-						disabled={idxBulan >= BULAN_TERSEDIA.length - 1}
-						onclick={() => pindahBulan(BULAN_TERSEDIA[idxBulan + 1]!)}
+						onclick={() => pindahBulan(geserBulanYm(bulanAktif, 1))}
 						class="btn btn-ikon btn-garis"
 					>
 						<svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -120,16 +119,18 @@
 			<div bind:this={panggungEl} aria-live="polite">
 				{#if daftarBulan.length === 0}
 					<div class="rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
-						<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">
-							Tidak ada agenda pada {formatBulanTahun(bulanAktif)}
-						</h3>
+						{#if situs.statusMuat.agenda === 'siap'}
+							<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">
+								Tidak ada agenda pada {formatBulanTahun(bulanAktif)}
+							</h3>
+						{/if}
 						<p class="mt-1 text-sm text-[#4f5b6d]">
-							Belum ada jadwal yang tercatat untuk pilihan saring ini.
+							{situs.teksKosong('agenda', 'Belum ada jadwal yang tercatat untuk pilihan saring ini.')}
 						</p>
-						{#if bulanAktif !== BULAN_AWAL}
+						{#if bulanAktif !== bulanIni}
 							<div class="mt-4">
-								<button type="button" onclick={() => pindahBulan(BULAN_AWAL)} class="btn btn-sm btn-garis">
-									Kembali ke {formatBulanTahun(BULAN_AWAL)}
+								<button type="button" onclick={() => pindahBulan(bulanIni)} class="btn btn-sm btn-garis">
+									Kembali ke {formatBulanTahun(bulanIni)}
 								</button>
 							</div>
 						{/if}
@@ -199,7 +200,7 @@
 				</p>
 			{/if}
 			<div class="rounded-2xl border border-[#e4dbc9] bg-[#f7f2ea] p-3.5 text-xs sm:text-sm">
-				<div class="font-bold text-[#7d4e21]">Hari ini ({formatTanggalSingkat(HARI_REFERENSI)})</div>
+				<div class="font-bold text-[#7d4e21]">Hari ini ({formatTanggalSingkat(hariIniIso)})</div>
 				<div class="angka mt-0.5 text-[#1a2332]">{hijriIni.teks}, {pasaranIni}</div>
 			</div>
 			<button type="button" onclick={() => situs.bukaModalAplikasi()} class="btn btn-md btn-tembaga w-full">

@@ -189,10 +189,11 @@
 	</div>
 
 	<!-- Drawer Menu HP -->
+	<!-- Dibatasi setinggi layar dan bisa digulir, supaya tombol Amanah tetap terjangkau saat HP rebah -->
 	{#if menuTerbuka}
 		<div
 			bind:this={lembarMenu}
-			class="pointer-events-auto mx-auto mt-2 max-w-[1180px] overflow-hidden rounded-3xl border border-[#e5bc91]/25 bg-[#121925]/97 shadow-2xl lg:hidden"
+			class="pointer-events-auto mx-auto mt-2 max-h-[calc(100dvh-5.5rem)] max-w-[1180px] overflow-y-auto rounded-3xl border border-[#e5bc91]/25 bg-[#121925]/97 shadow-2xl lg:hidden"
 		>
 			<nav aria-label="Navigasi seluler" class="flex flex-col gap-1 p-3.5">
 				{#each menuAktif as item (item.id)}

@@ -5,7 +5,7 @@ import { browser } from '$app/env';
 import {
 	bersihkanTanda,
 	DAFTAR_QARI,
-	gabungDaftarQari,
+	susunDaftarQari,
 	tandaKoordinat,
 	type BarisKotakKata,
 	type HalamanQuranData,
@@ -13,7 +13,7 @@ import {
 	type QariItem,
 	type TandaKoordinat
 } from './waqaf';
-import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
+import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
 import { pesanGalatSupabase } from '#lib/supabase/pemetaan';
 import { WAQAF_BAWAAN } from '#lib/data/waqafBawaan';
 import {
@@ -1040,6 +1040,7 @@ export async function muatWaqafHalamanSegar(
 
 /**
  * Menyimpan tanda waqaf satu halaman langsung dari editor di dalam app ke Supabase & cache lokal.
+ * Cache lokal ditulis setelah database menerima, supaya suntingan yang gagal tidak terbaca sebagai terbitan.
  */
 export async function simpanWaqafHalamanLangsung(
 	halaman: number,
@@ -1050,30 +1051,30 @@ export async function simpanWaqafHalamanLangsung(
 	if (p < 1 || p > 604) throw new Error('Nomor halaman tidak sah.');
 	const bersih = tandaKoordinat(items || []);
 	_waqafMem.set(p, bersih);
+
+	const akses = await siapkanTulisAmanah();
+	let galat = akses.jenis === 'galat' ? akses.galat : '';
+	if (akses.jenis === 'siap') {
+		const { error } = await akses.sb.from('waqaf_halaman').upsert(
+			{
+				halaman: p,
+				tanda: bersih,
+				diperbarui_pada: new Date().toISOString(),
+				diperbarui_oleh: String(oleh || 'Amanah Cabang')
+			},
+			{ onConflict: 'halaman' }
+		);
+		if (error) galat = pesanGalatSupabase(error);
+	}
+	if (galat) {
+		_waqafMem.delete(p);
+		throw new Error(galat);
+	}
 	simpanPetaWaqafHalamanLokal(p, bersih);
-
-	const sb = ambilSupabase();
-	const sesi = sb ? await ambilSesiAmanah() : null;
-	if (!sb || !sesi) {
-		return { items: bersih, tersinkron: false };
-	}
-
-	const { error } = await sb.from('waqaf_halaman').upsert(
-		{
-			halaman: p,
-			tanda: bersih,
-			diperbarui_pada: new Date().toISOString(),
-			diperbarui_oleh: String(oleh || 'Amanah Cabang')
-		},
-		{ onConflict: 'halaman' }
-	);
-	if (error) {
-		throw new Error(pesanGalatSupabase(error));
-	}
-	return { items: bersih, tersinkron: true };
+	return { items: bersih, tersinkron: akses.jenis === 'siap' };
 }
 
-/** Membaca daftar qari aktif (bawaan digabung dengan tambahan pengurus cabang). */
+/** Daftar qari aktif susunan cabang, dari simpanan di perangkat. */
 export function bacaDaftarQariAktif(): QariItem[] {
 	if (!browser) return [...DAFTAR_QARI];
 	try {
@@ -1081,10 +1082,10 @@ export function bacaDaftarQariAktif(): QariItem[] {
 		if (!mentah) return [...DAFTAR_QARI];
 		const parsed = JSON.parse(mentah) as unknown;
 		if (Array.isArray(parsed)) {
-			return gabungDaftarQari(parsed as Partial<QariItem>[]);
+			return susunDaftarQari(parsed as Partial<QariItem>[]);
 		}
 		if (parsed && typeof parsed === 'object' && Array.isArray((parsed as { qari?: unknown }).qari)) {
-			return gabungDaftarQari((parsed as { qari: Partial<QariItem>[] }).qari);
+			return susunDaftarQari((parsed as { qari: Partial<QariItem>[] }).qari);
 		}
 		return [...DAFTAR_QARI];
 	} catch {

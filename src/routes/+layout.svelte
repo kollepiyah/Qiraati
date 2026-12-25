@@ -4,6 +4,7 @@
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { tanggalWibIso } from '#lib/utils/kunjungan';
+	import { susunMetaBagikan } from '#lib/utils/metaBagikan';
 	import Navbar from '#lib/components/Navbar.svelte';
 	import Footer from '#lib/components/Footer.svelte';
 	import ModalAplikasi from '#lib/components/ModalAplikasi.svelte';
@@ -13,6 +14,14 @@
 
 	const pathKini = $derived(page.url.pathname);
 	const modeKhusus = $derived(pathKini.startsWith('/admin') || pathKini.startsWith('/app'));
+	const meta = $derived(
+		susunMetaBagikan({
+			url: page.url,
+			pengaturan: situs.pengaturan,
+			artikel: page.data.artikel,
+			album: page.data.album
+		})
+	);
 
 	$effect(() => {
 		situs.muatDariPeramban();
@@ -76,7 +85,20 @@
 </script>
 
 <svelte:head>
-	<meta name="description" content={situs.pengaturan.identitas.deskripsi_seo} />
+	<meta name="description" content={meta.ringkasan} />
+	<meta property="og:site_name" content={situs.pengaturan.identitas.nama_navbar} />
+	<meta property="og:locale" content="id_ID" />
+	<meta property="og:type" content={meta.jenis} />
+	<meta property="og:title" content={meta.judul} />
+	<meta property="og:description" content={meta.ringkasan} />
+	<meta property="og:url" content={meta.alamat} />
+	<meta property="og:image" content={meta.gambar} />
+	{#if meta.gambarBawaan}
+		<meta property="og:image:width" content="1200" />
+		<meta property="og:image:height" content="630" />
+	{/if}
+	<meta property="og:image:alt" content={meta.judul} />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 {#if modeKhusus}

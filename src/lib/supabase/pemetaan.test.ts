@@ -11,6 +11,7 @@ import {
 	bangunEmailAuthAmanah,
 	bersihkanUsername,
 	DOMAIN_EMAIL_AMANAH,
+	galatTanpaBaris,
 	pesanGalatSupabase,
 	petaWaqafDariBaris,
 	qariDariBaris,
@@ -165,5 +166,12 @@ describe('Pemetaan baris Supabase iQiraati', () => {
 		expect(pesanGalatSupabase({ message: 'Invalid login credentials' })).toContain('Username atau kata sandi');
 		expect(pesanGalatSupabase({ code: '42501', message: 'row-level security' })).toContain('Amanah Cabang aktif');
 		expect(pesanGalatSupabase({ code: 'PGRST205' })).toContain('migrasi SQL');
+	});
+
+	it('menganggap gagal bila database menjawab tanpa satu baris pun yang berubah', () => {
+		const galat = { code: '42501', message: 'permission denied' };
+		expect(galatTanpaBaris({ data: null, error: galat })).toBe(galat);
+		expect(galatTanpaBaris({ data: [{ id: 'a' }], error: null })).toBeNull();
+		expect(pesanGalatSupabase(galatTanpaBaris({ data: [], error: null }))).toContain('tidak mengubah apa pun');
 	});
 });

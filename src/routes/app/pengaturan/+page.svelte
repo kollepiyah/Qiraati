@@ -9,7 +9,7 @@
 		METODE,
 		type MetodeSholatKey
 	} from '#lib/utils/waktuSholat';
-	import type { QariItem } from '#lib/quran/waqaf';
+	import { qariTerpakai, type QariItem } from '#lib/quran/waqaf';
 	import {
 		bacaDaftarQariAktif,
 		bacaPrefsQuran,
@@ -138,7 +138,6 @@
 	$effect(() => {
 		if (!browser) return;
 		prefsQuran = bacaPrefsQuran();
-		daftarQari = bacaDaftarQariAktif();
 		cekStatusOfflineQuran()
 			.then((st) => {
 				statusSimpanan = st;
@@ -147,6 +146,12 @@
 			.finally(() => {
 				cekSelesai = true;
 			});
+	});
+
+	// Daftar cabang bisa tiba dari database sesudah halaman terbuka
+	$effect(() => {
+		void situs.versiQari;
+		daftarQari = bacaDaftarQariAktif();
 	});
 </script>
 
@@ -249,7 +254,7 @@
 			>
 				<span class="text-[13.5px] font-semibold" style="color: var(--app-ink);">Qari Murottal</span>
 				<select
-					value={prefsQuran.qari}
+					value={qariTerpakai(daftarQari, prefsQuran.qari)}
 					onchange={(e) => ubahPrefsQuran({ qari: (e.currentTarget as HTMLSelectElement).value })}
 					class="max-w-[58%] min-h-[36px] rounded-[10px] px-2.5 text-[12.5px] font-semibold outline-none"
 					style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"

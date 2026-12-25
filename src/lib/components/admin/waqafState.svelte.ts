@@ -27,7 +27,7 @@ import {
 	simpanWaqafTerbitLokal,
 	terbitkanKeRiwayat
 } from '#lib/utils/waqafAdmin';
-import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
+import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
 import {
 	pesanGalatSupabase,
 	petaWaqafDariBaris,
@@ -249,64 +249,51 @@ class WaqafAdminStore {
 			if (riwayatBaru[0]) entriBaruIds.push(riwayatBaru[0].id);
 		}
 
+		const hasil = {
+			jumlahHalaman: ringkasan.halamanBerubah.length,
+			totalPerubahan: ringkasan.totalPerubahan,
+			ringkas: potonganRingkas.join('; ')
+		};
+
+		// Draf baru ditandai terbit setelah database menerima, supaya gagal terbit tidak menghapus pekerjaan
+		const akses = await siapkanTulisAmanah();
+		if (akses.jenis === 'galat') return { ...hasil, tersinkron: false, galat: akses.galat };
+		if (akses.jenis === 'siap') {
+			const { sb } = akses;
+			const waktuIso = new Date().toISOString();
+			const { error: errHal } = await sb.from('waqaf_halaman').upsert(
+				ringkasan.halamanBerubah.map((hal) => ({
+					halaman: hal,
+					tanda: terbitBaru[String(hal)] ?? [],
+					diperbarui_pada: waktuIso,
+					diperbarui_oleh: oleh
+				}))
+			);
+			if (errHal) return { ...hasil, tersinkron: false, galat: pesanGalatSupabase(errHal) };
+
+			// Nonaktifkan status aktif lama pada halaman yang diubah, lalu simpan entri riwayat baru
+			await sb
+				.from('waqaf_riwayat')
+				.update({ aktif: false })
+				.in('halaman', ringkasan.halamanBerubah);
+
+			const entriTerbaru = riwayatBaru
+				.filter((r) => entriBaruIds.includes(r.id))
+				.map((r) => ({ ...waqafRiwayatKeBaris(r), dibuat_pada: waktuIso }));
+			if (entriTerbaru.length > 0) {
+				await sb.from('waqaf_riwayat').upsert(entriTerbaru);
+			}
+		}
+
 		this.terbit = terbitBaru;
 		this.draf = structuredClone(terbitBaru);
 		this.riwayat = riwayatBaru;
 		this.undoMap = {};
 		this.redoMap = {};
-
 		simpanWaqafTerbitLokal(terbitBaru);
 		simpanRiwayatWaqafLokal(riwayatBaru);
 
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (!sb || !sesi) {
-			return {
-				jumlahHalaman: ringkasan.halamanBerubah.length,
-				totalPerubahan: ringkasan.totalPerubahan,
-				ringkas: potonganRingkas.join('; '),
-				tersinkron: false
-			};
-		}
-
-		const waktuIso = new Date().toISOString();
-		const payloadHalaman = ringkasan.halamanBerubah.map((hal) => ({
-			halaman: hal,
-			tanda: terbitBaru[String(hal)] ?? [],
-			diperbarui_pada: waktuIso,
-			diperbarui_oleh: oleh
-		}));
-
-		const { error: errHal } = await sb.from('waqaf_halaman').upsert(payloadHalaman);
-		if (errHal) {
-			return {
-				jumlahHalaman: ringkasan.halamanBerubah.length,
-				totalPerubahan: ringkasan.totalPerubahan,
-				ringkas: potonganRingkas.join('; '),
-				tersinkron: false,
-				galat: pesanGalatSupabase(errHal)
-			};
-		}
-
-		// Nonaktifkan status aktif lama pada halaman yang diubah, lalu simpan entri riwayat baru
-		await sb
-			.from('waqaf_riwayat')
-			.update({ aktif: false })
-			.in('halaman', ringkasan.halamanBerubah);
-
-		const entriTerbaru = riwayatBaru
-			.filter((r) => entriBaruIds.includes(r.id))
-			.map((r) => ({ ...waqafRiwayatKeBaris(r), dibuat_pada: waktuIso }));
-		if (entriTerbaru.length > 0) {
-			await sb.from('waqaf_riwayat').upsert(entriTerbaru);
-		}
-
-		return {
-			jumlahHalaman: ringkasan.halamanBerubah.length,
-			totalPerubahan: ringkasan.totalPerubahan,
-			ringkas: potonganRingkas.join('; '),
-			tersinkron: true
-		};
+		return { ...hasil, tersinkron: akses.jenis === 'siap' };
 	}
 
 	pulihkanVersiSebagaiDraf(idRiwayat: string): { halaman: number; ringkas: string } | null {

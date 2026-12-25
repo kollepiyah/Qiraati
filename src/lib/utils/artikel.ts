@@ -273,6 +273,14 @@ export function buatSlug(teks: string): string {
 	return rapi.replace(/^-+|-+$/g, '');
 }
 
+/** Slug yang belum dipakai: "mmq-waru", lalu "mmq-waru-2". Slug kembar menimpa isi yang lama. */
+export function slugUnik(teks: string, terpakai: string[], awalan: string): string {
+	const dasar = buatSlug(teks) || `${awalan}-${Date.now()}`;
+	let slug = dasar;
+	for (let n = 2; terpakai.includes(slug); n += 1) slug = `${dasar}-${n}`;
+	return slug;
+}
+
 /** Estimasi waktu baca artikel dalam menit (rata-rata 200 kata/menit). */
 export function estimasiBacaMenit(html: string): number {
 	const polos = String(html || '')
@@ -320,9 +328,4 @@ export function ekstrakRingkasanTeks(html: string, maks = 180): string {
 	const potong = polos.slice(0, maks);
 	const spasi = potong.lastIndexOf(' ');
 	return `${(spasi > 60 ? potong.slice(0, spasi) : potong).trim()}...`;
-}
-
-/** Kunci penyimpanan draf otomatis lokal per artikel di peramban. */
-export function kunciDrafArtikel(id?: string): string {
-	return `qiraati_sidoarjo_draf_artikel_${id ? id : 'baru'}`;
 }

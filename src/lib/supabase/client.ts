@@ -72,6 +72,28 @@ export async function ambilSesiAmanah(): Promise<Session | null> {
 	}
 }
 
+export type AksesTulis =
+	| { jenis: 'pratinjau' }
+	| { jenis: 'siap'; sb: SupabaseClient; sesi: Session }
+	| { jenis: 'galat'; galat: string };
+
+/**
+ * Pintu tunggal sebelum menulis data cabang. Tanpa sesi, simpanan di perangkat saja tidak pernah
+ * sampai ke pengunjung, jadi dilaporkan gagal dan bukan berhasil.
+ */
+export async function siapkanTulisAmanah(): Promise<AksesTulis> {
+	const sb = ambilSupabase();
+	if (!sb) return { jenis: 'pratinjau' };
+	const sesi = await ambilSesiAmanah();
+	if (!sesi) {
+		return {
+			jenis: 'galat',
+			galat: 'Sesi masuk sudah habis atau sambungan terputus. Masuk lagi, lalu simpan ulang.'
+		};
+	}
+	return { jenis: 'siap', sb, sesi };
+}
+
 export async function masukAmanah(
 	masukanAkun: string,
 	sandi: string
@@ -148,7 +170,7 @@ function ekstensiDariFile(file: File): string {
 
 /**
  * Mengunggah gambar ke Supabase Storage (bucket media-qiraati) saat Amanah sudah masuk.
- * Jika belum masuk atau bucket belum dibuat, otomatis memakai data URL lokal agar penyuntingan tetap jalan.
+ * Data URL lokal hanya untuk mode pratinjau: gambar sebesar itu tidak boleh ikut masuk ke tabel.
  */
 export async function unggahMediaQiraati(
 	file: File,
@@ -169,26 +191,22 @@ export async function unggahMediaQiraati(
 		};
 	}
 
-	const sb = ambilSupabase();
-	const sesi = sb ? await ambilSesiAmanah() : null;
-	if (sb && sesi) {
-		const ext = ekstensiDariFile(file);
+	const akses = await siapkanTulisAmanah();
+	if (akses.jenis === 'galat') return { url: '', sumber: 'lokal', galat: akses.galat };
+	if (akses.jenis === 'siap') {
+		const media = akses.sb.storage.from(BUCKET_MEDIA_QIRAATI);
 		const acak = Math.random().toString(36).slice(2, 8);
-		const pathTujuan = `${folder}/${Date.now()}-${acak}.${ext}`;
+		const pathTujuan = `${folder}/${Date.now()}-${acak}.${ekstensiDariFile(file)}`;
 		try {
-			const { error } = await sb.storage.from(BUCKET_MEDIA_QIRAATI).upload(pathTujuan, file, {
+			const { error } = await media.upload(pathTujuan, file, {
 				cacheControl: '31536000',
 				contentType: file.type,
 				upsert: false
 			});
-			if (!error) {
-				const { data } = sb.storage.from(BUCKET_MEDIA_QIRAATI).getPublicUrl(pathTujuan);
-				if (data?.publicUrl) {
-					return { url: data.publicUrl, sumber: 'storage' };
-				}
-			}
-		} catch {
-			// Jatuh ke pratinjau lokal di bawah bila bucket/jaringan belum siap
+			if (!error) return { url: media.getPublicUrl(pathTujuan).data.publicUrl, sumber: 'storage' };
+			return { url: '', sumber: 'lokal', galat: pesanGalatSupabase(error, 'Gambar gagal diunggah.') };
+		} catch (err) {
+			return { url: '', sumber: 'lokal', galat: pesanGalatSupabase(err, 'Gambar gagal diunggah.') };
 		}
 	}
 

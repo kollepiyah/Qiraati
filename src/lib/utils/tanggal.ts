@@ -1,6 +1,7 @@
 // Utilitas murni tanggal Masehi, Hijriah (perkiraan dengan koreksi cabang), pasaran Jawa, dan teks agenda.
 
 import { BULAN_HIJRI, type AgendaItem, type JenisAgenda } from '#lib/data/konten';
+import { alamatSitus } from '#lib/utils/alamat';
 
 const NAMA_HARI = ['Ahad', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'] as const;
 const NAMA_BULAN = [
@@ -153,6 +154,6 @@ export function buatTeksBagikanAgenda(item: AgendaItem, namaSitus: string, domai
 	if (item.tempat) baris.push(`Tempat: ${item.tempat}`);
 	if (item.peserta) baris.push(`Peserta: ${item.peserta}`);
 	if (item.catatan) baris.push(`Catatan: ${item.catatan}`);
-	baris.push(`Sumber: ${namaSitus} (${domain})`);
+	baris.push(`Sumber: ${namaSitus} (${alamatSitus(domain)})`);
 	return baris.join('\n');
 }

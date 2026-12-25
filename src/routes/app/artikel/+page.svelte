@@ -202,7 +202,9 @@
 				class="rounded-[16px] p-5 text-center text-[13.5px]"
 				style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
 			>
-				Belum ada artikel yang cocok dengan pencarian Anda.
+				{sumberArtikel.length === 0
+					? situs.teksKosong('artikel', 'Belum ada artikel.')
+					: 'Belum ada artikel yang cocok dengan pencarian Anda.'}
 			</div>
 		{:else}
 			<div
@@ -292,7 +294,10 @@
 	<LembarFormArtikel
 		terbuka={formBuka}
 		{artikelEdit}
-		onTutup={() => (formBuka = false)}
+		onTutup={(adaDraf) => {
+			formBuka = false;
+			if (adaDraf) tampilToast('Tulisan disimpan sebagai draf di perangkat ini.');
+		}}
 		onSelesai={({ pesan }) => {
 			formBuka = false;
 			tampilToast(pesan);

@@ -1,6 +1,6 @@
 <script lang="ts">
 	// Modal Pengaturan Baca Al-Qur'an (disamakan persis dengan QuranBacaView Ammu).
-	import type { QariItem } from '#lib/quran/waqaf';
+	import { qariTerpakai, type QariItem } from '#lib/quran/waqaf';
 	import type {
 		PengaturanBacaQuran,
 		ProgresUnduhQuran,
@@ -113,7 +113,7 @@
 				</label>
 				<select
 					id="pilih-qari-mushaf"
-					value={prefs.qari}
+					value={qariTerpakai(daftarQari, prefs.qari)}
 					onchange={(e) => onUbahPrefs({ qari: (e.currentTarget as HTMLSelectElement).value })}
 					class="min-h-[42px] w-full rounded-xl px-3 text-xs font-bold outline-none"
 					style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"

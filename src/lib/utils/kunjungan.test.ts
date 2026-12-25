@@ -41,6 +41,7 @@ describe('Utilitas analitik pengunjung qiraatisidoarjo.com', () => {
 	it('memetakan sumber perujuk ke label ramah baca', () => {
 		expect(sumberDariPerujuk('')).toBe('Langsung');
 		expect(sumberDariPerujuk('https://qiraatisidoarjo.com/profil')).toBe('Langsung');
+		expect(sumberDariPerujuk('https://qiraati-sidoarjo.qiraati.workers.dev/profil')).toBe('Langsung');
 		expect(sumberDariPerujuk('http://localhost:5177/')).toBe('Langsung');
 		expect(sumberDariPerujuk('https://www.google.co.id/search?q=qiraati+sidoarjo')).toBe('Google');
 		expect(sumberDariPerujuk('https://l.instagram.com/')).toBe('Instagram');

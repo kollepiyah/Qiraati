@@ -951,11 +951,16 @@
 		})();
 	});
 
-	// Inisialisasi preferensi, qari, simpanan, pintasan keyboard, & sinkronisasi cabang
+	// Daftar cabang bisa tiba dari database sesudah halaman terbuka
+	$effect(() => {
+		void situs.versiQari;
+		daftarQari = bacaDaftarQariAktif();
+	});
+
+	// Inisialisasi preferensi, simpanan, pintasan keyboard, & sinkronisasi cabang
 	$effect(() => {
 		if (!browser) return;
 		prefs = bacaPrefsQuran();
-		daftarQari = bacaDaftarQariAktif();
 		bookmarks = bacaBookmarks();
 		cekStatusOfflineQuran()
 			.then((st) => (statusSimpanan = st))

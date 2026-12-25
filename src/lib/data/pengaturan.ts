@@ -247,8 +247,8 @@ export interface PengaturanWeb {
 }
 
 export const PENGATURAN_BAWAAN: PengaturanWeb = {
-	versi: '7',
-	diperbarui_pada: '2026-12-24T12:35:00Z',
+	versi: '8',
+	diperbarui_pada: '2026-12-25T00:00:00Z',
 	koreksi_hijriah: 0,
 	identitas: {
 		nama_situs: 'iQiraati - Informasi Qiraati Cabang Sidoarjo',
@@ -258,13 +258,13 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		tagline: "Pusat informasi Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo.",
 		deskripsi_seo:
 			"Situs resmi Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo. Profil lima pilar Qiraati, jadwal MMQ, Imtas, tashih calon guru, dokumentasi, kajian, dan aplikasi iQiraati.",
-		domain: 'qiraatisidoarjo.com',
+		domain: '',
 		logo_url: '/img/logo-sm.png',
 		alamat: 'Sekretariat Qiraati Cabang Sidoarjo',
 		jam_layanan: 'Senin sampai Sabtu, 08.00-15.00 WIB',
 		telepon: '',
 		whatsapp: '',
-		email: 'sekretariat@qiraatisidoarjo.com',
+		email: '',
 		instagram: '',
 		youtube: '',
 		tiktok: '',
@@ -320,7 +320,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 		judul_tentang: 'Tentang cabang',
 		uraian_lengkap: [
 			"Koordinator Pendidikan Al-Qur'an Metode Qiraati Cabang Sidoarjo (kode induk 01.04) bertugas membina dan melayani lembaga Qiraati di wilayah Kabupaten Sidoarjo di bawah bimbingan Koordinator Pusat Semarang (Ust. H. Bunyamin Dachlan). Garis pembinaan ini mengalir tertib mulai dari Koordinator Pusat, empat Amanah Koordinator Cabang, 15 Koordinator Kecamatan (Korcam), kepala lembaga, hingga guru bersyahadah.",
-			"Seluruh pembinaan cabang berorientasi pada keseragaman mutu bacaan, adab mengajar, serta kesinambungan lima pilar program Qiraati dari TPQ Pagi hingga PPPH dan PKBM yang ditopang oleh kaderisasi guru melalui LPD. Situs qiraatisidoarjo.com hadir sebagai rujukan jadwal, dokumentasi, dan kajian, sedangkan mushaf 15 baris Al-Qur'an Waqaf Ibtida' tersedia khusus pada aplikasi guru."
+			"Seluruh pembinaan cabang berorientasi pada keseragaman mutu bacaan, adab mengajar, serta kesinambungan lima pilar program Qiraati dari TPQ Pagi hingga PPPH dan PKBM yang ditopang oleh kaderisasi guru melalui LPD. Situs ini hadir sebagai rujukan jadwal, dokumentasi, dan kajian, sedangkan mushaf 15 baris Al-Qur'an Waqaf Ibtida' tersedia khusus pada aplikasi guru."
 		],
 		label_visi: 'Visi Qiraati',
 		visi: "Hafal Al-Qur'an di usia dini (di bawah usia 9 tahun) melalui pembiasaan membaca yang tartil, ceria, dan bersanad.",
@@ -607,7 +607,7 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 			'Ikon iQiraati langsung tampil di layar utama ponsel dan siap dipakai.'
 		],
 		langkah_iphone: [
-			'Buka qiraatisidoarjo.com menggunakan peramban Safari di iPhone.',
+			'Buka situs ini menggunakan peramban Safari di iPhone.',
 			'Ketuk tombol Bagikan di bagian bawah layar (kotak dengan panah ke atas).',
 			'Pilih Tambahkan ke Layar Utama, lalu ketuk Tambah di pojok kanan atas.'
 		],
@@ -650,18 +650,102 @@ export const PENGATURAN_BAWAAN: PengaturanWeb = {
 	}
 };
 
+/** Simpanan peramban sebelum versi 7 memakai susunan teks lama, jadi tidak dipakai lagi. */
+export function pengaturanLokalDikenal(simpanan: Partial<PengaturanWeb>): boolean {
+	return ['7', PENGATURAN_BAWAAN.versi].includes(String(simpanan.versi ?? ''));
+}
+
+/**
+ * Versi 7 ke 8: domain cabang ternyata belum terdaftar, jadi alamat dan surelnya mati. Hanya nilai
+ * yang masih persis bawaan lama yang diganti; suntingan Amanah tidak disentuh.
+ */
+function naikkanPengaturan(lama: Partial<PengaturanWeb>): Partial<PengaturanWeb> {
+	if (lama.versi !== '7') return lama;
+	const tanpaDomain = (teks: string) =>
+		String(teks ?? '')
+			.replace('Situs qiraatisidoarjo.com hadir', 'Situs ini hadir')
+			.replace('Buka qiraatisidoarjo.com menggunakan', 'Buka situs ini menggunakan');
+	const baru = { ...lama };
+	if (lama.identitas) {
+		baru.identitas = { ...lama.identitas };
+		if (lama.identitas.domain === 'qiraatisidoarjo.com') baru.identitas.domain = '';
+		if (lama.identitas.email === 'sekretariat@qiraatisidoarjo.com') baru.identitas.email = '';
+	}
+	if (lama.profil && Array.isArray(lama.profil.uraian_lengkap)) {
+		baru.profil = {
+			...lama.profil,
+			uraian_lengkap: lama.profil.uraian_lengkap.map(tanpaDomain)
+		};
+	}
+	if (lama.aplikasi && Array.isArray(lama.aplikasi.langkah_iphone)) {
+		baru.aplikasi = {
+			...lama.aplikasi,
+			langkah_iphone: lama.aplikasi.langkah_iphone.map(tanpaDomain)
+		};
+	}
+	return baru;
+}
+
+function adaIsi(...nilai: unknown[]): boolean {
+	return nilai.some((n) => String(n ?? '').trim() !== '');
+}
+
+/** Baris yang seluruhnya kosong dibuang, supaya "+ Tambah" yang lupa diisi tidak tayang sebagai kartu kosong. */
+function buangBarisKosong(p: PengaturanWeb): PengaturanWeb {
+	const berisi = (daftar: string[]) => daftar.filter((teks) => adaIsi(teks));
+	return {
+		...p,
+		pita_berjalan: berisi(p.pita_berjalan),
+		profil: {
+			...p.profil,
+			uraian_lengkap: berisi(p.profil.uraian_lengkap),
+			misi: berisi(p.profil.misi),
+			sejarah_singkat: berisi(p.profil.sejarah_singkat),
+			pilar: p.profil.pilar.filter((x) =>
+				adaIsi(x?.singkatan, x?.nama, x?.sasaran, x?.ringkasan, x?.uraian)
+			),
+			lpd: { ...p.profil.lpd, poin: berisi(p.profil.lpd.poin) },
+			korcam: p.profil.korcam.filter((x) => adaIsi(x?.kode, x?.nama)),
+			layanan: p.profil.layanan.filter((x) => adaIsi(x?.judul, x?.deskripsi)),
+			pengurus: p.profil.pengurus.filter((x) => adaIsi(x?.jabatan, x?.nama, x?.tugas))
+		},
+		halaman_lain: {
+			...p.halaman_lain,
+			kebijakan_privasi: {
+				...p.halaman_lain.kebijakan_privasi,
+				bagian: p.halaman_lain.kebijakan_privasi.bagian.filter((x) => adaIsi(x?.judul, x?.isi))
+			}
+		},
+		aplikasi: {
+			...p.aplikasi,
+			manfaat: berisi(p.aplikasi.manfaat),
+			langkah_android: berisi(p.aplikasi.langkah_android),
+			langkah_iphone: berisi(p.aplikasi.langkah_iphone)
+		},
+		faq: p.faq.filter((x) => adaIsi(x?.tanya, x?.jawab))
+	};
+}
+
+/** Nomor urut baris baru: tertinggi + 1. Jumlah baris + 1 bisa kembar setelah ada yang dihapus. */
+export function nomorUrutBaru(daftar: { nomor: string }[]): string {
+	const tertinggi = daftar.reduce((maks, x) => Math.max(maks, parseInt(x.nomor, 10) || 0), 0);
+	return String(tertinggi + 1).padStart(2, '0');
+}
+
 /**
  * Menggabungkan pengaturan tersimpan dengan bawaan secara aman agar field baru
  * tetap terisi walau data lama di penyimpanan belum memilikinya.
  */
 export function gabungPengaturan(
 	dasar: PengaturanWeb,
-	timpa?: Partial<PengaturanWeb> | null
+	simpanan?: Partial<PengaturanWeb> | null
 ): PengaturanWeb {
-	if (!timpa || typeof timpa !== 'object') return structuredClone(dasar);
-	return {
+	if (!simpanan || typeof simpanan !== 'object') return structuredClone(dasar);
+	const timpa = naikkanPengaturan(simpanan);
+	return buangBarisKosong({
 		...structuredClone(dasar),
 		...timpa,
+		versi: dasar.versi,
 		identitas: { ...dasar.identitas, ...(timpa.identitas ?? {}) },
 		navigasi:
 			Array.isArray(timpa.navigasi) && timpa.navigasi.length > 0
@@ -731,5 +815,5 @@ export function gabungPengaturan(
 		},
 		faq: Array.isArray(timpa.faq) ? timpa.faq : structuredClone(dasar.faq),
 		bagian_aktif: { ...dasar.bagian_aktif, ...(timpa.bagian_aktif ?? {}) }
-	};
+	});
 }

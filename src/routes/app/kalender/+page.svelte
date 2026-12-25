@@ -411,7 +411,11 @@
 					<span>Agenda {judulBulan}</span>
 				</h2>
 				<span class="angka text-[12px] font-semibold" style="color: var(--app-muted);">
-					{daftarBulan.length > 0 ? `${daftarBulan.length} jadwal` : 'Kosong'}
+					{#if daftarBulan.length > 0}
+						{daftarBulan.length} jadwal
+					{:else if situs.statusMuat.agenda === 'siap'}
+						Kosong
+					{/if}
 				</span>
 			</div>
 
@@ -420,7 +424,10 @@
 					class="rounded-[14px] p-4 text-[13px]"
 					style="background-color: var(--app-surface); border: 1px dashed var(--app-line-strong); color: var(--app-muted);"
 				>
-					Belum ada agenda pada {judulBulan} untuk pilihan wilayah ini. Ketuk tanggal mana saja di atas untuk melihat tanggal Hijriah dan pasaran Jawa.
+					{situs.teksKosong(
+						'agenda',
+						`Belum ada agenda pada ${judulBulan} untuk pilihan wilayah ini. Ketuk tanggal mana saja di atas untuk melihat tanggal Hijriah dan pasaran Jawa.`
+					)}
 				</div>
 			{:else}
 				<div class="space-y-2.5">
@@ -527,7 +534,10 @@
 							class="m-0 rounded-[14px] p-3.5 text-[13px] leading-relaxed"
 							style="background-color: var(--app-surface); border: 1px dashed var(--app-line-strong); color: var(--app-muted);"
 						>
-							Tidak ada agenda pada tanggal ini. Ketuk tanggal bertitik tembaga untuk melihat rincian kegiatan.
+							{situs.teksKosong(
+								'agenda',
+								'Tidak ada agenda pada tanggal ini. Ketuk tanggal bertitik tembaga untuk melihat rincian kegiatan.'
+							)}
 						</p>
 					{:else}
 						{#each agendaTanggalTerpilih as item (item.id)}

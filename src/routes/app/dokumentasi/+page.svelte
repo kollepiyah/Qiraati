@@ -4,6 +4,7 @@
 	import type { AlbumDokumentasi, FotoAlbum } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import { fotoTampil, labelJumlahFoto, sampulAlbum } from '#lib/utils/album';
 	import { formatRentangTanggal } from '#lib/utils/tanggal';
 	import LembarFormAlbum from '#lib/components/app/LembarFormAlbum.svelte';
 
@@ -135,7 +136,7 @@
 				class="rounded-[16px] p-5 text-center text-[13.5px]"
 				style="background-color: var(--app-surface); border: 1px dashed var(--app-line-strong); color: var(--app-muted);"
 			>
-				Belum ada album dokumentasi pada kategori ini.
+				{situs.teksKosong('album', 'Belum ada album dokumentasi pada kategori ini.')}
 			</div>
 		{:else}
 			<div class="space-y-3">
@@ -153,19 +154,18 @@
 								class="relative flex aspect-[16/9] w-full items-center justify-center overflow-hidden"
 								style="background: linear-gradient(140deg, var(--app-thumb-1) 0%, var(--app-thumb-2) 100%);"
 							>
-								{#if alb.sampulUrl}
-									<img src={alb.sampulUrl} alt={alb.judul} class="h-full w-full object-cover" loading="lazy" />
+								{#if sampulAlbum(alb)}
+									<img src={sampulAlbum(alb)} alt={alb.judul} class="h-full w-full object-cover" loading="lazy" />
 								{:else}
-									<div class="px-4 text-center text-[#f7f2ea]/85">
-										<strong class="block text-[13px]">Foto belum diunggah</strong>
-										<span class="angka text-[11.5px] opacity-80">{alb.foto.length} foto</span>
-									</div>
+									<strong class="px-4 text-center text-[13px] text-[#f7f2ea]/85">{labelJumlahFoto(alb)}</strong>
 								{/if}
-								<span
-									class="angka absolute right-2.5 bottom-2.5 rounded-full bg-[#0f1724]/80 px-2.5 py-0.5 text-[11px] font-bold text-[#f7f2ea]"
-								>
-									{alb.foto.length} foto
-								</span>
+								{#if fotoTampil(alb).length > 0}
+									<span
+										class="angka absolute right-2.5 bottom-2.5 rounded-full bg-[#0f1724]/80 px-2.5 py-0.5 text-[11px] font-bold text-[#f7f2ea]"
+									>
+										{labelJumlahFoto(alb)}
+									</span>
+								{/if}
 							</div>
 
 							<div class="space-y-1.5 p-3.5">
@@ -282,7 +282,7 @@
 						</p>
 					{/if}
 
-					{#if albumDetailKini.foto.length === 0}
+					{#if fotoTampil(albumDetailKini).length === 0}
 						<p
 							class="m-0 rounded-[14px] p-4 text-center text-[13px]"
 							style="background-color: var(--app-surface); border: 1px dashed var(--app-line-strong); color: var(--app-muted);"
@@ -291,32 +291,23 @@
 						</p>
 					{:else}
 						<div class="space-y-3">
-							{#each albumDetailKini.foto as f (f.id)}
+							{#each fotoTampil(albumDetailKini) as f (f.id)}
 								<figure
 									class="m-0 overflow-hidden rounded-[14px]"
 									style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
 								>
-									{#if f.url}
-										<button
-											type="button"
-											onclick={() => (fotoPerbesar = f)}
-											class="block w-full border-0 bg-transparent p-0"
-										>
-											<img
-												src={f.url}
-												alt={f.keterangan}
-												class="max-h-[340px] w-full object-cover"
-												loading="lazy"
-											/>
-										</button>
-									{:else}
-										<div
-											class="flex aspect-[16/10] items-center justify-center text-[12.5px]"
-											style="background-color: var(--app-surface-alt); color: var(--app-muted);"
-										>
-											Foto belum diunggah
-										</div>
-									{/if}
+									<button
+										type="button"
+										onclick={() => (fotoPerbesar = f)}
+										class="block w-full border-0 bg-transparent p-0"
+									>
+										<img
+											src={f.url}
+											alt={f.keterangan}
+											class="max-h-[340px] w-full object-cover"
+											loading="lazy"
+										/>
+									</button>
 									{#if f.keterangan}
 										<figcaption class="px-3 py-2 text-[12.5px]" style="color: var(--app-ink);">
 											{f.keterangan}

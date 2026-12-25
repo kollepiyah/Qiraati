@@ -1,7 +1,9 @@
 <script lang="ts">
 	import { situs } from '#lib/stores/situs.svelte';
-	import { HARI_REFERENSI, type JenisAgenda } from '#lib/data/konten';
+	import type { JenisAgenda } from '#lib/data/konten';
+	import { labelJumlahFoto, sampulAlbum } from '#lib/utils/album';
 	import { gerakCepat, pasangInteraksiDesktop, pasangRevealHalaman } from '#lib/utils/animasi';
+	import { tanggalWibIso } from '#lib/utils/kunjungan';
 	import {
 		formatHariSingkat,
 		formatRentangTanggal,
@@ -38,7 +40,7 @@
 	const fotoSambutan = $derived(urlAman(profil.sambutan_foto_url, { izinkanRelatif: true }));
 	const urlPlayStore = $derived(urlAman(idt.url_playstore));
 
-	const hariIniIso = HARI_REFERENSI;
+	const hariIniIso = tanggalWibIso();
 	const hijriHariIni = $derived(hitungHijriah(hariIniIso, p.koreksi_hijriah));
 	const pasaranHariIni = $derived(hitungPasaran(hariIniIso));
 
@@ -376,7 +378,7 @@
 						</div>
 
 						<div class="grid grid-cols-1 gap-3.5 sm:grid-cols-2 lg:grid-cols-5">
-							{#each profil.pilar as pil (pil.nomor)}
+							{#each profil.pilar as pil}
 								<a
 									href="/profil#lima-pilar"
 									class="kartu-terang group flex flex-col rounded-[20px] p-4 text-[#1a2332] no-underline hover:-translate-y-0.5"
@@ -587,7 +589,7 @@
 						<div data-spotlight class="kaca-qahwa overflow-hidden rounded-3xl">
 							{#if kegiatanTerdekat.length === 0}
 								<div class="p-8 text-center text-sm text-[#cdd4df]">
-									Belum ada agenda terdekat untuk pilihan filter ini.
+									{situs.teksKosong('agenda', 'Belum ada agenda terdekat untuk pilihan filter ini.')}
 								</div>
 							{:else}
 								{#each kegiatanTerdekat as item (item.id)}
@@ -644,9 +646,11 @@
 						</div>
 					{:else if albumTerbaru.length === 0}
 						<div class="kaca-qahwa rounded-3xl p-8 text-center">
-							<h3 class="font-serif-judul text-lg text-white">Belum ada dokumentasi kegiatan</h3>
+							{#if situs.statusMuat.album === 'siap'}
+								<h3 class="font-serif-judul text-lg text-white">Belum ada dokumentasi kegiatan</h3>
+							{/if}
 							<p class="mt-1 text-sm text-[#cdd4df]">
-								Album foto kegiatan akan tampil di sini setelah diterbitkan Amanah Cabang.
+								{situs.teksKosong('album', 'Album foto kegiatan akan tampil di sini setelah diterbitkan Amanah Cabang.')}
 							</p>
 						</div>
 					{:else}
@@ -657,10 +661,10 @@
 									data-spotlight
 									class="kaca-qahwa group flex flex-col overflow-hidden rounded-[22px] text-[#f7f2ea] no-underline hover:-translate-y-1"
 								>
-									{#if alb.sampulUrl}
+									{#if sampulAlbum(alb)}
 										<div class="aspect-[16/10] overflow-hidden bg-[#111824]">
 											<img
-												src={alb.sampulUrl}
+												src={sampulAlbum(alb)}
 												alt={alb.judul}
 												loading="lazy"
 												class="h-full w-full object-cover transition duration-300 group-hover:scale-105"
@@ -668,8 +672,7 @@
 										</div>
 									{:else}
 										<div class="flex aspect-[16/10] flex-col items-center justify-center p-4 text-center {warnaContohMap[alb.warnaSampul] ?? warnaContohMap.tembaga}">
-											<strong class="text-sm font-bold">Foto belum diunggah</strong>
-											<span class="text-xs opacity-85">{alb.foto.length} foto dalam album</span>
+											<strong class="text-sm font-bold">{labelJumlahFoto(alb)}</strong>
 										</div>
 									{/if}
 									<div class="flex flex-1 flex-col p-5">
@@ -731,9 +734,11 @@
 
 						{#if artikelTerbit.length === 0}
 							<div class="rounded-2xl border border-dashed border-[#b9ae9c] bg-[#f7f2ea] p-8 text-center">
-								<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Belum ada artikel yang diterbitkan</h3>
+								{#if situs.statusMuat.artikel === 'siap'}
+									<h3 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Belum ada artikel yang diterbitkan</h3>
+								{/if}
 								<p class="mt-1 text-sm text-[#4f5b6d]">
-									Panduan praktis akan tampil di sini setelah Amanah Cabang menerbitkannya.
+									{situs.teksKosong('artikel', 'Panduan praktis akan tampil di sini setelah Amanah Cabang menerbitkannya.')}
 								</p>
 							</div>
 						{:else}
@@ -804,7 +809,7 @@
 						</div>
 
 						<div class="space-y-3">
-							{#each p.faq as item (item.tanya)}
+							{#each p.faq as item}
 								<details class="kartu-terang group rounded-2xl p-4 sm:p-5">
 									<summary class="flex min-h-[40px] list-none items-center justify-between gap-4 text-sm sm:text-[15px] font-bold text-[#1a2332] [&::-webkit-details-marker]:hidden">
 										<span>{item.tanya}</span>

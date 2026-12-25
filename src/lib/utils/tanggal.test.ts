@@ -10,6 +10,7 @@ import {
 	labelJenisAgenda,
 	saringAgendaBulan
 } from './tanggal';
+import { ALAMAT_TAYANG } from './alamat';
 import { buatKontenIcs, namaBerkasIcs } from './ics';
 import { gabungPengaturan, PENGATURAN_BAWAAN } from '#lib/data/pengaturan';
 import { AGENDA_AWAL } from '#lib/data/konten';
@@ -66,6 +67,12 @@ describe('Utilitas tanggal & kalender Qiraati', () => {
 		expect(teks).toContain('MMQ Guru Qiraati Korcam Waru');
 		expect(teks).toContain('Agenda Korcam Waru');
 		expect(teks).not.toContain('—');
+	});
+
+	it('mencantumkan alamat yang benar-benar tayang bila domain belum diisi', () => {
+		const teks = buatTeksBagikanAgenda(AGENDA_AWAL[0]!, 'iQiraati', '');
+		expect(teks).toContain(`Sumber: iQiraati (${ALAMAT_TAYANG})`);
+		expect(buatKontenIcs(AGENDA_AWAL[0]!)).toContain(`@${ALAMAT_TAYANG}`);
 	});
 });
 

@@ -2,26 +2,33 @@
 	// Pengelolaan Artikel & Panduan bergaya almanshur.id (Tiptap, slug otomatis, info penulis,
 	// sampul, Sumber & Referensi, Pratinjau Draf, auto-simpan draf lokal, serta cari/saring/paginasi).
 	import { onMount } from 'svelte';
-	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
-	import { HARI_REFERENSI, type ArtikelItem, type ReferensiArtikel } from '#lib/data/konten';
+	import type { ArtikelItem, ReferensiArtikel } from '#lib/data/konten';
 	import {
 		artikelKeHtml,
 		buatSlug,
 		ekstrakRingkasanTeks,
 		estimasiBacaMenit,
-		kunciDrafArtikel,
 		normalisasiReferensi,
 		sanitizeHtml
 	} from '#lib/utils/artikel';
+	import {
+		bacaDrafArtikel,
+		hapusDrafArtikel,
+		labelWaktuDraf,
+		simpanDrafArtikel,
+		type DrafArtikel
+	} from '#lib/utils/drafArtikel';
+	import { tanggalWibIso } from '#lib/utils/kunjungan';
 	import InputGambar from './InputGambar.svelte';
 	import EditorArtikelTiptap from './EditorArtikelTiptap.svelte';
 
 	interface Props {
-		onPesan: (teks: string) => void;
+		onPesan: (teks: string, gagal?: boolean) => void;
 	}
 
 	let { onPesan }: Props = $props();
+	const hariIni = tanggalWibIso();
 
 	const SARAN_KATEGORI = ['Kajian', 'Panduan', 'Pelatihan', 'Pengumuman', 'Literasi'];
 	const SARAN_KET_PENULIS = [
@@ -35,27 +42,10 @@
 	];
 	const PER_HALAMAN = 15;
 
-	interface DrafLokal {
-		id: string;
-		judul: string;
-		slug: string;
-		kategori: string;
-		penulis: string;
-		penulisKeterangan: string;
-		penulisFotoUrl: string;
-		ringkasan: string;
-		gambarUrl: string;
-		isiHtml: string;
-		referensi: ReferensiArtikel[];
-		status: 'draf' | 'terbit';
-		tanggal: string;
-		unggulan: boolean;
-		disimpanPada: string;
-	}
-
 	let modeForm = $state(false);
 	let tampilPratinjau = $state(false);
 	let galat = $state('');
+	let sedangSimpan = $state(false);
 	let slugManual = $state(false);
 	let slugAsli = $state('');
 	let statusAsli = $state<'draf' | 'terbit'>('draf');
@@ -67,7 +57,7 @@
 	let halamanDaftar = $state(1);
 
 	let adaDrafBaruTersimpan = $state(false);
-	let drafTersedia = $state<DrafLokal | null>(null);
+	let drafTersedia = $state<DrafArtikel | null>(null);
 	let waktuSimpanLokal = $state('');
 	let snapshotAwal = $state('');
 	let timerAutoDraf: ReturnType<typeof setTimeout> | null = null;
@@ -85,7 +75,7 @@
 		isiHtml: '',
 		referensi: [] as ReferensiArtikel[],
 		status: 'terbit' as 'draf' | 'terbit',
-		tanggal: HARI_REFERENSI,
+		tanggal: hariIni,
 		unggulan: false,
 		ringkasDaftar: [] as string[],
 		tautanTerkait: undefined as { teks: string; href: string } | undefined
@@ -126,47 +116,19 @@
 		return daftarTersaring.slice(awal, awal + PER_HALAMAN);
 	});
 
-	function formatWaktuDraf(iso: string): string {
-		try {
-			const d = new Date(iso);
-			if (Number.isNaN(d.getTime())) return '';
-			return new Intl.DateTimeFormat('id-ID', {
-				day: '2-digit',
-				month: 'short',
-				hour: '2-digit',
-				minute: '2-digit',
-				timeZone: 'Asia/Jakarta'
-			}).format(d);
-		} catch {
-			return '';
-		}
-	}
-
-	function bacaDrafLokal(id?: string): DrafLokal | null {
-		if (!browser) return null;
-		try {
-			const mentah = localStorage.getItem(kunciDrafArtikel(id));
-			if (!mentah) return null;
-			const parsed = JSON.parse(mentah) as DrafLokal;
-			if (!parsed || typeof parsed !== 'object') return null;
-			return parsed;
-		} catch {
-			return null;
-		}
-	}
-
-	function hapusDrafLokal(id?: string) {
-		if (!browser) return;
-		try {
-			localStorage.removeItem(kunciDrafArtikel(id));
-		} catch {
-			// Abaikan bila penyimpanan lokal dibatasi
-		}
+	function hapusDrafLokal(id: string) {
+		hapusDrafArtikel(id);
 		cekDrafBaru();
 	}
 
 	function cekDrafBaru() {
-		adaDrafBaruTersimpan = Boolean(bacaDrafLokal(''));
+		adaDrafBaruTersimpan = Boolean(bacaDrafArtikel());
+	}
+
+	function simpanDrafSekarang() {
+		if (timerAutoDraf) clearTimeout(timerAutoDraf);
+		waktuSimpanLokal = labelWaktuDraf(simpanDrafArtikel($state.snapshot(form)));
+		cekDrafBaru();
 	}
 
 	onMount(() => {
@@ -182,35 +144,9 @@
 
 	$effect(() => {
 		const isiJson = JSON.stringify(form);
-		if (!browser || !modeForm || !snapshotAwal || isiJson === snapshotAwal) return;
+		if (!modeForm || !snapshotAwal || isiJson === snapshotAwal) return;
 		if (timerAutoDraf) clearTimeout(timerAutoDraf);
-		timerAutoDraf = setTimeout(() => {
-			try {
-				const nowIso = new Date().toISOString();
-				const payload: DrafLokal = {
-					id: form.id,
-					judul: form.judul,
-					slug: form.slug,
-					kategori: form.kategori,
-					penulis: form.penulis,
-					penulisKeterangan: form.penulisKeterangan,
-					penulisFotoUrl: form.penulisFotoUrl,
-					ringkasan: form.ringkasan,
-					gambarUrl: form.gambarUrl,
-					isiHtml: form.isiHtml,
-					referensi: $state.snapshot(form.referensi),
-					status: form.status,
-					tanggal: form.tanggal,
-					unggulan: form.unggulan,
-					disimpanPada: nowIso
-				};
-				localStorage.setItem(kunciDrafArtikel(form.id), JSON.stringify(payload));
-				waktuSimpanLokal = formatWaktuDraf(nowIso);
-				cekDrafBaru();
-			} catch {
-				// Abaikan bila kuota penyimpanan penuh
-			}
-		}, 600);
+		timerAutoDraf = setTimeout(simpanDrafSekarang, 600);
 		return () => {
 			if (timerAutoDraf) clearTimeout(timerAutoDraf);
 		};
@@ -235,12 +171,12 @@
 			isiHtml: '',
 			referensi: [],
 			status: 'terbit',
-			tanggal: HARI_REFERENSI,
+			tanggal: hariIni,
 			unggulan: false,
 			ringkasDaftar: [],
 			tautanTerkait: undefined
 		};
-		const draf = bacaDrafLokal('');
+		const draf = bacaDrafArtikel();
 		if (pulihkanOtomatis && draf) {
 			terapkanDraf(draf);
 			drafTersedia = null;
@@ -271,17 +207,17 @@
 			isiHtml: artikelKeHtml(art),
 			referensi: normalisasiReferensi(art.referensi),
 			status: art.status,
-			tanggal: art.tanggal || HARI_REFERENSI,
+			tanggal: art.tanggal || hariIni,
 			unggulan: Boolean(art.unggulan),
 			ringkasDaftar: [...(art.ringkasDaftar || [])],
 			tautanTerkait: art.tautanTerkait ? { ...art.tautanTerkait } : undefined
 		};
-		drafTersedia = bacaDrafLokal(idItem);
+		drafTersedia = bacaDrafArtikel(idItem);
 		snapshotAwal = JSON.stringify(form);
 		modeForm = true;
 	}
 
-	function terapkanDraf(d: DrafLokal) {
+	function terapkanDraf(d: DrafArtikel) {
 		form = {
 			...form,
 			judul: d.judul || '',
@@ -295,14 +231,16 @@
 			isiHtml: d.isiHtml || '',
 			referensi: normalisasiReferensi(d.referensi),
 			status: d.status === 'draf' ? 'draf' : 'terbit',
-			tanggal: d.tanggal || HARI_REFERENSI,
-			unggulan: Boolean(d.unggulan)
+			tanggal: d.tanggal || hariIni,
+			unggulan: Boolean(d.unggulan),
+			ringkasDaftar: d.ringkasDaftar ?? form.ringkasDaftar
 		};
 		if (d.slug) slugManual = true;
 		drafTersedia = null;
 	}
 
 	function tutupForm() {
+		if (adaPerubahan) simpanDrafSekarang();
 		modeForm = false;
 		tampilPratinjau = false;
 		galat = '';
@@ -320,6 +258,7 @@
 
 	async function simpanArtikel(e: SubmitEvent) {
 		e.preventDefault();
+		if (sedangSimpan) return;
 		galat = '';
 		const judulBersih = form.judul.trim();
 		if (!judulBersih) {
@@ -356,7 +295,7 @@
 			slug: slugBersih,
 			judul: judulBersih,
 			kategori: form.kategori.trim() || 'Kajian',
-			tanggal: form.tanggal || HARI_REFERENSI,
+			tanggal: form.tanggal || hariIni,
 			waktuBaca: `${menit} menit baca`,
 			ringkasan: ringkasanAkhir,
 			isi: [ringkasanAkhir],
@@ -372,19 +311,21 @@
 			status: form.status
 		};
 
+		sedangSimpan = true;
 		const hasil = await situs.simpanSatuArtikel(itemBaru, slugAsli);
-		hapusDrafLokal(form.id);
-		if (!hasil.ok && hasil.galat) {
-			onPesan(
-				`Artikel "${judulBersih}" tersimpan sementara di perangkat ini, namun belum tersinkron ke Supabase: ${hasil.galat}`
-			);
-		} else {
-			onPesan(
-				form.status === 'terbit'
-					? `Artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung terbit.`
-					: `Draf artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''}.`
-			);
+		sedangSimpan = false;
+		if (!hasil.ok) {
+			// Form dan drafnya dibiarkan: tulisan baru aman dibuang setelah database menerima
+			galat = `Artikel belum tersimpan, tulisan Anda masih ada di form ini: ${hasil.galat ?? 'coba lagi.'}`;
+			return;
 		}
+		onPesan(
+			form.status === 'terbit'
+				? `Artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung terbit.`
+				: `Draf artikel "${judulBersih}" berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''}.`
+		);
+		snapshotAwal = '';
+		hapusDrafLokal(form.id);
 		tutupForm();
 	}
 
@@ -393,12 +334,12 @@
 		const target = konfirmasiHapus;
 		konfirmasiHapus = null;
 		const hasil = await situs.hapusSatuArtikel({ id: target.id, slug: target.slug });
-		hapusDrafLokal(target.id || target.slug);
-		if (!hasil.ok && hasil.galat) {
-			onPesan(`Artikel "${target.judul}" dihapus lokal, namun gagal di Supabase: ${hasil.galat}`);
-		} else {
-			onPesan(`Artikel "${target.judul}" telah dihapus${hasil.tersinkron ? ' dari Supabase' : ''}.`);
+		if (!hasil.ok) {
+			onPesan(`Artikel "${target.judul}" belum terhapus: ${hasil.galat ?? 'coba lagi.'}`, true);
+			return;
 		}
+		hapusDrafLokal(target.id || target.slug);
+		onPesan(`Artikel "${target.judul}" telah dihapus${hasil.tersinkron ? ' dari Supabase' : ''}.`);
 	}
 
 	function resetFilter() {
@@ -425,11 +366,6 @@
 		{/if}
 	</div>
 
-	{#if galat}
-		<div class="rounded-2xl border border-[#b42318]/25 bg-[#fef2f2] px-4 py-3 text-xs font-semibold text-[#b42318]">
-			{galat}
-		</div>
-	{/if}
 
 	<!-- Banner pemulihan draf otomatis di halaman daftar -->
 	{#if !modeForm && adaDrafBaruTersimpan}
@@ -454,7 +390,7 @@
 					<div>
 						<span class="font-bold">Ditemukan draf lokal tersimpan otomatis</span>
 						{#if drafTersedia.disimpanPada}
-							<span class="text-[#4f5b6d]"> ({formatWaktuDraf(drafTersedia.disimpanPada)})</span>
+							<span class="text-[#4f5b6d]"> ({labelWaktuDraf(drafTersedia.disimpanPada)})</span>
 						{/if}
 					</div>
 					<div class="flex items-center gap-2">
@@ -676,6 +612,12 @@
 				{/if}
 			</div>
 
+			{#if galat}
+				<div role="alert" class="rounded-2xl border border-[#b42318]/25 bg-[#fef2f2] px-4 py-3 text-xs font-semibold text-[#b42318]">
+					{galat}
+				</div>
+			{/if}
+
 			<!-- Baris Status, Tanggal & Tombol Aksi -->
 			<div class="flex flex-wrap items-end justify-between gap-4 border-t border-[#e4dbc9] pt-4">
 				<div class="flex flex-wrap items-end gap-3">
@@ -715,8 +657,8 @@
 					>
 						Batal
 					</button>
-					<button type="submit" class="btn btn-sm btn-gelap btn-kotak !min-h-[40px]">
-						{form.status === 'terbit' ? 'Simpan & Terbitkan' : 'Simpan Draf'}
+					<button type="submit" disabled={sedangSimpan} class="btn btn-sm btn-gelap btn-kotak !min-h-[40px]">
+						{sedangSimpan ? 'Menyimpan…' : form.status === 'terbit' ? 'Simpan & Terbitkan' : 'Simpan Draf'}
 					</button>
 				</div>
 			</div>
@@ -762,10 +704,14 @@
 
 			{#if situs.artikel.length === 0}
 				<div class="space-y-2 p-10 text-center">
-					<div class="text-sm font-bold text-[#1a2332]">Belum ada artikel tersimpan.</div>
-					<p class="text-xs text-[#4f5b6d]">
-						Klik tombol "+ Tulis Artikel Baru" di atas untuk mulai menerbitkan tulisan.
-					</p>
+					<div class="text-sm font-bold text-[#1a2332]">
+						{situs.teksKosong('artikel', 'Belum ada artikel tersimpan.')}
+					</div>
+					{#if situs.statusMuat.artikel === 'siap'}
+						<p class="text-xs text-[#4f5b6d]">
+							Klik tombol "+ Tulis Artikel Baru" di atas untuk mulai menerbitkan tulisan.
+						</p>
+					{/if}
 				</div>
 			{:else if daftarTersaring.length === 0}
 				<div class="space-y-2.5 p-10 text-center">

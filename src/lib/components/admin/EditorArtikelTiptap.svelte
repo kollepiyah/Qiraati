@@ -392,7 +392,7 @@
 			<input
 				type="url"
 				bind:value={tautanDraft}
-				placeholder="https://qiraatisidoarjo.com/... atau /profil"
+				placeholder="https://... atau /profil"
 				class="min-h-[36px] min-w-[220px] flex-1 rounded-xl border border-[#b9ae9c] bg-white px-3 text-xs text-[#1a2332]"
 			/>
 			<button

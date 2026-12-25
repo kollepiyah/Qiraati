@@ -60,9 +60,11 @@
 
 		{#if daftar.length === 0}
 			<div class="max-w-xl rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
-				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada artikel pada kategori ini</h2>
+				{#if situs.statusMuat.artikel === 'siap'}
+					<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada artikel pada kategori ini</h2>
+				{/if}
 				<p class="mt-1 text-sm text-[#4f5b6d]">
-					Tulisan panduan akan tampil di sini setelah diterbitkan Amanah Cabang.
+					{situs.teksKosong('artikel', 'Tulisan panduan akan tampil di sini setelah diterbitkan Amanah Cabang.')}
 				</p>
 			</div>
 		{:else}

@@ -9,8 +9,9 @@
 		urlAudioContohQari,
 		validasiQariBaru
 	} from '#lib/utils/waqafAdmin';
-	import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
+	import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
 	import {
+		galatTanpaBaris,
 		pesanGalatSupabase,
 		qariDariBaris,
 		qariKeBaris,
@@ -18,7 +19,7 @@
 	} from '#lib/supabase/pemetaan';
 
 	interface Props {
-		onPesan: (teks: string) => void;
+		onPesan: (teks: string, gagal?: boolean) => void;
 	}
 
 	let { onPesan }: Props = $props();
@@ -30,6 +31,8 @@
 	let qariDiputar = $state<string | null>(null);
 	let audioEl = $state<HTMLAudioElement | null>(null);
 	let galatAudio = $state('');
+	let sedangSimpan = $state(false);
+	let konfirmasiHapus = $state<QariItem | null>(null);
 
 	const jumlahAktif = $derived(daftarQari.filter((q) => q.aktif).length);
 
@@ -56,37 +59,43 @@
 		}
 	}
 
-	async function simpanDaftar(baru: QariItem[], pesan?: string, idDihapus?: string) {
-		daftarQari = baru;
-		simpanQariLokal(baru);
-
-		const sb = ambilSupabase();
-		const sesi = sb ? await ambilSesiAmanah() : null;
-		if (sb && sesi) {
-			const waktu = new Date().toISOString();
-			if (idDihapus) {
-				const { error: errHapus } = await sb.from('qari_murottal').delete().eq('id', idDihapus);
-				if (errHapus) {
-					onPesan(`Tersimpan lokal, namun gagal menghapus di Supabase: ${pesanGalatSupabase(errHapus)}`);
-					return;
+	/** Database dulu, baru layar. Mengembalikan true bila daftar benar-benar tersimpan. */
+	async function simpanDaftar(baru: QariItem[], pesan: string, idDihapus = ''): Promise<boolean> {
+		if (sedangSimpan) return false;
+		sedangSimpan = true;
+		try {
+			const akses = await siapkanTulisAmanah();
+			let galat = akses.jenis === 'galat' ? akses.galat : '';
+			if (akses.jenis === 'siap') {
+				const waktu = new Date().toISOString();
+				const baris = baru.map((q, idx) => ({ ...qariKeBaris(q, idx), diperbarui_pada: waktu }));
+				const { error } = await akses.sb.from('qari_murottal').upsert(baris);
+				if (error) galat = pesanGalatSupabase(error);
+				if (!galat && idDihapus) {
+					const errHapus = galatTanpaBaris(
+						await akses.sb.from('qari_murottal').delete().eq('id', idDihapus).select('id')
+					);
+					if (errHapus) galat = pesanGalatSupabase(errHapus);
 				}
 			}
-			const baris = baru.map((q, idx) => ({ ...qariKeBaris(q, idx), diperbarui_pada: waktu }));
-			const { error } = await sb.from('qari_murottal').upsert(baris);
-			if (error) {
-				onPesan(`Tersimpan lokal, namun belum tersinkron ke Supabase: ${pesanGalatSupabase(error)}`);
-				return;
+			if (galat) {
+				onPesan(`Daftar qari belum tersimpan: ${galat}`, true);
+				return false;
 			}
+			daftarQari = baru;
+			simpanQariLokal(baru);
+			onPesan(pesan);
+			return true;
+		} finally {
+			sedangSimpan = false;
 		}
-
-		if (pesan) onPesan(pesan);
 	}
 
 	async function toggleAktif(id: string) {
 		const target = daftarQari.find((q) => q.id === id);
 		if (!target) return;
 		if (target.aktif && jumlahAktif <= 1) {
-			onPesan('Minimal satu qari harus tetap aktif agar murottal di aplikasi guru tetap berjalan.');
+			onPesan('Minimal satu qari harus tetap aktif agar murottal di aplikasi guru tetap berjalan.', true);
 			return;
 		}
 		const baru = daftarQari.map((q) => (q.id === id ? { ...q, aktif: !q.aktif } : q));
@@ -109,15 +118,20 @@
 			galatTambah = hasil.galat || 'Data qari belum lengkap.';
 			return;
 		}
-		const namaSimpan = namaBaru.trim();
+		const tersimpan = await simpanDaftar(
+			hasil.daftar,
+			`Qari "${namaBaru.trim()}" ditambahkan ke daftar murottal cabang.`
+		);
+		if (!tersimpan) return;
 		namaBaru = '';
 		idFolderBaru = '';
-		await simpanDaftar(hasil.daftar, `Qari "${namaSimpan}" ditambahkan ke daftar murottal cabang.`);
 	}
 
-	async function hapusQari(id: string) {
-		const target = daftarQari.find((q) => q.id === id);
+	async function jalankanHapus() {
+		const target = konfirmasiHapus;
+		konfirmasiHapus = null;
 		if (!target || target.bawaan) return;
+		const id = target.id;
 		const sisa = daftarQari.filter((q) => q.id !== id);
 		if (sisa.filter((q) => q.aktif).length === 0 && sisa[0]) {
 			sisa[0] = { ...sisa[0], aktif: true };
@@ -247,7 +261,7 @@
 					{#if !q.bawaan}
 						<button
 							type="button"
-							onclick={() => hapusQari(q.id)}
+							onclick={() => (konfirmasiHapus = q)}
 							class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !px-2.5 !text-xs !text-[#b42318]"
 						>
 							Hapus
@@ -293,7 +307,48 @@
 			<p class="text-xs font-bold text-[#b42318]">{galatTambah}</p>
 		{/if}
 		<div>
-			<button type="submit" class="btn btn-sm btn-gelap btn-kotak">Tambah Qari</button>
+			<button type="submit" disabled={sedangSimpan} class="btn btn-sm btn-gelap btn-kotak">Tambah Qari</button>
 		</div>
 	</form>
 </section>
+
+<!-- Dialog Konfirmasi Hapus Qari -->
+{#if konfirmasiHapus}
+	<div
+		role="dialog"
+		aria-modal="true"
+		aria-labelledby="judul-hapus-qari"
+		class="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
+	>
+		<button
+			type="button"
+			aria-label="Tutup konfirmasi"
+			onclick={() => (konfirmasiHapus = null)}
+			class="fixed inset-0 border-0 bg-[#0b1019]/60 p-0"
+		></button>
+		<div class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl border border-[#e4dbc9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-6">
+			<h3 id="judul-hapus-qari" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
+				Hapus qari ini?
+			</h3>
+			<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
+				<strong>{konfirmasiHapus.nama}</strong> hilang dari pilihan qari di aplikasi guru. Bila hanya ingin menyembunyikannya, pakai tombol Nonaktifkan.
+			</p>
+			<div class="flex flex-wrap justify-end gap-2">
+				<button
+					type="button"
+					onclick={() => (konfirmasiHapus = null)}
+					class="btn btn-sm btn-garis btn-kotak"
+				>
+					Batal
+				</button>
+				<button
+					type="button"
+					onclick={jalankanHapus}
+					class="btn btn-sm btn-garis btn-kotak !border-[#b42318] !text-[#b42318]"
+				>
+					Hapus
+				</button>
+			</div>
+		</div>
+	</div>
+{/if}

@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { situs } from '#lib/stores/situs.svelte';
+	import { labelJumlahFoto, sampulAlbum } from '#lib/utils/album';
 	import { formatRentangTanggal } from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
 
@@ -60,9 +61,11 @@
 
 		{#if daftar.length === 0}
 			<div class="max-w-xl rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
-				<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada album pada kategori ini</h2>
+				{#if situs.statusMuat.album === 'siap'}
+					<h2 class="font-serif-judul text-xl font-semibold text-[#1a2332]">Belum ada album pada kategori ini</h2>
+				{/if}
 				<p class="mt-1 text-sm text-[#4f5b6d]">
-					Album foto kegiatan akan tampil setelah diunggah Amanah Cabang.
+					{situs.teksKosong('album', 'Album foto kegiatan akan tampil setelah diunggah Amanah Cabang.')}
 				</p>
 			</div>
 		{:else}
@@ -72,14 +75,13 @@
 						href="/dokumentasi/{alb.slug}"
 						class="kartu-terang group flex flex-col overflow-hidden rounded-[22px] text-[#1a2332] no-underline hover:-translate-y-1"
 					>
-						{#if alb.sampulUrl}
+						{#if sampulAlbum(alb)}
 							<div class="aspect-[16/10] overflow-hidden bg-[#efe6d8]">
-								<img src={alb.sampulUrl} alt={alb.judul} loading="lazy" class="h-full w-full object-cover" />
+								<img src={sampulAlbum(alb)} alt={alb.judul} loading="lazy" class="h-full w-full object-cover" />
 							</div>
 						{:else}
 							<div class="flex aspect-[16/10] flex-col items-center justify-center p-4 text-center {warnaMap[alb.warnaSampul] ?? warnaMap.tembaga}">
-								<strong class="text-sm font-bold">Foto belum diunggah</strong>
-								<span class="text-xs opacity-85">{alb.foto.length} foto</span>
+								<strong class="text-sm font-bold">{labelJumlahFoto(alb)}</strong>
 							</div>
 						{/if}
 						<div class="flex flex-1 flex-col p-5">

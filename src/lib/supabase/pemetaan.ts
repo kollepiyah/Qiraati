@@ -217,6 +217,19 @@ export function pesanGalatSupabase(
 	return msg || bawaan;
 }
 
+/**
+ * RLS menolak hapus dan ubah tanpa galat (0 baris berubah), jadi baris yang kembali ikut diperiksa.
+ * Pakai pada hasil `.delete()` / `.update()` yang diakhiri `.select(...)`.
+ */
+export function galatTanpaBaris(res: { data: unknown[] | null; error: unknown }): unknown {
+	if (res.error) return res.error;
+	if (res.data && res.data.length > 0) return null;
+	return {
+		message:
+			'Database tidak mengubah apa pun. Muat ulang halaman; bila datanya masih ada, akun ini belum terdaftar sebagai Amanah Cabang aktif.'
+	};
+}
+
 export function agendaDariBaris(row: BarisAgendaDb): AgendaItem {
 	const jenis = row.jenis === 'korcam' ? 'korcam' : 'umum';
 	return {

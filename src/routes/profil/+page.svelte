@@ -177,7 +177,7 @@
 
 				{#if profil.pilar.length > 0}
 					<div class="space-y-3.5">
-						{#each profil.pilar as pil (pil.nomor)}
+						{#each profil.pilar as pil}
 							<article class="kartu-terang grid grid-cols-1 gap-3 rounded-[22px] p-5 md:grid-cols-[120px_240px_1fr] md:items-start md:gap-6">
 								<div class="flex items-center gap-2 md:flex-col md:items-start md:gap-1">
 									<span class="font-serif-judul angka text-lg font-bold text-[#7d4e21]">{pil.nomor}</span>
@@ -283,7 +283,7 @@
 				{/if}
 
 				<ul class="mt-5 grid list-none grid-cols-1 gap-3 p-0 sm:grid-cols-2 lg:grid-cols-3">
-					{#each profil.korcam as k (k.kode)}
+					{#each profil.korcam as k}
 						<li class="flex items-center justify-between gap-3 rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3">
 							<span class="text-sm font-semibold text-[#1a2332]">{k.nama}</span>
 							<span class="angka shrink-0 rounded-md bg-[#f7f2ea] px-2 py-0.5 text-xs font-bold text-[#7d4e21]">

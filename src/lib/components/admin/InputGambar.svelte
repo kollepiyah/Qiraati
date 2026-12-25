@@ -1,6 +1,6 @@
 <script lang="ts">
-	// Input gambar ganda: pilih berkas dari perangkat (otomatis unggah ke Supabase Storage saat masuk,
-	// atau fallback ke data URL lokal) maupun tempel tautan gambar secara langsung.
+	// Input gambar ganda: pilih berkas dari perangkat (diunggah ke Supabase Storage; menjadi data URL
+	// hanya di mode pratinjau) maupun tempel tautan gambar secara langsung.
 	import { unggahMediaQiraati, type FolderMediaQiraati } from '#lib/supabase/client';
 
 	interface Props {

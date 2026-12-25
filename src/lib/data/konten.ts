@@ -89,7 +89,6 @@ export const BULAN_HIJRI = [
 	'Dzulhijjah'
 ] as const;
 
-export const HARI_REFERENSI = '2026-12-24';
 
 export const AGENDA_AWAL: AgendaItem[] = [
 	{

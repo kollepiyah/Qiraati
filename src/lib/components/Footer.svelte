@@ -140,7 +140,7 @@
 					</div>
 				{/if}
 				<ul class="m-0 list-none space-y-2 p-0 text-[13px]">
-					{#each profil.layanan as lay (lay.nomor)}
+					{#each profil.layanan as lay}
 						<li>
 							<a href="/profil" class="inline-flex items-center gap-1.5 text-[#cdd4df] no-underline transition hover:text-white">
 								<span class="text-[#e5bc91]" aria-hidden="true">›</span>

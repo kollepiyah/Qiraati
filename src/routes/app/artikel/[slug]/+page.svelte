@@ -14,6 +14,9 @@
 		sanitizeHtml
 	} from '#lib/utils/artikel';
 	import { urlAman } from '#lib/utils/keamanan';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	let toast = $state('');
 	let timerToast: ReturnType<typeof setTimeout> | null = null;
@@ -23,7 +26,7 @@
 	const art = $derived(
 		situs.artikel.find(
 			(a) => a.slug === page.params.slug && (amanahApp.aktif || a.status === 'terbit')
-		) ?? null
+		) ?? data.artikel
 	);
 	const lainnya = $derived(
 		situs.artikel.filter((a) => a.status === 'terbit' && a.slug !== page.params.slug).slice(0, 3)
@@ -70,7 +73,7 @@
 </script>
 
 <svelte:head>
-	<title>{art ? art.judul : 'Artikel tidak ditemukan'} - {idt.nama_navbar || 'iQiraati'}</title>
+	<title>{art ? art.judul : 'Artikel & Kajian'} - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
 <div class="flex min-h-dvh w-full flex-col">
@@ -136,7 +139,7 @@
 				style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
 			>
 				<p class="m-0 text-[14px]" style="color: var(--app-muted);">
-					Artikel yang diminta belum tersedia.
+					{situs.teksKosong('artikel', 'Artikel yang diminta belum tersedia.')}
 				</p>
 				<a
 					href="/app/artikel"
@@ -277,7 +280,10 @@
 	<LembarFormArtikel
 		terbuka={formEditBuka}
 		artikelEdit={art}
-		onTutup={() => (formEditBuka = false)}
+		onTutup={(adaDraf) => {
+			formEditBuka = false;
+			if (adaDraf) tampilkanToast('Tulisan disimpan sebagai draf di perangkat ini.');
+		}}
 		onSelesai={({ artikel, pesan }) => {
 			formEditBuka = false;
 			tampilkanToast(pesan);

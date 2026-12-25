@@ -1,10 +1,13 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import { browser } from '$app/env';
-	import { situs } from '#lib/stores/situs.svelte';
-	import type { PengaturanWeb } from '#lib/data/pengaturan';
+	import { situs, type HasilSinkron } from '#lib/stores/situs.svelte';
+	import { nomorUrutBaru, type PengaturanWeb } from '#lib/data/pengaturan';
 	import type { AgendaItem, AlbumDokumentasi } from '#lib/data/konten';
-	import { HARI_REFERENSI } from '#lib/data/konten';
+	import { alamatSitus } from '#lib/utils/alamat';
+	import { labelJumlahFoto } from '#lib/utils/album';
+	import { slugUnik } from '#lib/utils/artikel';
+	import { tanggalWibIso } from '#lib/utils/kunjungan';
 	import { hitungHijriah, hitungPasaran, labelJenisAgenda } from '#lib/utils/tanggal';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
@@ -39,6 +42,7 @@
 		| 'dokumentasi';
 
 	const modeSupabase = supabaseTersedia();
+	const hariIni = tanggalWibIso();
 	let memeriksaSesi = $state(modeSupabase);
 	let sedangMasuk = $state(false);
 	let sudahMasuk = $state(false);
@@ -51,18 +55,26 @@
 	let menuHpTerbuka = $state(false);
 	let tampilRiwayat = $state(false);
 	let pesanSimpan = $state('');
+	let pesanGagal = $state(false);
+	let sedangSimpan = $state(false);
 	let tujuanTertunda = $state<{ jenis: 'menu'; target: MenuAdmin } | { jenis: 'keluar' } | null>(null);
+	// Aksi yang tidak bisa diurungkan menunggu satu ketukan lagi di dialog konfirmasi
+	let konfirmasi = $state<{
+		judul: string;
+		isi: string;
+		tombol: string;
+		jalankan: () => Promise<void>;
+	} | null>(null);
 
 	// Salinan kerja form pengaturan agar tidak langsung menimpa sebelum tombol Simpan ditekan
 	let form = $state<PengaturanWeb>(structuredClone($state.snapshot(situs.pengaturan)));
 	let adaPerubahan = $state(false);
 
-	// Form tambah/edit agenda
-	let agendaBaru = $state<AgendaItem>({
+	const agendaKosong = (): AgendaItem => ({
 		id: '',
 		judul: '',
-		mulai: '2026-12-27',
-		akhir: '2026-12-27',
+		mulai: hariIni,
+		akhir: hariIni,
 		jam: '08.00-12.00',
 		tempat: '',
 		peserta: '',
@@ -70,20 +82,20 @@
 		jenis: 'umum',
 		korcam: ''
 	});
-	let galatAgenda = $state('');
-
-	// Form tambah album ringkas
-	let albumBaru = $state({
+	const albumKosong = () => ({
 		judul: '',
 		kategori: 'Pembinaan' as AlbumDokumentasi['kategori'],
-		tanggalMulai: '2026-12-20',
+		tanggalMulai: hariIni,
 		tempat: '',
 		ringkasan: '',
 		sampulUrl: ''
 	});
+	let agendaBaru = $state<AgendaItem>(agendaKosong());
+	let galatAgenda = $state('');
+	let albumBaru = $state(albumKosong());
 
-	const pratinjauHijri = $derived(hitungHijriah(HARI_REFERENSI, form.koreksi_hijriah));
-	const pasaranRef = $derived(hitungPasaran(HARI_REFERENSI));
+	const pratinjauHijri = $derived(hitungHijriah(hariIni, form.koreksi_hijriah));
+	const pasaranHariIni = hitungPasaran(hariIni);
 	const jumlahDrafWaqaf = $derived(waqafAdmin.ringkasanSemuaDraf().totalPerubahan);
 	const tampilNavBawahHp = $derived(menuAktif !== 'waqaf');
 	const perluSimpanPengaturanWeb = $derived(
@@ -162,6 +174,23 @@
 		};
 	});
 
+	function beriKabar(teks: string, gagal = false) {
+		pesanSimpan = teks;
+		pesanGagal = gagal;
+	}
+
+	/** Hijau hanya untuk yang benar-benar tersimpan; yang gagal menyebut sebabnya. */
+	function kabariHasil(hasil: HasilSinkron, berhasil: string, gagal: string): boolean {
+		beriKabar(hasil.ok ? berhasil : `${gagal}: ${hasil.galat ?? 'coba lagi.'}`, !hasil.ok);
+		return hasil.ok;
+	}
+
+	async function jalankanKonfirmasi() {
+		const aksi = konfirmasi;
+		konfirmasi = null;
+		await aksi?.jalankan();
+	}
+
 	function mintaPindahMenu(tujuan: MenuAdmin) {
 		if (tujuan === menuAktif) {
 			menuHpTerbuka = false;
@@ -196,16 +225,21 @@
 
 		if (aksi === 'terbitkan') {
 			const hasil = await waqafAdmin.terbitkanSemuaDraf(namaAkunTampil);
+			if (hasil.galat) {
+				// Tetap di sini: pindah atau keluar sekarang membuat draf yang gagal terbit terlupakan
+				beriKabar(`Tanda waqaf belum terbit, drafnya masih ada di sini: ${hasil.galat}`, true);
+				return;
+			}
 			if (hasil.totalPerubahan > 0) {
-				pesanSimpan = hasil.galat
-					? `Perubahan tanda waqaf (${hasil.ringkas}) tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
-					: `Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`;
+				beriKabar(
+					`Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
+				);
 			}
 		} else if (aksi === 'abaikan') {
 			waqafAdmin.buangSemuaDraf();
-			pesanSimpan = 'Perubahan draf tanda waqaf diabaikan.';
+			beriKabar('Perubahan draf tanda waqaf diabaikan.');
 		} else {
-			pesanSimpan = 'Draf tanda waqaf tetap disimpan sementara sampai Anda menerbitkannya.';
+			beriKabar('Draf tanda waqaf tetap disimpan sementara sampai Anda menerbitkannya.');
 		}
 
 		if (target.jenis === 'keluar') {
@@ -265,15 +299,44 @@
 	}
 
 	async function simpanSemua() {
-		const hasil = await situs.simpanPengaturan(
-			structuredClone($state.snapshot(form)),
-			`Disimpan dari menu ${menuAktif}`
-		);
-		adaPerubahan = false;
-		pesanSimpan =
-			!hasil.ok && hasil.galat
-				? `Pengaturan tersimpan di perangkat ini, namun belum tersinkron ke Supabase: ${hasil.galat}`
-				: `Semua perubahan pengaturan web berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung aktif di situs.`;
+		if (sedangSimpan) return;
+		sedangSimpan = true;
+		const dikirim = $state.snapshot(form);
+		try {
+			const hasil = await situs.simpanPengaturan(dikirim, `Disimpan dari menu ${menuAktif}`);
+			const tersimpan = kabariHasil(
+				hasil,
+				`Semua perubahan pengaturan web berhasil disimpan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung aktif di situs.`,
+				'Pengaturan belum tersimpan, isian Anda masih ada di form ini'
+			);
+			// Baris kosong dibuang saat menyimpan, jadi form disamakan lagi kecuali sudah diketik lagi
+			if (tersimpan && JSON.stringify($state.snapshot(form)) === JSON.stringify(dikirim)) {
+				form = structuredClone($state.snapshot(situs.pengaturan));
+				adaPerubahan = false;
+			}
+		} finally {
+			sedangSimpan = false;
+		}
+	}
+
+	function mintaKembaliBawaan() {
+		konfirmasi = {
+			judul: 'Kembalikan ke bawaan awal?',
+			isi: 'Semua teks, foto, dan setelan web diganti isi bawaan untuk semua pengunjung. Versi sekarang tetap tersimpan di Riwayat.',
+			tombol: 'Kembalikan',
+			jalankan: async () => {
+				const hasil = await situs.pulihkanPengaturanBawaan();
+				const berhasil = kabariHasil(
+					hasil,
+					`Pengaturan dikembalikan ke bawaan awal${hasil.tersinkron ? ' di Supabase' : ''}.`,
+					'Belum dikembalikan ke bawaan'
+				);
+				if (!berhasil) return;
+				form = structuredClone($state.snapshot(situs.pengaturan));
+				adaPerubahan = false;
+				tampilRiwayat = false;
+			}
+		};
 	}
 
 	function unduhCadanganJson() {
@@ -298,7 +361,7 @@
 		form = structuredClone($state.snapshot(data));
 		adaPerubahan = true;
 		tampilRiwayat = false;
-		pesanSimpan = 'Versi cadangan dimuat ke form. Tekan "Simpan Semua Perubahan" untuk menerapkan.';
+		beriKabar('Versi cadangan dimuat ke form. Tekan "Simpan" untuk menerapkan.');
 	}
 
 	async function simpanAgendaBaru(e: SubmitEvent) {
@@ -318,43 +381,45 @@
 			akhir: agendaBaru.akhir || agendaBaru.mulai,
 			korcam: agendaBaru.jenis === 'korcam' ? (agendaBaru.korcam || '').trim() : undefined
 		};
-		const hasil = await situs.simpanSatuAgenda(baru);
-		agendaBaru = {
-			id: '',
-			judul: '',
-			mulai: '2026-12-27',
-			akhir: '2026-12-27',
-			jam: '08.00-12.00',
-			tempat: '',
-			peserta: '',
-			catatan: '',
-			jenis: 'umum',
-			korcam: ''
-		};
-		pesanSimpan =
-			!hasil.ok && hasil.galat
-				? `Jadwal kegiatan tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
-				: `Jadwal kegiatan berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung tampil di situs.`;
+		sedangSimpan = true;
+		try {
+			const hasil = await situs.simpanSatuAgenda(baru);
+			const berhasil = kabariHasil(
+				hasil,
+				`Jadwal kegiatan berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''} dan langsung tampil di situs.`,
+				'Jadwal kegiatan belum tersimpan'
+			);
+			if (berhasil) agendaBaru = agendaKosong();
+		} finally {
+			sedangSimpan = false;
+		}
 	}
 
-	async function hapusAgenda(id: string) {
-		const hasil = await situs.hapusSatuAgenda(id);
-		pesanSimpan =
-			!hasil.ok && hasil.galat
-				? `Kegiatan dihapus lokal, namun gagal dihapus di Supabase: ${hasil.galat}`
-				: `Kegiatan dihapus dari daftar${hasil.tersinkron ? ' dan Supabase' : ''}.`;
+	function mintaHapusAgenda(a: AgendaItem) {
+		konfirmasi = {
+			judul: 'Hapus kegiatan ini?',
+			isi: `"${a.judul}" (${a.mulai}) hilang dari kalender situs dan aplikasi guru. Tidak bisa dikembalikan.`,
+			tombol: 'Hapus',
+			jalankan: async () => {
+				const hasil = await situs.hapusSatuAgenda(a.id);
+				kabariHasil(
+					hasil,
+					`Kegiatan "${a.judul}" dihapus${hasil.tersinkron ? ' dari Supabase' : ''}.`,
+					'Kegiatan belum terhapus'
+				);
+			}
+		};
 	}
 
 	async function tambahAlbum(e: SubmitEvent) {
 		e.preventDefault();
 		if (!albumBaru.judul.trim()) return;
-		const slug =
-			albumBaru.judul
-				.toLowerCase()
-				.replace(/[^a-z0-9]+/g, '-')
-				.replace(/^-|-$/g, '') || `album-${Date.now()}`;
 		const baru: AlbumDokumentasi = {
-			slug,
+			slug: slugUnik(
+				albumBaru.judul,
+				situs.album.map((a) => a.slug),
+				'album'
+			),
 			judul: albumBaru.judul.trim(),
 			kategori: albumBaru.kategori,
 			tanggalMulai: albumBaru.tanggalMulai,
@@ -376,19 +441,34 @@
 					]
 				: []
 		};
-		const hasil = await situs.simpanSatuAlbum(baru);
-		albumBaru = { judul: '', kategori: 'Pembinaan', tanggalMulai: '2026-12-20', tempat: '', ringkasan: '', sampulUrl: '' };
-		pesanSimpan =
-			!hasil.ok && hasil.galat
-				? `Album tersimpan lokal, namun belum tersinkron ke Supabase: ${hasil.galat}`
-				: `Album dokumentasi berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''}.`;
+		sedangSimpan = true;
+		try {
+			const hasil = await situs.simpanSatuAlbum(baru);
+			const berhasil = kabariHasil(
+				hasil,
+				`Album dokumentasi berhasil ditambahkan${hasil.tersinkron ? ' ke Supabase' : ''}.`,
+				'Album belum tersimpan'
+			);
+			if (berhasil) albumBaru = albumKosong();
+		} finally {
+			sedangSimpan = false;
+		}
 	}
 
-	async function hapusAlbum(slug: string) {
-		const hasil = await situs.hapusSatuAlbum(slug);
-		if (!hasil.ok && hasil.galat) {
-			pesanSimpan = `Album dihapus lokal, namun gagal dihapus di Supabase: ${hasil.galat}`;
-		}
+	function mintaHapusAlbum(alb: AlbumDokumentasi) {
+		konfirmasi = {
+			judul: 'Hapus album ini?',
+			isi: `"${alb.judul}" (${labelJumlahFoto(alb)}) hilang dari situs dan aplikasi guru. Tidak bisa dikembalikan.`,
+			tombol: 'Hapus',
+			jalankan: async () => {
+				const hasil = await situs.hapusSatuAlbum(alb.slug);
+				kabariHasil(
+					hasil,
+					`Album "${alb.judul}" dihapus${hasil.tersinkron ? ' dari Supabase' : ''}.`,
+					'Album belum terhapus'
+				);
+			}
+		};
 	}
 
 	const KELOMPOK_MENU: { judul: string; item: { id: MenuAdmin; label: string }[] }[] = [
@@ -439,6 +519,13 @@
 <svelte:head>
 	<title>Pengelolaan Situs - {situs.pengaturan.identitas.nama_situs}</title>
 </svelte:head>
+
+<!-- Tab yang ditutup saat form belum disimpan menghilangkan seluruh suntingan -->
+<svelte:window
+	onbeforeunload={(e) => {
+		if (adaPerubahan || jumlahDrafWaqaf > 0) e.preventDefault();
+	}}
+/>
 
 {#if memeriksaSesi}
 	<div class="flex min-h-dvh items-center justify-center bg-[#f7f2ea] px-4 py-10">
@@ -618,8 +705,8 @@
 							>
 								Riwayat ({situs.riwayat.length})
 							</button>
-							<button type="button" onclick={simpanSemua} class="btn btn-sm btn-tembaga btn-kotak !min-h-[38px] !px-3">
-								Simpan
+							<button type="button" disabled={sedangSimpan} onclick={simpanSemua} class="btn btn-sm btn-tembaga btn-kotak !min-h-[38px] !px-3">
+								{sedangSimpan ? 'Menyimpan…' : 'Simpan'}
 							</button>
 						{/if}
 					</div>
@@ -628,8 +715,19 @@
 
 			<div class="mx-auto w-full max-w-5xl flex-1 space-y-5 px-4 py-6 sm:px-6 {tampilNavBawahHp ? 'pb-24 lg:pb-8' : ''}">
 				{#if pesanSimpan}
-					<div role="status" class="rounded-2xl border border-[#1d6b43]/30 bg-[#ecfdf5] px-4 py-3 text-xs font-bold text-[#1d6b43]">
+					<div
+						role={pesanGagal ? 'alert' : 'status'}
+						class="rounded-2xl border px-4 py-3 text-xs font-bold {pesanGagal
+							? 'border-[#b42318]/30 bg-[#fef2f2] text-[#b42318]'
+							: 'border-[#1d6b43]/30 bg-[#ecfdf5] text-[#1d6b43]'}"
+					>
 						{pesanSimpan}
+					</div>
+				{/if}
+
+				{#if perluSimpanPengaturanWeb && situs.pengaturanDiDatabase === false}
+					<div class="rounded-2xl border border-[#e5bc91] bg-[#fcf9f2] px-4 py-3 text-xs leading-relaxed text-[#7d4e21]">
+						<strong>Pengaturan web belum pernah tersimpan di database:</strong> isian yang tampil di sini baru ada di peramban Anda. Periksa sekali lagi, lalu tekan Simpan supaya sampai ke semua pengunjung.
 					</div>
 				{/if}
 
@@ -652,16 +750,7 @@
 								</button>
 								<button
 									type="button"
-									onclick={async () => {
-										const hasil = await situs.pulihkanPengaturanBawaan();
-										form = structuredClone($state.snapshot(situs.pengaturan));
-										adaPerubahan = false;
-										tampilRiwayat = false;
-										pesanSimpan =
-											!hasil.ok && hasil.galat
-												? `Dikembalikan ke bawaan secara lokal, namun gagal di Supabase: ${hasil.galat}`
-												: `Pengaturan dikembalikan ke bawaan awal${hasil.tersinkron ? ' di Supabase' : ''}.`;
-									}}
+									onclick={mintaKembaliBawaan}
 									class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
 								>
 									Kembalikan Bawaan
@@ -701,12 +790,12 @@
 				{:else if menuAktif === 'waqaf'}
 					<EditorWaqafAdmin
 						namaPengurus={namaAkunTampil}
-						onPesan={(teks) => (pesanSimpan = teks)}
+						onPesan={beriKabar}
 					/>
 				{:else if menuAktif === 'qari'}
-					<KelolaQariAdmin onPesan={(teks) => (pesanSimpan = teks)} />
+					<KelolaQariAdmin onPesan={beriKabar} />
 				{:else if menuAktif === 'pengurus'}
-					<KelolaPengurusAdmin surelAktif={emailMasuk} onPesan={(teks) => (pesanSimpan = teks)} />
+					<KelolaPengurusAdmin surelAktif={emailMasuk} onPesan={beriKabar} />
 
 				<!-- ============================================================
 				     MENU 1: HERO, FOTO UTAMA (MUSHAF TERBUKA) & PITA BERJALAN
@@ -1085,8 +1174,10 @@
 								<button
 									type="button"
 									onclick={() => {
-										const no = String(form.profil.layanan.length + 1).padStart(2, '0');
-										form.profil.layanan = [...form.profil.layanan, { nomor: no, judul: '', deskripsi: '' }];
+										form.profil.layanan = [
+											...form.profil.layanan,
+											{ nomor: nomorUrutBaru(form.profil.layanan), judul: '', deskripsi: '' }
+										];
 										tandaiUbah();
 									}}
 									class="btn btn-sm btn-garis btn-kotak !min-h-[34px]"
@@ -1261,10 +1352,10 @@
 								<button
 									type="button"
 									onclick={() => {
-										const no = String(form.profil.pilar.length + 1).padStart(2, '0');
+										const no = nomorUrutBaru(form.profil.pilar);
 										form.profil.pilar = [
 											...form.profil.pilar,
-											{ nomor: no, singkatan: '', nama: '', tahap: `Pilar ${form.profil.pilar.length + 1}`, sasaran: '', ringkasan: '', uraian: '' }
+											{ nomor: no, singkatan: '', nama: '', tahap: `Pilar ${Number(no)}`, sasaran: '', ringkasan: '', uraian: '' }
 										];
 										tandaiUbah();
 									}}
@@ -1949,7 +2040,7 @@
 										</button>
 									{/each}
 								</div>
-								<div class="angka mt-1 text-[#4f5b6d]">Pratinjau: {pratinjauHijri.teks}, {pasaranRef}</div>
+								<div class="angka mt-1 text-[#4f5b6d]">Hari ini: {pratinjauHijri.teks}, {pasaranHariIni}</div>
 							</div>
 						</div>
 
@@ -1995,7 +2086,7 @@
 								<p class="text-xs font-bold text-[#b42318] sm:col-span-2">{galatAgenda}</p>
 							{/if}
 							<div class="sm:col-span-2">
-								<button type="submit" class="btn btn-md btn-gelap btn-kotak">Simpan kegiatan</button>
+								<button type="submit" disabled={sedangSimpan} class="btn btn-md btn-gelap btn-kotak">Simpan kegiatan</button>
 							</div>
 						</form>
 
@@ -2013,10 +2104,14 @@
 										<span class="font-bold text-[#1a2332]">{a.judul}</span>
 										<span class="angka text-[#4f5b6d]">{a.mulai}{a.akhir && a.akhir !== a.mulai ? ` sampai ${a.akhir}` : ''}</span>
 									</div>
-									<button type="button" onclick={() => hapusAgenda(a.id)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
+									<button type="button" onclick={() => mintaHapusAgenda(a)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
 										Hapus
 									</button>
 								</div>
+							{:else}
+								<p class="py-3 text-xs text-[#4f5b6d]">
+									{situs.teksKosong('agenda', 'Belum ada kegiatan. Isi formulir di atas untuk menambah yang pertama.')}
+								</p>
 							{/each}
 						</div>
 					</section>
@@ -2025,7 +2120,7 @@
 				     MENU 6: ARTIKEL & PANDUAN (GAYA ALMANSHUR.ID + TIPTAP)
 				     ============================================================ -->
 				{:else if menuAktif === 'artikel'}
-					<KelolaArtikelAdmin onPesan={(teks) => (pesanSimpan = teks)} />
+					<KelolaArtikelAdmin onPesan={beriKabar} />
 
 				<!-- ============================================================
 				     MENU 7: DOKUMENTASI ALBUM
@@ -2073,7 +2168,7 @@
 								value={albumBaru.sampulUrl}
 								onchange={(v) => (albumBaru.sampulUrl = v)}
 							/>
-							<button type="submit" class="btn btn-md btn-gelap btn-kotak">Simpan album</button>
+							<button type="submit" disabled={sedangSimpan} class="btn btn-md btn-gelap btn-kotak">Simpan album</button>
 						</form>
 
 						<div class="divide-y divide-[#e4dbc9]">
@@ -2081,12 +2176,16 @@
 								<div class="flex flex-wrap items-center justify-between gap-2 py-3 text-xs sm:text-sm">
 									<div>
 										<span class="font-bold text-[#1a2332]">{alb.judul}</span>
-										<span class="ml-2 text-[#4f5b6d]">({alb.kategori}, {alb.foto.length} foto)</span>
+										<span class="ml-2 text-[#4f5b6d]">({alb.kategori}, {labelJumlahFoto(alb)})</span>
 									</div>
-									<button type="button" onclick={() => hapusAlbum(alb.slug)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
+									<button type="button" onclick={() => mintaHapusAlbum(alb)} class="btn btn-sm btn-garis btn-kotak !min-h-[34px] !text-xs !text-[#b42318]">
 										Hapus
 									</button>
 								</div>
+							{:else}
+								<p class="py-3 text-xs text-[#4f5b6d]">
+									{situs.teksKosong('album', 'Belum ada album. Isi formulir di atas untuk menambah yang pertama.')}
+								</p>
 							{/each}
 						</div>
 					</section>
@@ -2190,7 +2289,7 @@
 						<img src="/img/logo-sm.png" alt="Logo Qiraati" width="32" height="32" class="h-8 w-8 object-contain" />
 						<div>
 							<div class="font-serif-judul text-sm font-bold text-white">Amanah Cabang</div>
-							<div class="text-[11px] text-[#e5bc91]">qiraatisidoarjo.com</div>
+							<div class="text-[11px] text-[#e5bc91]">{alamatSitus(situs.pengaturan.identitas.domain)}</div>
 						</div>
 					</div>
 					<button
@@ -2303,6 +2402,45 @@
 						class="btn btn-sm btn-garis btn-kotak !text-[#b42318]"
 					>
 						Abaikan perubahan
+					</button>
+				</div>
+			</div>
+		</div>
+	{/if}
+
+	<!-- Dialog Konfirmasi Hapus Agenda, Hapus Album & Kembalikan Bawaan -->
+	{#if konfirmasi}
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-labelledby="judul-konfirmasi-admin"
+			class="fixed inset-0 z-[100] flex items-end justify-center sm:items-center sm:p-4"
+		>
+			<button
+				type="button"
+				aria-label="Tutup konfirmasi"
+				onclick={() => (konfirmasi = null)}
+				class="fixed inset-0 border-0 bg-[#0b1019]/60 p-0"
+			></button>
+			<div class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl border border-[#e4dbc9] bg-white p-5 pb-7 shadow-2xl sm:rounded-3xl sm:p-6">
+				<h3 id="judul-konfirmasi-admin" class="font-serif-judul text-lg font-semibold text-[#1a2332]">
+					{konfirmasi.judul}
+				</h3>
+				<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">{konfirmasi.isi}</p>
+				<div class="flex flex-wrap justify-end gap-2">
+					<button
+						type="button"
+						onclick={() => (konfirmasi = null)}
+						class="btn btn-sm btn-garis btn-kotak"
+					>
+						Batal
+					</button>
+					<button
+						type="button"
+						onclick={jalankanKonfirmasi}
+						class="btn btn-sm btn-garis btn-kotak !border-[#b42318] !text-[#b42318]"
+					>
+						{konfirmasi.tombol}
 					</button>
 				</div>
 			</div>

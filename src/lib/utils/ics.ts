@@ -3,13 +3,15 @@
 // acara seharian (VALUE=DATE) dengan jam dicantumkan di bagian keterangan (DESCRIPTION).
 
 import type { AgendaItem } from '#lib/data/konten';
+import { alamatSitus } from '#lib/utils/alamat';
 import { parseIsoLokal } from '#lib/utils/tanggal';
 
 function escapeIcs(teks: string): string {
 	return teks.replace(/\\/g, '\\\\').replace(/\r?\n/g, '\\n').replace(/,/g, '\\,').replace(/;/g, '\\;');
 }
 
-export function buatKontenIcs(item: AgendaItem, domain = 'qiraatisidoarjo.com'): string {
+export function buatKontenIcs(item: AgendaItem, domain = ''): string {
+	const alamat = alamatSitus(domain);
 	const mulai = item.mulai.replace(/-/g, '');
 	const akhirDt = parseIsoLokal(item.akhir || item.mulai);
 	// DTEND pada format VALUE=DATE bersifat eksklusif (hari setelah tanggal akhir)
@@ -31,9 +33,9 @@ export function buatKontenIcs(item: AgendaItem, domain = 'qiraatisidoarjo.com'):
 	return [
 		'BEGIN:VCALENDAR',
 		'VERSION:2.0',
-		`PRODID:-//Qiraati Cabang Sidoarjo//${domain}//ID`,
+		`PRODID:-//Qiraati Cabang Sidoarjo//${alamat}//ID`,
 		'BEGIN:VEVENT',
-		`UID:${item.id}@${domain}`,
+		`UID:${item.id}@${alamat}`,
 		`DTSTART;VALUE=DATE:${mulai}`,
 		`DTEND;VALUE=DATE:${akhir}`,
 		`SUMMARY:${escapeIcs(item.judul)}`,

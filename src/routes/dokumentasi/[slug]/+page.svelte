@@ -1,26 +1,25 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
+	import { fotoTampil } from '#lib/utils/album';
 	import { gerakCepat } from '#lib/utils/animasi';
 	import { formatRentangTanggal } from '#lib/utils/tanggal';
 	import LatarBintang from '#lib/components/LatarBintang.svelte';
+	import type { PageProps } from './$types';
+
+	let { data }: PageProps = $props();
 
 	let indeksAktif = $state<number | null>(null);
 	let bingkaiEl = $state<HTMLElement | null>(null);
 	let sentuhX = 0;
 
 	const idt = $derived(situs.pengaturan.identitas);
-	const album = $derived(situs.album.find((a) => a.slug === page.params.slug) ?? null);
-	const fotoAktif = $derived(album && indeksAktif !== null ? album.foto[indeksAktif] ?? null : null);
+	const album = $derived(
+		situs.album.find((a) => a.slug === page.params.slug) ?? data.album
+	);
+	const daftarFoto = $derived(album ? fotoTampil(album) : []);
+	const fotoAktif = $derived(indeksAktif !== null ? (daftarFoto[indeksAktif] ?? null) : null);
 
-	const warnaMap: Record<string, string> = {
-		tembaga: 'bg-[#e8d4bc] text-[#1a2332]',
-		cokelat: 'bg-[#6b4423] text-[#fbf6ee]',
-		midnight: 'bg-[#223045] text-[#f7f2ea]',
-		slate: 'bg-[#334155] text-[#f7f2ea]',
-		krem: 'bg-[#efe6d8] text-[#1a2332]',
-		pasir: 'bg-[#ddd3c2] text-[#1a2332]'
-	};
 	const rasioMap: Record<string, string> = {
 		'16-10': 'aspect-[16/10]',
 		'4-3': 'aspect-[4/3]',
@@ -30,9 +29,9 @@
 	};
 
 	function geser(langkah: number) {
-		if (!album || indeksAktif === null) return;
+		if (indeksAktif === null) return;
 		const baru = indeksAktif + langkah;
-		if (baru < 0 || baru >= album.foto.length) return;
+		if (baru < 0 || baru >= daftarFoto.length) return;
 		indeksAktif = baru;
 		requestAnimationFrame(() => {
 			if (bingkaiEl) gerakCepat(bingkaiEl, { x: [langkah > 0 ? 36 : -36, 0], opacity: [0.35, 1] }, 0.22);
@@ -52,7 +51,7 @@
 </script>
 
 <svelte:head>
-	<title>{album ? album.judul : 'Album tidak ditemukan'} - {idt.nama_situs}</title>
+	<title>{album ? album.judul : 'Dokumentasi Kegiatan'} - {idt.nama_situs}</title>
 </svelte:head>
 
 <section class="relative overflow-hidden border-b border-[#e5bc91]/18 bg-gradient-to-b from-[#243145] via-[#1a2332] to-[#111824] pt-28 pb-10 text-[#f7f2ea] sm:pt-32 sm:pb-12">
@@ -70,7 +69,9 @@
 			<h1 class="font-serif-judul mt-1.5 text-3xl font-semibold text-white sm:text-4xl">{album.judul}</h1>
 			<p class="mt-2 max-w-2xl text-sm text-[#cdd4df]">{album.ringkasan}</p>
 		{:else}
-			<h1 class="font-serif-judul mt-2 text-3xl font-semibold text-white">Album belum tersedia</h1>
+			<h1 class="font-serif-judul mt-2 text-3xl font-semibold text-white">
+				{situs.statusMuat.album === 'memuat' ? 'Memuat album…' : 'Album belum tersedia'}
+			</h1>
 		{/if}
 	</div>
 </section>
@@ -79,7 +80,14 @@
 	<div class="mx-auto max-w-[1180px] px-4 sm:px-6 lg:px-8">
 		{#if !album}
 			<div class="max-w-lg rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
-				<p class="text-sm text-[#4f5b6d]">Album yang Anda cari tidak ditemukan atau belum diterbitkan.</p>
+				<p class="text-sm text-[#4f5b6d]">
+					{situs.teksKosong('album', 'Album yang Anda cari tidak ditemukan atau belum diterbitkan.')}
+				</p>
+				<div class="mt-4"><a href="/dokumentasi" class="btn btn-sm btn-gelap">Lihat daftar album</a></div>
+			</div>
+		{:else if daftarFoto.length === 0}
+			<div class="max-w-lg rounded-[20px] border border-dashed border-[#b9ae9c] bg-white p-7">
+				<p class="text-sm text-[#4f5b6d]">Belum ada foto di dalam album ini.</p>
 				<div class="mt-4"><a href="/dokumentasi" class="btn btn-sm btn-gelap">Lihat daftar album</a></div>
 			</div>
 		{:else}
@@ -87,20 +95,13 @@
 				Ketuk salah satu foto untuk membuka layar penuh. Gunakan tombol panah atau usap kiri/kanan untuk berpindah foto.
 			</p>
 			<div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2 lg:grid-cols-3">
-				{#each album.foto as ft, idx (ft.id)}
+				{#each daftarFoto as ft, idx (ft.id)}
 					<button
 						type="button"
 						onclick={() => (indeksAktif = idx)}
 						class="kartu-terang flex w-full flex-col overflow-hidden rounded-[20px] p-0 text-left hover:-translate-y-1 {ft.lebar ? 'sm:col-span-2' : ''}"
 					>
-						{#if ft.url}
-							<img src={ft.url} alt={ft.keterangan} loading="lazy" class="w-full object-cover {rasioMap[ft.rasio] ?? 'aspect-[16/10]'}" />
-						{:else}
-							<div class="flex w-full flex-col items-center justify-center p-6 text-center {rasioMap[ft.rasio] ?? 'aspect-[16/10]'} {warnaMap[ft.warnaContoh] ?? warnaMap.tembaga}">
-								<strong class="text-sm font-bold">Foto belum diunggah</strong>
-								<span class="text-xs opacity-85">Foto {idx + 1} dari {album.foto.length}</span>
-							</div>
-						{/if}
+						<img src={ft.url} alt={ft.keterangan} loading="lazy" class="w-full object-cover {rasioMap[ft.rasio] ?? 'aspect-[16/10]'}" />
 						<span class="block p-3.5 text-xs sm:text-sm text-[#4f5b6d]">{ft.keterangan}</span>
 					</button>
 				{/each}
@@ -120,7 +121,7 @@
 	>
 		<div class="flex items-center justify-between border-b border-[#e5bc91]/16 px-4 py-3 sm:px-6">
 			<span class="text-xs sm:text-sm font-bold text-[#e5bc91]">
-				Foto {indeksAktif + 1} dari {album.foto.length}
+				Foto {indeksAktif + 1} dari {daftarFoto.length}
 			</span>
 			<button type="button" onclick={() => (indeksAktif = null)} class="btn btn-sm btn-kaca">Tutup</button>
 		</div>
@@ -136,14 +137,7 @@
 			}}
 		>
 			<div bind:this={bingkaiEl} class="w-full max-w-3xl">
-				{#if fotoAktif.url}
-					<img src={fotoAktif.url} alt={fotoAktif.keterangan} class="mx-auto max-h-[65dvh] w-auto rounded-2xl object-contain" />
-				{:else}
-					<div class="mx-auto flex max-h-[62dvh] flex-col items-center justify-center rounded-2xl p-8 text-center {rasioMap[fotoAktif.rasio] ?? 'aspect-[16/10]'} {warnaMap[fotoAktif.warnaContoh] ?? warnaMap.tembaga}">
-						<strong class="text-base font-bold">Foto belum diunggah</strong>
-						<span class="text-sm opacity-85">Foto {indeksAktif + 1} dari {album.foto.length}</span>
-					</div>
-				{/if}
+				<img src={fotoAktif.url} alt={fotoAktif.keterangan} class="mx-auto max-h-[65dvh] w-auto rounded-2xl object-contain" />
 			</div>
 		</div>
 
@@ -155,7 +149,7 @@
 				</button>
 				<button
 					type="button"
-					disabled={indeksAktif >= album.foto.length - 1}
+					disabled={indeksAktif >= daftarFoto.length - 1}
 					onclick={() => geser(1)}
 					class="btn btn-sm btn-kaca"
 				>
