@@ -324,28 +324,123 @@ export const ALBUM_AWAL: AlbumDokumentasi[] = [
 
 export const ARTIKEL_AWAL: ArtikelItem[] = [
 	{
-		id: 'art-1',
-		slug: 'hafal-al-quran-tanpa-menghafal-ruh-metode-qiraati',
-		judul: "Hafal Al-Qur'an Tanpa Menghafal: Ruh Pendidikan Anak Usia Dini dalam Metode Qiraati",
-		kategori: 'Kajian',
-		tanggal: '2026-12-20',
-		waktuBaca: '4 menit baca',
-		penulis: 'Amanah Cabang Qiraati Sidoarjo',
+		id: "art-almanshur-2",
+		slug: "mengukir-di-atas-batu-merawat-permata-jiwa-rahasia-plastisitas-otak-anak-usia-dini-dalam-c",
+		judul: "Mengukir di Atas Batu, Merawat Permata Jiwa: Rahasia Plastisitas Otak Anak Usia Dini dalam Cahaya Metode Qiraati",
+		kategori: "Pendidikan Al-Qur'an Usia Dini",
+		tanggal: "2026-11-28",
+		waktuBaca: "4 menit baca",
+		penulis: "Rahman Fanani",
+		gambarUrl: "https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795853783191-geminigeneratedimagegbpyllgbpyllgbpy.jpg",
 		unggulan: true,
-		ringkasan:
-			"Renungan tentang bagaimana anak usia dini menyerap bacaan Al-Qur'an secara lembut tanpa paksaan melalui pembiasaan harian, talqin guru bersyahadah, dan suasana ceria.",
-		isi: [
-			"Banyak orang tua menyimpan harap agar buah hatinya akrab dengan Al-Qur'an sejak kecil, namun cemas bila target hafalan terasa berat dan menguras keceriaan masa kecil. Dari fitrah anak yang mudah menyerap bunyi di sekitarnya inilah ruh besar Metode Qiraati berpijak: anak bisa karena terbiasa, hafal Al-Qur'an tanpa menghafal.",
-			"Dalam riwayat Shahih Muslim, sahabiyah Ummu Hisyam binti Haritsah menuturkan bahwa dirinya hafal Surah Qaf bukan karena memaksa diri duduk menghafal, melainkan karena rutin menyimak Rasulullah SAW membacanya setiap Jumat di atas mimbar. Imam Al-Ghazali pun mengumpamakan hati anak kecil sebagai permata polos yang merekam kebaikan dengan lembut ketika dibiasakan tanpa tekanan.",
-			"Ilmu perkembangan otak modern menguatkan hikmah tersebut. Pada masa emas usia dini, sambungan sel saraf anak berkembang pesat dan sangat peka terhadap bunyi, makhraj, serta irama bacaan. Metode Qiraati merawat kelenturan ini dengan tiga cara: menanam bunyi yang benar tanpa mengeja sejak langkah awal lewat talqin dan sima'i, menghadirkan suasana belajar yang ceria di TPQ Pagi, serta mengulang bacaan secara tenang setiap hari dengan prasangka baik (husnudzan).",
-			"Ketika hati anak merasa aman bersama guru bersyahadah yang sabar dan orang tua yang mendukung di rumah, ayat-ayat Al-Qur'an berpindah ke ingatan jangka panjang secara alami. Inilah bekal utama sebelum anak melangkah ke jenjang Pra PTPT dan PTPT pola lajo."
+		ringkasan: "Mengetahui betapa lembutnya \"tanah liat\" otak anak membuat kita sadar satu hal penting: cara kita menyentuhnya harus tepat dan penuh kehati-hatian. Di sinilah letak keindahan Metode Qiraati yang disusun oleh KH. Dachlan Salim Zarkasyi sejak tahun 1963, dan kini dirawat secara berkesinambungan oleh guru kita Ust. H. Bunyamin Dachlan dalam lima pilar program Qiraati.",
+		isi: ["Mengetahui betapa lembutnya \"tanah liat\" otak anak membuat kita sadar satu hal penting: cara kita menyentuhnya harus tepat dan penuh kehati-hatian. Di sinilah letak keindahan Metode Qiraati yang disusun oleh KH. Dachlan Salim Zarkasyi sejak tahun 1963, dan kini dirawat secara berkesinambungan oleh guru kita Ust. H. Bunyamin Dachlan dalam lima pilar program Qiraati."],
+		isiHtml: "<p>Pada tulisan sebelumnya, kita telah merenungi bersama ruh besar Qiraati 5 jilid yaitu: <strong>hafal Al-Qur’an tanpa menghafal</strong>. Melalui kisah sahabiyah mulia Ummu Hisyam binti Haritsah <em>radhiyallahu ‘anha</em> yang hafal Surah Qaf hanya karena rutin menyimak khutbah Jumat Rasulullah SAW, kita belajar bahwa Al-Qur’an sejatinya masuk ke dada bukan lewat paksaan, melainkan lewat ketenangan dan rasa cinta.</p><p>Dari sana, mungkin terbersit sebuah tanya di hati Ayah dan Bunda: <em>mengapa cara yang tampak begitu sederhana itu justru bekerja sangat ajaib pada anak usia dini—bahkan mulai usia tiga tahun?</em></p><p>Jawabannya ternyata mempertemukan dua cahaya yang saling menguatkan: penemuan ilmu sains modern tentang otak anak, dan kearifan para ulama terdahulu.</p><img src=\"https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795853952533-geminigeneratedimageobtyiqobtyiqobty.jpg\" alt=\"Gemini_Generated_Image_obtyiqobtyiqobty.jpeg\" loading=\"lazy\" decoding=\"async\" /><h3>Kehebatan Otak Anak Usia Dini dalam Kacamata Sains dan Teladan Ulama</h3><p>Para ahli perkembangan anak menyebut rentang usia awal kehidupan sebagai <em>masa emas</em> (<em>golden age</em>). Penamaan ini bukan tanpa alasan. Riset ilmu saraf mencatat bahwa saat anak menginjak usia 3 tahun, pertumbuhan otaknya sudah mencapai sekitar 80 persen dari ukuran otak orang dewasa—dan mendekati 90 persen saat ia berusia 5 tahun. Di masa ini, lebih dari satu juta sambungan sel saraf baru terbentuk setiap detiknya.</p><p>Keajaiban terbesar di balik cepatnya anak belajar adalah apa yang disebut sains sebagai <strong>plastisitas otak</strong>—yakni kelenturan luar biasa otak anak untuk menyerap dan membentuk jaringan ingatan baru. Bayangkan segumpal tanah liat yang masih basah dan lembut. Sentuhan jari sekecil apa pun langsung meninggalkan jejak yang jelas. Begitu pula otak anak usia dini: telinga mereka berada di masa paling peka untuk menangkap kehalusan bunyi, panjang-pendek bacaan, dan irama bahasa tanpa perlu berpikir keras.</p><p>Jauh sebelum laboratorium sains meneliti otak manusia, khazanah Islam telah lebih dulu menyaksikan keajaiban ini. Tengoklah teladan nyata ulama agung <strong>Imam asy-Syafi’i</strong> <em>rahimahullah</em>. Dalam catatan sejarah <em>Siyar A’lam an-Nubala’</em>, beliau berkisah dengan penuh syukur, <em>\"Aku hafal Al-Qur’an saat usiaku tujuh tahun, dan aku hafal kitab Al-Muwaththa’ saat usiaku sepuluh tahun.\"</em></p><p>Maka tidak heran bila di dunia pesantren kita begitu akrab dengan ungkapan hikmah: <em>\"Belajar di waktu kecil itu bagaikan mengukir di atas batu.\"</em> Ukiran yang digoreskan saat masa emas ini akan melekat kuat hingga ia menua.</p><p>Rasulullah SAW pun mengingatkan bahwa setiap anak lahir dalam keadaan <em>fitrah</em>—suci dan bersih—sementara orang tua serta lingkungannyalah yang kelak memberi warna. Senada dengan itu, Imam Al-Ghazali mengumpamakan hati anak kecil laksana permata murni yang belum tergores, siap menerima ukiran kebaikan apa saja yang diarahkan kepadanya. Sementara tabib sekaligus ulama besar Ibnu Sina berpesan agar pendidikan anak merawat seluruh potensinya secara utuh: jasmani, akal, jiwa, dan akhlaknya.</p><img src=\"https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795853973866-geminigeneratedimageobtyiqobtyiqobty-1.jpg\" alt=\"Gemini_Generated_Image_obtyiqobtyiqobty (1).jpeg\" loading=\"lazy\" decoding=\"async\" /><h3>Cara Lembut Metode Qiraati Memanfaatkan Plastisitas Otak Anak.</h3><p>Mengetahui betapa lembutnya \"tanah liat\" otak anak membuat kita sadar satu hal penting: cara kita menyentuhnya harus tepat dan penuh kehati-hatian. Di sinilah letak keindahan <strong>Metode Qiraati</strong> yang dirintis oleh KH. Dachlan Salim Zarkasyi sejak tahun 1963, dan kini dirawat secara berkesinambungan oleh guru kita Ust. H. Bunyamin Dachlan dalam lima pilar program Qiraati.</p><p>Ada tiga cara lembut bagaimana Metode Qiraati memanfaatkan kelenturan otak anak usia dini:</p><p>Pertama, <strong>menanam bunyi yang benar sejak langkah pertama</strong>. Dalam ilmu perkembangan otak, memperbaiki kebiasaan yang terlanjur salah jauh lebih sulit daripada membangun jalur ingatan yang benar sejak awal. Karena itu, metode Qiraati tidak mengajari anak mengeja huruf secara terputus-putus, melainkan langsung menuntun mereka melafalkan huruf dan bacaan sesuai tajwid yang fasih. Anak belajar lewat <em>talqin</em> (menirukan langsung lisan guru) dan <em>sima’i</em> (menyimak dengan saksama), sehingga kepekaan telinga masa emas mereka langsung merekam bacaan yang benar.</p><p>Kedua, <strong>belajar dengan ceria sesuai dunia anak</strong>. Psikolog perkembangan Jean Piaget menjelaskan bahwa anak usia 3 hingga 5 tahun memahami dunia lewat benda nyata, gambar, dan permainan—bukan lewat duduk kaku mendengar penjelasan rumit. Di tahap awal Qiraati seperti TPQ Pagi, huruf-huruf hijaiyyah dikenalkan lewat alat peraga dan suasana bermain sambil belajar. Mata yang melihat, telinga yang mendengar, dan lisan yang mengucap dalam keceriaan membuat jejak ingatan di otak anak tertanam jauh lebih dalam.</p><p>Ketiga, <strong>pengulangan harian dalam pelukan ketenangan</strong>. Jalur ingatan di otak anak ibarat jalan setapak di kebun: semakin sering dilalui dengan tenang setiap hari, jalannya kian mulus hingga kaki melangkah otomatis tanpa beban. Penelitian sains juga menegaskan bahwa tekanan dan rasa takut justru memicu stres yang menghambat daya serap otak. Sebaliknya, sapaan hangat guru yang sabar dan penuh kasih sayang membuka gerbang belajar anak selebar-lebarnya.</p><p>Dalam bahasa tasawwuf, rasa aman itulah yang melahirkan ketenangan batin (<em>sakinah</em>). Dan dari hati yang tenang serta penuh prasangka baik, tumbuhlah <em>mahabbah</em>—cinta yang tulus kepada Al-Qur’an dan Sang Pemilik Kalam.</p><p>Ayah dan Bunda yang dimuliakan Allah, masa emas buah hati kita hanya datang sekali dan berlalu begitu cepat. Jika kita tidak segera mengukir permata jiwanya dengan lembut oleh huruf-huruf wahyu, riuh rendah zaman dan layar gawai tidak akan ragu mengukirnya dengan hal lain.</p><p>Mari kita hadirkan Al-Qur’an sejak dini tanpa tergesa-gesa dan tanpa paksaan. Sebab tatkala kalam Ilahi terukir di atas batu ingatan sejak belia dengan siraman kasih sayang, insyaAllah ia akan tumbuh menjadi cahaya yang mencerdaskan akal sekaligus melembutkan hati buah hati kita sepanjang hayatnya.<br /><br /><em>Pati, 28 Nopember 2026.</em></p>",
+		referensi: [
+			{
+				judul: "M. Suyadi (2018), \"Pendidikan Islam Anak Usia Dini dalam Perspektif Neurosains\"",
+				url: "https://www.researchgate.net/publication/338769940_PENDIDIKAN_ISLAM_ANAK_USIA_DINI_DALAM_PERSPEKTIF_NEUROSAINS_ROBOTIK_AKADEMIK_DAN_SAINTIFIK"
+			},
+			{
+				judul: "Center on the Developing Child at Harvard University, \"The Timing and Quality of Early Experiences Combine to Shape Brain Architecture\" (Working Paper No. 5)",
+				url: "https://developingchild.harvard.edu/wp-content/uploads/2024/10/Timing_Quality_Early_Experiences-1.pdf"
+			},
+			{
+				judul: "Ringkasan konsep Brain Architecture",
+				url: "https://developingchild.harvard.edu/key-concept/brain-architecture/"
+			},
+			{
+				judul: "Patricia K. Kuhl (2010), \"Brain Mechanisms in Early Language Acquisition\", Neuron, 67(5), 713–727",
+				url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2947444/"
+			},
+			{
+				judul: "Imam Syamsuddin adz-Dzahabi, Siyar A’lam an-Nubala’, Juz 10, Biografi Imam asy-Syafi’i (hlm. 11–12)",
+				url: "https://www.islamweb.net/ar/library/content/60/1668/%D8%A7%D9%84%D8%A5%D9%85%D8%A7%D9%85-%D8%A7%D9%84%D8%B4%D8%A7%D9%81%D8%B9%D9%8A"
+			},
+			{
+				judul: "Imam al-Bukhari, Shahih al-Bukhari, Kitab al-Jana’iz, hadits no. 1358 (Setiap anak dilahirkan di atas fitrah)",
+				url: "https://sunnah.com/bukhari:1358"
+			},
+			{
+				judul: "Imam al-Bukhari, Shahih al-Bukhari, Kitab Fadha’il al-Qur’an, hadits no. 5027 (Sebaik-baik kalian adalah yang belajar Al-Qur’an dan mengajarkannya)",
+				url: "https://sunnah.com/bukhari:5027"
+			},
+			{
+				judul: "Imam Abu Hamid al-Ghazali, Ihya’ ‘Ulumuddin, Kitab Riyadhatin Nafs wa Tahdzibil Akhlaq, Bab Bayan ath-Thariq fi Riyadhatish Shibyan",
+				url: "https://www.islamweb.net/ar/library/content/411/6175/%D8%A8%D9%8A%D8%A7%D9%86-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%81%D9%8A-%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9-%D8%A7%D9%84%D8%B5%D8%A8%D9%8A%D8%A7%D9%86-%D9%81%D9%8A-%D8%A3%D9%88%D9%84-%D8%A7%D9%84%D9%86%D8%B4%D9%88-%D9%88%D9%88%D8%AC%D9%87-%D8%AA%D8%A3%D8%AF%D9%8A%D8%A8%D9%87%D9%85-%D9%88%D8%AA%D8%AD%D8%B3%D9%8A%D9%86-%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%87%D9%85"
+			},
+			{
+				judul: "Jamalludin Rahmat, Rizki Yunita Putri, & Ayu Azhari (2020), \"Pemikiran Ibnu Sina tentang Pendidikan Anak\", Zuriah: Jurnal Pendidikan Anak Usia Dini (IAIN Curup)",
+				url: "https://journal.iaincurup.ac.id/index.php/paud/article/view/1910"
+			},
+			{
+				judul: "Saul McLeod, \"Piaget’s Theory and Stages of Cognitive Development\", Simply Psychology",
+				url: "https://www.simplypsychology.org/piaget.html"
+			},
+			{
+				judul: "Center on the Developing Child at Harvard University, \"Serve and Return\"",
+				url: "https://developingchild.harvard.edu/key-concept/serve-and-return/"
+			},
+			{
+				judul: "Center on the Developing Child at Harvard University, \"Toxic Stress\"",
+				url: "https://developingchild.harvard.edu/key-concept/toxic-stress/"
+			}
 		],
-		ringkasDaftar: [
-			'Tanamkan bunyi dan tajwid yang benar sejak awal tanpa mengeja.',
-			'Jaga suasana belajar yang hangat, ceria, dan dilandasi husnudzan.',
-			'Utamakan pengulangan harian yang tenang bersama guru bersyahadah dan dukungan rumah.'
+		ringkasDaftar: [],
+		status: 'terbit'
+	},
+	{
+		id: "art-almanshur-1",
+		slug: "hafal-al-quran-tanpa-menghafal-menanam-kalam-ilahi-dengan-cinta-sejak-dini",
+		judul: "Hafal Al-Qur’an Tanpa Menghafal: Menanam Kalam Ilahi dengan Cinta Sejak Dini",
+		kategori: "Pendidikan Al-Qur'an Usia Dini",
+		tanggal: "2026-11-27",
+		waktuBaca: "4 menit baca",
+		penulis: "Rahman Fanani",
+		gambarUrl: "https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795776582098-hafal-al-quran-tanpa-menghafal-menanam-kalam-ilahi-dengan-cinta-sejak-dini.jpg",
+		unggulan: false,
+		ringkasan: "Dalam pandangan Islam, Al-Qur’an bukanlah sekadar rangkaian huruf yang dipaksa masuk ke dalam kepala, melainkan nur (cahaya) yang turun menyapa relung jiwa. Cahaya hanya akan betah menetap di tempat yang bersih, tenang, dan dipenuhi mahabbah—yakni rasa cinta yang tulus tanpa paksaan.",
+		isi: ["Dalam pandangan Islam, Al-Qur’an bukanlah sekadar rangkaian huruf yang dipaksa masuk ke dalam kepala, melainkan nur (cahaya) yang turun menyapa relung jiwa. Cahaya hanya akan betah menetap di tempat yang bersih, tenang, dan dipenuhi mahabbah—yakni rasa cinta yang tulus tanpa paksaan."],
+		isiHtml: "<p>Sering kali, sebagai orang tua, kita menyimpan harap yang begitu indah: ingin melihat buah hati tumbuh menjadi generasi yang dekat dan akrab dengan Al-Qur’an. Namun di saat yang sama, terselip pula rasa cemas di sudut hati. Bukankah menghafal Al-Qur’an itu berat? Jangan-jangan, anak justru merasa tertekan dan kehilangan keceriaan masa kecilnya?</p><p>Kecemasan itu sangat wajar. Banyak di antara kita membayangkan proses menghafal sebagai kegiatan duduk berjam-jam dengan dahi berkerut, memaksa pikiran mengingat deretan ayat demi ayat. Padahal, pernahkah Ayah dan Bunda memperhatikan betapa mudahnya anak usia tiga tahun menirukan syair atau lagu yang sering ia dengar, padahal tidak ada seorang pun yang menyuruhnya menghafal?</p><p>Dari fitrah anak yang indah inilah ruh besar metode Qiraati yang dirawat di Pondok Pesantren Mambaul Ulum berpijak: <strong>hafal Al-Qur’an tanpa menghafal</strong>.</p><p></p><img src=\"https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795773535693-img9564.webp\" alt=\"IMG_9564.jpeg\" loading=\"lazy\" decoding=\"async\" /><h3>Teladan Para Sahabat dan Kebersihan Hati Anak</h3><p>Dalam pandangan Islam, Al-Qur’an bukanlah sekadar rangkaian huruf yang dipaksa masuk ke dalam kepala, melainkan <em>nur</em> (cahaya) yang turun menyapa relung jiwa. Cahaya hanya akan betah menetap di tempat yang bersih, tenang, dan dipenuhi <em>mahabbah</em>—yakni rasa cinta yang tulus tanpa paksaan.</p><p>Mari kita tengok kisah nyata seorang sahabiyah mulia, Ummu Hisyam binti Haritsah radhiyallahu ‘anha. Dalam riwayat Imam Muslim, beliau berkisah bahwa dirinya hafal Surah Qaf bukan karena duduk khusus memaksa diri menghafalnya.</p><p style=\"text-align: right;\">عَنْ أُمِّ هِشَامٍ بِنْتِ حَارِثَةَ بْنِ النُّعْمَانِ، قَالَتْ: «لَقَدْ كَانَ تَنُّورُنَا وَتَنُّورُ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ وَاحِدًا، سَنَتَيْنِ أَوْ سَنَةً وَبَعْضَ سَنَةٍ، وَمَا أَخَذْتُ ﴿ق ۚ وَالْقُرْآنِ الْمَجِيدِ﴾ إِلَّا عَنْ لِسَانِ رَسُولِ اللَّهِ صَلَّى اللَّهُ عَلَيْهِ وَسَلَّمَ، يَقْرَؤُهَا كُلَّ يَوْمِ جُمُعَةٍ عَلَى الْمِنْبَرِ، إِذَا خَطَبَ النَّاسَ.»</p><p style=\"text-align: left;\">Dari Ummu Hisyam binti Haritsah bin an-Nu’man <em>radhiyallahu ‘anha</em>, ia berkata: <em>\"Sungguh, tungku roti (tanur) kami dan tungku roti Rasulullah shallallahu ‘alaihi wa sallam adalah satu selama dua tahun, atau satu tahun lebih sedikit. Dan aku tidak mengambil (menghafal) Surah 'Qaf, wal-Qur’anil Majid' kecuali langsung dari lisan Rasulullah shallallahu ‘alaihi wa sallam; beliau membacanya setiap hari Jumat di atas mimbar ketika berkhutbah di hadapan manusia.\"</em></p><blockquote><p><em>(Catatan: Ungkapan \"tungku roti kami satu\" menggambarkan betapa dekatnya rumah keluarga Ummu Hisyam dengan rumah Rasulullah SAW dan Masjid Nabawi, sehingga beliau rutin menyimak khutbah Jumat Nabi).</em></p></blockquote><p>Sungguh meneduhkan teladan ini. Hanya dengan menyimak secara rutin dengan hati yang rindu dan penuh adab, ayat-ayat mulia itu mengendap dengan sendirinya di dasar ingatan.</p><p>Imam Al-Ghazali dalam nasihat pendidikannya juga mengumpamakan hati anak kecil laksana permata murni yang masih polos, bersih dari segala goresan. Apa pun kebaikan yang dibiasakan dengan lembut sejak usia belia, akan terukir indah dan membekas kuat hingga ia dewasa.</p><p></p><img src=\"https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795773554859-img9565.webp\" alt=\"IMG_9565.jpeg\" loading=\"lazy\" decoding=\"async\" /><h3>Kacamata Sains: Mengapa Otak Anak Menyerap Tanpa Beban?</h3><p>Apa yang telah dijalani para sahabat ribuan tahun silam itu, hari ini justru dibenarkan oleh ilmu sains modern.</p><p>Para ahli perkembangan otak menjelaskan bahwa sejak usia dini—termasuk mulai usia 3 tahun—otak anak berada pada masa pertumbuhan paling subur. Ibarat spons bersih yang diletakkan di atas air jernih, otak mereka menyerap bunyi, irama, dan bacaan di sekitarnya secara alami tanpa harus diperas atau dipaksa.</p><p>Ketika seorang anak membaca Al-Qur’an dengan makhraj yang tepat, tartil, dan berulang-ulang setiap hari di bawah bimbingan guru, otaknya diam-diam sedang membangun \"jalan setapak\" ingatan. Bayangkan kita berjalan melewati jalur taman yang sama setiap pagi. Lama-kelamaan, tanpa perlu melihat peta atau berpikir keras, kaki kita tahu persis ke mana harus melangkah.</p><p>Begitu pula cara kerja ingatan anak dalam metode Qiraati. Pengulangan bacaan yang tenang, teratur, dan sesuai kaidah tajwid memindahkan ayat-ayat Al-Qur’an langsung ke ruang ingatan jangka panjang—tanpa beban, namun melekat sangat kokoh.</p><p></p><img src=\"https://rzwefjilxzsqlokkwiyt.supabase.co/storage/v1/object/public/branding/web_almanshur/artikel/1795773583520-img9566.webp\" alt=\"IMG_9566.jpeg\" loading=\"lazy\" decoding=\"async\" /><h3>Psikologi Anak: Ketika Rasa Aman Menumbuhkan Cinta</h3><p>Dari sisi psikologi anak, memaksa buah hati menghafal dengan target yang kaku justru sering menjadi bumerang. Saat anak merasa takut salah atau terbebani tuntutan, jiwanya mengalami tekanan yang justru menutup pintu gerbang ingatannya. Yang lebih patut kita khawatirkan bukanlah ayat yang lambat dihafal, melainkan hilangnya rasa senang anak terhadap Al-Qur’an.</p><p>Sebaliknya, ketika Al-Qur’an hadir dalam suasana hangat, ditemani senyum guru yang sabar, dan menjadi kebiasaan harian yang menyenangkan, jiwa anak merasa aman. Dalam khazanah tasawwuf, kelapangan dan ketenangan batin inilah yang menjadi kunci turunnya keberkahan ilmu.</p><p>Di Pondok Pesantren Mambaul Ulum, semangat inilah yang dirajut secara bertahap dan berkesinambungan melalui lima pilar program Qiraati—mulai dari TPQ Pagi, Pra PTPT, PTPT, PPPH, hingga PKBM/Sekolah. Anak tidak diburu-buru mengejar angka hafalan, melainkan diajak akrab, fasih membaca, dan mencintai Al-Qur’an setiap hari. Kelak, tanpa terasa, ayat demi ayat telah menetap indah di dada mereka.</p><p>Ayah dan Bunda yang dirahmati Allah, mendidik anak bersama Al-Qur’an sejatinya seperti merawat tunas pohon di halaman rumah. Kita tidak bisa menarik batangnya agar cepat tinggi; jika dipaksa, tunas itu justru akan patah. Tugas kita hanyalah menyiramnya dengan telaten, memberinya cahaya kasih sayang, serta menjaga tanahnya tetap subur dengan doa dan keteladanan.</p><p></p><p>Bila Al-Qur’an sudah tumbuh menjadi sahabat terbaik di masa kecilnya, insyaAllah kelak ia tidak hanya tumbuh sebagai santri yang unggul secara intelektual, tetapi juga lembut hatinya, kokoh spiritualnya, dan setiap langkah hidupnya senantiasa diterangi kalam Ilahi.</p><p>(Gresik, 27 Nopember 2026)</p>",
+		referensi: [
+			{
+				judul: "Imam Muslim bin al-Hajjaj, Shahih Muslim, Kitab al-Jumu’ah (Kitab 7), Bab Takhfif ash-Shalah wal-Khutbah, hadits no. 873a",
+				url: "https://sunnah.com/muslim:873a?hl=id-ID"
+			},
+			{
+				judul: "Imam Abu Hamid al-Ghazali, Ihya’ ‘Ulumuddin, Kitab Riyadhatin Nafs wa Tahdzibil Akhlaq, Bab Bayan ath-Thariq fi Riyadhatish Shibyan",
+				url: "https://www.islamweb.net/ar/library/content/411/6175/%D8%A8%D9%8A%D8%A7%D9%86-%D8%A7%D9%84%D8%B7%D8%B1%D9%8A%D9%82-%D9%81%D9%8A-%D8%B1%D9%8A%D8%A7%D8%B6%D8%A9-%D8%A7%D9%84%D8%B5%D8%A8%D9%8A%D8%A7%D9%86-%D9%81%D9%8A-%D8%A3%D9%88%D9%84-%D8%A7%D9%84%D9%86%D8%B4%D9%88-%D9%88%D9%88%D8%AC%D9%87-%D8%AA%D8%A3%D8%AF%D9%8A%D8%A8%D9%87%D9%85-%D9%88%D8%AA%D8%AD%D8%B3%D9%8A%D9%86-%D8%A3%D8%AE%D9%84%D8%A7%D9%82%D9%87%D9%85?hl=id-ID"
+			},
+			{
+				judul: "Perkembangan Jaringan Otak Anak Usia Dini (Brain Architecture): Center on the Developing Child at Harvard University, Brain Architecture",
+				url: "https://developingchild.harvard.edu/key-concept/brain-architecture/?hl=id-ID"
+			},
+			{
+				judul: "Penyerapan Bunyi dan Bahasa pada Otak Anak Usia Dini: Patricia K. Kuhl (2010), \"Brain Mechanisms in Early Language Acquisition\", Neuron, 67(5), 713–727",
+				url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC2947444/?hl=id-ID"
+			},
+			{
+				judul: "Pengaruh Tekanan/Stres terhadap Otak dan Belajar Anak (Toxic Stress): Center on the Developing Child at Harvard University, Toxic Stress",
+				url: "https://developingchild.harvard.edu/key-concept/toxic-stress/?hl=id-ID"
+			},
+			{
+				judul: "Peran Interaksi Hangat Guru & Orang Tua (Serve and Return): Center on the Developing Child at Harvard University, Serve and Return",
+				url: "https://developingchild.harvard.edu/key-concept/serve-and-return/?hl=id-ID"
+			},
+			{
+				judul: "Hambatan Kecemasan dalam Belajar Bahasa/Bacaan (Affective Filter Hypothesis): Stephen D. Krashen (1982), Principles and Practice in Second Language Acquisition (Pergamon Press)",
+				url: "http://www.sdkrashen.com/content/articles/krashen_sla.pdf?hl=id-ID"
+			},
+			{
+				judul: "Rasa Aman Emosional pada Anak (Attachment Theory — John Bowlby): Encyclopædia Britannica, Attachment Theory",
+				url: "https://www.britannica.com/science/attachment-theory?hl=id-ID"
+			},
+			{
+				judul: "Sejarah, Tujuan, dan Prinsip Dasar Metode Qiraati (KH. Dachlan Salim Zarkasyi): Tinjauan literatur Metode Qiraati, Repository UNISNU Jepara",
+				url: "https://eprints.unisnu.ac.id/id/eprint/2171/3/141310003166_BAB%20II.pdf?hl=id-ID"
+			}
 		],
-		tautanTerkait: { teks: 'Pelajari lima pilar program Qiraati', href: '/profil#lima-pilar' },
+		ringkasDaftar: [],
 		status: 'terbit'
 	},
 	{
