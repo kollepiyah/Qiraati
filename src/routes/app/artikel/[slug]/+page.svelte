@@ -1,8 +1,11 @@
 <script lang="ts">
 	// Layar penuh baca artikel di dalam aplikasi /app iQiraati (tema Qahwa Gelap/Terang).
 	import { browser } from '$app/env';
+	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
+	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import LembarFormArtikel from '#lib/components/app/LembarFormArtikel.svelte';
 	import { formatTanggalSingkat } from '#lib/utils/tanggal';
 	import {
 		artikelKeHtml,
@@ -14,10 +17,13 @@
 
 	let toast = $state('');
 	let timerToast: ReturnType<typeof setTimeout> | null = null;
+	let formEditBuka = $state(false);
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const art = $derived(
-		situs.artikel.find((a) => a.slug === page.params.slug && a.status === 'terbit') ?? null
+		situs.artikel.find(
+			(a) => a.slug === page.params.slug && (amanahApp.aktif || a.status === 'terbit')
+		) ?? null
 	);
 	const lainnya = $derived(
 		situs.artikel.filter((a) => a.status === 'terbit' && a.slug !== page.params.slug).slice(0, 3)
@@ -88,21 +94,38 @@
 			Artikel &amp; Kajian
 		</span>
 
-		<button
-			type="button"
-			onclick={bagikan}
-			aria-label="Bagikan artikel"
-			class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full"
-			style="color: var(--app-ink);"
-		>
-			<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-				<circle cx="18" cy="5" r="3" />
-				<circle cx="6" cy="12" r="3" />
-				<circle cx="18" cy="19" r="3" />
-				<line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-				<line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-			</svg>
-		</button>
+		<div class="flex shrink-0 items-center gap-0.5">
+			{#if amanahApp.aktif && art}
+				<button
+					type="button"
+					onclick={() => (formEditBuka = true)}
+					aria-label="Edit artikel"
+					class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full"
+					style="color: var(--app-accent-teks);"
+				>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="M12 20h9" />
+						<path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+					</svg>
+				</button>
+			{/if}
+
+			<button
+				type="button"
+				onclick={bagikan}
+				aria-label="Bagikan artikel"
+				class="inline-flex h-[44px] w-[44px] items-center justify-center rounded-full"
+				style="color: var(--app-ink);"
+			>
+				<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+					<circle cx="18" cy="5" r="3" />
+					<circle cx="6" cy="12" r="3" />
+					<circle cx="18" cy="19" r="3" />
+					<line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+					<line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+				</svg>
+			</button>
+		</div>
 		</div>
 	</header>
 
@@ -127,12 +150,22 @@
 	{:else}
 		<article class="flex-1 space-y-4 px-4 py-5 pb-12">
 			<div class="space-y-2.5">
-				<span
-					class="inline-block rounded-[6px] px-2.5 py-0.5 text-[11px] font-bold"
-					style="background-color: var(--app-lencana-bg); color: var(--app-lencana-ink);"
-				>
-					{art.kategori}
-				</span>
+				<div class="flex flex-wrap items-center gap-1.5">
+					<span
+						class="inline-block rounded-[6px] px-2.5 py-0.5 text-[11px] font-bold"
+						style="background-color: var(--app-lencana-bg); color: var(--app-lencana-ink);"
+					>
+						{art.kategori}
+					</span>
+					{#if art.status === 'draf'}
+						<span
+							class="inline-block rounded-[6px] px-2.5 py-0.5 text-[11px] font-bold"
+							style="background-color: rgba(197, 143, 92, 0.2); color: var(--app-accent-teks);"
+						>
+							Draf
+						</span>
+					{/if}
+				</div>
 
 				<h1 class="font-serif-judul m-0 text-[24px] leading-[1.25] font-bold" style="color: var(--app-ink);">
 					{art.judul}
@@ -240,6 +273,19 @@
 			{/if}
 		</article>
 	{/if}
+
+	<LembarFormArtikel
+		terbuka={formEditBuka}
+		artikelEdit={art}
+		onTutup={() => (formEditBuka = false)}
+		onSelesai={({ artikel, pesan }) => {
+			formEditBuka = false;
+			tampilkanToast(pesan);
+			if (artikel.slug !== page.params.slug) {
+				void goto(`/app/artikel/${artikel.slug}`, { replaceState: true });
+			}
+		}}
+	/>
 
 	{#if toast}
 		<div

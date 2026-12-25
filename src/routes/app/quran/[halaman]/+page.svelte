@@ -8,14 +8,21 @@
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { amanahApp } from '#lib/stores/amanahApp.svelte';
 	import LapisanWaqaf from '#lib/components/app/LapisanWaqaf.svelte';
 	import LembarAyat from '#lib/components/app/LembarAyat.svelte';
 	import LembarPengaturanBaca from '#lib/components/app/LembarPengaturanBaca.svelte';
 	import {
 		ayatDariPosisiBaris,
+		DAFTAR_JENIS_TANDA,
+		hitungDraftKotakKata,
+		JENIS_TANDA,
+		susunGarisTanda,
 		urlAudioAyat,
 		type AyatPosisi,
+		type BarisKotakKata,
 		type HalamanQuranData,
+		type JenisTandaKey,
 		type MetaQuran,
 		type QariItem,
 		type SurahMeta,
@@ -23,9 +30,11 @@
 	} from '#lib/quran/waqaf';
 	import { ayatDiTitik, kotakAyat, type BatasHalaman } from '#lib/quran/cari';
 	import {
+		ambilBoxesCepat,
 		ambilGambarCepat,
 		ambilHalamanCepat,
 		ambilMetaCepat,
+		ambilWaqafCepat,
 		bacaBookmarks,
 		bacaDaftarQariAktif,
 		bacaPrefsQuran,
@@ -34,14 +43,18 @@
 		KUNCI_QARI_CABANG,
 		KUNCI_WAQAF_CABANG,
 		muatBatasHalaman,
+		muatBoxesHalaman,
 		muatGambarHalaman,
 		muatHalamanQuran,
 		muatMetaQuran,
 		muatWaqafHalaman,
+		muatWaqafHalamanSegar,
 		pramuatHalaman,
 		simpanPrefsQuran,
+		simpanWaqafHalamanLangsung,
 		toggleBookmark,
 		unduhSemuaDataQuran,
+		waqafSudahSegar,
 		type PenandaAyat,
 		type PengaturanBacaQuran,
 		type ProgresUnduhQuran,
@@ -84,6 +97,24 @@
 
 	// Kontrol antarmuka identik Ammu: langsung full screen bersih saat dibuka
 	let kontrol = $state(false);
+	let modeEdit = $state(false);
+	let halamanTampil = $state(0);
+	let boxesHalaman = $state<BarisKotakKata[]>([]);
+	let boxesMemuat = $state(false);
+	let editPilihKata = $state<{ rowIdx: number; idxA: number; idxB: number } | null>(null);
+	let editOffsetY = $state(0);
+	let editTandaTerpilih = $state<string | null>(null);
+	let editStatusSimpan = $state<'' | 'menyimpan' | 'tersimpan' | 'gagal'>('');
+	let riwayatVersi = $state(0);
+
+	// Tumpukan undo/redo & antrean simpan debounced non-reaktif agar tidak memicu loop Svelte 5
+	const MAKS_UNDO = 50;
+	const undoPerHal = new Map<number, TandaKoordinat[][]>();
+	const redoPerHal = new Map<number, TandaKoordinat[][]>();
+	const versiEditPerHal = new Map<number, number>();
+	const simpanTimerPerHal = new Map<number, ReturnType<typeof setTimeout>>();
+	const simpanDataPending = new Map<number, { snapshot: TandaKoordinat[]; oleh: string }>();
+
 	let ayatAktif = $state<AyatPosisi | null>(null);
 	let menuAyatBuka = $state(false);
 	let sheetTerjemahBuka = $state(false);
@@ -153,6 +184,43 @@
 	});
 
 	const bookmarkSet = $derived(new Set(bookmarks.map((b) => b.key)));
+
+	const editorAktif = $derived(modeEdit && amanahApp.aktif);
+	const editSiap = $derived(!editorAktif || halamanTampil === halaman);
+	const garisHalaman = $derived(susunGarisTanda(waqafItems));
+
+	const editDraft = $derived.by(() => {
+		const sel = editPilihKata;
+		if (!sel) return null;
+		return hitungDraftKotakKata(boxesHalaman[sel.rowIdx], sel.idxA, sel.idxB, editOffsetY);
+	});
+
+	const tandaTerpilihList = $derived.by<TandaKoordinat[]>(() => {
+		if (!editTandaTerpilih) return [];
+		const g = garisHalaman.find((x) => x.id === editTandaTerpilih);
+		if (!g) return [];
+		return g.ids
+			.map((id) => waqafItems.find((t) => t.id === id))
+			.filter((t): t is TandaKoordinat => Boolean(t));
+	});
+
+	const tandaDiDraft = $derived.by<TandaKoordinat[]>(() => {
+		const d = editDraft;
+		if (!d) return [];
+		return waqafItems.filter(
+			(td) => td.x2 >= d.x1 - 1 && td.x1 <= d.x2 + 1 && Math.abs(td.y - d.y) <= 4.5
+		);
+	});
+
+	const bisaUndo = $derived.by(() => {
+		void riwayatVersi;
+		return (undoPerHal.get(halaman)?.length ?? 0) > 0;
+	});
+
+	const bisaRedo = $derived.by(() => {
+		void riwayatVersi;
+		return (redoPerHal.get(halaman)?.length ?? 0) > 0;
+	});
 
 	const kunciSorot = $derived(
 		ayatAktif?.key || (page.url.searchParams.get('ayat') ?? '')
@@ -262,12 +330,238 @@
 		if (p === halaman) return;
 		hentikanAudio();
 		ayatAktif = null;
+		batalEditSeleksi();
 		menuAyatBuka = false;
 		sheetTerjemahBuka = false;
 		daftarAyatBuka = false;
 		lompatBuka = false;
 		const manzilQ = page.url.searchParams.get('manzil');
 		goto(`/app/quran/${p}${manzilQ ? `?manzil=${manzilQ}` : ''}`, { replaceState: true });
+	}
+
+	// ── Editor Waqaf · Washal · Ibtida' presisi kotak kata (1-to-1 Ammu) ──
+	function batalEditSeleksi() {
+		editPilihKata = null;
+		editOffsetY = 0;
+		editTandaTerpilih = null;
+	}
+
+	function kataTerpilih(rIdx: number, wIdx: number): boolean {
+		const sel = editPilihKata;
+		if (!sel || sel.rowIdx !== rIdx) return false;
+		const a = Math.min(sel.idxA, sel.idxB);
+		const b = Math.max(sel.idxA, sel.idxB);
+		return wIdx >= a && wIdx <= b;
+	}
+
+	function ketukKataEdit(rIdx: number, wIdx: number) {
+		if (!editorAktif || !editSiap) return;
+		editTandaTerpilih = null;
+		editOffsetY = 0;
+		const sel = editPilihKata;
+		if (!sel || sel.rowIdx !== rIdx) {
+			editPilihKata = { rowIdx: rIdx, idxA: wIdx, idxB: wIdx };
+			return;
+		}
+		if (sel.idxA === wIdx && sel.idxB === wIdx) {
+			editPilihKata = null;
+			return;
+		}
+		editPilihKata = { rowIdx: rIdx, idxA: sel.idxA, idxB: wIdx };
+	}
+
+	function pilihTandaEdit(idGaris: string) {
+		if (!editorAktif) return;
+		editPilihKata = null;
+		editOffsetY = 0;
+		editTandaTerpilih = editTandaTerpilih === idGaris ? null : idGaris;
+	}
+
+	async function muatBoxesAktif(p: number) {
+		const cached = ambilBoxesCepat(p);
+		if (cached) {
+			boxesHalaman = cached;
+			boxesMemuat = false;
+			if (p < 604) muatBoxesHalaman(p + 1).catch(() => {});
+			if (p > 1) muatBoxesHalaman(p - 1).catch(() => {});
+			return;
+		}
+		boxesHalaman = [];
+		boxesMemuat = true;
+		try {
+			const data = await muatBoxesHalaman(p);
+			if (halaman === p) boxesHalaman = data;
+			if (p < 604) muatBoxesHalaman(p + 1).catch(() => {});
+			if (p > 1) muatBoxesHalaman(p - 1).catch(() => {});
+		} catch {
+			if (halaman === p) boxesHalaman = [];
+		} finally {
+			if (halaman === p) boxesMemuat = false;
+		}
+	}
+
+	function segarkanWaqaf(p: number) {
+		const v0 = versiEditPerHal.get(p) || 0;
+		const editor = modeEdit && amanahApp.aktif;
+		muatWaqafHalamanSegar(p, { paksaSegar: editor, ketat: editor })
+			.then((wq) => {
+				if (halaman !== p) return;
+				if ((versiEditPerHal.get(p) || 0) !== v0 || simpanTimerPerHal.has(p)) {
+					halamanTampil = p;
+					return;
+				}
+				if (JSON.stringify(wq) !== JSON.stringify(waqafItems)) {
+					waqafItems = wq;
+					undoPerHal.delete(p);
+					redoPerHal.delete(p);
+					riwayatVersi += 1;
+				}
+				halamanTampil = p;
+			})
+			.catch(() => {
+				if (halaman === p && editor) {
+					tampilInfo('Tanda waqaf halaman ini belum terbaca dari server — penyuntingan ditahan.');
+				}
+			});
+	}
+
+	function toggleModeEdit() {
+		if (!amanahApp.aktif) return;
+		modeEdit = !modeEdit;
+		batalEditSeleksi();
+		menuAyatBuka = false;
+		if (modeEdit) {
+			kontrol = true;
+			void muatBoxesAktif(halaman);
+			// Dasar suntingan wajib data server terbaru, bukan salinan lokal
+			halamanTampil = 0;
+			segarkanWaqaf(halaman);
+		}
+	}
+
+	function jadwalkanSimpanWaqaf(halTarget: number, daftarTanda: TandaKoordinat[]) {
+		versiEditPerHal.set(halTarget, (versiEditPerHal.get(halTarget) || 0) + 1);
+		editStatusSimpan = 'menyimpan';
+		const prevTimer = simpanTimerPerHal.get(halTarget);
+		if (prevTimer) clearTimeout(prevTimer);
+		const snapshot = daftarTanda.slice();
+		const oleh = amanahApp.username || 'Amanah Cabang';
+		simpanDataPending.set(halTarget, { snapshot, oleh });
+		const t = setTimeout(async () => {
+			simpanTimerPerHal.delete(halTarget);
+			simpanDataPending.delete(halTarget);
+			try {
+				await simpanWaqafHalamanLangsung(halTarget, snapshot, oleh);
+				if (simpanTimerPerHal.size === 0) editStatusSimpan = 'tersimpan';
+			} catch (err) {
+				editStatusSimpan = 'gagal';
+				setTimeout(() => {
+					if (!simpanTimerPerHal.has(halTarget)) {
+						simpanWaqafHalamanLangsung(halTarget, snapshot, oleh)
+							.then(() => {
+								if (simpanTimerPerHal.size === 0) editStatusSimpan = 'tersimpan';
+							})
+							.catch(() => {});
+					}
+				}, 3000);
+				tampilInfo(
+					`Gagal menyimpan hal. ${halTarget}: ${err instanceof Error ? err.message : 'Periksa koneksi.'}`
+				);
+			}
+		}, 250);
+		simpanTimerPerHal.set(halTarget, t);
+	}
+
+	function flushSimpanWaqaf() {
+		for (const [halTarget, timer] of simpanTimerPerHal.entries()) {
+			clearTimeout(timer);
+			simpanTimerPerHal.delete(halTarget);
+			const entry = simpanDataPending.get(halTarget);
+			simpanDataPending.delete(halTarget);
+			if (entry) {
+				simpanWaqafHalamanLangsung(halTarget, entry.snapshot, entry.oleh).catch(() => {});
+			}
+		}
+	}
+
+	function terapkanPerubahanWaqaf(next: TandaKoordinat[]) {
+		const p = halaman;
+		const stack = undoPerHal.get(p) || [];
+		stack.push(waqafItems.slice());
+		if (stack.length > MAKS_UNDO) stack.shift();
+		undoPerHal.set(p, stack);
+		redoPerHal.delete(p);
+		riwayatVersi += 1;
+		waqafItems = next;
+		jadwalkanSimpanWaqaf(p, next);
+	}
+
+	function aksiUndo() {
+		const p = halaman;
+		const stack = undoPerHal.get(p);
+		if (!stack || !stack.length) return;
+		const prev = stack.pop()!;
+		const redo = redoPerHal.get(p) || [];
+		redo.push(waqafItems.slice());
+		redoPerHal.set(p, redo);
+		riwayatVersi += 1;
+		waqafItems = prev;
+		batalEditSeleksi();
+		jadwalkanSimpanWaqaf(p, prev);
+	}
+
+	function aksiRedo() {
+		const p = halaman;
+		const redo = redoPerHal.get(p);
+		if (!redo || !redo.length) return;
+		const next = redo.pop()!;
+		const stack = undoPerHal.get(p) || [];
+		stack.push(waqafItems.slice());
+		undoPerHal.set(p, stack);
+		riwayatVersi += 1;
+		waqafItems = next;
+		batalEditSeleksi();
+		jadwalkanSimpanWaqaf(p, next);
+	}
+
+	function pasangTandaEdit(jenis: JenisTandaKey) {
+		const d = editDraft;
+		if (!d) return;
+		const id = `xy:${d.x1}-${d.x2}@${d.y}:${jenis}:${Date.now().toString(36)}`;
+		const next: TandaKoordinat[] = [...waqafItems, { id, jenis, x1: d.x1, x2: d.x2, y: d.y }];
+		terapkanPerubahanWaqaf(next);
+		batalEditSeleksi();
+	}
+
+	function geserDraftVertikal(delta: number) {
+		if (!editPilihKata) return;
+		editOffsetY = Math.round((editOffsetY + delta) * 100) / 100;
+	}
+
+	function ubahJenisTanda(idTanda: string, jenis: JenisTandaKey) {
+		const next = waqafItems.map((x) => (x.id === idTanda ? { ...x, jenis } : x));
+		editTandaTerpilih = null;
+		terapkanPerubahanWaqaf(next);
+	}
+
+	function hapusTandaEdit(idHapus: string) {
+		const next = waqafItems.filter((x) => x.id !== idHapus);
+		editTandaTerpilih = null;
+		terapkanPerubahanWaqaf(next);
+	}
+
+	function hapusTandaDiDraft() {
+		const ids = new Set(tandaDiDraft.map((x) => x.id));
+		if (!ids.size) return;
+		const next = waqafItems.filter((x) => !ids.has(x.id));
+		batalEditSeleksi();
+		terapkanPerubahanWaqaf(next);
+	}
+
+	function hapusSemuaTandaHalaman() {
+		if (!waqafItems.length) return;
+		batalEditSeleksi();
+		terapkanPerubahanWaqaf([]);
 	}
 
 	function geserAyatAktif(arah: 1 | -1) {
@@ -365,6 +659,7 @@
 	}
 
 	function onKanvasPointerDown(ev: PointerEvent) {
+		if (editorAktif) return;
 		batalLongPress();
 		lpStartX = ev.clientX || 0;
 		lpStartY = ev.clientY || 0;
@@ -410,17 +705,25 @@
 			menuAyatBuka = false;
 			return;
 		}
+		if (editorAktif) return;
 		kontrol = !kontrol;
 	}
 
 	function onSentuhMulai(e: TouchEvent) {
-		if (e.touches.length !== 1) return;
+		if (editorAktif || e.touches.length !== 1) return;
 		sentuhMulaiX = e.touches[0]!.clientX;
 		sentuhMulaiY = e.touches[0]!.clientY;
 	}
 
 	function onSentuhSelesai(e: TouchEvent) {
-		if (menuAyatBuka || sheetTerjemahBuka || pengaturanBuka || lompatBuka || daftarAyatBuka) {
+		if (
+			editorAktif ||
+			menuAyatBuka ||
+			sheetTerjemahBuka ||
+			pengaturanBuka ||
+			lompatBuka ||
+			daftarAyatBuka
+		) {
 			return;
 		}
 		const t = e.changedTouches?.[0];
@@ -557,7 +860,14 @@
 		const seq = ++seqMuat;
 		galat = '';
 		inputLompatHal = String(p);
-		waqafItems = muatWaqafHalaman(p);
+		boxesHalaman = [];
+		batalEditSeleksi();
+		waqafItems = ambilWaqafCepat(p);
+		if (waqafSudahSegar(p) && !(modeEdit && amanahApp.aktif)) {
+			halamanTampil = p;
+		} else {
+			halamanTampil = 0;
+		}
 
 		const selesaiSiapkan = (m: MetaQuran, pg: HalamanQuranData | null) => {
 			const s0 = pg?.s?.[0]
@@ -573,7 +883,11 @@
 			pramuatHalaman(p + 2);
 			pramuatHalaman(p - 1);
 			pramuatHalaman(p - 2);
+			if (modeEdit && amanahApp.aktif) {
+				void muatBoxesAktif(p);
+			}
 			shellEl?.scrollTo?.({ top: 0 });
+			segarkanWaqaf(p);
 
 			muatBatasHalaman(p)
 				.then((b) => {
@@ -653,6 +967,19 @@
 				}
 				return;
 			}
+			if (editorAktif && (e.ctrlKey || e.metaKey)) {
+				const k = e.key.toLowerCase();
+				if (k === 'z' && !e.shiftKey) {
+					e.preventDefault();
+					aksiUndo();
+					return;
+				}
+				if (k === 'y' || (k === 'z' && e.shiftKey)) {
+					e.preventDefault();
+					aksiRedo();
+					return;
+				}
+			}
 			if (e.key === 'ArrowLeft') pindahHalaman(halaman + 1);
 			else if (e.key === 'ArrowRight') pindahHalaman(halaman - 1);
 		};
@@ -665,6 +992,7 @@
 		window.addEventListener('keydown', onKey);
 		window.addEventListener('storage', onStorage);
 		return () => {
+			flushSimpanWaqaf();
 			window.removeEventListener('keydown', onKey);
 			window.removeEventListener('storage', onStorage);
 			batalLongPress();
@@ -736,8 +1064,8 @@
 	onclick={onKetukLayar}
 	class="mushaf-shell relative flex h-dvh flex-col overflow-hidden select-none {temaKelas}"
 >
-	<!-- ===== BILAH ATAS (muncul saat layar diketuk; tanpa blur agar tajam di iOS 26) ===== -->
-	{#if kontrol}
+	<!-- ===== BILAH ATAS (muncul saat layar diketuk / mode edit; tanpa blur agar tajam di iOS 26) ===== -->
+	{#if kontrol || editorAktif}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<header
@@ -771,36 +1099,55 @@
 			</button>
 
 			<div class="flex shrink-0 items-center gap-0.5">
-				<button
-					type="button"
-					aria-label="Daftar ayat halaman ini"
-					title="Daftar ayat & terjemahan halaman ini"
-					onclick={() => (daftarAyatBuka = true)}
-					class="inline-flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-black/5"
-					style="color: var(--mushaf-fg);"
-				>
-					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<line x1="8" y1="6" x2="21" y2="6" />
-						<line x1="8" y1="12" x2="21" y2="12" />
-						<line x1="8" y1="18" x2="21" y2="18" />
-						<circle cx="4" cy="6" r="1" fill="currentColor" />
-						<circle cx="4" cy="12" r="1" fill="currentColor" />
-						<circle cx="4" cy="18" r="1" fill="currentColor" />
-					</svg>
-				</button>
+				{#if !editorAktif}
+					<button
+						type="button"
+						aria-label="Daftar ayat halaman ini"
+						title="Daftar ayat & terjemahan halaman ini"
+						onclick={() => (daftarAyatBuka = true)}
+						class="inline-flex h-10 w-10 items-center justify-center rounded-xl transition hover:bg-black/5"
+						style="color: var(--mushaf-fg);"
+					>
+						<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<line x1="8" y1="6" x2="21" y2="6" />
+							<line x1="8" y1="12" x2="21" y2="12" />
+							<line x1="8" y1="18" x2="21" y2="18" />
+							<circle cx="4" cy="6" r="1" fill="currentColor" />
+							<circle cx="4" cy="12" r="1" fill="currentColor" />
+							<circle cx="4" cy="18" r="1" fill="currentColor" />
+						</svg>
+					</button>
 
-				<a
-					href="/app/quran?tab=cari"
-					aria-label="Cari ayat"
-					title="Cari ayat"
-					class="inline-flex h-10 w-10 items-center justify-center rounded-xl no-underline transition hover:bg-black/5"
-					style="color: var(--mushaf-fg);"
-				>
-					<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<circle cx="11" cy="11" r="7.5" />
-						<path d="m20 20-3.8-3.8" />
-					</svg>
-				</a>
+					<a
+						href="/app/quran?tab=cari"
+						aria-label="Cari ayat"
+						title="Cari ayat"
+						class="inline-flex h-10 w-10 items-center justify-center rounded-xl no-underline transition hover:bg-black/5"
+						style="color: var(--mushaf-fg);"
+					>
+						<svg class="h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<circle cx="11" cy="11" r="7.5" />
+							<path d="m20 20-3.8-3.8" />
+						</svg>
+					</a>
+				{/if}
+
+				{#if amanahApp.aktif}
+					<button
+						type="button"
+						onclick={toggleModeEdit}
+						class="inline-flex h-9 items-center gap-1 rounded-xl px-2.5 text-[11px] font-extrabold transition"
+						style={editorAktif
+							? 'background-color: #c58f5c; color: #171008; border: 1px solid #c58f5c;'
+							: 'border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);'}
+					>
+						<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="M12 20h9" />
+							<path d="M16.5 3.5a2.121 2.121 0 1 1 3 3L7 19l-4 1 1-4L16.5 3.5z" />
+						</svg>
+						<span>{editorAktif ? 'Selesai' : 'Edit'}</span>
+					</button>
+				{/if}
 
 				<button
 					type="button"
@@ -828,7 +1175,9 @@
 
 	<!-- ===== KANVAS MUSHAF (MARGIN LEGA DI PORTRAIT, FULL-WIDTH SCROLL VERTIKAL DI LANDSCAPE) ===== -->
 	<main
-		class="mushaf-main mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col justify-between px-6 sm:px-8"
+		class="mushaf-main mx-auto flex min-h-0 w-full max-w-[460px] flex-1 flex-col justify-between px-6 sm:px-8 {editorAktif
+			? 'mushaf-main-edit'
+			: ''}"
 		style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem); padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.75rem);"
 	>
 		<!-- Kepala tipis mushaf — persis Ammu: Kiri (Golongan · Juz), Kanan (No. Surah · Arab · jml ayat) -->
@@ -884,7 +1233,7 @@
 					class="mushaf-frame relative inline-flex"
 				>
 					<!-- Sorotan ayat terpilih, di belakang kanvas tulisan transparan -->
-					{#if kotakSorot.length > 0}
+					{#if kotakSorot.length > 0 && !editorAktif}
 						<div aria-hidden="true" class="pointer-events-none absolute inset-0">
 							{#each kotakSorot as k, idx (idx)}
 								<span
@@ -906,7 +1255,38 @@
 						class="mushaf-img pointer-events-none relative block h-auto w-auto max-w-full"
 					></canvas>
 
-					<LapisanWaqaf items={waqafItems} tampil={prefs.tampilWaqaf} gelap={sedangGelap} />
+					<!-- Overlay kotak klik kata PDF presisi (aktif hanya saat Mode Edit Amanah) -->
+					{#if editorAktif && boxesHalaman.length > 0}
+						<div class="absolute inset-0 z-10">
+							{#each boxesHalaman as row, rIdx (rIdx)}
+								{#each row as box, wIdx (`${rIdx}-${wIdx}`)}
+									<button
+										type="button"
+										aria-label="Baris {rIdx + 1}, kata {wIdx + 1}: pilih untuk tanda waqaf atau ibtida'"
+										onclick={(e) => {
+											e.stopPropagation();
+											ketukKataEdit(rIdx, wIdx);
+										}}
+										class="q-word-hit {kataTerpilih(rIdx, wIdx) ? 'q-word-hit-on' : ''}"
+										style:left="{box[0]}%"
+										style:top="{box[1]}%"
+										style:width="{Math.max(1.2, box[2] - box[0])}%"
+										style:height="{Math.max(1.5, box[3] - box[1] - 0.85)}%"
+									></button>
+								{/each}
+							{/each}
+						</div>
+					{/if}
+
+					<LapisanWaqaf
+						items={waqafItems}
+						tampil={prefs.tampilWaqaf || editorAktif}
+						gelap={sedangGelap}
+						modeEdit={editorAktif}
+						tandaTerpilihId={editTandaTerpilih}
+						draftGaris={editorAktif ? editDraft : null}
+						onPilihTanda={pilihTandaEdit}
+					/>
 				</div>
 			</div>
 		{/if}
@@ -933,8 +1313,212 @@
 		</div>
 	</main>
 
+	<!-- ===== BAR EDITOR WAQAF · WASHAL · IBTIDA' (KLIK KATA + UNDO/REDO + AUTO-SAVE) ===== -->
+	{#if editorAktif}
+		<!-- svelte-ignore a11y_click_events_have_key_events -->
+		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
+		<footer
+			onclick={(e) => e.stopPropagation()}
+			class="fixed inset-x-0 bottom-0 z-40 px-3 pt-2 shadow-lg"
+			style="padding-bottom: max(env(safe-area-inset-bottom, 0px), 0.7rem); background: var(--mushaf-bg); border-top: 1px solid rgba(197, 143, 92, 0.5);"
+		>
+			<div class="mx-auto max-w-xl space-y-2">
+				<div class="flex items-center justify-between gap-2 text-[11px]">
+					<span class="truncate font-bold text-[#c58f5c]">
+						{#if boxesMemuat}
+							Menyiapkan peta kata…
+						{:else if editDraft}
+							Ketuk kata akhir (opsional) atau pilih tanda
+						{:else if editTandaTerpilih}
+							Tanda terpilih
+						{:else}
+							Ketuk kata untuk menandai
+						{/if}
+					</span>
+
+					<div class="flex shrink-0 items-center gap-1">
+						{#if editStatusSimpan === 'menyimpan'}
+							<span class="mr-0.5 text-[10px] font-bold text-[#c58f5c]">Simpan…</span>
+						{:else if editStatusSimpan === 'tersimpan'}
+							<span class="mr-0.5 text-[10px] font-bold text-emerald-500">Tersimpan</span>
+						{:else if editStatusSimpan === 'gagal'}
+							<span class="mr-0.5 text-[10px] font-bold text-rose-500">Belum tersimpan</span>
+						{/if}
+						{#if !editSiap}
+							<span class="mr-0.5 text-[10px] font-bold opacity-65">Memuat…</span>
+						{/if}
+
+						<button
+							type="button"
+							disabled={!bisaUndo}
+							aria-label="Urungkan"
+							title="Undo (Ctrl+Z)"
+							onclick={aksiUndo}
+							class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[11px] disabled:opacity-30"
+							style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+						>
+							<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M3 7v6h6" />
+								<path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13" />
+							</svg>
+						</button>
+						<button
+							type="button"
+							disabled={!bisaRedo}
+							aria-label="Ulangi"
+							title="Redo (Ctrl+Y)"
+							onclick={aksiRedo}
+							class="inline-flex h-8 w-8 items-center justify-center rounded-lg text-[11px] disabled:opacity-30"
+							style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+						>
+							<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="M21 7v6h-6" />
+								<path d="M3 17a9 9 0 0 1 9-9 9 9 0 0 1 6 2.3l3 2.7" />
+							</svg>
+						</button>
+
+						{#if editDraft || editTandaTerpilih}
+							<button
+								type="button"
+								onclick={batalEditSeleksi}
+								class="ml-1 min-h-[32px] px-2 text-[11px] font-bold opacity-80 hover:opacity-100"
+								style="color: var(--mushaf-fg);"
+							>
+								Batal
+							</button>
+						{:else}
+							<button
+								type="button"
+								disabled={halaman >= 604}
+								aria-label="Halaman berikutnya"
+								onclick={() => pindahHalaman(halaman + 1)}
+								class="ml-1 inline-flex h-8 items-center justify-center rounded-lg px-2 text-[11px] font-bold disabled:opacity-30"
+								style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+							>
+								<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m15 18-6-6 6-6" />
+								</svg>
+							</button>
+							<span class="angka text-[10.5px] font-bold opacity-80">Hal. {halaman}</span>
+							<button
+								type="button"
+								disabled={halaman <= 1}
+								aria-label="Halaman sebelumnya"
+								onclick={() => pindahHalaman(halaman - 1)}
+								class="inline-flex h-8 items-center justify-center rounded-lg px-2 text-[11px] font-bold disabled:opacity-30"
+								style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+							>
+								<svg class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="m9 18 6-6-6-6" />
+								</svg>
+							</button>
+						{/if}
+					</div>
+				</div>
+
+				{#if editDraft}
+					<div class="space-y-1.5">
+						<div class="flex items-stretch gap-1.5">
+							{#each DAFTAR_JENIS_TANDA as j (j.key)}
+								<button
+									type="button"
+									title={j.ket}
+									onclick={() => pasangTandaEdit(j.key)}
+									class="flex min-h-[38px] min-w-0 flex-1 items-center justify-center gap-1 rounded-xl border-2 px-1 py-1.5 text-center text-[11px] leading-tight font-extrabold transition"
+									style="border-color: {j.warna}; color: {j.warna}; background-color: {j.warna}18;"
+								>
+									<span
+										class="h-2 w-2 shrink-0 rounded-full"
+										style="background-color: {j.warna};"
+										aria-hidden="true"
+									></span>
+									<span>{j.tombol}</span>
+								</button>
+							{/each}
+							{#if tandaDiDraft.length > 0}
+								<button
+									type="button"
+									onclick={hapusTandaDiDraft}
+									class="inline-flex min-h-[38px] shrink-0 items-center justify-center gap-1 rounded-xl bg-rose-600 px-2.5 text-xs font-extrabold text-white"
+								>
+									Hapus
+								</button>
+							{/if}
+						</div>
+						<div class="flex items-center justify-center gap-2 text-[10.5px]">
+							<span class="opacity-70">Geser halus posisi:</span>
+							<button
+								type="button"
+								onclick={() => geserDraftVertikal(-0.4)}
+								class="min-h-[28px] rounded-md px-2.5 font-bold"
+								style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+							>
+								&uarr; Naik
+							</button>
+							<button
+								type="button"
+								onclick={() => geserDraftVertikal(0.4)}
+								class="min-h-[28px] rounded-md px-2.5 font-bold"
+								style="border: 1px solid var(--mushaf-border); color: var(--mushaf-fg);"
+							>
+								&darr; Turun
+							</button>
+						</div>
+					</div>
+				{:else if tandaTerpilihList.length > 0}
+					<div class="space-y-1.5">
+						{#each tandaTerpilihList as t (t.id)}
+							<div class="flex items-center gap-1.5">
+								<span
+									class="w-[4.5rem] shrink-0 truncate text-[11px] font-extrabold"
+									style="color: {JENIS_TANDA[t.jenis].warna};"
+								>
+									{JENIS_TANDA[t.jenis].tombol}
+								</span>
+								<div class="flex flex-1 flex-wrap items-center gap-1">
+									{#each DAFTAR_JENIS_TANDA.filter((x) => x.key !== t.jenis) as j (j.key)}
+										<button
+											type="button"
+											title="Jadikan {j.tombol}"
+											onclick={() => ubahJenisTanda(t.id, j.key)}
+											class="min-h-[30px] rounded-lg border px-2 text-[10.5px] font-bold"
+											style="border-color: {j.warna}; color: {j.warna};"
+										>
+											&rarr; {j.tombol}
+										</button>
+									{/each}
+								</div>
+								<button
+									type="button"
+									aria-label="Hapus tanda ini"
+									onclick={() => hapusTandaEdit(t.id)}
+									class="inline-flex min-h-[32px] shrink-0 items-center justify-center rounded-lg bg-rose-600 px-2.5 text-[11px] font-extrabold text-white"
+								>
+									Hapus
+								</button>
+							</div>
+						{/each}
+					</div>
+				{:else if waqafItems.length > 0}
+					<div class="flex items-center justify-between gap-2 pt-0.5 text-[11px]">
+						<span class="opacity-75">
+							<span class="angka">{waqafItems.length}</span> tanda di hal. <span class="angka">{halaman}</span> &middot; ketuk garis untuk ganti / hapus
+						</span>
+						<button
+							type="button"
+							onclick={hapusSemuaTandaHalaman}
+							class="min-h-[30px] shrink-0 rounded-lg border border-rose-500/40 px-2.5 text-[11px] font-bold text-rose-500 hover:bg-rose-500/10"
+						>
+							Hapus Semua
+						</button>
+					</div>
+				{/if}
+			</div>
+		</footer>
+	{/if}
+
 	<!-- ===== BILAH BAWAH: AUDIO MINI + SLIDER HALAMAN RTL ===== -->
-	{#if kontrol || audioKey}
+	{#if (kontrol || audioKey) && !editorAktif}
 		<!-- svelte-ignore a11y_click_events_have_key_events -->
 		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<footer
@@ -1467,6 +2051,37 @@
 		aspect-ratio: 720 / 1355;
 	}
 
+	/* Saat mode edit (portrait), sisakan ruang header & bar editor agar baris 1..15 tak tertutup */
+	.mushaf-main-edit {
+		padding-top: calc(env(safe-area-inset-top, 0px) + 3.7rem) !important;
+		padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 5.8rem) !important;
+	}
+	.mushaf-main-edit .mushaf-img {
+		max-height: calc(100dvh - 255px);
+	}
+
+	/* Overlay kotak klik kata presisi (1-to-1 Ammu) */
+	.q-word-hit {
+		position: absolute;
+		min-height: 0 !important;
+		border: 1px solid transparent;
+		border-radius: 4px;
+		background: transparent;
+		padding: 0;
+		cursor: pointer;
+		transition:
+			background-color 0.12s ease,
+			border-color 0.12s ease;
+	}
+	.q-word-hit:hover {
+		background: rgba(245, 158, 11, 0.12);
+		border-color: rgba(245, 158, 11, 0.35);
+	}
+	.q-word-hit-on {
+		background: rgba(245, 158, 11, 0.28) !important;
+		border-color: rgba(217, 119, 6, 0.75) !important;
+	}
+
 	.q-sorot {
 		position: absolute;
 		background: rgba(251, 191, 36, 0.38);
@@ -1501,6 +2116,10 @@
 			padding-top: max(0.75rem, env(safe-area-inset-top, 0px)) !important;
 			padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
 		}
+		.mushaf-main-edit {
+			padding-top: 4rem !important;
+			padding-bottom: 7.5rem !important;
+		}
 		.mushaf-stage {
 			flex: none;
 			padding: 0.5rem 0 1rem;
@@ -1509,7 +2128,8 @@
 			width: 100%;
 			max-height: none;
 		}
-		.mushaf-img {
+		.mushaf-img,
+		.mushaf-main-edit .mushaf-img {
 			width: 100%;
 			height: auto;
 			max-height: none;

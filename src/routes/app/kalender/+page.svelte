@@ -7,6 +7,8 @@
 	import type { AgendaItem } from '#lib/data/konten';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { amanahApp } from '#lib/stores/amanahApp.svelte';
+	import LembarFormAgenda from '#lib/components/app/LembarFormAgenda.svelte';
 	import { buatKontenIcs, namaBerkasIcs } from '#lib/utils/ics';
 	import {
 		buatTeksBagikanAgenda,
@@ -38,6 +40,92 @@
 	let tanggalTerpilih = $state(appGuru.hariIni);
 	let lembarTerbuka = $state(false);
 	let umpanBalik = $state<Record<string, string>>({});
+
+	// State mode edit langsung Amanah di dalam kalender (ala Ammu)
+	let formAgendaBuka = $state(false);
+	let agendaSedangEdit = $state<AgendaItem | null>(null);
+	let konfirmasiHapusId = $state('');
+	let panelKoreksiBuka = $state(false);
+	let sedangSimpanKoreksi = $state(false);
+	let toast = $state('');
+	let timerToast: ReturnType<typeof setTimeout> | null = null;
+
+	const KORCAM_BAWAAN = [
+		'Waru',
+		'Gedangan',
+		'Buduran',
+		'Sidoarjo',
+		'Candi',
+		'Taman',
+		'Sukodono',
+		'Krian & Balongbendo',
+		'Prambon',
+		'Tulangan',
+		'Wonoayu',
+		'Krembung & Porong',
+		'Tanggulangin & Jabon',
+		'Sedati',
+		'Tarik'
+	];
+
+	const daftarKorcamResmi = $derived.by(() => {
+		const dariProfil = situs.pengaturan.profil.korcam.map((k) => k.nama.trim()).filter(Boolean);
+		return dariProfil.length > 0 ? dariProfil : KORCAM_BAWAAN;
+	});
+
+	function tampilToast(teks: string) {
+		toast = teks;
+		if (timerToast) clearTimeout(timerToast);
+		timerToast = setTimeout(() => {
+			toast = '';
+		}, 2600);
+	}
+
+	function bukaTambahAgenda(tgl?: string) {
+		if (tgl) tanggalTerpilih = tgl;
+		agendaSedangEdit = null;
+		konfirmasiHapusId = '';
+		formAgendaBuka = true;
+	}
+
+	function bukaEditAgenda(item: AgendaItem) {
+		agendaSedangEdit = item;
+		konfirmasiHapusId = '';
+		formAgendaBuka = true;
+	}
+
+	async function hapusAgendaAmanah(item: AgendaItem) {
+		if (konfirmasiHapusId !== item.id) {
+			konfirmasiHapusId = item.id;
+			return;
+		}
+		konfirmasiHapusId = '';
+		const res = await situs.hapusSatuAgenda(item.id);
+		if (!res.ok && res.galat) {
+			tampilToast(`Gagal menghapus: ${res.galat}`);
+		} else {
+			tampilToast(`Agenda dihapus${res.tersinkron ? ' dari Supabase' : ''}.`);
+		}
+	}
+
+	async function ubahKoreksiHijriah(nilai: number) {
+		if (sedangSimpanKoreksi) return;
+		const bersih = Math.max(-2, Math.min(2, Math.trunc(nilai)));
+		sedangSimpanKoreksi = true;
+		try {
+			const snap = structuredClone($state.snapshot(situs.pengaturan));
+			snap.koreksi_hijriah = bersih;
+			const res = await situs.simpanPengaturan(snap, 'Ubah koreksi Hijriah dari aplikasi');
+			panelKoreksiBuka = false;
+			tampilToast(
+				!res.ok && res.galat
+					? `Gagal sinkron koreksi Hijriah: ${res.galat}`
+					: `Koreksi Hijriah diatur ke ${bersih > 0 ? `+${bersih}` : bersih} hari.`
+			);
+		} finally {
+			sedangSimpanKoreksi = false;
+		}
+	}
 
 	const koreksiHijriah = $derived(situs.pengaturan.koreksi_hijriah);
 	const agendaSesuaiWilayah = $derived(
@@ -128,10 +216,16 @@
 			bulanAktif = tglParam.slice(0, 7);
 		}
 		const onKey = (e: KeyboardEvent) => {
-			if (e.key === 'Escape' && lembarTerbuka) lembarTerbuka = false;
+			if (e.key === 'Escape') {
+				if (formAgendaBuka) formAgendaBuka = false;
+				else if (lembarTerbuka) lembarTerbuka = false;
+			}
 		};
 		window.addEventListener('keydown', onKey);
-		return () => window.removeEventListener('keydown', onKey);
+		return () => {
+			window.removeEventListener('keydown', onKey);
+			if (timerToast) clearTimeout(timerToast);
+		};
 	});
 </script>
 
@@ -199,6 +293,64 @@
 					</svg>
 				</button>
 			</div>
+
+			{#if amanahApp.aktif}
+				<div
+					class="mt-2.5 flex flex-wrap items-center gap-2 pt-2.5"
+					style="border-top: 1px solid var(--app-line);"
+				>
+					<button
+						type="button"
+						onclick={() => bukaTambahAgenda(tanggalTerpilih)}
+						class="inline-flex min-h-[38px] flex-1 items-center justify-center gap-1.5 rounded-full px-3.5 text-[12.5px] font-bold"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+					>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+							<path d="M12 5v14M5 12h14" />
+						</svg>
+						<span>Tambah Agenda</span>
+					</button>
+
+					<button
+						type="button"
+						aria-expanded={panelKoreksiBuka}
+						onclick={() => (panelKoreksiBuka = !panelKoreksiBuka)}
+						class="angka inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full px-3.5 text-[12px] font-bold"
+						style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+					>
+						Hijriah: {koreksiHijriah > 0 ? `+${koreksiHijriah}` : koreksiHijriah} hr
+					</button>
+				</div>
+
+				{#if panelKoreksiBuka}
+					<div
+						class="mt-2.5 flex items-center justify-between gap-2 rounded-[12px] p-2"
+						style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
+					>
+						<span class="text-[11.5px] font-semibold" style="color: var(--app-muted);">
+							Koreksi Hijriah
+						</span>
+						<div class="flex items-center gap-1">
+							{#each [-2, -1, 0, 1, 2] as n (n)}
+								<button
+									type="button"
+									disabled={sedangSimpanKoreksi}
+									aria-pressed={koreksiHijriah === n}
+									onclick={() => ubahKoreksiHijriah(n)}
+									class="angka min-h-[34px] min-w-[36px] rounded-[8px] px-2 text-[12px] font-bold disabled:opacity-50"
+									style="background-color: {koreksiHijriah === n
+										? 'var(--app-accent)'
+										: 'var(--app-surface)'}; color: {koreksiHijriah === n
+										? 'var(--app-accent-btn-ink)'
+										: 'var(--app-ink)'}; border: 1px solid var(--app-line);"
+								>
+									{n > 0 ? `+${n}` : n}
+								</button>
+							{/each}
+						</div>
+					</div>
+				{/if}
+			{/if}
 		</div>
 
 		<!-- Pita wilayah Korcam sesuai lokasi -->
@@ -333,6 +485,7 @@
 			role="dialog"
 			aria-modal="true"
 			aria-label="Rincian tanggal dan agenda"
+			tabindex="-1"
 			class="fixed inset-0 z-50 flex items-end justify-center"
 		>
 			<button
@@ -451,6 +604,32 @@
 									</button>
 								</div>
 
+								{#if amanahApp.aktif}
+									<div
+										class="flex items-center gap-2 pt-1.5"
+										style="border-top: 1px dashed var(--app-line);"
+									>
+										<button
+											type="button"
+											onclick={() => bukaEditAgenda(item)}
+											class="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-[10px] px-3 text-[12px] font-bold"
+											style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"
+										>
+											Edit
+										</button>
+										<button
+											type="button"
+											onclick={() => hapusAgendaAmanah(item)}
+											class="inline-flex min-h-[38px] flex-1 items-center justify-center rounded-[10px] px-3 text-[12px] font-bold"
+											style={konfirmasiHapusId === item.id
+												? 'background-color: #be123c; color: #ffffff;'
+												: 'background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.35); color: #f43f5e;'}
+										>
+											{konfirmasiHapusId === item.id ? 'Yakin Hapus?' : 'Hapus'}
+										</button>
+									</div>
+								{/if}
+
 								{#if umpanBalik[item.id]}
 									<p role="status" class="m-0 text-[12px] font-bold" style="color: var(--app-jumat);">
 										{umpanBalik[item.id]}
@@ -459,8 +638,42 @@
 							</article>
 						{/each}
 					{/if}
+
+					{#if amanahApp.aktif}
+						<button
+							type="button"
+							onclick={() => bukaTambahAgenda(tanggalTerpilih)}
+							class="flex min-h-[44px] w-full items-center justify-center gap-1.5 rounded-[12px] text-[13px] font-bold"
+							style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+						>
+							+ Tambah agenda di tanggal ini
+						</button>
+					{/if}
 				</div>
 			</div>
+		</div>
+	{/if}
+
+	<LembarFormAgenda
+		terbuka={formAgendaBuka}
+		agendaEdit={agendaSedangEdit}
+		tanggalBawaan={tanggalTerpilih}
+		daftarKorcam={daftarKorcamResmi}
+		onTutup={() => (formAgendaBuka = false)}
+		onSelesai={(pesan) => {
+			formAgendaBuka = false;
+			tampilToast(pesan);
+		}}
+	/>
+
+	{#if toast}
+		<div
+			role="status"
+			aria-live="polite"
+			class="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
+			style="border: 1px solid rgba(229, 188, 145, 0.35);"
+		>
+			{toast}
 		</div>
 	{/if}
 </div>

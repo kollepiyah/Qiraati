@@ -7,6 +7,7 @@
 	import { page } from '$app/state';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
+	import { amanahApp } from '#lib/stores/amanahApp.svelte';
 
 	let { children } = $props();
 
@@ -31,6 +32,8 @@
 			pathKini === '/app/kalender/' ||
 			pathKini === '/app/artikel' ||
 			pathKini === '/app/artikel/' ||
+			pathKini === '/app/dokumentasi' ||
+			pathKini.startsWith('/app/dokumentasi/') ||
 			pathKini === '/app/pengaturan' ||
 			pathKini === '/app/pengaturan/'
 	);
@@ -69,6 +72,7 @@
 
 	onMount(() => {
 		const lepasApp = untrack(() => appGuru.pasang());
+		const lepasAmanah = untrack(() => amanahApp.pasang());
 		sedangTerhubung = navigator.onLine;
 		const saatOnline = () => (sedangTerhubung = true);
 		const saatOffline = () => (sedangTerhubung = false);
@@ -94,6 +98,7 @@
 
 		return () => {
 			lepasApp();
+			lepasAmanah();
 			window.removeEventListener('online', saatOnline);
 			window.removeEventListener('offline', saatOffline);
 			if (tMulai) clearTimeout(tMulai);
@@ -191,6 +196,16 @@
 						Sedang tanpa internet
 					</p>
 				{/if}
+				<a
+					href="/app/dokumentasi"
+					aria-current={tabAktif('/app/dokumentasi') ? 'page' : undefined}
+					class="flex min-h-[44px] items-center justify-between rounded-xl border border-[#e5bc91]/20 px-3.5 text-xs font-semibold text-[#cdd4df] no-underline transition hover:border-[#e5bc91]/45 hover:bg-white/6 hover:text-white"
+				>
+					<span>Dokumentasi Kegiatan</span>
+					<svg class="h-4 w-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="m9 6 6 6-6 6" />
+					</svg>
+				</a>
 				<a
 					href="/"
 					class="flex min-h-[44px] items-center justify-between rounded-xl border border-[#e5bc91]/20 px-3.5 text-xs font-semibold text-[#cdd4df] no-underline transition hover:border-[#e5bc91]/45 hover:bg-white/6 hover:text-white"

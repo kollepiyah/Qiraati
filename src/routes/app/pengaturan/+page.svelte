@@ -3,6 +3,7 @@
 	import { browser } from '$app/env';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru, type PilihanTemaApp } from '#lib/stores/appGuru.svelte';
+	import { amanahApp } from '#lib/stores/amanahApp.svelte';
 	import {
 		DAFTAR_KOTA,
 		METODE,
@@ -47,6 +48,40 @@
 	let persenUnduh = $state(0);
 	let galatUnduh = $state('');
 	let pesanLokasi = $state('');
+
+	// Modal login Amanah Cabang langsung di dalam app (ringkas, tanpa pindah ke /admin)
+	let modalMasukBuka = $state(false);
+	let inputUsername = $state('');
+	let inputSandi = $state('');
+	let galatMasuk = $state('');
+	let sedangMasuk = $state(false);
+
+	function bukaModalMasuk() {
+		galatMasuk = '';
+		inputSandi = '';
+		modalMasukBuka = true;
+	}
+
+	async function prosesMasukAmanah(e: SubmitEvent) {
+		e.preventDefault();
+		galatMasuk = '';
+		sedangMasuk = true;
+		try {
+			const res = await amanahApp.masuk(inputUsername, inputSandi);
+			if (!res.ok) {
+				galatMasuk = res.galat || 'Username atau kata sandi belum sesuai.';
+				return;
+			}
+			inputSandi = '';
+			modalMasukBuka = false;
+		} finally {
+			sedangMasuk = false;
+		}
+	}
+
+	async function prosesKeluarAmanah() {
+		await amanahApp.keluar();
+	}
 
 	const kotaTerpilihNama = $derived.by(() => {
 		const cocok = DAFTAR_KOTA.find(
@@ -479,7 +514,108 @@
 			</div>
 		</section>
 
-		<!-- 4. Tentang iQiraati -->
+		<!-- 4. Amanah Cabang (login opsional langsung di dalam app untuk mode edit) -->
+		<section
+			aria-label="Amanah Cabang"
+			class="overflow-hidden rounded-[16px]"
+			style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+		>
+			<div class="flex items-center justify-between gap-2 px-4 py-3" style="border-bottom: 1px solid var(--app-line);">
+				<h2 class="font-serif-judul m-0 text-[15.5px] font-bold" style="color: var(--app-ink);">
+					Amanah Cabang
+				</h2>
+				{#if amanahApp.aktif}
+					<span
+						class="rounded-full px-2.5 py-0.5 text-[11px] font-bold"
+						style="background-color: rgba(16, 185, 129, 0.16); color: var(--app-jumat);"
+					>
+						Aktif
+					</span>
+				{/if}
+			</div>
+
+			{#if amanahApp.aktif}
+				<div class="space-y-3 p-3.5">
+					<div
+						class="flex items-center justify-between gap-2 rounded-[12px] px-3 py-2.5"
+						style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
+					>
+						<div class="min-w-0">
+							<strong class="block truncate text-[13.5px]" style="color: var(--app-ink);">
+								@{amanahApp.username}
+							</strong>
+							<small class="block text-[11.5px]" style="color: var(--app-muted);">
+								Mode edit aktif
+							</small>
+						</div>
+						<button
+							type="button"
+							onclick={prosesKeluarAmanah}
+							class="min-h-[34px] shrink-0 rounded-[9px] px-3 text-[12px] font-bold text-rose-500"
+							style="background-color: rgba(225, 29, 72, 0.12); border: 1px solid rgba(225, 29, 72, 0.3);"
+						>
+							Keluar
+						</button>
+					</div>
+
+					<div class="grid grid-cols-2 gap-2">
+						<a
+							href="/app/quran"
+							class="flex min-h-[44px] items-center justify-center rounded-[11px] px-3 text-center text-[12.5px] font-bold no-underline"
+							style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+						>
+							Waqaf Al-Qur'an
+						</a>
+						<a
+							href="/app/kalender"
+							class="flex min-h-[44px] items-center justify-center rounded-[11px] px-3 text-center text-[12.5px] font-bold no-underline"
+							style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+						>
+							Kalender
+						</a>
+						<a
+							href="/app/artikel"
+							class="flex min-h-[44px] items-center justify-center rounded-[11px] px-3 text-center text-[12.5px] font-bold no-underline"
+							style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+						>
+							Artikel
+						</a>
+						<a
+							href="/app/dokumentasi"
+							class="flex min-h-[44px] items-center justify-center rounded-[11px] px-3 text-center text-[12.5px] font-bold no-underline"
+							style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+						>
+							Dokumentasi
+						</a>
+					</div>
+
+					<a
+						href="/admin"
+						class="flex min-h-[44px] items-center justify-between rounded-[11px] px-3.5 text-[13px] font-semibold no-underline"
+						style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line); color: var(--app-ink);"
+					>
+						<span>Pengaturan Web</span>
+						<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--app-muted);" aria-hidden="true">
+							<path d="m9 6 6 6-6 6" />
+						</svg>
+					</a>
+				</div>
+			{:else}
+				<button
+					type="button"
+					onclick={bukaModalMasuk}
+					class="flex min-h-[50px] w-full items-center justify-between px-4 text-left text-[13.5px] font-semibold"
+					style="color: var(--app-ink);"
+				>
+					<span>Masuk Amanah Cabang</span>
+					<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--app-muted);" aria-hidden="true">
+						<path d="m9 6 6 6-6 6" />
+					</svg>
+				</button>
+			{/if}
+		</section>
+
+		<!-- 5. Tentang iQiraati -->
 		<section
 			aria-label="Tentang iQiraati"
 			class="overflow-hidden rounded-[16px]"
@@ -504,26 +640,110 @@
 			</div>
 
 			<a
-				href="/"
+				href="/app/dokumentasi"
 				class="flex min-h-[48px] items-center justify-between px-4 text-[13.5px] font-semibold no-underline"
 				style="border-bottom: 1px solid var(--app-line); color: var(--app-ink);"
 			>
-				<span>Situs Informasi Cabang</span>
+				<span>Dokumentasi Kegiatan</span>
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--app-muted);" aria-hidden="true">
 					<path d="m9 6 6 6-6 6" />
 				</svg>
 			</a>
 
 			<a
-				href="/admin"
+				href="/"
 				class="flex min-h-[48px] items-center justify-between px-4 text-[13.5px] font-semibold no-underline"
 				style="color: var(--app-ink);"
 			>
-				<span>Akses Amanah Cabang</span>
+				<span>Situs Informasi Cabang</span>
 				<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="color: var(--app-muted);" aria-hidden="true">
 					<path d="m9 6 6 6-6 6" />
 				</svg>
 			</a>
 		</section>
 	</div>
+
+	<!-- Modal Login Ringkas Amanah Cabang -->
+	{#if modalMasukBuka}
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Masuk Amanah Cabang"
+			tabindex="-1"
+			class="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4"
+		>
+			<button
+				type="button"
+				aria-label="Tutup jendela masuk"
+				onclick={() => (modalMasukBuka = false)}
+				class="fixed inset-0 border-0 p-0"
+				style="background-color: var(--app-sheet-backdrop);"
+			></button>
+
+			<div
+				class="relative z-10 w-full max-w-[420px] rounded-t-[24px] p-5 sm:rounded-[24px]"
+				style="background-color: var(--app-sheet-bg); border: 1px solid var(--app-accent-border); padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));"
+			>
+				<div class="flex items-center justify-between gap-2 pb-3" style="border-bottom: 1px solid var(--app-line);">
+					<h2 class="font-serif-judul m-0 text-[18px] font-bold" style="color: var(--app-ink);">
+						Amanah Cabang
+					</h2>
+					<button
+						type="button"
+						aria-label="Tutup"
+						onclick={() => (modalMasukBuka = false)}
+						class="inline-flex h-[40px] w-[40px] items-center justify-center rounded-full text-lg"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-ink);"
+					>
+						&times;
+					</button>
+				</div>
+
+				<form onsubmit={prosesMasukAmanah} class="mt-4 space-y-3">
+					<label class="block space-y-1">
+						<span class="text-[12px] font-bold" style="color: var(--app-muted);">Username</span>
+						<input
+							type="text"
+							required
+							autocomplete="username"
+							autocapitalize="none"
+							spellcheck={false}
+							bind:value={inputUsername}
+							placeholder="Username"
+							class="min-h-[44px] w-full rounded-[11px] px-3.5 text-[14px] outline-none"
+							style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"
+						/>
+					</label>
+
+					<label class="block space-y-1">
+						<span class="text-[12px] font-bold" style="color: var(--app-muted);">Kata sandi</span>
+						<input
+							type="password"
+							required
+							autocomplete="current-password"
+							bind:value={inputSandi}
+							placeholder="Kata sandi"
+							class="min-h-[44px] w-full rounded-[11px] px-3.5 text-[14px] outline-none"
+							style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line-strong); color: var(--app-ink);"
+						/>
+					</label>
+
+					{#if galatMasuk}
+						<p role="alert" class="m-0 text-[12.5px] font-semibold text-rose-500">
+							{galatMasuk}
+						</p>
+					{/if}
+
+					<button
+						type="submit"
+						disabled={sedangMasuk}
+						class="min-h-[46px] w-full rounded-[12px] text-[14px] font-bold disabled:opacity-50"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+					>
+						{sedangMasuk ? 'Masuk…' : 'Masuk'}
+					</button>
+				</form>
+			</div>
+		</div>
+	{/if}
 </div>

@@ -7,11 +7,14 @@ import {
 	DAFTAR_QARI,
 	gabungDaftarQari,
 	tandaKoordinat,
+	type BarisKotakKata,
 	type HalamanQuranData,
 	type MetaQuran,
 	type QariItem,
 	type TandaKoordinat
 } from './waqaf';
+import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
+import { pesanGalatSupabase } from '#lib/supabase/pemetaan';
 import {
 	siapkanIndeksArab,
 	type BarisArabMentah,
@@ -104,6 +107,8 @@ export interface ItemTafsirTersimpan {
 
 let _metaMem: MetaQuran | null = null;
 const _juzMem = new Map<number, Map<number, HalamanQuranData>>();
+const _boxesJuzMem = new Map<number, Record<string, BarisKotakKata[]>>();
+const _waqafMem = new Map<number, TandaKoordinat[]>();
 let _searchMem: BarisTerjemahMentah[] | null = null;
 let _arabMem: IndeksArabItem[] | null = null;
 let _batasMem: Record<string, BatasHalaman> | null = null;
@@ -354,6 +359,27 @@ export function ambilHalamanCepat(halaman: number): HalamanQuranData | null {
 	if (!_metaMem) return null;
 	const juzFile = Number(_metaMem.p2j?.[String(p)]) || 1;
 	return _juzMem.get(juzFile)?.get(p) || null;
+}
+
+/** Membaca kotak klik kata (bounding box %) halaman dari memori secara sinkron (mode edit). */
+export function ambilBoxesCepat(halaman: number): BarisKotakKata[] | null {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	if (!_metaMem) return null;
+	const juzFile = Number(_metaMem.p2j?.[String(p)]) || 1;
+	return _boxesJuzMem.get(juzFile)?.[String(p)] || null;
+}
+
+/** Memuat kotak klik kata PDF per juz (sumber Ammu, tersimpan di IndexedDB). */
+export async function muatBoxesHalaman(halaman: number): Promise<BarisKotakKata[]> {
+	const p = Math.min(604, Math.max(1, Math.trunc(Number(halaman) || 1)));
+	const meta = await muatMetaQuran();
+	const juzFile = Number(meta.p2j?.[String(p)]) || 1;
+	if (!_boxesJuzMem.has(juzFile)) {
+		const fname = `boxes-juz-${String(juzFile).padStart(2, '0')}.json`;
+		const obj = await muatBerkasData<Record<string, BarisKotakKata[]>>(fname);
+		_boxesJuzMem.set(juzFile, obj || {});
+	}
+	return _boxesJuzMem.get(juzFile)?.[String(p)] || [];
 }
 
 export async function muatMetaQuran(): Promise<MetaQuran> {
@@ -869,6 +895,7 @@ export async function hapusSimpananQuran(): Promise<void> {
 	}
 	_imgUrlMem.clear();
 	_juzMem.clear();
+	_boxesJuzMem.clear();
 	_searchMem = null;
 	_arabMem = null;
 	_batasMem = null;
@@ -902,7 +929,7 @@ export function bacaPetaWaqafCabang(): Record<string, TandaKoordinat[]> {
 	}
 }
 
-/** Membaca tanda waqaf untuk satu halaman mushaf (1..604). */
+/** Membaca tanda waqaf untuk satu halaman mushaf (1..604) dari simpanan lokal. */
 export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
 	const p = Math.trunc(Number(halaman) || 0);
 	if (p < 1 || p > 604) return [];
@@ -910,6 +937,109 @@ export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
 	const items = peta[String(p)];
 	if (!items) return [];
 	return items.map(bersihkanTanda).filter((t): t is TandaKoordinat => Boolean(t && 'x1' in t));
+}
+
+function simpanPetaWaqafHalamanLokal(halaman: number, items: TandaKoordinat[]): void {
+	if (!browser) return;
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) return;
+	const peta = bacaPetaWaqafCabang();
+	if (items.length > 0) peta[String(p)] = items;
+	else delete peta[String(p)];
+	try {
+		localStorage.setItem(KUNCI_WAQAF_CABANG, JSON.stringify(peta));
+	} catch {
+		// Abaikan bila ruang penyimpanan penuh
+	}
+}
+
+/** Membaca tanda waqaf secara sinkron (memori dulu, lalu localStorage) agar tampil instan. */
+export function ambilWaqafCepat(halaman: number): TandaKoordinat[] {
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) return [];
+	if (_waqafMem.has(p)) return _waqafMem.get(p)!;
+	return muatWaqafHalaman(p);
+}
+
+/** True bila tanda halaman ini sudah disegarkan dari server di sesi ini. */
+export function waqafSudahSegar(halaman: number): boolean {
+	const p = Math.trunc(Number(halaman) || 0);
+	return _waqafMem.has(p) || !ambilSupabase();
+}
+
+const BATAS_WAKTU_WAQAF_MS = 8000;
+
+/**
+ * Memuat tanda waqaf satu halaman langsung dari Supabase (batas waktu 8 dtk).
+ * Pada mode ketat (editor), galat dilempar agar suntingan tidak menimpa data server dengan data basi.
+ */
+export async function muatWaqafHalamanSegar(
+	halaman: number,
+	{ paksaSegar = false, ketat = false } = {}
+): Promise<TandaKoordinat[]> {
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) return [];
+	if (!paksaSegar && _waqafMem.has(p)) return _waqafMem.get(p)!;
+
+	const sb = ambilSupabase();
+	if (!sb) {
+		const lokal = muatWaqafHalaman(p);
+		_waqafMem.set(p, lokal);
+		return lokal;
+	}
+
+	const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
+	const timer = ctrl ? setTimeout(() => ctrl.abort(), BATAS_WAKTU_WAQAF_MS) : null;
+	try {
+		let kueri = sb.from('waqaf_halaman').select('tanda').eq('halaman', p);
+		if (ctrl) kueri = kueri.abortSignal(ctrl.signal);
+		const { data, error } = await kueri.maybeSingle();
+		if (error) throw error;
+		const bersih = tandaKoordinat(Array.isArray(data?.tanda) ? data.tanda : []);
+		_waqafMem.set(p, bersih);
+		simpanPetaWaqafHalamanLokal(p, bersih);
+		return bersih;
+	} catch (err) {
+		if (ketat) throw err;
+		return muatWaqafHalaman(p);
+	} finally {
+		if (timer) clearTimeout(timer);
+	}
+}
+
+/**
+ * Menyimpan tanda waqaf satu halaman langsung dari editor di dalam app ke Supabase & cache lokal.
+ */
+export async function simpanWaqafHalamanLangsung(
+	halaman: number,
+	items: TandaKoordinat[],
+	oleh = ''
+): Promise<{ items: TandaKoordinat[]; tersinkron: boolean }> {
+	const p = Math.trunc(Number(halaman) || 0);
+	if (p < 1 || p > 604) throw new Error('Nomor halaman tidak sah.');
+	const bersih = tandaKoordinat(items || []);
+	_waqafMem.set(p, bersih);
+	simpanPetaWaqafHalamanLokal(p, bersih);
+
+	const sb = ambilSupabase();
+	const sesi = sb ? await ambilSesiAmanah() : null;
+	if (!sb || !sesi) {
+		return { items: bersih, tersinkron: false };
+	}
+
+	const { error } = await sb.from('waqaf_halaman').upsert(
+		{
+			halaman: p,
+			tanda: bersih,
+			diperbarui_pada: new Date().toISOString(),
+			diperbarui_oleh: String(oleh || 'Amanah Cabang')
+		},
+		{ onConflict: 'halaman' }
+	);
+	if (error) {
+		throw new Error(pesanGalatSupabase(error));
+	}
+	return { items: bersih, tersinkron: true };
 }
 
 /** Membaca daftar qari aktif (bawaan digabung dengan tambahan pengurus cabang). */

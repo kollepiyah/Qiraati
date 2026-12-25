@@ -6,6 +6,7 @@ import {
 	DAFTAR_JENIS_TANDA,
 	DAFTAR_QARI,
 	gabungDaftarQari,
+	hitungDraftKotakKata,
 	JENIS_TANDA,
 	jumlahTandaLama,
 	kelompokSurahPerJuz,
@@ -141,6 +142,32 @@ describe('Tanda waqaf metode Ibu Sa\'ad dan utilitas mushaf', () => {
 		};
 		expect(ayatDariPosisiBaris(contohHalaman, 4, 90)?.key).toBe('2:6');
 		expect(ayatDariPosisiBaris(contohHalaman, 4, 10)?.key).toBe('2:7');
+	});
+
+	it('menghitung posisi garis waqaf presisi di bawah kotak kata (rumus Ammu)', () => {
+		const baris: Array<[number, number, number, number]> = [
+			[70, 12, 88, 18.5],
+			[52, 12.2, 68.5, 18.8],
+			[34, 12, 50, 18.4]
+		];
+
+		// Satu kata: y = 18.5 - 1.05 = 17.45
+		expect(hitungDraftKotakKata(baris, 0, 0)).toEqual({ x1: 70, x2: 88, y: 17.45 });
+
+		// Rentang kata maju & terbalik menghasilkan hasil identik
+		expect(hitungDraftKotakKata(baris, 0, 2)).toEqual({ x1: 34, x2: 88, y: 17.75 });
+		expect(hitungDraftKotakKata(baris, 2, 0)).toEqual({ x1: 34, x2: 88, y: 17.75 });
+
+		// Geser Naik (-0.4) dan Turun (+0.4)
+		expect(hitungDraftKotakKata(baris, 1, 1, -0.4)).toEqual({ x1: 52, x2: 68.5, y: 17.35 });
+		expect(hitungDraftKotakKata(baris, 1, 1, 0.4)).toEqual({ x1: 52, x2: 68.5, y: 18.15 });
+
+		// Batas clamp 0..100 & input tidak valid
+		expect(hitungDraftKotakKata([[10, 0, 20, 0.5]], 0, 0, -5)).toEqual({ x1: 10, x2: 20, y: 0 });
+		expect(hitungDraftKotakKata([[10, 95, 20, 99.8]], 0, 0, 10)).toEqual({ x1: 10, x2: 20, y: 100 });
+		expect(hitungDraftKotakKata([], 0, 0)).toBeNull();
+		expect(hitungDraftKotakKata(undefined, 0, 0)).toBeNull();
+		expect(hitungDraftKotakKata(baris, 9, 10)).toBeNull();
 	});
 });
 

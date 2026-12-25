@@ -39,6 +39,50 @@ export interface GarisTanda extends TandaKoordinat {
 	};
 }
 
+// Kotak klik kata PDF dalam persen: [x1, y1, x2, y2] (sumber sama dengan Ammu)
+export type KotakKata = [number, number, number, number];
+export type BarisKotakKata = KotakKata[];
+
+export interface DraftGarisKotak {
+	x1: number;
+	x2: number;
+	y: number;
+}
+
+/**
+ * Menghitung garis lurus otomatis tepat di bawah 1 kata atau rentang beberapa kata dalam 1 baris.
+ * Tinta rata-rata mushaf berhenti ~1,05% di atas batas bawah line-box PDF agar garis tidak menabrak huruf.
+ */
+export function hitungDraftKotakKata(
+	baris: BarisKotakKata | undefined,
+	idxA: number,
+	idxB: number,
+	offsetY = 0
+): DraftGarisKotak | null {
+	if (!baris || !baris.length) return null;
+	const a = Math.min(idxA, idxB);
+	const b = Math.max(idxA, idxB);
+	let x1 = 100;
+	let x2 = 0;
+	let yBottom = 0;
+	let valid = false;
+	for (let i = a; i <= b; i++) {
+		const box = baris[i];
+		if (!box || box.length < 4) continue;
+		valid = true;
+		if (box[0] < x1) x1 = box[0];
+		if (box[2] > x2) x2 = box[2];
+		if (box[3] > yBottom) yBottom = box[3];
+	}
+	if (!valid || x2 <= x1) return null;
+	const y = Math.min(100, Math.max(0, yBottom - 1.05 + (Number(offsetY) || 0)));
+	return {
+		x1: Math.round(x1 * 100) / 100,
+		x2: Math.round(x2 * 100) / 100,
+		y: Math.round(y * 100) / 100
+	};
+}
+
 export interface QariItem {
 	id: string;
 	nama: string;
