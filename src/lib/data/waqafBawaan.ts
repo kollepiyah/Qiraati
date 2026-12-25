@@ -1,5 +1,6 @@
-// Data bawaan tanda waqaf cabang (koordinat persen saja, tanpa mengetik teks Al-Qur'an),
+// Data bawaan tanda waqaf cabang (salinan resmi 40 halaman dari Ammu, koordinat persen saja),
 // daftar 5 qari resmi Ammu, dan contoh akun pengurus cabang untuk pratinjau lokal.
+import waqafAmmuJson from './waqafAmmu.json';
 
 export type JenisWaqaf = 'waqaf' | 'waqaf_ibtida' | 'washal' | 'ibtida';
 
@@ -152,61 +153,19 @@ export const HALAMAN_PILIHAN_CEPAT: ReadonlyArray<{ halaman: number; label: stri
 	{ halaman: 604, label: 'Al-Ikhlas, Al-Falaq, An-Nas' }
 ];
 
-// Contoh tanda waqaf awal cabang: koordinat persen x1, x2, y saja (tanpa teks Al-Qur'an).
-// Halaman 24 memakai salinan koordinat resmi dari Ammu (termasuk 1 pasangan garis belah).
-export const WAQAF_BAWAAN: PetaWaqaf = {
-	'1': [
-		{ id: 'w-1-1', jenis: 'waqaf', x1: 22.5, x2: 39.2, y: 46.2 },
-		{ id: 'w-1-2', jenis: 'washal', x1: 58.0, x2: 75.5, y: 63.4 }
-	],
-	'2': [
-		{ id: 'w-2-1', jenis: 'waqaf', x1: 30.4, x2: 47.8, y: 39.5 },
-		{ id: 'w-2-2', jenis: 'waqaf_ibtida', x1: 42.0, x2: 56.5, y: 55.2 },
-		{ id: 'w-2-3', jenis: 'ibtida', x1: 60.2, x2: 76.4, y: 55.2 }
-	],
-	'24': [
-		{ id: 'waqaf_ibtida-66-19.08', jenis: 'waqaf_ibtida', x1: 66, x2: 79.39, y: 19.08 },
-		{ id: 'ibtida-86.92-19.08', jenis: 'ibtida', x1: 86.92, x2: 98.48, y: 19.08 },
-		{ id: 'washal-1.67-19.08', jenis: 'washal', x1: 1.67, x2: 20.18, y: 19.08 },
-		{ id: 'washal-89.67-25.71', jenis: 'washal', x1: 89.67, x2: 98.49, y: 25.71 },
-		{ id: 'waqaf_ibtida-43.33-25.71', jenis: 'waqaf_ibtida', x1: 43.33, x2: 50.79, y: 25.71 },
-		{ id: 'ibtida-43.33-25.71', jenis: 'ibtida', x1: 43.33, x2: 50.79, y: 25.71 },
-		{ id: 'waqaf_ibtida-48.17-58.89', jenis: 'waqaf_ibtida', x1: 48.17, x2: 68.61, y: 58.89 },
-		{ id: 'waqaf_ibtida-32.08-65.52', jenis: 'waqaf_ibtida', x1: 32.08, x2: 50.85, y: 65.52 },
-		{ id: 'ibtida-51.69-65.52', jenis: 'ibtida', x1: 51.69, x2: 63.84, y: 65.52 },
-		{ id: 'waqaf_ibtida-39.67-72.16', jenis: 'waqaf_ibtida', x1: 39.67, x2: 50.27, y: 72.16 },
-		{ id: 'ibtida-51.11-72.16', jenis: 'ibtida', x1: 51.11, x2: 66.88, y: 72.16 },
-		{ id: 'waqaf_ibtida-44.33-85.43', jenis: 'waqaf_ibtida', x1: 44.33, x2: 58.48, y: 85.43 },
-		{ id: 'ibtida-72.33-85.43', jenis: 'ibtida', x1: 72.33, x2: 83.29, y: 85.43 },
-		{ id: 'washal-80.75-92.06', jenis: 'washal', x1: 80.75, x2: 98.49, y: 92.06 },
-		{ id: 'washal-1.69-85.43', jenis: 'washal', x1: 1.69, x2: 12.77, y: 85.43 }
-	],
-	'604': [
-		{ id: 'w-604-1', jenis: 'waqaf', x1: 18.4, x2: 36.8, y: 26.5 },
-		{ id: 'w-604-2', jenis: 'washal', x1: 54.0, x2: 72.6, y: 78.2 }
-	]
-};
+// Salinan resmi tanda waqaf ibtida' hasil suntingan Boss di Ammu Online (40 halaman, 434 tanda).
+export const WAQAF_BAWAAN: PetaWaqaf = waqafAmmuJson as PetaWaqaf;
 
 export const RIWAYAT_WAQAF_BAWAAN: RiwayatWaqafItem[] = [
 	{
-		id: 'rev-3',
-		halaman: 24,
-		oleh: 'Amanah Tashih Cabang',
-		waktu: '22 Des 2026, 19.40 WIB',
-		ringkas: '2 ditambah di bagian bawah halaman',
-		catatan: 'Penyesuaian setelah tashih rutin cabang.',
-		snapshot: structuredClone(WAQAF_BAWAAN['24'] ?? []),
-		aktif: true
-	},
-	{
 		id: 'rev-2',
 		halaman: 24,
-		oleh: 'Amanah Sekretaris Cabang',
-		waktu: '18 Des 2026, 14.15 WIB',
-		ringkas: 'Salinan awal 13 tanda dari Ammu',
-		catatan: 'Salinan awal untuk pemeriksaan cabang.',
-		snapshot: structuredClone((WAQAF_BAWAAN['24'] ?? []).slice(0, 13)),
-		aktif: false
+		oleh: 'Rahman Fanani',
+		waktu: '25 Des 2026, 08.45 WIB',
+		ringkas: 'Salinan 40 halaman (434 tanda) dari Ammu',
+		catatan: "Salinan resmi tanda waqaf ibtida' dari Ammu Online.",
+		snapshot: structuredClone(WAQAF_BAWAAN['24'] ?? []),
+		aktif: true
 	},
 	{
 		id: 'rev-1',

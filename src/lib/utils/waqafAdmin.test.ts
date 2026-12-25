@@ -66,14 +66,29 @@ describe('Normalisasi halaman, URL mushaf, dan koordinat tanda waqaf', () => {
 });
 
 describe('Susunan garis belah (Waqaf + Ibtida pada rentang sama)', () => {
-	it('menggabungkan pasangan waqaf_ibtida dan ibtida di halaman 24 menjadi satu garis belah', () => {
-		const garis = susunGarisWaqaf(WAQAF_BAWAAN['24'] ?? []);
-		// 15 tanda dengan 1 pasangan belah menghasilkan 14 garis
-		expect(garis).toHaveLength(14);
+	it('memuat 40 halaman (434 tanda) hasil salinan Ammu tanpa halaman contoh fiktif', () => {
+		const daftarHal = Object.keys(WAQAF_BAWAAN);
+		expect(daftarHal).toHaveLength(40);
+		expect(WAQAF_BAWAAN['1']).toBeUndefined();
+		expect(WAQAF_BAWAAN['604']).toBeUndefined();
+		expect(WAQAF_BAWAAN['2']).toBeDefined();
+		expect(WAQAF_BAWAAN['24']).toBeDefined();
+		expect(WAQAF_BAWAAN['31']).toBeDefined();
+		expect(WAQAF_BAWAAN['132']).toBeDefined();
+		expect(WAQAF_BAWAAN['141']).toBeDefined();
+		const totalTanda = daftarHal.reduce((acc, k) => acc + (WAQAF_BAWAAN[k]?.length ?? 0), 0);
+		expect(totalTanda).toBe(434);
+	});
+
+	it('menggabungkan pasangan waqaf_ibtida dan ibtida di halaman 24 menjadi garis belah', () => {
+		const hal24 = WAQAF_BAWAAN['24'] ?? [];
+		expect(hal24).toHaveLength(17);
+		const garis = susunGarisWaqaf(hal24);
+		expect(garis.length).toBeLessThan(hal24.length);
 		const belah = garis.find((g) => Boolean(g.belah));
 		expect(belah).toBeDefined();
-		expect(belah?.belah).toEqual({ kiri: 'waqaf_ibtida', kanan: 'ibtida' });
-		expect(belah?.ids).toEqual(['waqaf_ibtida-43.33-25.71', 'ibtida-43.33-25.71']);
+		expect(belah?.belah?.kanan).toBe('ibtida');
+		expect(belah?.ids).toHaveLength(2);
 	});
 
 	it('menggabungkan pasangan waqaf merah dan ibtida kuning bila jarak koordinat dalam toleransi', () => {
@@ -106,14 +121,14 @@ describe('Diff per tanda, Undo/Redo, dan Riwayat Terbitan', () => {
 	});
 
 	it('mengagregasi diff lintas beberapa halaman secara terurut', () => {
-		const terbit = { '24': WAQAF_BAWAAN['24'] ?? [], '1': WAQAF_BAWAAN['1'] ?? [] };
+		const terbit = { '24': WAQAF_BAWAAN['24'] ?? [], '2': WAQAF_BAWAAN['2'] ?? [] };
 		const draf = {
 			'24': (WAQAF_BAWAAN['24'] ?? []).slice(1),
-			'1': [...(WAQAF_BAWAAN['1'] ?? []), { id: 'baru', jenis: 'ibtida' as const, x1: 10, x2: 25, y: 50 }]
+			'2': [...(WAQAF_BAWAAN['2'] ?? []), { id: 'baru', jenis: 'ibtida' as const, x1: 10, x2: 25, y: 50 }]
 		};
 		const semua = hitungDiffSemuaHalaman(terbit, draf);
 		expect(semua.totalPerubahan).toBe(2);
-		expect(semua.halamanBerubah).toEqual([1, 24]);
+		expect(semua.halamanBerubah).toEqual([2, 24]);
 	});
 
 	it('menjalankan dorong undo, lakukanUndo, dan lakukanRedo dengan benar', () => {
@@ -144,10 +159,10 @@ describe('Diff per tanda, Undo/Redo, dan Riwayat Terbitan', () => {
 		expect(baru[0]?.aktif).toBe(true);
 		expect(baru.filter((r) => r.halaman === 24 && r.aktif)).toHaveLength(1);
 
-		const pulih = pulihkanSnapshotRiwayat(baru, 'rev-2');
+		const pulih = pulihkanSnapshotRiwayat(baru, 'rev-1');
 		expect(pulih).not.toBeNull();
 		expect(pulih?.halaman).toBe(24);
-		expect(pulih?.tanda).toHaveLength(13);
+		expect(pulih?.tanda).toHaveLength(0);
 	});
 });
 

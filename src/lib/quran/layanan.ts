@@ -15,6 +15,7 @@ import {
 } from './waqaf';
 import { ambilSesiAmanah, ambilSupabase } from '#lib/supabase/client';
 import { pesanGalatSupabase } from '#lib/supabase/pemetaan';
+import { WAQAF_BAWAAN } from '#lib/data/waqafBawaan';
 import {
 	siapkanIndeksArab,
 	type BarisArabMentah,
@@ -908,28 +909,34 @@ export async function hapusSimpananQuran(): Promise<void> {
 
 // ── Tanda Waqaf & Daftar Qari terbitan Cabang (terhubung dengan Panel Admin) ──
 
-/** Membaca seluruh peta tanda waqaf terbitan cabang dari penyimpanan lokal bersama. */
+/** Membaca seluruh peta tanda waqaf cabang (WAQAF_BAWAAN Ammu ditimpa suntingan lokal/server). */
 export function bacaPetaWaqafCabang(): Record<string, TandaKoordinat[]> {
-	if (!browser) return {};
+	const hasil: Record<string, TandaKoordinat[]> = {};
+	for (const [hal, items] of Object.entries(WAQAF_BAWAAN)) {
+		if (Array.isArray(items)) {
+			const bersih = tandaKoordinat(items);
+			if (bersih.length) hasil[String(hal)] = bersih;
+		}
+	}
+	if (!browser) return hasil;
 	try {
 		const mentah = localStorage.getItem(KUNCI_WAQAF_CABANG);
-		if (!mentah) return {};
+		if (!mentah) return hasil;
 		const parsed = JSON.parse(mentah) as Record<string, unknown>;
-		if (!parsed || typeof parsed !== 'object') return {};
-		const hasil: Record<string, TandaKoordinat[]> = {};
+		if (!parsed || typeof parsed !== 'object') return hasil;
 		for (const [hal, items] of Object.entries(parsed)) {
 			if (Array.isArray(items)) {
-				const bersih = tandaKoordinat(items);
-				if (bersih.length) hasil[String(hal)] = bersih;
+				// Simpan juga array kosong [] agar halaman yang sengaja dikosongkan tidak terisi ulang dari bawaan
+				hasil[String(hal)] = tandaKoordinat(items);
 			}
 		}
 		return hasil;
 	} catch {
-		return {};
+		return hasil;
 	}
 }
 
-/** Membaca tanda waqaf untuk satu halaman mushaf (1..604) dari simpanan lokal. */
+/** Membaca tanda waqaf untuk satu halaman mushaf (1..604) dari simpanan lokal & bawaan Ammu. */
 export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
 	const p = Math.trunc(Number(halaman) || 0);
 	if (p < 1 || p > 604) return [];
@@ -939,13 +946,31 @@ export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
 	return items.map(bersihkanTanda).filter((t): t is TandaKoordinat => Boolean(t && 'x1' in t));
 }
 
+function bacaPetaWaqafLokalMentah(): Record<string, TandaKoordinat[]> {
+	if (!browser) return {};
+	try {
+		const mentah = localStorage.getItem(KUNCI_WAQAF_CABANG);
+		if (!mentah) return {};
+		const parsed = JSON.parse(mentah) as Record<string, unknown>;
+		if (!parsed || typeof parsed !== 'object') return {};
+		const hasil: Record<string, TandaKoordinat[]> = {};
+		for (const [hal, items] of Object.entries(parsed)) {
+			if (Array.isArray(items)) {
+				hasil[String(hal)] = tandaKoordinat(items);
+			}
+		}
+		return hasil;
+	} catch {
+		return {};
+	}
+}
+
 function simpanPetaWaqafHalamanLokal(halaman: number, items: TandaKoordinat[]): void {
 	if (!browser) return;
 	const p = Math.trunc(Number(halaman) || 0);
 	if (p < 1 || p > 604) return;
-	const peta = bacaPetaWaqafCabang();
-	if (items.length > 0) peta[String(p)] = items;
-	else delete peta[String(p)];
+	const peta = bacaPetaWaqafLokalMentah();
+	peta[String(p)] = tandaKoordinat(items);
 	try {
 		localStorage.setItem(KUNCI_WAQAF_CABANG, JSON.stringify(peta));
 	} catch {
@@ -995,10 +1020,16 @@ export async function muatWaqafHalamanSegar(
 		if (ctrl) kueri = kueri.abortSignal(ctrl.signal);
 		const { data, error } = await kueri.maybeSingle();
 		if (error) throw error;
-		const bersih = tandaKoordinat(Array.isArray(data?.tanda) ? data.tanda : []);
-		_waqafMem.set(p, bersih);
-		simpanPetaWaqafHalamanLokal(p, bersih);
-		return bersih;
+		if (data !== null) {
+			const bersih = tandaKoordinat(Array.isArray(data.tanda) ? data.tanda : []);
+			_waqafMem.set(p, bersih);
+			simpanPetaWaqafHalamanLokal(p, bersih);
+			return bersih;
+		}
+		// Bila baris belum ada di Supabase (mis. sebelum migrasi salinan Ammu dijalankan), pakai bawaan Ammu
+		const bawaan = tandaKoordinat(WAQAF_BAWAAN[String(p)] || []);
+		_waqafMem.set(p, bawaan);
+		return bawaan;
 	} catch (err) {
 		if (ketat) throw err;
 		return muatWaqafHalaman(p);

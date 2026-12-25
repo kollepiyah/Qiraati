@@ -1,7 +1,6 @@
 <script lang="ts">
-	// Halaman Indeks Al-Qur'an Guru: Terakhir Dibaca, Penanda, Pencarian,
-	// Tab Juz (bawaan), Tab Surah (7 Manzil Fami Bisyauqin + 114 Surah per Juz),
-	// dan kotak kelola simpanan baca tanpa internet (per juz atau seluruh 604 halaman).
+	// Indeks Al-Qur'an 15 baris disamakan 1-to-1 dengan konsep QuranIndeksView Ammu
+	// dalam tema Qahwa (Gelap & Terang), tanpa lencana "Tersimpan" dan tanpa kotak unduh penuh.
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { page } from '$app/state';
@@ -32,13 +31,11 @@
 		catatRiwayatCari,
 		cekStatusOfflineQuran,
 		hapusRiwayatCari,
-		hapusSimpananQuran,
 		muatIndeksArab,
 		muatIndeksPencarian,
 		muatMetaQuran,
 		sedangMengunduhQuran,
 		toggleBookmark,
-		unduhJuzQuran,
 		unduhSemuaDataQuran,
 		type PenandaAyat,
 		type ProgresUnduhQuran,
@@ -48,6 +45,7 @@
 
 	type TabIndeks = 'juz' | 'surah' | 'bookmark' | 'cari';
 
+	const KUNCI_TAWAR_UNDUH = 'iqiraati_quran_tawar_unduh';
 	const idt = $derived(situs.pengaturan.identitas);
 	const manzilKini = $derived(manzilHariIni());
 
@@ -58,20 +56,18 @@
 	let recent = $state<RiwayatHalaman[]>([]);
 	let bookmarks = $state<PenandaAyat[]>([]);
 
-	// Status & aksi simpanan baca tanpa internet
+	// Tawaran & banner unduh offline ringkas ala Ammu
 	let statusSimpanan = $state<StatusSimpananQuran>({
-		siap: false,
+		siap: true,
 		jumlahJuz: 0,
 		jumlahGambar: 0,
 		total: 604,
 		juzTersimpan: []
 	});
-	let sedangUnduhSemua = $state(false);
-	let juzSedangUnduh = $state<number | null>(null);
+	let modalUnduhBuka = $state(false);
+	let sedangUnduh = $state(false);
 	let progresUnduh = $state<ProgresUnduhQuran>({ selesai: 0, total: 638, persen: 0, label: '' });
 	let galatUnduh = $state('');
-	let tampilPilihanJuz = $state(false);
-	let konfirmasiHapus = $state(false);
 
 	// Pencarian Al-Qur'an
 	const SERING_DICARI = ['Ayat Kursi', 'Yasin', 'Al-Mulk', "Al-Waqi'ah", 'Al-Kahfi'];
@@ -95,7 +91,6 @@
 
 	const surahByNo = $derived(new Map<number, SurahMeta>(meta.surah.map((s) => [s.no, s])));
 	const surahPerJuz = $derived(kelompokSurahPerJuz(meta.surah));
-	const juzTersimpanSet = $derived(new Set<number>(statusSimpanan.juzTersimpan));
 
 	const arabByKey = $derived(new Map(indeksArab.map((r) => [`${r.surah}:${r.ayat}`, r])));
 	const terjemahByKey = $derived(new Map(indeksTerjemah.map((r) => [`${r[0]}:${r[1]}`, r])));
@@ -199,7 +194,7 @@
 		if (t.status === 'fulfilled') indeksTerjemah = t.value;
 		if (a.status === 'rejected' || t.status === 'rejected') {
 			indeksGalat =
-				'Pencarian ayat lengkap memerlukan sambungan internet atau simpanan mushaf terlebih dahulu. Pencarian nama surah tetap bisa dipakai.';
+				'Pencarian ayat lengkap memerlukan sambungan internet atau unduhan data terlebih dahulu. Pencarian nama surah tetap bisa dipakai.';
 		} else {
 			indeksSiap = true;
 		}
@@ -208,7 +203,7 @@
 
 	function ubahTab(target: TabIndeks) {
 		tab = target;
-		if (target === 'cari') siapkanIndeksCari();
+		if (target === 'cari') void siapkanIndeksCari();
 	}
 
 	function saatKetikCari(nilai: string) {
@@ -226,11 +221,11 @@
 		kueriAktif = rapikanKueri(contoh);
 		saringanCari = 'semua';
 		batasHasil = 30;
-		siapkanIndeksCari();
+		void siapkanIndeksCari();
 	}
 
 	function bukaHalaman(hal: number, query = '') {
-		goto(`/app/quran/${hal}${query}`);
+		void goto(`/app/quran/${hal}${query}`);
 	}
 
 	function bukaManzil(m: ManzilMeta) {
@@ -247,49 +242,29 @@
 		bookmarks = list;
 	}
 
-	async function mulaiUnduhSemua() {
-		if (sedangUnduhSemua || juzSedangUnduh !== null) return;
-		sedangUnduhSemua = true;
+	async function mulaiUnduhData() {
+		if (sedangUnduh) return;
+		sedangUnduh = true;
 		galatUnduh = '';
 		try {
-			statusSimpanan = await unduhSemuaDataQuran(
-				(p) => {
-					progresUnduh = p;
-				},
-				{ paksa: statusSimpanan.siap }
-			);
-		} catch (e) {
-			galatUnduh =
-				e instanceof Error
-					? e.message
-					: "Gagal menyimpan Al-Qur'an. Periksa sambungan internet Anda.";
-		} finally {
-			sedangUnduhSemua = false;
-		}
-	}
-
-	async function mulaiUnduhJuz(juzNo: number) {
-		if (sedangUnduhSemua || juzSedangUnduh !== null) return;
-		juzSedangUnduh = juzNo;
-		galatUnduh = '';
-		try {
-			statusSimpanan = await unduhJuzQuran(juzNo, (p) => {
+			const hasil = await unduhSemuaDataQuran((p) => {
 				progresUnduh = p;
 			});
+			statusSimpanan = hasil;
+			if (!meta.surah.length) {
+				meta = await muatMetaQuran();
+			}
+			setTimeout(() => {
+				modalUnduhBuka = false;
+			}, 450);
 		} catch (e) {
 			galatUnduh =
 				e instanceof Error
 					? e.message
-					: `Gagal menyimpan Juz ${juzNo}. Periksa sambungan internet Anda.`;
+					: "Gagal mengunduh data Al-Qur'an. Periksa sambungan internet Anda.";
 		} finally {
-			juzSedangUnduh = null;
+			sedangUnduh = false;
 		}
-	}
-
-	async function bersihkanSimpanan() {
-		await hapusSimpananQuran();
-		konfirmasiHapus = false;
-		statusSimpanan = await cekStatusOfflineQuran();
 	}
 
 	$effect(() => {
@@ -308,18 +283,27 @@
 			kueriAktif = rapikanKueri(qCari);
 			tab = 'cari';
 		}
-		if (tab === 'cari') siapkanIndeksCari();
+		if (tab === 'cari') void siapkanIndeksCari();
 
 		let batal = false;
 		(async () => {
 			try {
-				const [m, st] = await Promise.all([muatMetaQuran(), cekStatusOfflineQuran()]);
+				const st = await cekStatusOfflineQuran();
 				if (batal) return;
-				meta = m;
 				statusSimpanan = st;
 				if (sedangMengunduhQuran()) {
-					mulaiUnduhSemua();
+					modalUnduhBuka = true;
+					void mulaiUnduhData();
+				} else if (!st.siap && !sessionStorage.getItem(KUNCI_TAWAR_UNDUH)) {
+					modalUnduhBuka = true;
+					try {
+						sessionStorage.setItem(KUNCI_TAWAR_UNDUH, '1');
+					} catch {
+						// Abaikan bila sessionStorage dibatasi
+					}
 				}
+				const m = await muatMetaQuran();
+				if (!batal) meta = m;
 			} catch (e) {
 				if (!batal) {
 					galat =
@@ -332,9 +316,17 @@
 			}
 		})();
 
+		const onKey = (e: KeyboardEvent) => {
+			if (e.key === 'Escape' && modalUnduhBuka && !sedangUnduh) {
+				modalUnduhBuka = false;
+			}
+		};
+		window.addEventListener('keydown', onKey);
+
 		return () => {
 			batal = true;
 			if (timerKetik) clearTimeout(timerKetik);
+			window.removeEventListener('keydown', onKey);
 		};
 	});
 </script>
@@ -344,7 +336,7 @@
 </svelte:head>
 
 <div class="quran-indeks-app min-h-dvh" style="background-color: var(--app-bg); color: var(--app-ink);">
-	<!-- Topbar penuh ala Ammu: Kembali ke Beranda · Segmented [Juz | Surah] · Penanda & Cari -->
+	<!-- Topbar Soft Native ala Ammu: Kembali · Segmented [Juz | Surah] · Penanda & Cari -->
 	<header
 		class="sticky top-0 z-30"
 		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
@@ -363,8 +355,8 @@
 
 			<div
 				role="tablist"
-				aria-label="Daftar Al-Qur'an"
-				class="inline-grid h-[38px] w-[164px] grid-cols-2 items-center gap-1 rounded-full p-1"
+				aria-label="Mode daftar Al-Qur'an"
+				class="inline-flex h-[38px] w-[176px] items-center gap-1 rounded-full p-[3px]"
 				style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
 			>
 				<button
@@ -372,7 +364,7 @@
 					role="tab"
 					aria-selected={tab === 'juz'}
 					onclick={() => ubahTab('juz')}
-					class="h-full rounded-full text-[13px] font-bold transition"
+					class="inline-flex h-[30px] flex-1 items-center justify-center rounded-full text-[13px] font-bold transition"
 					style="background-color: {tab === 'juz'
 						? 'var(--app-accent)'
 						: 'transparent'}; color: {tab === 'juz'
@@ -386,7 +378,7 @@
 					role="tab"
 					aria-selected={tab === 'surah'}
 					onclick={() => ubahTab('surah')}
-					class="h-full rounded-full text-[13px] font-bold transition"
+					class="inline-flex h-[30px] flex-1 items-center justify-center rounded-full text-[13px] font-bold transition"
 					style="background-color: {tab === 'surah'
 						? 'var(--app-accent)'
 						: 'transparent'}; color: {tab === 'surah'
@@ -400,7 +392,7 @@
 			<div class="flex shrink-0 items-center gap-1">
 				<button
 					type="button"
-					aria-label="Penanda ayat tersimpan"
+					aria-label="Penanda ayat"
 					aria-pressed={tab === 'bookmark'}
 					onclick={() => ubahTab(tab === 'bookmark' ? 'juz' : 'bookmark')}
 					class="inline-flex h-[40px] min-w-[40px] items-center justify-center gap-1 rounded-xl px-2 text-xs font-bold transition"
@@ -443,691 +435,841 @@
 		</div>
 	</header>
 
-	<div class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-4 pb-10 sm:px-6 sm:py-6" style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 28px);">
-
-	{#if memuat}
-		<div class="rounded-2xl border border-[#e4dbc9] bg-white px-4 py-12 text-center text-sm text-[#4f5b6d]">
-			Menyiapkan indeks Al-Qur'an 15 baris...
-		</div>
-	{:else if galat}
-		<div class="rounded-2xl border border-[#b42318]/30 bg-white p-5 text-center">
-			<p class="text-sm font-semibold text-[#b42318]">{galat}</p>
-			<button
-				type="button"
-				onclick={() => window.location.reload()}
-				class="btn btn-sm btn-garis btn-kotak mt-3"
+	<div
+		class="mx-auto w-full max-w-3xl space-y-5 px-4 pt-4 sm:px-6 sm:pt-5"
+		style="padding-bottom: calc(env(safe-area-inset-bottom, 0px) + {!statusSimpanan.siap && !modalUnduhBuka ? '84px' : '32px'});"
+	>
+		{#if memuat}
+			<div class="py-14 text-center text-sm" style="color: var(--app-muted);">
+				Memuat Al-Qur'an…
+			</div>
+		{:else if galat}
+			<div
+				class="rounded-2xl p-5 text-center"
+				style="background-color: var(--app-surface); border: 1px solid rgba(225, 29, 72, 0.35);"
 			>
-				Muat Ulang
-			</button>
-		</div>
-	{:else}
-		<!-- Terakhir Dibaca (muncul di tab Juz & Surah) -->
-		{#if (tab === 'juz' || tab === 'surah') && recent.length > 0}
-			<section class="space-y-2">
-				<h2 class="px-1 text-xs font-bold text-[#7d4e21]">Terakhir dibaca</h2>
-				<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-[#fcf9f2] divide-y divide-[#e4dbc9]">
-					{#each recent.slice(0, 3) as r (r.halaman)}
-						<button
-							type="button"
-							onclick={() => bukaHalaman(r.halaman)}
-							class="flex min-h-[56px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[#f2e5d3]/55"
-						>
-							<div class="min-w-0">
-								<p class="truncate text-sm font-bold text-[#1a2332]">
-									{r.surahNama || `Halaman ${r.halaman}`}
-									{#if r.surahArab}
-										<span class="ml-1.5 font-[family-name:var(--font-arab)] text-base font-normal text-[#7d4e21]">
-											{r.surahArab}
-										</span>
-									{/if}
-								</p>
-								<p class="angka text-xs text-[#4f5b6d]">
-									Juz {r.juz}, {waktuRelatif(r.ts)}
-								</p>
-							</div>
-							<span class="angka shrink-0 rounded-lg bg-[#efe6d8] px-2.5 py-1 text-xs font-bold text-[#1a2332]">
-								Hal. {r.halaman}
-							</span>
-						</button>
-					{/each}
-				</div>
-			</section>
-		{/if}
-
-		<!-- ===================== TAB 1 (DEFAULT): JUZ 1-30 ===================== -->
-		{#if tab === 'juz'}
-			<section class="space-y-2">
-				<div class="flex items-center justify-between px-1">
-					<h1 class="font-serif-judul text-lg font-semibold text-[#1a2332]">Daftar Juz (1 sampai 30)</h1>
-					<span class="angka text-xs font-semibold text-[#4f5b6d]">604 halaman</span>
-				</div>
-
-				<div class="overflow-hidden rounded-3xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-					{#each meta.juz as j (j.juz)}
-						<button
-							type="button"
-							onclick={() => bukaHalaman(j.hal)}
-							class="flex min-h-[64px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition hover:bg-[#fcf9f2]"
-						>
-							<div class="flex min-w-0 items-center gap-3.5">
-								<span class="angka inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] text-sm font-bold text-[#7d4e21]">
-									{j.juz}
-								</span>
-								<div class="min-w-0">
-									<p class="flex flex-wrap items-center gap-1.5 text-sm font-bold text-[#1a2332]">
-										<span>Juz {j.juz}</span>
-										<span class="text-xs font-normal text-[#4f5b6d]">
-											{surahByNo.get(j.surah)?.nama || `Surah ${j.surah}`} ayat {j.ayat}
-										</span>
-										{#if juzTersimpanSet.has(j.juz)}
-											<span class="rounded-full bg-[#1d6b43]/12 px-2 py-0.5 text-[11px] font-bold text-[#1d6b43]">
-												Tersimpan
-											</span>
-										{/if}
-									</p>
-									{#if j.teks}
-										<p
-											dir="rtl"
-											class="mt-1 truncate text-right font-[family-name:var(--font-quran)] text-lg leading-relaxed text-[#1a2332]"
-										>
-											{j.teks}
+				<p class="m-0 text-sm font-semibold text-rose-500">{galat}</p>
+				<button
+					type="button"
+					onclick={() => window.location.reload()}
+					class="mt-3 min-h-[40px] rounded-xl px-4 text-xs font-bold"
+					style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+				>
+					Muat Ulang
+				</button>
+			</div>
+		{:else}
+			<!-- TERAKHIR DIBACA (tampil di tab Juz & Surah) -->
+			{#if (tab === 'juz' || tab === 'surah') && recent.length > 0}
+				<section class="space-y-1.5">
+					<p
+						class="m-0 px-3.5 text-[10.5px] font-bold tracking-widest uppercase"
+						style="color: var(--app-muted);"
+					>
+						Terakhir Dibaca
+					</p>
+					<div
+						class="overflow-hidden rounded-2xl divide-y"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+					>
+						{#each recent as r (r.halaman)}
+							<button
+								type="button"
+								onclick={() => bukaHalaman(r.halaman)}
+								class="flex min-h-[54px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-opacity active:opacity-75"
+								style="border-color: var(--app-line);"
+							>
+								<div class="flex min-w-0 items-center gap-3">
+									<svg
+										class="h-[16px] w-[16px] shrink-0"
+										style="color: var(--app-accent-teks);"
+										viewBox="0 0 24 24"
+										fill="none"
+										stroke="currentColor"
+										stroke-width="2"
+										stroke-linecap="round"
+										stroke-linejoin="round"
+										aria-hidden="true"
+									>
+										<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+										<path d="M3 3v5h5" />
+										<path d="M12 7v5l3 2" />
+									</svg>
+									<div class="min-w-0">
+										<p class="m-0 truncate text-sm font-bold" style="color: var(--app-ink);">
+											{r.surahNama || `Halaman ${r.halaman}`}
+											{#if r.surahArab}
+												<span
+													class="ml-1 font-[family-name:var(--font-quran)] text-base font-normal"
+													style="color: var(--app-muted);"
+												>
+													{r.surahArab}
+												</span>
+											{/if}
 										</p>
-									{/if}
+										<p class="angka m-0 text-[11.5px]" style="color: var(--app-muted);">
+											Juz {r.juz} &middot; {waktuRelatif(r.ts)}
+										</p>
+									</div>
 								</div>
-							</div>
-
-							<span class="angka shrink-0 text-sm font-semibold text-[#4f5b6d]">
-								{j.hal}
-							</span>
-						</button>
-					{/each}
-				</div>
-			</section>
-
-		<!-- ===================== TAB 2: SURAH (7 MANZIL + 114 SURAH) ===================== -->
-		{:else if tab === 'surah'}
-			<!-- 7 Manzil (Fami Bisyauqin) -->
-			<section class="space-y-2">
-				<div class="flex items-baseline justify-between gap-2 px-1">
-					<h1 class="font-serif-judul text-lg font-semibold text-[#1a2332]">7 Manzil (Fami Bisyauqin)</h1>
-					<span dir="rtl" class="font-[family-name:var(--font-quran)] text-lg text-[#7d4e21]">
-						فَمِي بِشَوْقٍ
-					</span>
-				</div>
-
-				<div class="overflow-hidden rounded-3xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-					{#each meta.manzil as m (m.no)}
-						<button
-							type="button"
-							onclick={() => bukaManzil(m)}
-							class="flex min-h-[66px] w-full items-center justify-between gap-3 px-4 py-3.5 text-left transition {m.no ===
-							manzilKini
-								? 'bg-[#f2e5d3]/75 hover:bg-[#f2e5d3]'
-								: 'hover:bg-[#fcf9f2]'}"
-						>
-							<div class="flex min-w-0 items-center gap-3.5">
 								<span
-									class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl font-[family-name:var(--font-quran)] text-xl {m.no ===
-									manzilKini
-										? 'bg-[#1a2332] text-[#e5bc91]'
-										: 'border border-[#e4dbc9] bg-[#f7f2ea] text-[#7d4e21]'}"
+									class="angka shrink-0 text-sm font-bold"
+									style="color: var(--app-muted);"
 								>
-									{m.rumus}
+									{r.halaman}
 								</span>
-								<div class="min-w-0 space-y-0.5">
-									<p class="flex flex-wrap items-center gap-2 text-sm font-bold text-[#1a2332]">
-										<span>Manzil {m.no}, {m.hari}</span>
-										{#if m.no === manzilKini}
-											<span class="rounded-full bg-[#1a2332] px-2 py-0.5 text-[11px] font-bold text-[#e5bc91]">
-												Hari ini
+							</button>
+						{/each}
+					</div>
+				</section>
+			{/if}
+
+			<!-- ===================== TAB 1 (DEFAULT): JUZ 1–30 ===================== -->
+			{#if tab === 'juz'}
+				<section class="space-y-1.5">
+					<h1
+						class="m-0 px-3.5 text-[11px] font-semibold tracking-wider uppercase"
+						style="color: var(--app-muted);"
+					>
+						Daftar Juz (1 – 30)
+					</h1>
+					<div
+						class="overflow-hidden rounded-2xl divide-y"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+					>
+						{#each meta.juz as j (j.juz)}
+							<button
+								type="button"
+								onclick={() => bukaHalaman(j.hal)}
+								class="flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-opacity active:opacity-75"
+								style="border-color: var(--app-line);"
+							>
+								<div class="flex min-w-0 items-center gap-3">
+									<span
+										class="angka inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-xs font-bold"
+										style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
+									>
+										{j.juz}
+									</span>
+									<div class="min-w-0">
+										<p class="m-0 truncate text-[15px] font-semibold" style="color: var(--app-ink);">
+											Juz' {j.juz}
+											<span class="angka text-xs font-normal" style="color: var(--app-muted);">
+												&middot; {surahByNo.get(j.surah)?.nama || `Surah ${j.surah}`} : {j.ayat}
 											</span>
+										</p>
+										{#if j.teks}
+											<p
+												dir="rtl"
+												class="m-0 mt-0.5 truncate text-left font-[family-name:var(--font-quran)] text-[16px] leading-snug"
+												style="color: var(--app-muted);"
+											>
+												{j.teks}
+											</p>
 										{/if}
-									</p>
-									<p class="truncate text-xs font-semibold text-[#7d4e21]">
-										{m.namaDari} sampai {m.namaSampai}
-									</p>
-									<p class="angka text-xs text-[#4f5b6d]">
-										{m.jmlSurah} surah, {m.ket}, {m.jmlAyat} ayat
-									</p>
-									{#if m.no === manzilKini}
-										<span class="rentang rentang-terang mt-1 w-16" aria-hidden="true"></span>
-									{/if}
+									</div>
 								</div>
-							</div>
+								<span
+									class="angka shrink-0 text-[15px] font-medium"
+									style="color: var(--app-muted);"
+								>
+									{j.hal}
+								</span>
+							</button>
+						{/each}
+					</div>
+				</section>
 
-							<span class="angka shrink-0 text-xs font-bold text-[#4f5b6d]">
-								Hal. {m.halAwal}-{m.halAkhir}
-							</span>
-						</button>
-					{/each}
-				</div>
-			</section>
+			<!-- ===================== TAB 2: SURAH (7 MANZIL + 114 SURAH) ===================== -->
+			{:else if tab === 'surah'}
+				<!-- 7 Manzil (Fami Bisyauqin) -->
+				<section class="space-y-1.5">
+					<div class="flex items-center justify-between px-3.5">
+						<p
+							class="m-0 text-[11px] font-semibold tracking-wider uppercase"
+							style="color: var(--app-muted);"
+						>
+							7 Manzil (Fami Bisyauqin)
+						</p>
+						<span
+							dir="rtl"
+							class="font-[family-name:var(--font-quran)] text-base"
+							style="color: var(--app-accent-teks);"
+						>
+							فَمِي بِشَوْقٍ
+						</span>
+					</div>
+					<div
+						class="overflow-hidden rounded-2xl divide-y"
+						style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+					>
+						{#each meta.manzil as m (m.no)}
+							<button
+								type="button"
+								onclick={() => bukaManzil(m)}
+								class="flex min-h-[62px] w-full items-center justify-between gap-3 px-3.5 py-2.5 text-left transition-opacity active:opacity-75"
+								style="border-color: var(--app-line); background-color: {m.no === manzilKini
+									? 'var(--app-accent-soft)'
+									: 'transparent'};"
+							>
+								<div class="flex min-w-0 items-center gap-3">
+									<span
+										class="inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl font-[family-name:var(--font-quran)] text-lg"
+										style="background-color: {m.no === manzilKini
+											? 'var(--app-accent)'
+											: 'var(--app-surface-alt)'}; color: {m.no === manzilKini
+											? 'var(--app-accent-btn-ink)'
+											: 'var(--app-accent-teks)'};"
+									>
+										{m.rumus}
+									</span>
+									<div class="min-w-0">
+										<p
+											class="m-0 flex flex-wrap items-center gap-1.5 text-sm font-bold"
+											style="color: var(--app-ink);"
+										>
+											<span>Manzil {m.no} &middot; {m.hari}</span>
+											{#if m.no === manzilKini}
+												<span
+													class="rounded px-1.5 py-0.5 text-[9.5px] font-extrabold uppercase"
+													style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+												>
+													Hari ini
+												</span>
+											{/if}
+										</p>
+										<p
+											class="m-0 truncate text-xs font-semibold"
+											style="color: var(--app-accent-teks);"
+										>
+											{m.namaDari} s.d. {m.namaSampai}
+										</p>
+										<p class="angka m-0 text-[10.5px]" style="color: var(--app-muted);">
+											{m.jmlSurah} surah &middot; {m.ket} &middot; {m.jmlAyat} ayat
+										</p>
+									</div>
+								</div>
+								<span
+									class="angka shrink-0 text-xs font-bold"
+									style="color: var(--app-muted);"
+								>
+									{m.halAwal}–{m.halAkhir}
+								</span>
+							</button>
+						{/each}
+					</div>
+				</section>
 
-			<!-- 114 Surah dikelompokkan per Juz -->
-			<div class="space-y-4">
+				<!-- 114 Surah dikelompokkan per Juz (bersih ala Ammu) -->
 				{#each surahPerJuz as grp (grp.juz)}
 					<section class="space-y-1.5">
-						<h2 class="px-1 text-xs font-bold text-[#7d4e21]">Juz {grp.juz}</h2>
-						<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
+						<p
+							class="m-0 px-3.5 text-[11px] font-semibold tracking-wider uppercase"
+							style="color: var(--app-muted);"
+						>
+							Juz' {grp.juz}
+						</p>
+						<div
+							class="overflow-hidden rounded-2xl divide-y"
+							style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+						>
 							{#each grp.surah as s (s.no)}
 								<button
 									type="button"
 									onclick={() => bukaHalaman(s.hal)}
-									class="flex min-h-[60px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[#fcf9f2]"
+									class="flex min-h-[58px] w-full items-center justify-between gap-3 px-4 py-3 text-left transition-opacity active:opacity-75"
+									style="border-color: var(--app-line);"
 								>
-									<div class="flex min-w-0 items-center gap-3">
-										<span class="angka inline-flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[#e4dbc9] bg-[#f7f2ea] text-xs font-bold text-[#1a2332]">
-											{s.no}
-										</span>
-										<div class="min-w-0">
-											<p class="flex flex-wrap items-baseline gap-2 text-sm font-bold text-[#1a2332]">
-												<span>{s.nama}</span>
-												<span class="font-[family-name:var(--font-arab)] text-lg font-normal text-[#1a2332]">
-													{s.arab}
-												</span>
-											</p>
-											<p class="angka text-xs text-[#4f5b6d]">
-												{labelGolongan(s.tempat)}, {s.ayat} ayat ({s.arti})
-											</p>
-										</div>
+									<div class="min-w-0">
+										<p
+											class="m-0 flex flex-wrap items-center gap-2 text-[15px] font-semibold"
+											style="color: var(--app-ink);"
+										>
+											<span>{s.no}. {s.nama}</span>
+											<span class="font-[family-name:var(--font-quran)] text-lg font-normal">
+												{s.arab}
+											</span>
+										</p>
+										<p class="angka m-0 mt-0.5 text-xs" style="color: var(--app-muted);">
+											{labelGolongan(s.tempat)} &middot; {s.ayat} ayat
+										</p>
 									</div>
-									<span class="angka shrink-0 text-sm font-semibold text-[#4f5b6d]">{s.hal}</span>
+									<span
+										class="angka shrink-0 text-[15px] font-medium"
+										style="color: var(--app-muted);"
+									>
+										{s.hal}
+									</span>
 								</button>
 							{/each}
 						</div>
 					</section>
 				{/each}
-			</div>
 
-		<!-- ===================== TAB 3: PENANDA (BOOKMARK) ===================== -->
-		{:else if tab === 'bookmark'}
-			<section class="space-y-3">
-				<h1 class="font-serif-judul px-1 text-lg font-semibold text-[#1a2332]">
-					Penanda Ayat Tersimpan (<span class="angka">{bookmarks.length}</span>)
-				</h1>
+			<!-- ===================== TAB 3: PENANDA (BOOKMARK) ===================== -->
+			{:else if tab === 'bookmark'}
+				<section class="space-y-2">
+					<h1
+						class="m-0 px-3.5 text-[11px] font-semibold tracking-wider uppercase"
+						style="color: var(--app-muted);"
+					>
+						Penanda Ayat (<span class="angka">{bookmarks.length}</span>)
+					</h1>
 
-				{#if bookmarks.length === 0}
-					<div class="rounded-3xl border border-[#e4dbc9] bg-white px-6 py-12 text-center">
-						<p class="text-base font-bold text-[#1a2332]">Belum ada ayat yang ditandai</p>
-						<p class="mx-auto mt-1.5 max-w-sm text-sm text-[#4f5b6d]">
-							Saat membaca mushaf, ketuk ayat lalu pilih Tandai agar mudah ditemukan kembali di sini.
-						</p>
-						<button
-							type="button"
-							onclick={() => ubahTab('juz')}
-							class="btn btn-md btn-tembaga mt-5"
+					{#if bookmarks.length === 0}
+						<div
+							class="rounded-2xl p-8 text-center text-xs leading-relaxed"
+							style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
 						>
-							Buka Daftar Juz
-						</button>
-					</div>
-				{:else}
-					<div class="overflow-hidden rounded-3xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-						{#each bookmarks as b (b.key)}
-							<div class="flex items-center">
-								<button
-									type="button"
-									onclick={() => bukaAyat(b.surah, b.ayat, b.halaman)}
-									class="flex min-h-[60px] flex-1 items-center justify-between gap-3 px-4 py-3 text-left transition hover:bg-[#fcf9f2]"
+							<svg
+								class="mx-auto mb-2.5 h-6 w-6 opacity-45"
+								viewBox="0 0 24 24"
+								fill="none"
+								stroke="currentColor"
+								stroke-width="1.8"
+								aria-hidden="true"
+							>
+								<path d="M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z" />
+							</svg>
+							Belum ada ayat yang ditandai. Tekan lama ayat saat membaca lalu pilih <strong>Tandai Ayat</strong>.
+						</div>
+					{:else}
+						<div
+							class="overflow-hidden rounded-2xl divide-y"
+							style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+						>
+							{#each bookmarks as b (b.key)}
+								<div
+									class="flex items-center justify-between gap-2 px-3.5 py-2.5"
+									style="border-color: var(--app-line);"
 								>
-									<div class="min-w-0">
-										<p class="truncate text-sm font-bold text-[#1a2332]">
-											{b.surahNama} ayat <span class="angka">{b.ayat}</span>
+									<button
+										type="button"
+										onclick={() => bukaAyat(b.surah, b.ayat, b.halaman)}
+										class="min-w-0 flex-1 text-left"
+									>
+										<p class="m-0 truncate text-sm font-bold" style="color: var(--app-ink);">
+											{b.surahNama} : <span class="angka">{b.ayat}</span>
 											{#if b.surahArab}
-												<span class="ml-1.5 font-[family-name:var(--font-arab)] text-base font-normal text-[#7d4e21]">
+												<span
+													class="ml-1 font-[family-name:var(--font-quran)] text-base font-normal"
+													style="color: var(--app-muted);"
+												>
 													{b.surahArab}
 												</span>
 											{/if}
 										</p>
-										<p class="angka text-xs text-[#4f5b6d]">Halaman {b.halaman}</p>
-									</div>
-								</button>
-								<button
-									type="button"
-									aria-label="Hapus penanda {b.surahNama} ayat {b.ayat}"
-									onclick={() => hapusPenanda(b)}
-									class="mr-2 inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[#b42318] transition hover:bg-[#b42318]/10"
-								>
-									<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-										<polyline points="3 6 5 6 21 6" />
-										<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
-										<path d="M10 11v6M14 11v6" />
-									</svg>
-								</button>
-							</div>
-						{/each}
-					</div>
-				{/if}
-			</section>
-
-		<!-- ===================== TAB 4: PENCARIAN ===================== -->
-		{:else if tab === 'cari'}
-			<section class="space-y-4">
-				<div class="relative">
-					<input
-						type="text"
-						inputmode="search"
-						enterkeyhint="search"
-						dir="auto"
-						autocomplete="off"
-						aria-label="Cari surah, nomor ayat, atau kata terjemahan"
-						placeholder="Cari surah, ayat (mis. 2:255), atau teks Arab"
-						value={cariTeks}
-						oninput={(e) => saatKetikCari((e.currentTarget as HTMLInputElement).value)}
-						onkeydown={(e) => {
-							if (e.key === 'Enter' && cariTeks.trim()) {
-								kueriAktif = rapikanKueri(cariTeks);
-								riwayatCari = catatRiwayatCari(cariTeks);
-							}
-						}}
-						class="min-h-[48px] w-full rounded-2xl border border-[#b9ae9c] bg-white pr-12 pl-4 text-sm text-[#1a2332] placeholder:text-[#4f5b6d] focus:border-[#c58f5c] focus:outline-none"
-					/>
-					{#if cariTeks}
-						<button
-							type="button"
-							aria-label="Hapus kata pencarian"
-							onclick={() => saatKetikCari('')}
-							class="absolute top-1/2 right-1 inline-flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-xl text-[#4f5b6d] hover:bg-[#f7f2ea] hover:text-[#1a2332]"
-						>
-							<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-								<path d="M18 6L6 18M6 6l12 12" />
-							</svg>
-						</button>
-					{/if}
-				</div>
-
-				{#if indeksGalat && !indeksMemuat}
-					<div class="flex items-center justify-between gap-3 rounded-2xl border border-[#c58f5c]/45 bg-[#fcf9f2] px-4 py-3 text-xs text-[#7d4e21]">
-						<span>{indeksGalat}</span>
-						<button type="button" onclick={siapkanIndeksCari} class="shrink-0 font-bold underline">
-							Coba lagi
-						</button>
-					</div>
-				{/if}
-
-				{#if !cariTeks.trim()}
-					{#if riwayatCari.length > 0}
-						<div class="space-y-2">
-							<p class="px-1 text-xs font-bold text-[#7d4e21]">Terakhir dicari</p>
-							<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-								{#each riwayatCari as r (r)}
-									<div class="flex items-center">
-										<button
-											type="button"
-											onclick={() => isiCariCepat(r)}
-											class="min-h-[44px] flex-1 px-4 text-left text-sm text-[#1a2332] hover:bg-[#fcf9f2]"
-										>
-											<span dir="auto">{r}</span>
-										</button>
-										<button
-											type="button"
-											aria-label="Hapus riwayat {r}"
-											onclick={() => (riwayatCari = hapusRiwayatCari(r))}
-											class="inline-flex h-11 w-11 shrink-0 items-center justify-center text-[#4f5b6d] hover:text-[#1a2332]"
-										>
-											<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" aria-hidden="true">
-												<path d="M18 6L6 18M6 6l12 12" />
-											</svg>
-										</button>
-									</div>
-								{/each}
-							</div>
-						</div>
-					{/if}
-
-					<div class="space-y-2">
-						<p class="px-1 text-xs font-bold text-[#7d4e21]">Sering dicari</p>
-						<div class="flex flex-wrap gap-2">
-							{#each SERING_DICARI as s (s)}
-								<button
-									type="button"
-									onclick={() => isiCariCepat(s)}
-									class="btn btn-sm btn-garis"
-								>
-									{s}
-								</button>
-							{/each}
-						</div>
-					</div>
-
-					<div class="space-y-2">
-						<p class="px-1 text-xs font-bold text-[#7d4e21]">Contoh cara mencari</p>
-						<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-							{#each CARA_CARI as c (c.cara)}
-								<button
-									type="button"
-									onclick={() => isiCariCepat(c.contoh)}
-									class="flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left hover:bg-[#fcf9f2]"
-								>
-									<span class="text-sm text-[#1a2332]">{c.cara}</span>
-									<span
-										dir={c.arab ? 'rtl' : 'ltr'}
-										class={c.arab
-											? 'font-[family-name:var(--font-quran)] text-lg text-[#7d4e21]'
-											: 'angka text-xs font-semibold text-[#7d4e21]'}
-									>
-										{c.contoh}
-									</span>
-								</button>
-							{/each}
-						</div>
-					</div>
-				{:else if indeksMemuat}
-					<p class="py-8 text-center text-sm text-[#4f5b6d]">Menyiapkan daftar pencarian ayat...</p>
-				{:else if hasilCariKosong}
-					<div class="rounded-3xl border border-[#e4dbc9] bg-white px-6 py-10 text-center">
-						<p class="text-base font-bold text-[#1a2332]">Tidak ditemukan hasil</p>
-						<p class="mx-auto mt-1.5 max-w-sm text-sm text-[#4f5b6d]">
-							Pencarian "{cariTeks.trim()}" tidak cocok dengan surah atau ayat. Coba ejaan lebih singkat atau nomor ayat seperti 2:255.
-						</p>
-					</div>
-				{:else}
-					<div class="flex flex-wrap gap-2" role="group" aria-label="Saring hasil pencarian">
-						<button
-							type="button"
-							aria-pressed={saringanCari === 'semua'}
-							onclick={() => (saringanCari = 'semua')}
-							class="btn btn-sm {saringanCari === 'semua' ? 'btn-gelap' : 'btn-garis'}"
-						>
-							Semua
-						</button>
-						<button
-							type="button"
-							aria-pressed={saringanCari === 'surah'}
-							onclick={() => (saringanCari = 'surah')}
-							class="btn btn-sm {saringanCari === 'surah' ? 'btn-gelap' : 'btn-garis'}"
-						>
-							Surah ({hasilSurah.length})
-						</button>
-						{#if kenaArab.length > 0 || ayatRujukan}
-							<button
-								type="button"
-								aria-pressed={saringanCari === 'ayat'}
-								onclick={() => (saringanCari = 'ayat')}
-								class="btn btn-sm {saringanCari === 'ayat' ? 'btn-gelap' : 'btn-garis'}"
-							>
-								Ayat ({kenaArab.length || 1})
-							</button>
-						{/if}
-						{#if kenaTerjemah.length > 0}
-							<button
-								type="button"
-								aria-pressed={saringanCari === 'terjemah'}
-								onclick={() => (saringanCari = 'terjemah')}
-								class="btn btn-sm {saringanCari === 'terjemah' ? 'btn-gelap' : 'btn-garis'}"
-							>
-								Terjemah ({kenaTerjemah.length})
-							</button>
-						{/if}
-					</div>
-
-					<!-- Langsung ke nomor ayat -->
-					{#if rujukan && (saringanCari === 'semua' || saringanCari === 'ayat')}
-						<div class="space-y-2">
-							<p class="px-1 text-xs font-bold text-[#7d4e21]">Langsung ke ayat</p>
-							{#if rujukan.lebih}
-								<p class="rounded-2xl border border-[#e4dbc9] bg-white px-4 py-3 text-sm text-[#4f5b6d]">
-									Surah {surahByNo.get(rujukan.surah)?.nama} hanya memiliki {surahByNo.get(rujukan.surah)?.ayat} ayat.
-								</p>
-							{:else if ayatRujukan}
-								<div class="rounded-2xl border border-[#c58f5c] bg-[#fcf9f2] p-4 space-y-2.5">
-									<div class="flex items-center justify-between gap-2">
-										<p class="text-sm font-bold text-[#1a2332]">
-											QS. {ayatRujukan.nama} : <span class="angka">{ayatRujukan.ayat}</span>
+										<p class="angka m-0 text-[11.5px]" style="color: var(--app-muted);">
+											Halaman {b.halaman}
 										</p>
-										<p class="angka text-xs font-semibold text-[#7d4e21]">
-											Halaman {ayatRujukan.hal}
-										</p>
-									</div>
-									{#if ayatRujukan.arab}
-										<p dir="rtl" class="font-[family-name:var(--font-quran)] text-xl leading-loose text-[#1a2332]">
-											{ayatRujukan.arab}
-										</p>
-									{/if}
-									{#if ayatRujukan.terjemah}
-										<p class="text-sm leading-relaxed text-[#4f5b6d]">{ayatRujukan.terjemah}</p>
-									{/if}
+									</button>
 									<button
 										type="button"
-										onclick={() => bukaAyat(ayatRujukan.surah, ayatRujukan.ayat, ayatRujukan.hal)}
-										class="btn btn-sm btn-tembaga"
+										aria-label="Hapus penanda {b.surahNama} ayat {b.ayat}"
+										onclick={() => hapusPenanda(b)}
+										class="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl text-rose-500 transition hover:bg-rose-500/12"
 									>
-										Buka di Mushaf
+										<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+											<polyline points="3 6 5 6 21 6" />
+											<path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6" />
+											<path d="M10 11v6M14 11v6" />
+										</svg>
 									</button>
 								</div>
-							{/if}
+							{/each}
+						</div>
+					{/if}
+				</section>
+
+			<!-- ===================== TAB 4: PENCARIAN ===================== -->
+			{:else if tab === 'cari'}
+				<section class="space-y-4">
+					<div class="relative">
+						<input
+							type="text"
+							inputmode="search"
+							enterkeyhint="search"
+							dir="auto"
+							autocomplete="off"
+							aria-label="Cari surah, nomor ayat, atau kata terjemahan"
+							placeholder="Cari surah, ayat (mis. 2:255), atau teks Arab"
+							value={cariTeks}
+							oninput={(e) => saatKetikCari((e.currentTarget as HTMLInputElement).value)}
+							onkeydown={(e) => {
+								if (e.key === 'Enter' && cariTeks.trim()) {
+									kueriAktif = rapikanKueri(cariTeks);
+									riwayatCari = catatRiwayatCari(cariTeks);
+								}
+							}}
+							class="min-h-[46px] w-full rounded-2xl pr-12 pl-4 text-sm outline-none"
+							style="background-color: var(--app-search-bg); border: 1px solid var(--app-search-border); color: var(--app-search-ink);"
+						/>
+						{#if cariTeks}
+							<button
+								type="button"
+								aria-label="Hapus kata pencarian"
+								onclick={() => saatKetikCari('')}
+								class="absolute top-1/2 right-1 inline-flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-xl"
+								style="color: var(--app-muted);"
+							>
+								<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+									<path d="M18 6L6 18M6 6l12 12" />
+								</svg>
+							</button>
+						{/if}
+					</div>
+
+					{#if indeksGalat && !indeksMemuat}
+						<div
+							class="flex items-center justify-between gap-3 rounded-2xl px-4 py-3 text-xs"
+							style="background-color: var(--app-accent-soft); border: 1px solid var(--app-accent-border); color: var(--app-accent-teks);"
+						>
+							<span>{indeksGalat}</span>
+							<button type="button" onclick={() => void siapkanIndeksCari()} class="shrink-0 font-bold underline">
+								Coba lagi
+							</button>
 						</div>
 					{/if}
 
-					<!-- Daftar Surah cocok -->
-					{#if hasilSurah.length > 0 && (saringanCari === 'semua' || saringanCari === 'surah')}
-						<div class="space-y-2">
-							<p class="px-1 text-xs font-bold text-[#7d4e21]">Surah</p>
-							<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-								{#each hasilSurah as s (s.no)}
-									<button
-										type="button"
-										onclick={() => {
-											riwayatCari = catatRiwayatCari(cariTeks);
-											bukaHalaman(s.hal);
-										}}
-										class="flex min-h-[54px] w-full items-center justify-between gap-3 px-4 py-3 text-left hover:bg-[#fcf9f2]"
-									>
-										<span class="text-sm font-bold text-[#1a2332]">
-											{s.no}. {s.nama}
-											<span class="font-normal text-[#4f5b6d]">({s.arti})</span>
-										</span>
-										<span class="angka shrink-0 text-xs font-semibold text-[#4f5b6d]">
-											{s.ayat} ayat, hal. {s.hal}
-										</span>
-									</button>
-								{/each}
-							</div>
-						</div>
-					{/if}
-
-					<!-- Daftar Ayat cocok -->
-					{#if hasilAyatTampil.length > 0}
-						<div class="space-y-2">
-							<p class="px-1 text-xs font-bold text-[#7d4e21]" aria-live="polite">
-								<span class="angka">{totalAyatKena}</span> ayat ditemukan
-							</p>
-							<div class="overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white divide-y divide-[#e4dbc9]">
-								{#each hasilAyatTampil as a (a.key)}
-									<button
-										type="button"
-										onclick={() => bukaAyat(a.surah, a.ayat, a.hal)}
-										class="block w-full space-y-1.5 px-4 py-3.5 text-left hover:bg-[#fcf9f2]"
-									>
-										<div class="flex items-center justify-between gap-2">
-											<span class="text-xs font-bold text-[#7d4e21]">
-												QS. {a.nama} : <span class="angka">{a.ayat}</span>
-											</span>
-											<span class="angka text-xs text-[#4f5b6d]">
-												{a.juz ? `Juz ${a.juz}, hal. ${a.hal}` : `Hal. ${a.hal}`}
-											</span>
+					{#if !cariTeks.trim()}
+						{#if riwayatCari.length > 0}
+							<div class="space-y-1.5">
+								<p class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase" style="color: var(--app-muted);">
+									Terakhir Dicari
+								</p>
+								<div
+									class="overflow-hidden rounded-2xl divide-y"
+									style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+								>
+									{#each riwayatCari as r (r)}
+										<div class="flex items-center" style="border-color: var(--app-line);">
+											<button
+												type="button"
+												onclick={() => isiCariCepat(r)}
+												class="min-h-[44px] flex-1 px-4 text-left text-sm"
+												style="color: var(--app-ink);"
+											>
+												<span dir="auto">{r}</span>
+											</button>
+											<button
+												type="button"
+												aria-label="Hapus riwayat {r}"
+												onclick={() => (riwayatCari = hapusRiwayatCari(r))}
+												class="inline-flex h-10 w-10 shrink-0 items-center justify-center"
+												style="color: var(--app-muted);"
+											>
+												<svg class="h-4 w-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+													<path d="M18 6L6 18M6 6l12 12" />
+												</svg>
+											</button>
 										</div>
+									{/each}
+								</div>
+							</div>
+						{/if}
 
-										{#if a.arab}
-											<p dir="rtl" class="font-[family-name:var(--font-quran)] text-xl leading-loose text-[#1a2332]">
-												{#each berhurufArab ? sorotArab(a.arab, kueriAktif) : [{ teks: a.arab, sorot: false }] as pot, i (i)}
-													{#if pot.sorot}
-														<mark class="rounded bg-[#f2e5d3] px-0.5 text-[#1a2332]">{pot.teks}</mark>
-													{:else}
-														{pot.teks}
-													{/if}
-												{/each}
-											</p>
-										{/if}
-
-										{#if a.terjemah}
-											<p class="text-xs leading-relaxed text-[#4f5b6d]">
-												{#each berhurufArab ? [{ teks: a.terjemah, sorot: false }] : sorotLatin(a.terjemah, kueriAktif) as pot, i (i)}
-													{#if pot.sorot}
-														<mark class="rounded bg-[#f2e5d3] px-0.5 font-semibold text-[#1a2332]">{pot.teks}</mark>
-													{:else}
-														{pot.teks}
-													{/if}
-												{/each}
-											</p>
-										{/if}
+						<div class="space-y-2">
+							<p class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase" style="color: var(--app-muted);">
+								Sering Dicari
+							</p>
+							<div class="flex flex-wrap gap-2">
+								{#each SERING_DICARI as s (s)}
+									<button
+										type="button"
+										onclick={() => isiCariCepat(s)}
+										class="min-h-[36px] rounded-full px-3.5 text-xs font-bold"
+										style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-ink);"
+									>
+										{s}
 									</button>
 								{/each}
 							</div>
+						</div>
 
-							{#if totalAyatKena > batasHasil}
+						<div class="space-y-1.5">
+							<p class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase" style="color: var(--app-muted);">
+								Contoh Cara Mencari
+							</p>
+							<div
+								class="overflow-hidden rounded-2xl divide-y"
+								style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+							>
+								{#each CARA_CARI as c (c.cara)}
+									<button
+										type="button"
+										onclick={() => isiCariCepat(c.contoh)}
+										class="flex min-h-[48px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+										style="border-color: var(--app-line);"
+									>
+										<span class="text-sm" style="color: var(--app-ink);">{c.cara}</span>
+										<span
+											dir={c.arab ? 'rtl' : 'ltr'}
+											class={c.arab
+												? 'font-[family-name:var(--font-quran)] text-lg'
+												: 'angka text-xs font-semibold'}
+											style="color: var(--app-accent-teks);"
+										>
+											{c.contoh}
+										</span>
+									</button>
+								{/each}
+							</div>
+						</div>
+					{:else if indeksMemuat}
+						<p class="py-8 text-center text-sm" style="color: var(--app-muted);">
+							Menyiapkan daftar pencarian ayat…
+						</p>
+					{:else if hasilCariKosong}
+						<div
+							class="rounded-2xl px-6 py-10 text-center"
+							style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+						>
+							<p class="m-0 text-sm font-bold" style="color: var(--app-ink);">Tidak ditemukan hasil</p>
+							<p class="mx-auto mt-1.5 max-w-sm text-xs leading-relaxed" style="color: var(--app-muted);">
+								Pencarian "{cariTeks.trim()}" tidak cocok dengan surah atau ayat. Coba ejaan lebih singkat atau nomor ayat seperti 2:255.
+							</p>
+						</div>
+					{:else}
+						<div class="flex flex-wrap gap-2" role="group" aria-label="Saring hasil pencarian">
+							<button
+								type="button"
+								aria-pressed={saringanCari === 'semua'}
+								onclick={() => (saringanCari = 'semua')}
+								class="min-h-[34px] rounded-full px-3.5 text-xs font-bold"
+								style="background-color: {saringanCari === 'semua'
+									? 'var(--app-accent)'
+									: 'var(--app-surface)'}; color: {saringanCari === 'semua'
+									? 'var(--app-accent-btn-ink)'
+									: 'var(--app-muted)'}; border: 1px solid {saringanCari === 'semua'
+									? 'var(--app-accent)'
+									: 'var(--app-line)'};"
+							>
+								Semua
+							</button>
+							<button
+								type="button"
+								aria-pressed={saringanCari === 'surah'}
+								onclick={() => (saringanCari = 'surah')}
+								class="min-h-[34px] rounded-full px-3.5 text-xs font-bold"
+								style="background-color: {saringanCari === 'surah'
+									? 'var(--app-accent)'
+									: 'var(--app-surface)'}; color: {saringanCari === 'surah'
+									? 'var(--app-accent-btn-ink)'
+									: 'var(--app-muted)'}; border: 1px solid {saringanCari === 'surah'
+									? 'var(--app-accent)'
+									: 'var(--app-line)'};"
+							>
+								Surah ({hasilSurah.length})
+							</button>
+							{#if kenaArab.length > 0 || ayatRujukan}
 								<button
 									type="button"
-									onclick={() => (batasHasil += 30)}
-									class="btn btn-md btn-garis w-full"
+									aria-pressed={saringanCari === 'ayat'}
+									onclick={() => (saringanCari = 'ayat')}
+									class="min-h-[34px] rounded-full px-3.5 text-xs font-bold"
+									style="background-color: {saringanCari === 'ayat'
+										? 'var(--app-accent)'
+										: 'var(--app-surface)'}; color: {saringanCari === 'ayat'
+										? 'var(--app-accent-btn-ink)'
+										: 'var(--app-muted)'}; border: 1px solid {saringanCari === 'ayat'
+										? 'var(--app-accent)'
+										: 'var(--app-line)'};"
 								>
-									Tampilkan lagi (<span class="angka">{totalAyatKena - batasHasil}</span> ayat)
+									Ayat ({kenaArab.length || 1})
+								</button>
+							{/if}
+							{#if kenaTerjemah.length > 0}
+								<button
+									type="button"
+									aria-pressed={saringanCari === 'terjemah'}
+									onclick={() => (saringanCari = 'terjemah')}
+									class="min-h-[34px] rounded-full px-3.5 text-xs font-bold"
+									style="background-color: {saringanCari === 'terjemah'
+										? 'var(--app-accent)'
+										: 'var(--app-surface)'}; color: {saringanCari === 'terjemah'
+										? 'var(--app-accent-btn-ink)'
+										: 'var(--app-muted)'}; border: 1px solid {saringanCari === 'terjemah'
+										? 'var(--app-accent)'
+										: 'var(--app-line)'};"
+								>
+									Terjemah ({kenaTerjemah.length})
 								</button>
 							{/if}
 						</div>
-					{/if}
-				{/if}
-			</section>
-		{/if}
 
-		<!-- ===================== KOTAK SIMPANAN BACA TANPA INTERNET ===================== -->
-		<section
-			id="simpan-tanpa-internet"
-			class="rounded-3xl border border-[#e4dbc9] bg-[#fcf9f2] p-5 space-y-4"
-		>
-			<div class="flex flex-wrap items-start justify-between gap-3">
-				<div class="min-w-0 space-y-1">
-					<h2 class="font-serif-judul text-lg font-semibold text-[#1a2332]">
-						Simpanan Baca Tanpa Internet
-					</h2>
-					<p class="text-sm text-[#4f5b6d]">
-						{#if statusSimpanan.siap}
-							Seluruh 604 halaman Al-Qur'an tersimpan di ponsel dan dapat dibuka kapan saja tanpa internet.
-						{:else if statusSimpanan.jumlahGambar > 0}
-							Tersimpan <span class="angka font-bold text-[#1a2332]">{statusSimpanan.jumlahGambar}</span> dari 604 halaman (<span class="angka">{statusSimpanan.juzTersimpan.length}</span> dari 30 juz lengkap).
-						{:else}
-							Simpan Al-Qur'an agar tetap terbuka saat tanpa internet. Ukuran penuh sekitar 50 MB, disarankan memakai Wi-Fi.
+						{#if rujukan && (saringanCari === 'semua' || saringanCari === 'ayat')}
+							<div class="space-y-2">
+								<p class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase" style="color: var(--app-muted);">
+									Langsung ke Ayat
+								</p>
+								{#if rujukan.lebih}
+									<p
+										class="m-0 rounded-2xl px-4 py-3 text-sm"
+										style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
+									>
+										Surah {surahByNo.get(rujukan.surah)?.nama} hanya memiliki {surahByNo.get(rujukan.surah)?.ayat} ayat.
+									</p>
+								{:else if ayatRujukan}
+									<div
+										class="space-y-2.5 rounded-2xl p-4"
+										style="background-color: var(--app-surface); border: 1px solid var(--app-accent-border);"
+									>
+										<div class="flex items-center justify-between gap-2">
+											<p class="m-0 text-sm font-bold" style="color: var(--app-ink);">
+												QS. {ayatRujukan.nama} : <span class="angka">{ayatRujukan.ayat}</span>
+											</p>
+											<p class="angka m-0 text-xs font-semibold" style="color: var(--app-accent-teks);">
+												Halaman {ayatRujukan.hal}
+											</p>
+										</div>
+										{#if ayatRujukan.arab}
+											<p
+												dir="rtl"
+												class="m-0 font-[family-name:var(--font-quran)] text-xl leading-loose"
+												style="color: var(--app-ink);"
+											>
+												{ayatRujukan.arab}
+											</p>
+										{/if}
+										{#if ayatRujukan.terjemah}
+											<p class="m-0 text-sm leading-relaxed" style="color: var(--app-muted);">
+												{ayatRujukan.terjemah}
+											</p>
+										{/if}
+										<button
+											type="button"
+											onclick={() => bukaAyat(ayatRujukan.surah, ayatRujukan.ayat, ayatRujukan.hal)}
+											class="min-h-[38px] rounded-xl px-4 text-xs font-bold"
+											style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+										>
+											Buka di Mushaf
+										</button>
+									</div>
+								{/if}
+							</div>
 						{/if}
+
+						{#if hasilSurah.length > 0 && (saringanCari === 'semua' || saringanCari === 'surah')}
+							<div class="space-y-1.5">
+								<p class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase" style="color: var(--app-muted);">
+									Surah
+								</p>
+								<div
+									class="overflow-hidden rounded-2xl divide-y"
+									style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+								>
+									{#each hasilSurah as s (s.no)}
+										<button
+											type="button"
+											onclick={() => {
+												riwayatCari = catatRiwayatCari(cariTeks);
+												bukaHalaman(s.hal);
+											}}
+											class="flex min-h-[52px] w-full items-center justify-between gap-3 px-4 py-2.5 text-left"
+											style="border-color: var(--app-line);"
+										>
+											<span class="text-sm font-bold" style="color: var(--app-ink);">
+												{s.no}. {s.nama}
+												<span class="font-normal" style="color: var(--app-muted);">({s.arti})</span>
+											</span>
+											<span class="angka shrink-0 text-xs font-semibold" style="color: var(--app-muted);">
+												{s.hal}
+											</span>
+										</button>
+									{/each}
+								</div>
+							</div>
+						{/if}
+
+						{#if hasilAyatTampil.length > 0}
+							<div class="space-y-1.5">
+								<p
+									class="m-0 px-2 text-[11px] font-semibold tracking-wider uppercase"
+									style="color: var(--app-muted);"
+									aria-live="polite"
+								>
+									<span class="angka">{totalAyatKena}</span> ayat ditemukan
+								</p>
+								<div
+									class="overflow-hidden rounded-2xl divide-y"
+									style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+								>
+									{#each hasilAyatTampil as a (a.key)}
+										<button
+											type="button"
+											onclick={() => bukaAyat(a.surah, a.ayat, a.hal)}
+											class="block w-full space-y-1.5 px-4 py-3.5 text-left"
+											style="border-color: var(--app-line);"
+										>
+											<div class="flex items-center justify-between gap-2">
+												<span class="text-xs font-bold" style="color: var(--app-accent-teks);">
+													QS. {a.nama} : <span class="angka">{a.ayat}</span>
+												</span>
+												<span class="angka text-xs" style="color: var(--app-muted);">
+													{a.juz ? `Juz ${a.juz}, hal. ${a.hal}` : `Hal. ${a.hal}`}
+												</span>
+											</div>
+
+											{#if a.arab}
+												<p
+													dir="rtl"
+													class="m-0 font-[family-name:var(--font-quran)] text-xl leading-loose"
+													style="color: var(--app-ink);"
+												>
+													{#each berhurufArab ? sorotArab(a.arab, kueriAktif) : [{ teks: a.arab, sorot: false }] as pot, i (i)}
+														{#if pot.sorot}
+															<mark
+																class="rounded px-0.5"
+																style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
+															>
+																{pot.teks}
+															</mark>
+														{:else}
+															{pot.teks}
+														{/if}
+													{/each}
+												</p>
+											{/if}
+
+											{#if a.terjemah}
+												<p class="m-0 text-xs leading-relaxed" style="color: var(--app-muted);">
+													{#each berhurufArab ? [{ teks: a.terjemah, sorot: false }] : sorotLatin(a.terjemah, kueriAktif) as pot, i (i)}
+														{#if pot.sorot}
+															<mark
+																class="rounded px-0.5 font-semibold"
+																style="background-color: var(--app-accent-soft); color: var(--app-accent-teks);"
+															>
+																{pot.teks}
+															</mark>
+														{:else}
+															{pot.teks}
+														{/if}
+													{/each}
+												</p>
+											{/if}
+										</button>
+									{/each}
+								</div>
+
+								{#if totalAyatKena > batasHasil}
+									<button
+										type="button"
+										onclick={() => (batasHasil += 30)}
+										class="min-h-[42px] w-full rounded-2xl text-xs font-bold"
+										style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-ink);"
+									>
+										Tampilkan lagi (<span class="angka">{totalAyatKena - batasHasil}</span> ayat)
+									</button>
+								{/if}
+							</div>
+						{/if}
+					{/if}
+				</section>
+			{/if}
+		{/if}
+	</div>
+
+	<!-- Banner kecil jika dialog unduh ditutup (sama konsep dengan Ammu) -->
+	{#if !statusSimpanan.siap && !modalUnduhBuka}
+		<div
+			class="fixed inset-x-3 z-30 mx-auto flex max-w-md items-center justify-between gap-2 rounded-2xl px-3.5 py-2.5 shadow-xl"
+			style="bottom: max(14px, env(safe-area-inset-bottom, 14px)); background-color: var(--app-surface); border: 1px solid var(--app-accent-border);"
+		>
+			<p class="m-0 truncate text-xs font-extrabold" style="color: var(--app-ink);">
+				Unduh Data Al-Qur'an
+			</p>
+			<button
+				type="button"
+				onclick={() => (modalUnduhBuka = true)}
+				class="min-h-[34px] shrink-0 rounded-xl px-3.5 text-xs font-extrabold"
+				style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+			>
+				Unduh
+			</button>
+		</div>
+	{/if}
+
+	<!-- Modal Unduh Data Al-Qur'an ala Ammu (tampil 1x per sesi bila belum lengkap offline) -->
+	{#if modalUnduhBuka}
+		<div
+			role="dialog"
+			aria-modal="true"
+			aria-label="Unduh Data Al-Qur'an"
+			tabindex="-1"
+			class="fixed inset-0 z-50 flex items-center justify-center p-4"
+		>
+			<button
+				type="button"
+				aria-label="Tutup dialog unduh"
+				disabled={sedangUnduh}
+				onclick={() => (modalUnduhBuka = false)}
+				class="fixed inset-0 border-0 p-0"
+				style="background-color: var(--app-sheet-backdrop);"
+			></button>
+
+			<div
+				class="relative z-10 w-full max-w-sm space-y-4 rounded-3xl p-5 shadow-2xl"
+				style="background-color: var(--app-surface); border: 1px solid var(--app-accent-border); color: var(--app-ink);"
+			>
+				<div class="space-y-1 text-center">
+					<h2 class="font-serif-judul m-0 text-[18px] font-bold">Unduh Data Al-Qur'an</h2>
+					<p class="m-0 text-xs" style="color: var(--app-muted);">
+						Sekitar 50 MB &middot; disarankan memakai Wi-Fi
 					</p>
 				</div>
 
-				<div class="flex flex-wrap gap-2">
-					<button
-						type="button"
-						disabled={sedangUnduhSemua || juzSedangUnduh !== null}
-						onclick={mulaiUnduhSemua}
-						class="btn btn-md {statusSimpanan.siap ? 'btn-garis' : 'btn-tembaga'}"
-					>
-						{#if sedangUnduhSemua}
-							Menyimpan ({progresUnduh.persen}%)...
-						{:else if statusSimpanan.siap}
-							Perbarui Semua
-						{:else}
-							Simpan Seluruh 604 Halaman
-						{/if}
-					</button>
+				{#if sedangUnduh || progresUnduh.persen > 0}
+					<div class="space-y-1.5">
+						<div class="flex items-center justify-between text-[11px] font-bold">
+							<span class="truncate" style="color: var(--app-accent-teks);">
+								{progresUnduh.label || 'Mengunduh…'}
+							</span>
+							<span class="angka">{progresUnduh.persen}%</span>
+						</div>
+						<div
+							class="h-2 overflow-hidden rounded-full"
+							style="background-color: var(--app-surface-alt);"
+						>
+							<div
+								class="h-full transition-all duration-200"
+								style="width: {progresUnduh.persen}%; background-color: var(--app-accent);"
+							></div>
+						</div>
+					</div>
+				{/if}
 
+				{#if galatUnduh}
+					<p
+						role="alert"
+						class="m-0 rounded-xl px-3 py-2 text-xs font-semibold text-rose-500"
+						style="background-color: rgba(225, 29, 72, 0.12);"
+					>
+						{galatUnduh}
+					</p>
+				{/if}
+
+				<div class="flex items-center gap-2 pt-1">
+					{#if !sedangUnduh}
+						<button
+							type="button"
+							onclick={() => (modalUnduhBuka = false)}
+							class="min-h-[42px] flex-1 rounded-xl text-xs font-bold"
+							style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line); color: var(--app-muted);"
+						>
+							Nanti Saja
+						</button>
+					{/if}
 					<button
 						type="button"
-						onclick={() => (tampilPilihanJuz = !tampilPilihanJuz)}
-						class="btn btn-md btn-garis"
+						disabled={sedangUnduh}
+						onclick={mulaiUnduhData}
+						class="min-h-[42px] flex-1 rounded-xl text-xs font-extrabold disabled:opacity-60"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
 					>
-						{tampilPilihanJuz ? 'Tutup Pilihan Juz' : 'Simpan per Juz'}
+						{sedangUnduh ? 'Mengunduh…' : 'Unduh Sekarang'}
 					</button>
 				</div>
 			</div>
-
-			{#if sedangUnduhSemua || juzSedangUnduh !== null}
-				<div class="space-y-1.5">
-					<div class="flex items-center justify-between gap-2 text-xs font-semibold text-[#7d4e21]">
-						<span class="truncate">{progresUnduh.label || 'Menyimpan halaman...'}</span>
-						<span class="angka shrink-0">{progresUnduh.persen}%</span>
-					</div>
-					<div class="h-2.5 overflow-hidden rounded-full bg-[#efe6d8]">
-						<div
-							class="h-full bg-[#c58f5c] transition-all duration-200"
-							style:width="{progresUnduh.persen}%"
-						></div>
-					</div>
-				</div>
-			{/if}
-
-			{#if galatUnduh}
-				<p class="rounded-xl border border-[#b42318]/25 bg-white px-3.5 py-2.5 text-xs font-semibold text-[#b42318]">
-					{galatUnduh}
-				</p>
-			{/if}
-
-			{#if tampilPilihanJuz && meta.juz.length > 0}
-				<div class="space-y-2 border-t border-[#e4dbc9] pt-3">
-					<p class="text-xs font-semibold text-[#4f5b6d]">
-						Pilih juz tertentu untuk disimpan di ponsel (sekitar 1,5 MB per juz):
-					</p>
-					<div class="grid grid-cols-3 gap-2 sm:grid-cols-5">
-						{#each meta.juz as j (j.juz)}
-							<button
-								type="button"
-								disabled={sedangUnduhSemua || juzSedangUnduh !== null}
-								onclick={() => mulaiUnduhJuz(j.juz)}
-								class="flex min-h-[44px] flex-col items-center justify-center rounded-xl border px-2 py-1.5 text-xs font-bold transition {juzTersimpanSet.has(
-									j.juz
-								)
-									? 'border-[#1d6b43]/40 bg-[#1d6b43]/10 text-[#1d6b43]'
-									: juzSedangUnduh === j.juz
-										? 'border-[#c58f5c] bg-[#1a2332] text-[#f7f2ea]'
-										: 'border-[#e4dbc9] bg-white text-[#1a2332] hover:bg-[#f7f2ea]'}"
-							>
-								<span class="angka">Juz {j.juz}</span>
-								<span class="text-[10px] font-medium">
-									{#if juzSedangUnduh === j.juz}
-										{progresUnduh.persen}%
-									{:else if juzTersimpanSet.has(j.juz)}
-										Tersimpan
-									{:else}
-										Simpan
-									{/if}
-								</span>
-							</button>
-						{/each}
-					</div>
-				</div>
-			{/if}
-
-			{#if statusSimpanan.jumlahGambar > 0 && !sedangUnduhSemua && juzSedangUnduh === null}
-				<div class="border-t border-[#e4dbc9] pt-3">
-					{#if !konfirmasiHapus}
-						<button
-							type="button"
-							onclick={() => (konfirmasiHapus = true)}
-							class="text-xs font-bold text-[#4f5b6d] underline hover:text-[#b42318]"
-						>
-							Hapus simpanan mushaf dari ponsel
-						</button>
-					{:else}
-						<div class="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[#b42318]/25 bg-white p-3">
-							<p class="text-xs font-semibold text-[#1a2332]">
-								Hapus seluruh halaman yang tersimpan di ponsel?
-							</p>
-							<div class="flex gap-2">
-								<button
-									type="button"
-									onclick={() => (konfirmasiHapus = false)}
-									class="btn btn-sm btn-garis"
-								>
-									Batal
-								</button>
-								<button
-									type="button"
-									onclick={bersihkanSimpanan}
-									class="btn btn-sm btn-kotak bg-[#b42318] text-white"
-								>
-									Ya, Hapus
-								</button>
-							</div>
-						</div>
-					{/if}
-				</div>
-			{/if}
-		</section>
+		</div>
 	{/if}
-	</div>
 </div>

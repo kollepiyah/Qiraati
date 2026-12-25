@@ -1,0 +1,3120 @@
+{
+  "2": [
+    {
+      "id": "xy:13.31-24.35@52:waqaf:mx8z5gg0",
+      "jenis": "waqaf_ibtida",
+      "x1": 13.31,
+      "x2": 24.35,
+      "y": 52
+    },
+    {
+      "id": "xy:24.64-37.54@52:ibtida:mx8z5how",
+      "jenis": "ibtida",
+      "x1": 24.64,
+      "x2": 37.54,
+      "y": 52
+    }
+  ],
+  "3": [
+    {
+      "id": "xy:28.72-46.99@5.81:waqaf:mx8z6ep9",
+      "jenis": "waqaf_ibtida",
+      "x1": 28.72,
+      "x2": 46.99,
+      "y": 5.81
+    },
+    {
+      "id": "xy:28.72-46.99@5.81:ibtida:mx8z6j3q",
+      "jenis": "ibtida",
+      "x1": 28.72,
+      "x2": 46.99,
+      "y": 5.81
+    },
+    {
+      "id": "xy:87.94-98.35@85.43:waqaf:mx8z7ok1",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.94,
+      "x2": 98.35,
+      "y": 85.43
+    },
+    {
+      "id": "xy:5.67-14.25@78.79:ibtida:mx8z7uqz",
+      "jenis": "ibtida",
+      "x1": 5.67,
+      "x2": 14.25,
+      "y": 78.79
+    },
+    {
+      "id": "xy:47.58-64.53@98.7:waqaf:mx8z84i7",
+      "jenis": "waqaf_ibtida",
+      "x1": 47.58,
+      "x2": 64.53,
+      "y": 98.7
+    },
+    {
+      "id": "xy:77.97-84.08@98.7:ibtida:mx8z87ar",
+      "jenis": "ibtida",
+      "x1": 77.97,
+      "x2": 84.08,
+      "y": 98.7
+    },
+    {
+      "id": "xy:55.11-62.83@52.25:waqaf:mx8zbvwr",
+      "jenis": "waqaf_ibtida",
+      "x1": 55.11,
+      "x2": 62.83,
+      "y": 52.25
+    },
+    {
+      "id": "xy:45.25-53.88@65.52:waqaf:mx8zc06m",
+      "jenis": "waqaf_ibtida",
+      "x1": 45.25,
+      "x2": 53.88,
+      "y": 65.52
+    },
+    {
+      "id": "xy:45.25-53.88@65.52:ibtida:mx8zep3p",
+      "jenis": "ibtida",
+      "x1": 45.25,
+      "x2": 53.88,
+      "y": 65.52
+    },
+    {
+      "id": "xy:55.11-62.83@52.25:ibtida:mxzh0axk",
+      "jenis": "ibtida",
+      "x1": 55.11,
+      "x2": 62.83,
+      "y": 52.25
+    }
+  ],
+  "4": [
+    {
+      "id": "xy:68.69-81.27@12.44:waqaf:mx8zd1l3",
+      "jenis": "waqaf_ibtida",
+      "x1": 68.69,
+      "x2": 81.27,
+      "y": 12.44
+    },
+    {
+      "id": "xy:82.08-98.48@12.44:ibtida:mx8zd4e5",
+      "jenis": "ibtida",
+      "x1": 82.08,
+      "x2": 98.48,
+      "y": 12.44
+    },
+    {
+      "id": "xy:87.08-98.49@58.89:waqaf:mx8zdjxf",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.08,
+      "x2": 98.49,
+      "y": 58.89
+    },
+    {
+      "id": "xy:1.69-10.01@52.25:ibtida:mx8zdp3c",
+      "jenis": "ibtida",
+      "x1": 1.69,
+      "x2": 10.01,
+      "y": 52.25
+    },
+    {
+      "id": "xy:86.53-98.51@85.43:waqaf:mx8zed7e",
+      "jenis": "waqaf_ibtida",
+      "x1": 86.53,
+      "x2": 98.51,
+      "y": 85.43
+    },
+    {
+      "id": "xy:1.81-9.66@78.79:ibtida:mx8zee71",
+      "jenis": "ibtida",
+      "x1": 1.81,
+      "x2": 9.66,
+      "y": 78.79
+    },
+    {
+      "id": "xy:43.75-62.79@98.7:waqaf:mx8zehp5",
+      "jenis": "waqaf_ibtida",
+      "x1": 43.75,
+      "x2": 62.79,
+      "y": 98.7
+    },
+    {
+      "id": "xy:91.56-98.5@98.7:ibtida:mx8zek11",
+      "jenis": "ibtida",
+      "x1": 91.56,
+      "x2": 98.5,
+      "y": 98.7
+    },
+    {
+      "id": "xy:30.06-54.95@85.43:waqaf:mx8zifie",
+      "jenis": "waqaf_ibtida",
+      "x1": 30.06,
+      "x2": 54.95,
+      "y": 85.43
+    },
+    {
+      "id": "xy:55.75-67.68@85.43:ibtida:mx8zigho",
+      "jenis": "ibtida",
+      "x1": 55.75,
+      "x2": 67.68,
+      "y": 85.43
+    },
+    {
+      "id": "xy:52.39-59.28@65.52:waqaf:mx9a76bb",
+      "jenis": "waqaf",
+      "x1": 52.39,
+      "x2": 59.28,
+      "y": 65.52
+    }
+  ],
+  "5": [
+    {
+      "id": "xy:25.53-47.44@92.06:ibtida:mx38hcgb",
+      "jenis": "ibtida",
+      "x1": 25.53,
+      "x2": 47.44,
+      "y": 92.06
+    },
+    {
+      "id": "xy:1.58-14.34@92.06:waqaf:mx38hg1s",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.58,
+      "x2": 14.34,
+      "y": 92.06
+    },
+    {
+      "id": "xy:1.56-12.14@5.81:waqaf:mx8zjmug",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 12.14,
+      "y": 5.81
+    },
+    {
+      "id": "xy:13.44-27.48@5.81:ibtida:mx8zjovc",
+      "jenis": "ibtida",
+      "x1": 13.44,
+      "x2": 27.48,
+      "y": 5.81
+    },
+    {
+      "id": "xy:81.47-89.23@19.08:waqaf:mx8zjyf8",
+      "jenis": "waqaf_ibtida",
+      "x1": 81.47,
+      "x2": 89.23,
+      "y": 19.08
+    },
+    {
+      "id": "xy:81.47-89.23@19.08:ibtida:mx8zjzyq",
+      "jenis": "ibtida",
+      "x1": 81.47,
+      "x2": 89.23,
+      "y": 19.08
+    },
+    {
+      "id": "xy:27.19-41.41@32.35:waqaf:mx8zk8pw",
+      "jenis": "waqaf_ibtida",
+      "x1": 27.19,
+      "x2": 41.41,
+      "y": 32.35
+    },
+    {
+      "id": "xy:57.42-74.98@32.35:ibtida:mx8zkce1",
+      "jenis": "ibtida",
+      "x1": 57.42,
+      "x2": 74.98,
+      "y": 32.35
+    },
+    {
+      "id": "xy:83.97-98.35@65.52:waqaf:mx8zkp59",
+      "jenis": "waqaf_ibtida",
+      "x1": 83.97,
+      "x2": 98.35,
+      "y": 65.52
+    },
+    {
+      "id": "xy:1.56-13.74@58.89:ibtida:mx8zl5hu",
+      "jenis": "ibtida",
+      "x1": 1.56,
+      "x2": 13.74,
+      "y": 58.89
+    },
+    {
+      "id": "xy:38.06-42.29@65.52:waqaf:mx8zl8fz",
+      "jenis": "waqaf_ibtida",
+      "x1": 38.06,
+      "x2": 42.29,
+      "y": 65.52
+    },
+    {
+      "id": "xy:61.64-82.93@65.52:ibtida:mx8zl9x8",
+      "jenis": "ibtida",
+      "x1": 61.64,
+      "x2": 82.93,
+      "y": 65.52
+    },
+    {
+      "id": "xy:53.39-73.51@45.62:waqaf_ibtida:mxzh8v6y",
+      "jenis": "waqaf_ibtida",
+      "x1": 53.39,
+      "x2": 73.51,
+      "y": 45.62
+    },
+    {
+      "id": "xy:53.39-73.51@45.62:ibtida:mxzh8zz1",
+      "jenis": "ibtida",
+      "x1": 53.39,
+      "x2": 73.51,
+      "y": 45.62
+    }
+  ],
+  "6": [
+    {
+      "id": "xy:87.44-98.5@32.35:waqaf:mx38i0mj",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.44,
+      "x2": 98.5,
+      "y": 32.35
+    },
+    {
+      "id": "xy:1.75-11.48@25.71:ibtida:mx38i1sm",
+      "jenis": "ibtida",
+      "x1": 1.75,
+      "x2": 11.48,
+      "y": 25.71
+    },
+    {
+      "id": "xy:23.5-44.4@72.16:ibtida:mx38ivx7",
+      "jenis": "ibtida",
+      "x1": 23.5,
+      "x2": 44.4,
+      "y": 72.16
+    },
+    {
+      "id": "xy:12.36-32.08@25.71:waqaf:mx8zpsh4",
+      "jenis": "waqaf_ibtida",
+      "x1": 12.36,
+      "x2": 32.08,
+      "y": 25.71
+    },
+    {
+      "id": "xy:38.92-60.79@25.71:ibtida:mx8zpu2l",
+      "jenis": "ibtida",
+      "x1": 38.92,
+      "x2": 60.79,
+      "y": 25.71
+    },
+    {
+      "id": "xy:87.61-98.51@52.25:waqaf:mx8zqg40",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.61,
+      "x2": 98.51,
+      "y": 52.25
+    },
+    {
+      "id": "xy:16.19-22.67@45.62:ibtida:mx8zqj4h",
+      "jenis": "ibtida",
+      "x1": 16.19,
+      "x2": 22.67,
+      "y": 45.62
+    },
+    {
+      "id": "xy:21.56-31.72@52.25:waqaf:mx8zqomt",
+      "jenis": "waqaf_ibtida",
+      "x1": 21.56,
+      "x2": 31.72,
+      "y": 52.25
+    },
+    {
+      "id": "xy:21.56-31.72@52.25:ibtida:mx8zqqu3",
+      "jenis": "ibtida",
+      "x1": 21.56,
+      "x2": 31.72,
+      "y": 52.25
+    },
+    {
+      "id": "xy:12.06-22.61@72.16:waqaf:mx8zqyy3",
+      "jenis": "waqaf_ibtida",
+      "x1": 12.06,
+      "x2": 22.61,
+      "y": 72.16
+    },
+    {
+      "id": "xy:48.33-61.73@78.79:waqaf:mx8zr3im",
+      "jenis": "waqaf_ibtida",
+      "x1": 48.33,
+      "x2": 61.73,
+      "y": 78.79
+    },
+    {
+      "id": "xy:71.36-85.76@78.79:ibtida:mx8zr4vq",
+      "jenis": "ibtida",
+      "x1": 71.36,
+      "x2": 85.76,
+      "y": 78.79
+    },
+    {
+      "id": "xy:15.36-26.9@85.43:waqaf:mx8zr7ir",
+      "jenis": "waqaf_ibtida",
+      "x1": 15.36,
+      "x2": 26.9,
+      "y": 85.43
+    },
+    {
+      "id": "xy:27.72-36.9@85.43:ibtida:mx8zr8iy",
+      "jenis": "ibtida",
+      "x1": 27.72,
+      "x2": 36.9,
+      "y": 85.43
+    },
+    {
+      "id": "xy:61.44-72.9@32.35:waqaf:mx9a8dj7",
+      "jenis": "waqaf_ibtida",
+      "x1": 61.44,
+      "x2": 72.9,
+      "y": 32.35
+    },
+    {
+      "id": "xy:73.64-86.72@32.35:ibtida:mx9a8ext",
+      "jenis": "ibtida",
+      "x1": 73.64,
+      "x2": 86.72,
+      "y": 32.35
+    }
+  ],
+  "7": [
+    {
+      "id": "xy:22.56-33.31@25.71:waqaf:mx38jvr0",
+      "jenis": "waqaf_ibtida",
+      "x1": 22.56,
+      "x2": 33.31,
+      "y": 25.71
+    },
+    {
+      "id": "xy:13.22-31.76@38.98:ibtida:mx38lgoh",
+      "jenis": "ibtida",
+      "x1": 13.22,
+      "x2": 31.76,
+      "y": 38.98
+    },
+    {
+      "id": "xy:1.56-11.95@38.98:waqaf:mx38llt1",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 11.95,
+      "y": 38.98
+    },
+    {
+      "id": "xy:22.58-33.37@85.43:waqaf:mx38mf1r",
+      "jenis": "waqaf_ibtida",
+      "x1": 22.58,
+      "x2": 33.37,
+      "y": 85.43
+    },
+    {
+      "id": "xy:63.39-76.28@98.7:waqaf:mx38mpcx",
+      "jenis": "waqaf_ibtida",
+      "x1": 63.39,
+      "x2": 76.28,
+      "y": 98.7
+    },
+    {
+      "id": "xy:84.39-98.34@98.7:ibtida:mx38msbb",
+      "jenis": "ibtida",
+      "x1": 84.39,
+      "x2": 98.34,
+      "y": 98.7
+    },
+    {
+      "id": "xy:87.5-98.37@12.44:waqaf:mx8zve6v",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.5,
+      "x2": 98.37,
+      "y": 12.44
+    },
+    {
+      "id": "xy:1.61-16.72@5.81:ibtida:mx8zvgfy",
+      "jenis": "ibtida",
+      "x1": 1.61,
+      "x2": 16.72,
+      "y": 5.81
+    },
+    {
+      "id": "xy:45.56-51.97@25.71:ibtida:mx8zvlch",
+      "jenis": "ibtida",
+      "x1": 45.56,
+      "x2": 51.97,
+      "y": 25.71
+    },
+    {
+      "id": "xy:81.81-92.36@38.98:waqaf:mx8zvssc",
+      "jenis": "waqaf_ibtida",
+      "x1": 81.81,
+      "x2": 92.36,
+      "y": 38.98
+    },
+    {
+      "id": "xy:1.61-12.95@32.35:ibtida:mx8zvu2o",
+      "jenis": "ibtida",
+      "x1": 1.61,
+      "x2": 12.95,
+      "y": 32.35
+    },
+    {
+      "id": "xy:69.89-83.88@65.52:waqaf:mx8zwjn1",
+      "jenis": "waqaf_ibtida",
+      "x1": 69.89,
+      "x2": 83.88,
+      "y": 65.52
+    },
+    {
+      "id": "xy:84.81-98.36@65.52:ibtida:mx8zwkkx",
+      "jenis": "ibtida",
+      "x1": 84.81,
+      "x2": 98.36,
+      "y": 65.52
+    },
+    {
+      "id": "xy:45.97-52.75@85.43:ibtida:mx8zwukh",
+      "jenis": "ibtida",
+      "x1": 45.97,
+      "x2": 52.75,
+      "y": 85.43
+    },
+    {
+      "id": "xy:30.64-38.97@98.7:waqaf:mx8zx4yh",
+      "jenis": "waqaf_ibtida",
+      "x1": 30.64,
+      "x2": 38.97,
+      "y": 98.7
+    },
+    {
+      "id": "xy:47.08-62.98@98.7:ibtida:mx8zx6t8",
+      "jenis": "ibtida",
+      "x1": 47.08,
+      "x2": 62.98,
+      "y": 98.7
+    }
+  ],
+  "8": [
+    {
+      "id": "xy:1.75-15.19@5.81:waqaf:mx9013wp",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.75,
+      "x2": 15.19,
+      "y": 5.81
+    },
+    {
+      "id": "xy:24.75-48.73@5.81:ibtida:mx9015ad",
+      "jenis": "ibtida",
+      "x1": 24.75,
+      "x2": 48.73,
+      "y": 5.81
+    },
+    {
+      "id": "xy:1.72-18.81@19.08:waqaf:mx901drc",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.72,
+      "x2": 18.81,
+      "y": 19.08
+    },
+    {
+      "id": "xy:1.72-18.81@19.08:ibtida:mx901fer",
+      "jenis": "ibtida",
+      "x1": 1.72,
+      "x2": 18.81,
+      "y": 19.08
+    },
+    {
+      "id": "xy:57.08-70.91@32.35:waqaf:mx901k67",
+      "jenis": "waqaf_ibtida",
+      "x1": 57.08,
+      "x2": 70.91,
+      "y": 32.35
+    },
+    {
+      "id": "xy:71.83-78.02@32.35:ibtida:mx901lbv",
+      "jenis": "ibtida",
+      "x1": 71.83,
+      "x2": 78.02,
+      "y": 32.35
+    },
+    {
+      "id": "xy:15.94-28.77@52.25:waqaf:mx901u6o",
+      "jenis": "waqaf_ibtida",
+      "x1": 15.94,
+      "x2": 28.77,
+      "y": 52.25
+    },
+    {
+      "id": "xy:41.61-49.63@52.25:ibtida:mx901vbh",
+      "jenis": "ibtida",
+      "x1": 41.61,
+      "x2": 49.63,
+      "y": 52.25
+    },
+    {
+      "id": "xy:73.92-85.97@58.89:waqaf:mx901ygo",
+      "jenis": "waqaf_ibtida",
+      "x1": 73.92,
+      "x2": 85.97,
+      "y": 58.89
+    },
+    {
+      "id": "xy:73.92-85.97@58.89:ibtida:mx9020bw",
+      "jenis": "ibtida",
+      "x1": 73.92,
+      "x2": 85.97,
+      "y": 58.89
+    },
+    {
+      "id": "xy:86.33-98.48@78.79:waqaf:mx9026g0",
+      "jenis": "waqaf_ibtida",
+      "x1": 86.33,
+      "x2": 98.48,
+      "y": 78.79
+    },
+    {
+      "id": "xy:8.31-25.91@72.16:ibtida:mx9028bk",
+      "jenis": "ibtida",
+      "x1": 8.31,
+      "x2": 25.91,
+      "y": 72.16
+    }
+  ],
+  "9": [
+    {
+      "id": "xy:48.89-60.96@12.44:waqaf:mx38omjw",
+      "jenis": "waqaf_ibtida",
+      "x1": 48.89,
+      "x2": 60.96,
+      "y": 12.44
+    },
+    {
+      "id": "xy:73.61-87.92@12.44:ibtida:mx38ooan",
+      "jenis": "ibtida",
+      "x1": 73.61,
+      "x2": 87.92,
+      "y": 12.44
+    },
+    {
+      "id": "xy:30.64-41.86@25.71:ibtida:mx38oyk0",
+      "jenis": "ibtida",
+      "x1": 30.64,
+      "x2": 41.86,
+      "y": 25.71
+    },
+    {
+      "id": "xy:23.97-30.81@5.81:waqaf:mx905lp1",
+      "jenis": "waqaf_ibtida",
+      "x1": 23.97,
+      "x2": 30.81,
+      "y": 5.81
+    },
+    {
+      "id": "xy:31.64-46.84@5.81:ibtida:mx905mqy",
+      "jenis": "ibtida",
+      "x1": 31.64,
+      "x2": 46.84,
+      "y": 5.81
+    },
+    {
+      "id": "xy:30.64-41.86@25.71:waqaf:mx905yum",
+      "jenis": "waqaf_ibtida",
+      "x1": 30.64,
+      "x2": 41.86,
+      "y": 25.71
+    },
+    {
+      "id": "xy:87.31-98.36@65.52:waqaf:mx90656n",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.31,
+      "x2": 98.36,
+      "y": 65.52
+    },
+    {
+      "id": "xy:1.58-18.8@58.89:ibtida:mx9066pf",
+      "jenis": "ibtida",
+      "x1": 1.58,
+      "x2": 18.8,
+      "y": 58.89
+    },
+    {
+      "id": "xy:15.44-26.39@65.52:waqaf:mx906bb9",
+      "jenis": "waqaf_ibtida",
+      "x1": 15.44,
+      "x2": 26.39,
+      "y": 65.52
+    },
+    {
+      "id": "xy:27.17-32.75@65.52:ibtida:mx906c9m",
+      "jenis": "ibtida",
+      "x1": 27.17,
+      "x2": 32.75,
+      "y": 65.52
+    }
+  ],
+  "10": [
+    {
+      "id": "xy:1.69-7.18@5.81:ibtida:mx38q3xw",
+      "jenis": "ibtida",
+      "x1": 1.69,
+      "x2": 7.18,
+      "y": 5.81
+    },
+    {
+      "id": "xy:83.81-90.95@12.44:waqaf:mx9093e8",
+      "jenis": "waqaf_ibtida",
+      "x1": 83.81,
+      "x2": 90.95,
+      "y": 12.44
+    },
+    {
+      "id": "xy:36.22-47.58@38.98:waqaf:mx909c6r",
+      "jenis": "waqaf_ibtida",
+      "x1": 36.22,
+      "x2": 47.58,
+      "y": 38.98
+    },
+    {
+      "id": "xy:65.5-74.87@38.98:ibtida:mx909dee",
+      "jenis": "ibtida",
+      "x1": 65.5,
+      "x2": 74.87,
+      "y": 38.98
+    },
+    {
+      "id": "xy:79.92-87.93@52.25:waqaf:mx909mbi",
+      "jenis": "waqaf_ibtida",
+      "x1": 79.92,
+      "x2": 87.93,
+      "y": 52.25
+    },
+    {
+      "id": "xy:89.03-98.49@52.25:ibtida:mx909nlu",
+      "jenis": "ibtida",
+      "x1": 89.03,
+      "x2": 98.49,
+      "y": 52.25
+    },
+    {
+      "id": "xy:62.44-73.13@58.89:waqaf:mx909skq",
+      "jenis": "waqaf_ibtida",
+      "x1": 62.44,
+      "x2": 73.13,
+      "y": 58.89
+    },
+    {
+      "id": "xy:74.11-80.22@58.89:ibtida:mx909tl5",
+      "jenis": "ibtida",
+      "x1": 74.11,
+      "x2": 80.22,
+      "y": 58.89
+    },
+    {
+      "id": "xy:42.22-61.71@65.52:waqaf:mx909z0b",
+      "jenis": "waqaf_ibtida",
+      "x1": 42.22,
+      "x2": 61.71,
+      "y": 65.52
+    },
+    {
+      "id": "xy:62.56-74.03@65.52:ibtida:mx90a09s",
+      "jenis": "ibtida",
+      "x1": 62.56,
+      "x2": 74.03,
+      "y": 65.52
+    },
+    {
+      "id": "xy:54.97-68.78@98.7:waqaf:mx90a8en",
+      "jenis": "waqaf_ibtida",
+      "x1": 54.97,
+      "x2": 68.78,
+      "y": 98.7
+    },
+    {
+      "id": "xy:80.36-87.86@98.7:ibtida:mx90aajn",
+      "jenis": "ibtida",
+      "x1": 80.36,
+      "x2": 87.86,
+      "y": 98.7
+    },
+    {
+      "id": "xy:36.33-45.49@98.7:waqaf:mx90afid",
+      "jenis": "waqaf_ibtida",
+      "x1": 36.33,
+      "x2": 45.49,
+      "y": 98.7
+    },
+    {
+      "id": "xy:46.39-54.1@98.7:ibtida:mx90ag9t",
+      "jenis": "ibtida",
+      "x1": 46.39,
+      "x2": 54.1,
+      "y": 98.7
+    }
+  ],
+  "11": [
+    {
+      "id": "xy:77.97-89.83@19.08:waqaf:mx90e05w",
+      "jenis": "waqaf_ibtida",
+      "x1": 77.97,
+      "x2": 89.83,
+      "y": 19.08
+    },
+    {
+      "id": "xy:90.58-98.36@19.08:ibtida:mx90e19p",
+      "jenis": "ibtida",
+      "x1": 90.58,
+      "x2": 98.36,
+      "y": 19.08
+    },
+    {
+      "id": "xy:1.61-11.68@72.16:waqaf:mx90ea6w",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.61,
+      "x2": 11.68,
+      "y": 72.16
+    },
+    {
+      "id": "xy:22.94-42.22@72.16:ibtida:mx90ebua",
+      "jenis": "ibtida",
+      "x1": 22.94,
+      "x2": 42.22,
+      "y": 72.16
+    },
+    {
+      "id": "xy:40.83-56.38@78.79:waqaf:mx90efud",
+      "jenis": "waqaf_ibtida",
+      "x1": 40.83,
+      "x2": 56.38,
+      "y": 78.79
+    },
+    {
+      "id": "xy:57.06-62.66@78.79:ibtida:mx90egpx",
+      "jenis": "ibtida",
+      "x1": 57.06,
+      "x2": 62.66,
+      "y": 78.79
+    },
+    {
+      "id": "xy:22.25-42.6@92.06:waqaf:mx90epzl",
+      "jenis": "waqaf_ibtida",
+      "x1": 22.25,
+      "x2": 42.6,
+      "y": 92.06
+    },
+    {
+      "id": "xy:43.39-53.12@92.06:ibtida:mx90eqsc",
+      "jenis": "ibtida",
+      "x1": 43.39,
+      "x2": 53.12,
+      "y": 92.06
+    }
+  ],
+  "12": [
+    {
+      "id": "xy:84.89-98.49@85.43:waqaf:mx38saf2",
+      "jenis": "waqaf_ibtida",
+      "x1": 84.89,
+      "x2": 98.49,
+      "y": 85.43
+    },
+    {
+      "id": "xy:1.75-20@78.79:ibtida:mx38sbj7",
+      "jenis": "ibtida",
+      "x1": 1.75,
+      "x2": 20,
+      "y": 78.79
+    },
+    {
+      "id": "xy:46.53-61.48@25.71:waqaf:mx90i1i3",
+      "jenis": "waqaf_ibtida",
+      "x1": 46.53,
+      "x2": 61.48,
+      "y": 25.71
+    },
+    {
+      "id": "xy:76.61-98.5@25.71:ibtida:mx90i2w7",
+      "jenis": "ibtida",
+      "x1": 76.61,
+      "x2": 98.5,
+      "y": 25.71
+    },
+    {
+      "id": "xy:8.89-24.2@45.62:waqaf:mx90ikw1",
+      "jenis": "waqaf_ibtida",
+      "x1": 8.89,
+      "x2": 24.2,
+      "y": 45.62
+    },
+    {
+      "id": "xy:32.53-53.22@45.62:ibtida:mx90imcd",
+      "jenis": "ibtida",
+      "x1": 32.53,
+      "x2": 53.22,
+      "y": 45.62
+    },
+    {
+      "id": "xy:21.06-33.11@78.79:waqaf:mx90jcql",
+      "jenis": "waqaf_ibtida",
+      "x1": 21.06,
+      "x2": 33.11,
+      "y": 78.79
+    },
+    {
+      "id": "xy:34.17-59.07@78.79:ibtida:mx90jex0",
+      "jenis": "ibtida",
+      "x1": 34.17,
+      "x2": 59.07,
+      "y": 78.79
+    },
+    {
+      "id": "xy:73.19-85.32@92.06:waqaf:mx90mcke",
+      "jenis": "waqaf_ibtida",
+      "x1": 73.19,
+      "x2": 85.32,
+      "y": 92.06
+    },
+    {
+      "id": "xy:1.72-11.26@85.43:ibtida:mx90mdr0",
+      "jenis": "ibtida",
+      "x1": 1.72,
+      "x2": 11.26,
+      "y": 85.43
+    },
+    {
+      "id": "xy:31.47-60.43@52.25:washal:mx9aaadj",
+      "jenis": "washal",
+      "x1": 31.47,
+      "x2": 60.43,
+      "y": 52.25
+    },
+    {
+      "id": "xy:31.47-36.03@52.25:waqaf:mx9aacov",
+      "jenis": "waqaf",
+      "x1": 31.47,
+      "x2": 36.03,
+      "y": 52.25
+    }
+  ],
+  "13": [
+    {
+      "id": "xy:83.72-98.35@12.44:waqaf:mx38sqdg",
+      "jenis": "waqaf_ibtida",
+      "x1": 83.72,
+      "x2": 98.35,
+      "y": 12.44
+    },
+    {
+      "id": "xy:1.56-24.63@5.81:ibtida:mx38ssil",
+      "jenis": "ibtida",
+      "x1": 1.56,
+      "x2": 24.63,
+      "y": 5.81
+    },
+    {
+      "id": "xy:88.44-98.35@25.71:waqaf:mx38t0ji",
+      "jenis": "waqaf_ibtida",
+      "x1": 88.44,
+      "x2": 98.35,
+      "y": 25.71
+    },
+    {
+      "id": "xy:11.67-31.32@19.08:ibtida:mx38t1xt",
+      "jenis": "ibtida",
+      "x1": 11.67,
+      "x2": 31.32,
+      "y": 19.08
+    },
+    {
+      "id": "xy:38.17-47.68@78.79:waqaf:mx38thcb",
+      "jenis": "waqaf_ibtida",
+      "x1": 38.17,
+      "x2": 47.68,
+      "y": 78.79
+    },
+    {
+      "id": "xy:69.56-83.04@78.79:ibtida:mx38tied",
+      "jenis": "ibtida",
+      "x1": 69.56,
+      "x2": 83.04,
+      "y": 78.79
+    },
+    {
+      "id": "xy:1.56-17.35@32.35:waqaf:mx90o3m1",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 17.35,
+      "y": 32.35
+    },
+    {
+      "id": "xy:31.11-39.72@32.35:ibtida:mx90o4px",
+      "jenis": "ibtida",
+      "x1": 31.11,
+      "x2": 39.72,
+      "y": 32.35
+    },
+    {
+      "id": "xy:72.64-88.07@65.52:waqaf:mx90o7pg",
+      "jenis": "waqaf",
+      "x1": 72.64,
+      "x2": 88.07,
+      "y": 65.52
+    },
+    {
+      "id": "xy:84.03-98.36@78.79:waqaf:mx90omk8",
+      "jenis": "waqaf_ibtida",
+      "x1": 84.03,
+      "x2": 98.36,
+      "y": 78.79
+    },
+    {
+      "id": "xy:20.22-34.72@72.16:ibtida:mx90ooei",
+      "jenis": "ibtida",
+      "x1": 20.22,
+      "x2": 34.72,
+      "y": 72.16
+    },
+    {
+      "id": "xy:37.53-49.32@25.71:waqaf:mx90pwg6",
+      "jenis": "waqaf_ibtida",
+      "x1": 37.53,
+      "x2": 49.32,
+      "y": 25.71
+    },
+    {
+      "id": "xy:50.39-66.81@25.71:ibtida:mx90pxw1",
+      "jenis": "ibtida",
+      "x1": 50.39,
+      "x2": 66.81,
+      "y": 25.71
+    }
+  ],
+  "14": [
+    {
+      "id": "xy:1.78-15.22@5.81:waqaf:mx38tyl3",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.78,
+      "x2": 15.22,
+      "y": 5.81
+    },
+    {
+      "id": "xy:23.28-37.63@5.81:ibtida:mx38u0k4",
+      "jenis": "ibtida",
+      "x1": 23.28,
+      "x2": 37.63,
+      "y": 5.81
+    },
+    {
+      "id": "xy:47.92-67.13@32.35:waqaf:mx38umo4",
+      "jenis": "waqaf_ibtida",
+      "x1": 47.92,
+      "x2": 67.13,
+      "y": 32.35
+    },
+    {
+      "id": "xy:75.25-89.67@32.35:ibtida:mx38uof8",
+      "jenis": "ibtida",
+      "x1": 75.25,
+      "x2": 89.67,
+      "y": 32.35
+    },
+    {
+      "id": "xy:42.5-52.78@52.25:waqaf:mx38uzeg",
+      "jenis": "waqaf_ibtida",
+      "x1": 42.5,
+      "x2": 52.78,
+      "y": 52.25
+    },
+    {
+      "id": "xy:61.69-87.82@52.25:ibtida:mx38v0fd",
+      "jenis": "ibtida",
+      "x1": 61.69,
+      "x2": 87.82,
+      "y": 52.25
+    },
+    {
+      "id": "xy:26.86-32.31@19.08:waqaf:mx90sr1k",
+      "jenis": "waqaf_ibtida",
+      "x1": 26.86,
+      "x2": 32.31,
+      "y": 19.08
+    },
+    {
+      "id": "xy:33.33-44.71@19.08:ibtida:mx90sslz",
+      "jenis": "ibtida",
+      "x1": 33.33,
+      "x2": 44.71,
+      "y": 19.08
+    },
+    {
+      "id": "xy:90.64-98.51@32.35:waqaf:mx90swzj",
+      "jenis": "waqaf_ibtida",
+      "x1": 90.64,
+      "x2": 98.51,
+      "y": 32.35
+    },
+    {
+      "id": "xy:21.47-43.62@25.71:ibtida:mx90sz2b",
+      "jenis": "ibtida",
+      "x1": 21.47,
+      "x2": 43.62,
+      "y": 25.71
+    },
+    {
+      "id": "xy:25.58-34.3@45.62:waqaf:mx90takx",
+      "jenis": "waqaf_ibtida",
+      "x1": 25.58,
+      "x2": 34.3,
+      "y": 45.62
+    },
+    {
+      "id": "xy:25.58-34.3@45.62:ibtida:mx90tbx7",
+      "jenis": "ibtida",
+      "x1": 25.58,
+      "x2": 34.3,
+      "y": 45.62
+    },
+    {
+      "id": "xy:80.61-98.49@72.16:waqaf:mx90tl0g",
+      "jenis": "waqaf_ibtida",
+      "x1": 80.61,
+      "x2": 98.49,
+      "y": 72.16
+    },
+    {
+      "id": "xy:1.67-8.63@65.52:ibtida:mx90tm1w",
+      "jenis": "ibtida",
+      "x1": 1.67,
+      "x2": 8.63,
+      "y": 65.52
+    },
+    {
+      "id": "xy:60.56-73.36@92.06:waqaf:mx90tqg1",
+      "jenis": "waqaf",
+      "x1": 60.56,
+      "x2": 73.36,
+      "y": 92.06
+    },
+    {
+      "id": "xy:74.58-81.68@92.06:ibtida:mx90trcw",
+      "jenis": "ibtida",
+      "x1": 74.58,
+      "x2": 81.68,
+      "y": 92.06
+    },
+    {
+      "id": "xy:60.56-73.36@92.06:waqaf_ibtida:mxzh7dmm",
+      "jenis": "waqaf_ibtida",
+      "x1": 60.56,
+      "x2": 73.36,
+      "y": 92.06
+    }
+  ],
+  "15": [
+    {
+      "id": "xy:52.67-62.75@65.52:waqaf:mx90y2ix",
+      "jenis": "waqaf_ibtida",
+      "x1": 52.67,
+      "x2": 62.75,
+      "y": 65.52
+    },
+    {
+      "id": "xy:70.42-78.23@65.52:ibtida:mx90y40m",
+      "jenis": "ibtida",
+      "x1": 70.42,
+      "x2": 78.23,
+      "y": 65.52
+    },
+    {
+      "id": "xy:32.75-46.26@52.25:waqaf:mx90y9ed",
+      "jenis": "waqaf_ibtida",
+      "x1": 32.75,
+      "x2": 46.26,
+      "y": 52.25
+    },
+    {
+      "id": "xy:7.72-25.72@5.81:waqaf:mx90yls8",
+      "jenis": "waqaf_ibtida",
+      "x1": 7.72,
+      "x2": 25.72,
+      "y": 5.81
+    },
+    {
+      "id": "xy:7.72-25.72@5.81:ibtida:mx90yna0",
+      "jenis": "ibtida",
+      "x1": 7.72,
+      "x2": 25.72,
+      "y": 5.81
+    },
+    {
+      "id": "xy:1.61-14.56@25.71:waqaf:mx90zb82",
+      "jenis": "waqaf",
+      "x1": 1.61,
+      "x2": 14.56,
+      "y": 25.71
+    },
+    {
+      "id": "xy:16.17-27.98@45.62:waqaf:mx90zxn9",
+      "jenis": "waqaf_ibtida",
+      "x1": 16.17,
+      "x2": 27.98,
+      "y": 45.62
+    },
+    {
+      "id": "xy:29.17-34.96@45.62:ibtida:mx90zyr9",
+      "jenis": "ibtida",
+      "x1": 29.17,
+      "x2": 34.96,
+      "y": 45.62
+    },
+    {
+      "id": "xy:32.75-46.26@52.25:ibtida:mx9102n8",
+      "jenis": "ibtida",
+      "x1": 32.75,
+      "x2": 46.26,
+      "y": 52.25
+    },
+    {
+      "id": "xy:78.89-91.39@92.06:waqaf:mx9114xc",
+      "jenis": "waqaf_ibtida",
+      "x1": 78.89,
+      "x2": 91.39,
+      "y": 92.06
+    },
+    {
+      "id": "xy:1.58-14.12@85.43:ibtida:mx9115us",
+      "jenis": "ibtida",
+      "x1": 1.58,
+      "x2": 14.12,
+      "y": 85.43
+    },
+    {
+      "id": "xy:75.39-81.47@98.7:waqaf:mx911cot",
+      "jenis": "waqaf_ibtida",
+      "x1": 75.39,
+      "x2": 81.47,
+      "y": 98.7
+    },
+    {
+      "id": "xy:82.39-98.36@98.7:ibtida:mx911djg",
+      "jenis": "ibtida",
+      "x1": 82.39,
+      "x2": 98.36,
+      "y": 98.7
+    }
+  ],
+  "16": [
+    {
+      "id": "xy:13.47-31.15@12.44:ibtida:mx38x575",
+      "jenis": "ibtida",
+      "x1": 13.47,
+      "x2": 31.15,
+      "y": 12.44
+    },
+    {
+      "id": "xy:1.67-12.01@12.44:waqaf:mx911z5v",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.67,
+      "x2": 12.01,
+      "y": 12.44
+    },
+    {
+      "id": "xy:30.69-42.42@72.16:waqaf:mx912bfw",
+      "jenis": "waqaf_ibtida",
+      "x1": 30.69,
+      "x2": 42.42,
+      "y": 72.16
+    },
+    {
+      "id": "xy:43.56-59.2@72.16:ibtida:mx912dcz",
+      "jenis": "ibtida",
+      "x1": 43.56,
+      "x2": 59.2,
+      "y": 72.16
+    },
+    {
+      "id": "xy:80.33-98.49@78.79:waqaf:mx912jok",
+      "jenis": "waqaf",
+      "x1": 80.33,
+      "x2": 98.49,
+      "y": 78.79
+    },
+    {
+      "id": "xy:66.39-82.71@92.06:waqaf:mx912ppv",
+      "jenis": "waqaf_ibtida",
+      "x1": 66.39,
+      "x2": 82.71,
+      "y": 92.06
+    },
+    {
+      "id": "xy:83.53-98.49@92.06:ibtida:mx912qxt",
+      "jenis": "ibtida",
+      "x1": 83.53,
+      "x2": 98.49,
+      "y": 92.06
+    }
+  ],
+  "17": [
+    {
+      "id": "xy:71.47-92.64@45.62:waqaf:mx915xv1",
+      "jenis": "waqaf_ibtida",
+      "x1": 71.47,
+      "x2": 92.64,
+      "y": 45.62
+    },
+    {
+      "id": "xy:93.89-98.35@45.62:ibtida:mx915z25",
+      "jenis": "ibtida",
+      "x1": 93.89,
+      "x2": 98.35,
+      "y": 45.62
+    },
+    {
+      "id": "xy:67.39-98.36@92.06:washal:mx916i36",
+      "jenis": "washal",
+      "x1": 67.39,
+      "x2": 98.36,
+      "y": 92.06
+    },
+    {
+      "id": "xy:68.03-76.99@98.7:waqaf:mx916pp0",
+      "jenis": "waqaf",
+      "x1": 68.03,
+      "x2": 76.99,
+      "y": 98.7
+    },
+    {
+      "id": "xy:67.39-72.93@92.06:waqaf:mx91rw6w",
+      "jenis": "waqaf",
+      "x1": 67.39,
+      "x2": 72.93,
+      "y": 92.06
+    }
+  ],
+  "18": [
+    {
+      "id": "xy:1.72-17.91@5.81:waqaf:mx38ymcu",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.72,
+      "x2": 17.91,
+      "y": 5.81
+    },
+    {
+      "id": "xy:18.94-30.64@5.81:ibtida:mx38yro7",
+      "jenis": "ibtida",
+      "x1": 18.94,
+      "x2": 30.64,
+      "y": 5.81
+    },
+    {
+      "id": "xy:31.53-41.03@32.35:waqaf:mx919n92",
+      "jenis": "waqaf_ibtida",
+      "x1": 31.53,
+      "x2": 41.03,
+      "y": 32.35
+    },
+    {
+      "id": "xy:49.58-69.14@32.35:ibtida:mx919p64",
+      "jenis": "ibtida",
+      "x1": 49.58,
+      "x2": 69.14,
+      "y": 32.35
+    },
+    {
+      "id": "xy:62.19-76.11@98.7:waqaf:mx91catq",
+      "jenis": "waqaf_ibtida",
+      "x1": 62.19,
+      "x2": 76.11,
+      "y": 98.7
+    },
+    {
+      "id": "xy:62.19-76.11@98.7:ibtida:mx91ccqq",
+      "jenis": "ibtida",
+      "x1": 62.19,
+      "x2": 76.11,
+      "y": 98.7
+    }
+  ],
+  "19": [
+    {
+      "id": "xy:73.03-87.67@19.08:waqaf:mx91cnj1",
+      "jenis": "waqaf_ibtida",
+      "x1": 73.03,
+      "x2": 87.67,
+      "y": 19.08
+    },
+    {
+      "id": "xy:1.64-19.2@12.44:ibtida:mx91cpnv",
+      "jenis": "ibtida",
+      "x1": 1.64,
+      "x2": 19.2,
+      "y": 12.44
+    },
+    {
+      "id": "xy:68.22-79.41@38.98:waqaf:mx91cutv",
+      "jenis": "waqaf_ibtida",
+      "x1": 68.22,
+      "x2": 79.41,
+      "y": 38.98
+    },
+    {
+      "id": "xy:91.67-98.36@38.98:ibtida:mx91cvvf",
+      "jenis": "ibtida",
+      "x1": 91.67,
+      "x2": 98.36,
+      "y": 38.98
+    },
+    {
+      "id": "xy:18.44-27.35@45.62:waqaf:mx91d0p7",
+      "jenis": "waqaf_ibtida",
+      "x1": 18.44,
+      "x2": 27.35,
+      "y": 45.62
+    },
+    {
+      "id": "xy:36.36-51.8@45.62:ibtida:mx91d2fs",
+      "jenis": "ibtida",
+      "x1": 36.36,
+      "x2": 51.8,
+      "y": 45.62
+    },
+    {
+      "id": "xy:23.28-38.71@78.79:waqaf:mx91df56",
+      "jenis": "waqaf_ibtida",
+      "x1": 23.28,
+      "x2": 38.71,
+      "y": 78.79
+    },
+    {
+      "id": "xy:64.11-79.21@78.79:ibtida:mx91dhm5",
+      "jenis": "ibtida",
+      "x1": 64.11,
+      "x2": 79.21,
+      "y": 78.79
+    },
+    {
+      "id": "xy:79.22-92.71@92.06:waqaf:mx91dnps",
+      "jenis": "waqaf_ibtida",
+      "x1": 79.22,
+      "x2": 92.71,
+      "y": 92.06
+    },
+    {
+      "id": "xy:93.47-98.36@92.06:ibtida:mx91doqw",
+      "jenis": "ibtida",
+      "x1": 93.47,
+      "x2": 98.36,
+      "y": 92.06
+    },
+    {
+      "id": "xy:56.72-69.4@98.7:waqaf:mx91h0u4",
+      "jenis": "waqaf_ibtida",
+      "x1": 56.72,
+      "x2": 69.4,
+      "y": 98.7
+    },
+    {
+      "id": "xy:70-75.32@98.7:ibtida:mx91h1v9",
+      "jenis": "ibtida",
+      "x1": 70,
+      "x2": 75.32,
+      "y": 98.7
+    }
+  ],
+  "20": [
+    {
+      "id": "xy:43.08-62.4@19.08:waqaf:mx91iaya",
+      "jenis": "waqaf",
+      "x1": 43.08,
+      "x2": 62.4,
+      "y": 19.08
+    },
+    {
+      "id": "xy:61.08-73.74@32.35:waqaf:mx91ihfu",
+      "jenis": "waqaf_ibtida",
+      "x1": 61.08,
+      "x2": 73.74,
+      "y": 32.35
+    },
+    {
+      "id": "xy:89.72-98.5@32.35:ibtida:mx91iif3",
+      "jenis": "ibtida",
+      "x1": 89.72,
+      "x2": 98.5,
+      "y": 32.35
+    },
+    {
+      "id": "xy:63.08-73.66@78.79:waqaf:mx91j289",
+      "jenis": "waqaf_ibtida",
+      "x1": 63.08,
+      "x2": 73.66,
+      "y": 78.79
+    },
+    {
+      "id": "xy:74.58-85.53@78.79:ibtida:mx91j88r",
+      "jenis": "ibtida",
+      "x1": 74.58,
+      "x2": 85.53,
+      "y": 78.79
+    },
+    {
+      "id": "xy:64.42-75.87@85.43:waqaf:mx91lkh2",
+      "jenis": "waqaf_ibtida",
+      "x1": 64.42,
+      "x2": 75.87,
+      "y": 85.43
+    },
+    {
+      "id": "xy:77.36-85.8@85.43:ibtida:mx91llge",
+      "jenis": "ibtida",
+      "x1": 77.36,
+      "x2": 85.8,
+      "y": 85.43
+    }
+  ],
+  "21": [
+    {
+      "id": "xy:46.03-58.27@19.08:waqaf:mx91mcm3",
+      "jenis": "waqaf_ibtida",
+      "x1": 46.03,
+      "x2": 58.27,
+      "y": 19.08
+    },
+    {
+      "id": "xy:65.31-80.69@19.08:ibtida:mx91menw",
+      "jenis": "ibtida",
+      "x1": 65.31,
+      "x2": 80.69,
+      "y": 19.08
+    },
+    {
+      "id": "xy:52.94-63.13@25.71:waqaf:mx91ml38",
+      "jenis": "waqaf_ibtida",
+      "x1": 52.94,
+      "x2": 63.13,
+      "y": 25.71
+    },
+    {
+      "id": "xy:64.11-79.2@25.71:ibtida:mx91mmo5",
+      "jenis": "ibtida",
+      "x1": 64.11,
+      "x2": 79.2,
+      "y": 25.71
+    },
+    {
+      "id": "xy:78.81-98.36@78.79:waqaf:mx91n39x",
+      "jenis": "waqaf_ibtida",
+      "x1": 78.81,
+      "x2": 98.36,
+      "y": 78.79
+    },
+    {
+      "id": "xy:78.81-98.36@78.79:ibtida:mx91n8ke",
+      "jenis": "ibtida",
+      "x1": 78.81,
+      "x2": 98.36,
+      "y": 78.79
+    }
+  ],
+  "22": [
+    {
+      "id": "xy:28.64-37.94@32.35:waqaf_ibtida:mxszr0lt",
+      "jenis": "waqaf_ibtida",
+      "x1": 28.64,
+      "x2": 37.94,
+      "y": 32.35
+    },
+    {
+      "id": "xy:38.72-44.76@32.35:ibtida:mxszr2ps",
+      "jenis": "ibtida",
+      "x1": 38.72,
+      "x2": 44.76,
+      "y": 32.35
+    }
+  ],
+  "23": [
+    {
+      "id": "xy:76.83-98.36@58.89:waqaf_ibtida:mxszrz08",
+      "jenis": "waqaf_ibtida",
+      "x1": 76.83,
+      "x2": 98.36,
+      "y": 58.89
+    },
+    {
+      "id": "xy:1.61-9.09@52.25:ibtida:mxszs0eu",
+      "jenis": "ibtida",
+      "x1": 1.61,
+      "x2": 9.09,
+      "y": 52.25
+    },
+    {
+      "id": "xy:36.83-46.19@58.89:waqaf_ibtida:mxszs5oc",
+      "jenis": "waqaf_ibtida",
+      "x1": 36.83,
+      "x2": 46.19,
+      "y": 58.89
+    },
+    {
+      "id": "xy:57.31-64.34@58.89:ibtida:mxszs71k",
+      "jenis": "ibtida",
+      "x1": 57.31,
+      "x2": 64.34,
+      "y": 58.89
+    },
+    {
+      "id": "xy:76.06-86.66@65.52:waqaf_ibtida:mxszsew8",
+      "jenis": "waqaf_ibtida",
+      "x1": 76.06,
+      "x2": 86.66,
+      "y": 65.52
+    },
+    {
+      "id": "xy:1.56-14.27@58.89:ibtida:mxszsh5d",
+      "jenis": "ibtida",
+      "x1": 1.56,
+      "x2": 14.27,
+      "y": 58.89
+    },
+    {
+      "id": "xy:37.22-53.24@78.79:waqaf_ibtida:mxszt4df",
+      "jenis": "waqaf_ibtida",
+      "x1": 37.22,
+      "x2": 53.24,
+      "y": 78.79
+    },
+    {
+      "id": "xy:54.69-73.43@78.79:ibtida:mxszt5dj",
+      "jenis": "ibtida",
+      "x1": 54.69,
+      "x2": 73.43,
+      "y": 78.79
+    }
+  ],
+  "24": [
+    {
+      "id": "xy:66-79.39@19.08:waqaf_ibtida:mxszu6pl",
+      "jenis": "waqaf_ibtida",
+      "x1": 66,
+      "x2": 79.39,
+      "y": 19.08
+    },
+    {
+      "id": "xy:86.92-98.48@19.08:ibtida:mxszu7w4",
+      "jenis": "ibtida",
+      "x1": 86.92,
+      "x2": 98.48,
+      "y": 19.08
+    },
+    {
+      "id": "xy:1.67-20.18@19.08:washal:mxszuwe8",
+      "jenis": "washal",
+      "x1": 1.67,
+      "x2": 20.18,
+      "y": 19.08
+    },
+    {
+      "id": "xy:89.67-98.49@25.71:washal:mxszuxkc",
+      "jenis": "washal",
+      "x1": 89.67,
+      "x2": 98.49,
+      "y": 25.71
+    },
+    {
+      "id": "xy:43.33-66.31@25.71:washal:mxszuzxp",
+      "jenis": "washal",
+      "x1": 43.33,
+      "x2": 66.31,
+      "y": 25.71
+    },
+    {
+      "id": "xy:43.33-50.79@25.71:waqaf_ibtida:mxszv1bn",
+      "jenis": "waqaf_ibtida",
+      "x1": 43.33,
+      "x2": 50.79,
+      "y": 25.71
+    },
+    {
+      "id": "xy:43.33-50.79@25.71:ibtida:mxszv37s",
+      "jenis": "ibtida",
+      "x1": 43.33,
+      "x2": 50.79,
+      "y": 25.71
+    },
+    {
+      "id": "xy:48.17-68.61@58.89:waqaf_ibtida:mxszvjgo",
+      "jenis": "waqaf_ibtida",
+      "x1": 48.17,
+      "x2": 68.61,
+      "y": 58.89
+    },
+    {
+      "id": "xy:63.19-68.61@58.89:ibtida:mxszvkk5",
+      "jenis": "ibtida",
+      "x1": 63.19,
+      "x2": 68.61,
+      "y": 58.89
+    },
+    {
+      "id": "xy:32.08-50.85@65.52:waqaf_ibtida:mxszvofp",
+      "jenis": "waqaf_ibtida",
+      "x1": 32.08,
+      "x2": 50.85,
+      "y": 65.52
+    },
+    {
+      "id": "xy:51.69-63.84@65.52:ibtida:mxszvpft",
+      "jenis": "ibtida",
+      "x1": 51.69,
+      "x2": 63.84,
+      "y": 65.52
+    },
+    {
+      "id": "xy:39.67-50.27@72.16:waqaf_ibtida:mxszvvcy",
+      "jenis": "waqaf_ibtida",
+      "x1": 39.67,
+      "x2": 50.27,
+      "y": 72.16
+    },
+    {
+      "id": "xy:51.11-66.88@72.16:ibtida:mxszvyya",
+      "jenis": "ibtida",
+      "x1": 51.11,
+      "x2": 66.88,
+      "y": 72.16
+    },
+    {
+      "id": "xy:44.33-58.48@85.43:waqaf_ibtida:mxszwsm9",
+      "jenis": "waqaf_ibtida",
+      "x1": 44.33,
+      "x2": 58.48,
+      "y": 85.43
+    },
+    {
+      "id": "xy:72.33-83.29@85.43:ibtida:mxszwtlw",
+      "jenis": "ibtida",
+      "x1": 72.33,
+      "x2": 83.29,
+      "y": 85.43
+    },
+    {
+      "id": "xy:80.75-98.49@92.06:washal:mxszwzcl",
+      "jenis": "washal",
+      "x1": 80.75,
+      "x2": 98.49,
+      "y": 92.06
+    },
+    {
+      "id": "xy:1.69-12.77@85.43:washal:mxszx0ou",
+      "jenis": "washal",
+      "x1": 1.69,
+      "x2": 12.77,
+      "y": 85.43
+    }
+  ],
+  "25": [
+    {
+      "id": "xy:1.53-16.16@5.81:waqaf_ibtida:mxt02nyb",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.53,
+      "x2": 16.16,
+      "y": 5.81
+    },
+    {
+      "id": "xy:28.67-45.04@5.81:ibtida:mxt02p6g",
+      "jenis": "ibtida",
+      "x1": 28.67,
+      "x2": 45.04,
+      "y": 5.81
+    },
+    {
+      "id": "xy:24.39-35.57@12.44:waqaf_ibtida:mxt02v2t",
+      "jenis": "waqaf_ibtida",
+      "x1": 24.39,
+      "x2": 35.57,
+      "y": 12.44
+    },
+    {
+      "id": "xy:36.33-51.6@12.44:ibtida:mxt02wkk",
+      "jenis": "ibtida",
+      "x1": 36.33,
+      "x2": 51.6,
+      "y": 12.44
+    },
+    {
+      "id": "xy:17.39-27.14@19.08:waqaf_ibtida:mxt0302l",
+      "jenis": "waqaf_ibtida",
+      "x1": 17.39,
+      "x2": 27.14,
+      "y": 19.08
+    },
+    {
+      "id": "xy:27.75-34.44@19.08:ibtida:mxt031gp",
+      "jenis": "ibtida",
+      "x1": 27.75,
+      "x2": 34.44,
+      "y": 19.08
+    },
+    {
+      "id": "xy:40.14-50.84@25.71:waqaf_ibtida:mxt037ke",
+      "jenis": "waqaf_ibtida",
+      "x1": 40.14,
+      "x2": 50.84,
+      "y": 25.71
+    },
+    {
+      "id": "xy:51.89-69.16@25.71:washal:mxt038ry",
+      "jenis": "ibtida",
+      "x1": 51.89,
+      "x2": 69.16,
+      "y": 25.71
+    },
+    {
+      "id": "xy:70.31-83.93@32.35:waqaf_ibtida:mxt03d3a",
+      "jenis": "waqaf_ibtida",
+      "x1": 70.31,
+      "x2": 83.93,
+      "y": 32.35
+    },
+    {
+      "id": "xy:1.61-5.69@25.71:ibtida:mxt03imk",
+      "jenis": "ibtida",
+      "x1": 1.61,
+      "x2": 5.69,
+      "y": 25.71
+    },
+    {
+      "id": "xy:47.19-58.54@38.98:waqaf_ibtida:mxt03mo0",
+      "jenis": "waqaf_ibtida",
+      "x1": 47.19,
+      "x2": 58.54,
+      "y": 38.98
+    },
+    {
+      "id": "xy:81-97.56@38.98:ibtida:mxt03ocv",
+      "jenis": "ibtida",
+      "x1": 81,
+      "x2": 97.56,
+      "y": 38.98
+    },
+    {
+      "id": "xy:63.69-77.43@45.62:waqaf:mxt03vyr",
+      "jenis": "waqaf",
+      "x1": 63.69,
+      "x2": 77.43,
+      "y": 45.62
+    },
+    {
+      "id": "xy:49.56-61.28@52.25:waqaf_ibtida:mxt042ex",
+      "jenis": "waqaf_ibtida",
+      "x1": 49.56,
+      "x2": 61.28,
+      "y": 52.25
+    },
+    {
+      "id": "xy:67.75-83.25@52.25:ibtida:mxt044p0",
+      "jenis": "ibtida",
+      "x1": 67.75,
+      "x2": 83.25,
+      "y": 52.25
+    },
+    {
+      "id": "xy:18.78-29.31@85.43:waqaf:mxt04mh6",
+      "jenis": "waqaf",
+      "x1": 18.78,
+      "x2": 29.31,
+      "y": 85.43
+    },
+    {
+      "id": "xy:67.44-85.72@98.7:waqaf_ibtida:mxt04vqc",
+      "jenis": "waqaf_ibtida",
+      "x1": 67.44,
+      "x2": 85.72,
+      "y": 98.7
+    },
+    {
+      "id": "xy:67.44-85.72@98.7:ibtida:mxt04x20",
+      "jenis": "ibtida",
+      "x1": 67.44,
+      "x2": 85.72,
+      "y": 98.7
+    }
+  ],
+  "26": [
+    {
+      "id": "xy:1.75-17.13@5.81:waqaf_ibtida:mxt096je",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.75,
+      "x2": 17.13,
+      "y": 5.81
+    },
+    {
+      "id": "xy:34.36-42.45@5.81:ibtida:mxt098he",
+      "jenis": "ibtida",
+      "x1": 34.36,
+      "x2": 42.45,
+      "y": 5.81
+    },
+    {
+      "id": "xy:72.86-98.5@38.98:waqaf_ibtida:mxt09eym",
+      "jenis": "waqaf_ibtida",
+      "x1": 72.86,
+      "x2": 98.5,
+      "y": 38.98
+    },
+    {
+      "id": "xy:78.67-98.5@38.98:ibtida:mxt09gtv",
+      "jenis": "ibtida",
+      "x1": 78.67,
+      "x2": 98.5,
+      "y": 38.98
+    },
+    {
+      "id": "xy:29.58-43.78@45.62:waqaf_ibtida:mxt09jgv",
+      "jenis": "waqaf_ibtida",
+      "x1": 29.58,
+      "x2": 43.78,
+      "y": 45.62
+    },
+    {
+      "id": "xy:44.67-56.1@45.62:ibtida:mxt09kpg",
+      "jenis": "ibtida",
+      "x1": 44.67,
+      "x2": 56.1,
+      "y": 45.62
+    },
+    {
+      "id": "xy:32.25-52.24@65.52:waqaf_ibtida:mxt09t28",
+      "jenis": "waqaf_ibtida",
+      "x1": 32.25,
+      "x2": 52.24,
+      "y": 65.52
+    },
+    {
+      "id": "xy:58.67-78.94@65.52:ibtida:mxt09y6p",
+      "jenis": "ibtida",
+      "x1": 58.67,
+      "x2": 78.94,
+      "y": 65.52
+    },
+    {
+      "id": "xy:61.86-71.43@72.16:waqaf_ibtida:mxt0a0e0",
+      "jenis": "waqaf_ibtida",
+      "x1": 61.86,
+      "x2": 71.43,
+      "y": 72.16
+    },
+    {
+      "id": "xy:72.31-77.82@72.16:ibtida:mxt0a1be",
+      "jenis": "ibtida",
+      "x1": 72.31,
+      "x2": 77.82,
+      "y": 72.16
+    }
+  ],
+  "27": [
+    {
+      "id": "xy:50.5-59.57@12.44:waqaf_ibtida:mxt0duv6",
+      "jenis": "waqaf_ibtida",
+      "x1": 50.5,
+      "x2": 59.57,
+      "y": 12.44
+    },
+    {
+      "id": "xy:83.92-98.35@12.44:ibtida:mxt0dxbw",
+      "jenis": "ibtida",
+      "x1": 83.92,
+      "x2": 98.35,
+      "y": 12.44
+    },
+    {
+      "id": "xy:57.5-79.1@25.71:waqaf:mxt0e3bv",
+      "jenis": "waqaf",
+      "x1": 57.5,
+      "x2": 79.1,
+      "y": 25.71
+    },
+    {
+      "id": "xy:48.53-59.49@85.43:waqaf_ibtida:mxt0efbi",
+      "jenis": "waqaf_ibtida",
+      "x1": 48.53,
+      "x2": 59.49,
+      "y": 85.43
+    },
+    {
+      "id": "xy:60.56-74.19@85.43:ibtida:mxt0egyd",
+      "jenis": "ibtida",
+      "x1": 60.56,
+      "x2": 74.19,
+      "y": 85.43
+    }
+  ],
+  "28": [
+    {
+      "id": "xy:1.67-18.27@19.08:waqaf_ibtida:mxt0i3p3",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.67,
+      "x2": 18.27,
+      "y": 19.08
+    },
+    {
+      "id": "xy:45.86-66.09@19.08:ibtida:mxt0i6j2",
+      "jenis": "ibtida",
+      "x1": 45.86,
+      "x2": 66.09,
+      "y": 19.08
+    },
+    {
+      "id": "xy:48.31-80.95@25.71:washal:mxt0iggx",
+      "jenis": "washal",
+      "x1": 48.31,
+      "x2": 80.95,
+      "y": 25.71
+    },
+    {
+      "id": "xy:69.72-74.08@98.7:waqaf_ibtida:mxt0jd6f",
+      "jenis": "waqaf_ibtida",
+      "x1": 69.72,
+      "x2": 74.08,
+      "y": 98.7
+    },
+    {
+      "id": "xy:75.36-98.5@98.7:ibtida:mxt0jego",
+      "jenis": "ibtida",
+      "x1": 75.36,
+      "x2": 98.5,
+      "y": 98.7
+    },
+    {
+      "id": "xy:50-62.23@78.79:waqaf_ibtida:mxt0lpgh",
+      "jenis": "waqaf_ibtida",
+      "x1": 50,
+      "x2": 62.23,
+      "y": 78.79
+    },
+    {
+      "id": "xy:63.61-84@78.79:ibtida:mxt0lqnl",
+      "jenis": "ibtida",
+      "x1": 63.61,
+      "x2": 84,
+      "y": 78.79
+    }
+  ],
+  "29": [
+    {
+      "id": "xy:62.89-82.82@19.08:waqaf_ibtida:mxt0ms6u",
+      "jenis": "waqaf_ibtida",
+      "x1": 62.89,
+      "x2": 82.82,
+      "y": 19.08
+    },
+    {
+      "id": "xy:84-98.35@19.08:ibtida:mxt0mtdx",
+      "jenis": "ibtida",
+      "x1": 84,
+      "x2": 98.35,
+      "y": 19.08
+    },
+    {
+      "id": "xy:64.33-76.93@32.35:waqaf_ibtida:mxt0mwft",
+      "jenis": "waqaf_ibtida",
+      "x1": 64.33,
+      "x2": 76.93,
+      "y": 32.35
+    },
+    {
+      "id": "xy:90.39-98.35@32.35:ibtida:mxt0myeb",
+      "jenis": "ibtida",
+      "x1": 90.39,
+      "x2": 98.35,
+      "y": 32.35
+    },
+    {
+      "id": "xy:85.11-98.36@38.98:waqaf:mxt0n1f7",
+      "jenis": "waqaf",
+      "x1": 85.11,
+      "x2": 98.36,
+      "y": 38.98
+    },
+    {
+      "id": "xy:1.56-21.25@58.89:waqaf_ibtida:mxt0ncgz",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 21.25,
+      "y": 58.89
+    },
+    {
+      "id": "xy:28.97-50.44@58.89:ibtida:mxt0nesb",
+      "jenis": "ibtida",
+      "x1": 28.97,
+      "x2": 50.44,
+      "y": 58.89
+    },
+    {
+      "id": "xy:40.36-52.09@65.52:waqaf_ibtida:mxt0nia2",
+      "jenis": "waqaf_ibtida",
+      "x1": 40.36,
+      "x2": 52.09,
+      "y": 65.52
+    },
+    {
+      "id": "xy:53.06-69.43@65.52:ibtida:mxt0njpi",
+      "jenis": "ibtida",
+      "x1": 53.06,
+      "x2": 69.43,
+      "y": 65.52
+    },
+    {
+      "id": "xy:24.83-45.6@78.79:waqaf_ibtida:mxt0nqvm",
+      "jenis": "waqaf_ibtida",
+      "x1": 24.83,
+      "x2": 45.6,
+      "y": 78.79
+    },
+    {
+      "id": "xy:61.72-80.12@78.79:ibtida:mxt0ns3o",
+      "jenis": "ibtida",
+      "x1": 61.72,
+      "x2": 80.12,
+      "y": 78.79
+    },
+    {
+      "id": "xy:24-39.88@85.43:waqaf:mxt0nz9v",
+      "jenis": "waqaf",
+      "x1": 24,
+      "x2": 39.88,
+      "y": 85.43
+    }
+  ],
+  "30": [
+    {
+      "id": "xy:13.53-27.7@5.81:waqaf_ibtida:mxt0rimf",
+      "jenis": "waqaf_ibtida",
+      "x1": 13.53,
+      "x2": 27.7,
+      "y": 5.81
+    },
+    {
+      "id": "xy:28.47-42.36@5.81:ibtida:mxt0rkgq",
+      "jenis": "ibtida",
+      "x1": 28.47,
+      "x2": 42.36,
+      "y": 5.81
+    },
+    {
+      "id": "xy:49.31-62.08@45.62:waqaf:mxt0rvi1",
+      "jenis": "waqaf",
+      "x1": 49.31,
+      "x2": 62.08,
+      "y": 45.62
+    },
+    {
+      "id": "xy:1.78-15.11@52.25:waqaf:mxt0sf84",
+      "jenis": "waqaf",
+      "x1": 1.78,
+      "x2": 15.11,
+      "y": 52.25
+    },
+    {
+      "id": "xy:84.39-98.5@78.79:waqaf_ibtida:mxt0t3rg",
+      "jenis": "waqaf_ibtida",
+      "x1": 84.39,
+      "x2": 98.5,
+      "y": 78.79
+    },
+    {
+      "id": "xy:1.81-13.66@72.16:ibtida:mxt0t64i",
+      "jenis": "ibtida",
+      "x1": 1.81,
+      "x2": 13.66,
+      "y": 72.16
+    }
+  ],
+  "31": [
+    {
+      "id": "xy:1.58-16.21@19.08:waqaf:mxt0xalw",
+      "jenis": "waqaf",
+      "x1": 1.58,
+      "x2": 16.21,
+      "y": 19.08
+    },
+    {
+      "id": "xy:1.58-19.74@38.98:waqaf:mxt0xeb1",
+      "jenis": "waqaf",
+      "x1": 1.58,
+      "x2": 19.74,
+      "y": 38.98
+    },
+    {
+      "id": "xy:77.72-98.37@72.16:waqaf_ibtida:mxt0xtog",
+      "jenis": "waqaf_ibtida",
+      "x1": 77.72,
+      "x2": 98.37,
+      "y": 72.16
+    },
+    {
+      "id": "xy:1.56-21.32@65.52:ibtida:mxt0xv4f",
+      "jenis": "ibtida",
+      "x1": 1.56,
+      "x2": 21.32,
+      "y": 65.52
+    },
+    {
+      "id": "xy:58.81-79.35@78.79:waqaf_ibtida:mxt0xz5d",
+      "jenis": "waqaf_ibtida",
+      "x1": 58.81,
+      "x2": 79.35,
+      "y": 78.79
+    },
+    {
+      "id": "xy:71.39-79.35@78.79:ibtida:mxt0y05l",
+      "jenis": "ibtida",
+      "x1": 71.39,
+      "x2": 79.35,
+      "y": 78.79
+    },
+    {
+      "id": "xy:1.56-16.6@85.43:waqaf_ibtida:mxt0y5tx",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 16.6,
+      "y": 85.43
+    },
+    {
+      "id": "xy:48.28-58.08@85.43:ibtida:mxt0yazw",
+      "jenis": "ibtida",
+      "x1": 48.28,
+      "x2": 58.08,
+      "y": 85.43
+    },
+    {
+      "id": "xy:58.14-73.4@92.06:waqaf_ibtida:mxt0yc2d",
+      "jenis": "waqaf_ibtida",
+      "x1": 58.14,
+      "x2": 73.4,
+      "y": 92.06
+    },
+    {
+      "id": "xy:74.56-98.36@92.06:ibtida:mxt0ye9n",
+      "jenis": "ibtida",
+      "x1": 74.56,
+      "x2": 98.36,
+      "y": 92.06
+    }
+  ],
+  "132": [
+    {
+      "id": "xy:59.42-66.26@19.08:waqaf:mxl5cgfm",
+      "jenis": "waqaf_ibtida",
+      "x1": 59.42,
+      "x2": 66.26,
+      "y": 19.08
+    },
+    {
+      "id": "xy:84.17-98.5@19.08:ibtida:mxl5cnoz",
+      "jenis": "ibtida",
+      "x1": 84.17,
+      "x2": 98.5,
+      "y": 19.08
+    },
+    {
+      "id": "xy:27.72-42.16@25.71:waqaf:mxl5dg17",
+      "jenis": "waqaf_ibtida",
+      "x1": 27.72,
+      "x2": 42.16,
+      "y": 25.71
+    },
+    {
+      "id": "xy:50.86-65.5@25.71:ibtida:mxl5drzu",
+      "jenis": "ibtida",
+      "x1": 50.86,
+      "x2": 65.5,
+      "y": 25.71
+    },
+    {
+      "id": "xy:18.5-32.2@52.25:waqaf:mxl5foyw",
+      "jenis": "waqaf_ibtida",
+      "x1": 18.5,
+      "x2": 32.2,
+      "y": 52.25
+    },
+    {
+      "id": "xy:32.94-47.18@52.25:ibtida:mxl5fwxd",
+      "jenis": "ibtida",
+      "x1": 32.94,
+      "x2": 47.18,
+      "y": 52.25
+    },
+    {
+      "id": "xy:74.83-81.98@65.52:waqaf:mxl5glzh",
+      "jenis": "waqaf_ibtida",
+      "x1": 74.83,
+      "x2": 81.98,
+      "y": 65.52
+    },
+    {
+      "id": "xy:1.72-20.56@58.89:ibtida:mxl5gokn",
+      "jenis": "ibtida",
+      "x1": 1.72,
+      "x2": 20.56,
+      "y": 58.89
+    },
+    {
+      "id": "xy:48.53-66.69@72.16:waqaf:mxl5hrz6",
+      "jenis": "waqaf_ibtida",
+      "x1": 48.53,
+      "x2": 66.69,
+      "y": 72.16
+    },
+    {
+      "id": "xy:48.53-66.69@72.16:ibtida:mxl5htea",
+      "jenis": "ibtida",
+      "x1": 48.53,
+      "x2": 66.69,
+      "y": 72.16
+    },
+    {
+      "id": "xy:85.5-98.5@85.43:waqaf:mxl5i999",
+      "jenis": "waqaf_ibtida",
+      "x1": 85.5,
+      "x2": 98.5,
+      "y": 85.43
+    },
+    {
+      "id": "xy:1.72-24.41@78.79:ibtida:mxl5ie2g",
+      "jenis": "ibtida",
+      "x1": 1.72,
+      "x2": 24.41,
+      "y": 78.79
+    },
+    {
+      "id": "xy:38.22-50.21@92.06:waqaf:mxl5j4wt",
+      "jenis": "waqaf_ibtida",
+      "x1": 38.22,
+      "x2": 50.21,
+      "y": 92.06
+    },
+    {
+      "id": "xy:50.97-61.55@92.06:ibtida:mxl5j6hg",
+      "jenis": "ibtida",
+      "x1": 50.97,
+      "x2": 61.55,
+      "y": 92.06
+    },
+    {
+      "id": "xy:41.58-50.81@98.7:waqaf:mxl5jpsz",
+      "jenis": "waqaf_ibtida",
+      "x1": 41.58,
+      "x2": 50.81,
+      "y": 98.7
+    },
+    {
+      "id": "xy:51.33-67.05@98.7:ibtida:mxl5jyd8",
+      "jenis": "ibtida",
+      "x1": 51.33,
+      "x2": 67.05,
+      "y": 98.7
+    }
+  ],
+  "133": [
+    {
+      "id": "xy:1.56-12.81@12.44:waqaf:mxl5kwj8",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.56,
+      "x2": 12.81,
+      "y": 12.44
+    },
+    {
+      "id": "xy:19.28-30@12.44:ibtida:mxl5l19d",
+      "jenis": "ibtida",
+      "x1": 19.28,
+      "x2": 30,
+      "y": 12.44
+    },
+    {
+      "id": "xy:1.53-20.98@25.71:waqaf:mxl5lyp0",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.53,
+      "x2": 20.98,
+      "y": 25.71
+    },
+    {
+      "id": "xy:21.72-37.7@25.71:ibtida:mxl5m2sc",
+      "jenis": "ibtida",
+      "x1": 21.72,
+      "x2": 37.7,
+      "y": 25.71
+    },
+    {
+      "id": "xy:43.83-55.69@58.89:waqaf:mxl5nqva",
+      "jenis": "waqaf_ibtida",
+      "x1": 43.83,
+      "x2": 55.69,
+      "y": 58.89
+    },
+    {
+      "id": "xy:56.25-69.97@58.89:ibtida:mxl5nsmn",
+      "jenis": "ibtida",
+      "x1": 56.25,
+      "x2": 69.97,
+      "y": 58.89
+    },
+    {
+      "id": "xy:87.56-98.35@78.79:waqaf:mxl5pf2b",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.56,
+      "x2": 98.35,
+      "y": 78.79
+    },
+    {
+      "id": "xy:1.64-8.86@72.16:ibtida:mxl5pgck",
+      "jenis": "ibtida",
+      "x1": 1.64,
+      "x2": 8.86,
+      "y": 72.16
+    },
+    {
+      "id": "xy:54.28-64.85@78.79:waqaf:mxl5pjqh",
+      "jenis": "waqaf_ibtida",
+      "x1": 54.28,
+      "x2": 64.85,
+      "y": 78.79
+    },
+    {
+      "id": "xy:71.44-86.82@78.79:ibtida:mxl5po0r",
+      "jenis": "ibtida",
+      "x1": 71.44,
+      "x2": 86.82,
+      "y": 78.79
+    },
+    {
+      "id": "xy:52.72-70.86@98.7:waqaf:mxl5qr1g",
+      "jenis": "waqaf_ibtida",
+      "x1": 52.72,
+      "x2": 70.86,
+      "y": 98.7
+    },
+    {
+      "id": "xy:52.72-70.86@98.7:ibtida:mxl5r15j",
+      "jenis": "ibtida",
+      "x1": 52.72,
+      "x2": 70.86,
+      "y": 98.7
+    }
+  ],
+  "134": [
+    {
+      "id": "xy:32.31-43.7@5.81:waqaf:mxl5rfti",
+      "jenis": "waqaf_ibtida",
+      "x1": 32.31,
+      "x2": 43.7,
+      "y": 5.81
+    },
+    {
+      "id": "xy:32.31-43.7@5.81:ibtida:mxl5rldn",
+      "jenis": "ibtida",
+      "x1": 32.31,
+      "x2": 43.7,
+      "y": 5.81
+    },
+    {
+      "id": "xy:15.42-26.14@19.08:waqaf:mxl5sh35",
+      "jenis": "waqaf_ibtida",
+      "x1": 15.42,
+      "x2": 26.14,
+      "y": 19.08
+    },
+    {
+      "id": "xy:27.03-45.86@19.08:ibtida:mxl5sk35",
+      "jenis": "ibtida",
+      "x1": 27.03,
+      "x2": 45.86,
+      "y": 19.08
+    },
+    {
+      "id": "xy:50.61-64.44@25.71:waqaf:mxl5sv1m",
+      "jenis": "waqaf",
+      "x1": 50.61,
+      "x2": 64.44,
+      "y": 25.71
+    },
+    {
+      "id": "xy:54.39-69.54@32.35:waqaf:mxl5tn5o",
+      "jenis": "waqaf_ibtida",
+      "x1": 54.39,
+      "x2": 69.54,
+      "y": 32.35
+    },
+    {
+      "id": "xy:70.14-83.59@32.35:ibtida:mxl5toak",
+      "jenis": "ibtida",
+      "x1": 70.14,
+      "x2": 83.59,
+      "y": 32.35
+    },
+    {
+      "id": "xy:18.5-32.12@92.06:waqaf:mxl5xvwk",
+      "jenis": "waqaf_ibtida",
+      "x1": 18.5,
+      "x2": 32.12,
+      "y": 92.06
+    },
+    {
+      "id": "xy:32.64-49.07@92.06:ibtida:mxl5xxgl",
+      "jenis": "ibtida",
+      "x1": 32.64,
+      "x2": 49.07,
+      "y": 92.06
+    },
+    {
+      "id": "xy:47.67-59.88@98.7:waqaf:mxl5y28l",
+      "jenis": "waqaf_ibtida",
+      "x1": 47.67,
+      "x2": 59.88,
+      "y": 98.7
+    },
+    {
+      "id": "xy:67.56-84.76@98.7:ibtida:mxl5y6jq",
+      "jenis": "ibtida",
+      "x1": 67.56,
+      "x2": 84.76,
+      "y": 98.7
+    }
+  ],
+  "135": [
+    {
+      "id": "xy:7.81-20.59@5.81:waqaf:mxl5ymoi",
+      "jenis": "waqaf",
+      "x1": 7.81,
+      "x2": 20.59,
+      "y": 5.81
+    },
+    {
+      "id": "xy:39.61-51.09@5.81:ibtida:mxl5yrf7",
+      "jenis": "ibtida",
+      "x1": 39.61,
+      "x2": 51.09,
+      "y": 5.81
+    },
+    {
+      "id": "xy:7.81-20.59@5.81:waqaf_ibtida:mxl5ytkx",
+      "jenis": "waqaf_ibtida",
+      "x1": 7.81,
+      "x2": 20.59,
+      "y": 5.81
+    },
+    {
+      "id": "xy:51.58-63.82@45.62:waqaf:mxl61cng",
+      "jenis": "waqaf_ibtida",
+      "x1": 51.58,
+      "x2": 63.82,
+      "y": 45.62
+    },
+    {
+      "id": "xy:51.58-63.82@45.62:ibtida:mxl61hq6",
+      "jenis": "ibtida",
+      "x1": 51.58,
+      "x2": 63.82,
+      "y": 45.62
+    },
+    {
+      "id": "xy:88.64-98.37@65.52:waqaf:mxl62v3d",
+      "jenis": "waqaf_ibtida",
+      "x1": 88.64,
+      "x2": 98.37,
+      "y": 65.52
+    },
+    {
+      "id": "xy:7.44-15.32@58.89:ibtida:mxl633zm",
+      "jenis": "ibtida",
+      "x1": 7.44,
+      "x2": 15.32,
+      "y": 58.89
+    },
+    {
+      "id": "xy:40.11-52.04@65.52:waqaf:mxl639th",
+      "jenis": "waqaf_ibtida",
+      "x1": 40.11,
+      "x2": 52.04,
+      "y": 65.52
+    },
+    {
+      "id": "xy:69.67-88.03@65.52:ibtida:mxl64heg",
+      "jenis": "ibtida",
+      "x1": 69.67,
+      "x2": 88.03,
+      "y": 65.52
+    },
+    {
+      "id": "xy:55.22-67.65@92.06:waqaf_ibtida:mxl653xk",
+      "jenis": "waqaf_ibtida",
+      "x1": 55.22,
+      "x2": 67.65,
+      "y": 92.06
+    },
+    {
+      "id": "xy:68.36-74.56@92.06:ibtida:mxl65cp2",
+      "jenis": "ibtida",
+      "x1": 68.36,
+      "x2": 74.56,
+      "y": 92.06
+    },
+    {
+      "id": "xy:39.22-57.69@98.7:waqaf_ibtida:mxl65q7b",
+      "jenis": "waqaf_ibtida",
+      "x1": 39.22,
+      "x2": 57.69,
+      "y": 98.7
+    },
+    {
+      "id": "xy:66.36-82.14@98.7:ibtida:mxl669xd",
+      "jenis": "ibtida",
+      "x1": 66.36,
+      "x2": 82.14,
+      "y": 98.7
+    }
+  ],
+  "136": [
+    {
+      "id": "xy:84.5-98.5@12.44:waqaf_ibtida:mxl66fhm",
+      "jenis": "waqaf_ibtida",
+      "x1": 84.5,
+      "x2": 98.5,
+      "y": 12.44
+    },
+    {
+      "id": "xy:1.67-15.24@5.81:ibtida:mxl66k1k",
+      "jenis": "ibtida",
+      "x1": 1.67,
+      "x2": 15.24,
+      "y": 5.81
+    },
+    {
+      "id": "xy:80.31-89.86@19.08:waqaf_ibtida:mxl66zk5",
+      "jenis": "waqaf_ibtida",
+      "x1": 80.31,
+      "x2": 89.86,
+      "y": 19.08
+    },
+    {
+      "id": "xy:90.89-98.49@19.08:ibtida:mxl67be0",
+      "jenis": "ibtida",
+      "x1": 90.89,
+      "x2": 98.49,
+      "y": 19.08
+    },
+    {
+      "id": "xy:34.08-45.91@19.08:waqaf_ibtida:mxl67d2c",
+      "jenis": "waqaf_ibtida",
+      "x1": 34.08,
+      "x2": 45.91,
+      "y": 19.08
+    },
+    {
+      "id": "xy:62.92-79.26@19.08:ibtida:mxl67ev5",
+      "jenis": "ibtida",
+      "x1": 62.92,
+      "x2": 79.26,
+      "y": 19.08
+    },
+    {
+      "id": "xy:87.67-98.51@25.71:waqaf_ibtida:mxl67mn1",
+      "jenis": "waqaf_ibtida",
+      "x1": 87.67,
+      "x2": 98.51,
+      "y": 25.71
+    },
+    {
+      "id": "xy:16.89-33.03@19.08:ibtida:mxl67ypr",
+      "jenis": "ibtida",
+      "x1": 16.89,
+      "x2": 33.03,
+      "y": 19.08
+    },
+    {
+      "id": "xy:49.72-69.99@25.71:waqaf_ibtida:mxl686mb",
+      "jenis": "waqaf",
+      "x1": 49.72,
+      "x2": 69.99,
+      "y": 25.71
+    },
+    {
+      "id": "xy:1.67-22.2@38.98:waqaf_ibtida:mxl690r5",
+      "jenis": "waqaf",
+      "x1": 1.67,
+      "x2": 22.2,
+      "y": 38.98
+    },
+    {
+      "id": "xy:16.39-30.36@52.25:waqaf_ibtida:mxl69pxq",
+      "jenis": "waqaf_ibtida",
+      "x1": 16.39,
+      "x2": 30.36,
+      "y": 52.25
+    },
+    {
+      "id": "xy:38.25-48.31@52.25:ibtida:mxl69xey",
+      "jenis": "ibtida",
+      "x1": 38.25,
+      "x2": 48.31,
+      "y": 52.25
+    },
+    {
+      "id": "xy:22.47-40.79@58.89:waqaf_ibtida:mxl6a7ht",
+      "jenis": "waqaf_ibtida",
+      "x1": 22.47,
+      "x2": 40.79,
+      "y": 58.89
+    },
+    {
+      "id": "xy:60.22-77.52@58.89:ibtida:mxl6af47",
+      "jenis": "ibtida",
+      "x1": 60.22,
+      "x2": 77.52,
+      "y": 58.89
+    },
+    {
+      "id": "xy:60.69-77.05@65.52:waqaf_ibtida:mxl6amsx",
+      "jenis": "waqaf_ibtida",
+      "x1": 60.69,
+      "x2": 77.05,
+      "y": 65.52
+    },
+    {
+      "id": "xy:77.92-81.75@65.52:ibtida:mxl6at9j",
+      "jenis": "ibtida",
+      "x1": 77.92,
+      "x2": 81.75,
+      "y": 65.52
+    },
+    {
+      "id": "xy:56.03-74.85@98.7:waqaf:mxl6crxj",
+      "jenis": "waqaf",
+      "x1": 56.03,
+      "x2": 74.85,
+      "y": 98.7
+    }
+  ],
+  "137": [
+    {
+      "id": "xy:85.81-98.35@65.52:waqaf_ibtida:mxl6h6i8",
+      "jenis": "waqaf_ibtida",
+      "x1": 85.81,
+      "x2": 98.35,
+      "y": 65.52
+    },
+    {
+      "id": "xy:35.06-57.91@58.89:ibtida:mxl6h8lr",
+      "jenis": "ibtida",
+      "x1": 35.06,
+      "x2": 57.91,
+      "y": 58.89
+    },
+    {
+      "id": "xy:75.33-91.62@78.79:waqaf_ibtida:mxl6ihyf",
+      "jenis": "waqaf_ibtida",
+      "x1": 75.33,
+      "x2": 91.62,
+      "y": 78.79
+    },
+    {
+      "id": "xy:92.25-98.37@78.79:ibtida:mxl6ij27",
+      "jenis": "ibtida",
+      "x1": 92.25,
+      "x2": 98.37,
+      "y": 78.79
+    },
+    {
+      "id": "xy:1.53-14.13@85.43:waqaf_ibtida:mxl6jeev",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.53,
+      "x2": 14.13,
+      "y": 85.43
+    },
+    {
+      "id": "xy:15.06-20.92@85.43:ibtida:mxl6jfw4",
+      "jenis": "ibtida",
+      "x1": 15.06,
+      "x2": 20.92,
+      "y": 85.43
+    },
+    {
+      "id": "xy:29.56-44.49@92.06:waqaf_ibtida:mxl6jtja",
+      "jenis": "waqaf_ibtida",
+      "x1": 29.56,
+      "x2": 44.49,
+      "y": 92.06
+    },
+    {
+      "id": "xy:45.36-54.2@92.06:ibtida:mxl6juxf",
+      "jenis": "ibtida",
+      "x1": 45.36,
+      "x2": 54.2,
+      "y": 92.06
+    }
+  ],
+  "138": [
+    {
+      "id": "xy:14.75-22.2@5.81:waqaf_ibtida:mxl6kpb8",
+      "jenis": "waqaf_ibtida",
+      "x1": 14.75,
+      "x2": 22.2,
+      "y": 5.81
+    },
+    {
+      "id": "xy:23.08-35.62@5.81:ibtida:mxl6krs9",
+      "jenis": "ibtida",
+      "x1": 23.08,
+      "x2": 35.62,
+      "y": 5.81
+    },
+    {
+      "id": "xy:32.19-49.33@32.35:waqaf_ibtida:mxl6mhhc",
+      "jenis": "waqaf_ibtida",
+      "x1": 32.19,
+      "x2": 49.33,
+      "y": 32.35
+    },
+    {
+      "id": "xy:59.44-83.3@32.35:ibtida:mxl6mqiz",
+      "jenis": "ibtida",
+      "x1": 59.44,
+      "x2": 83.3,
+      "y": 32.35
+    },
+    {
+      "id": "xy:71.31-98.49@58.89:washal:mxl6o9ia",
+      "jenis": "washal",
+      "x1": 71.31,
+      "x2": 98.49,
+      "y": 58.89
+    },
+    {
+      "id": "xy:57.89-70.34@58.89:waqaf_ibtida:mxl6oe1x",
+      "jenis": "waqaf_ibtida",
+      "x1": 57.89,
+      "x2": 70.34,
+      "y": 58.89
+    },
+    {
+      "id": "xy:71.31-78.9@58.89:ibtida:mxl6os5a",
+      "jenis": "ibtida",
+      "x1": 71.31,
+      "x2": 78.9,
+      "y": 58.89
+    },
+    {
+      "id": "xy:26.08-39.77@85.43:waqaf_ibtida:mxl6q79m",
+      "jenis": "waqaf_ibtida",
+      "x1": 26.08,
+      "x2": 39.77,
+      "y": 85.43
+    },
+    {
+      "id": "xy:40.58-47.24@85.43:ibtida:mxl6q8jj",
+      "jenis": "ibtida",
+      "x1": 40.58,
+      "x2": 47.24,
+      "y": 85.43
+    }
+  ],
+  "139": [
+    {
+      "id": "xy:28.58-43.06@5.81:waqaf_ibtida:mxl6rlmi",
+      "jenis": "waqaf_ibtida",
+      "x1": 28.58,
+      "x2": 43.06,
+      "y": 5.81
+    },
+    {
+      "id": "xy:48.11-58.58@5.81:ibtida:mxl6rp2n",
+      "jenis": "ibtida",
+      "x1": 48.11,
+      "x2": 58.58,
+      "y": 5.81
+    },
+    {
+      "id": "xy:1.53-14.33@12.44:waqaf_ibtida:mxl6sh2p",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.53,
+      "x2": 14.33,
+      "y": 12.44
+    },
+    {
+      "id": "xy:15.14-21.91@12.44:ibtida:mxl6slu6",
+      "jenis": "ibtida",
+      "x1": 15.14,
+      "x2": 21.91,
+      "y": 12.44
+    },
+    {
+      "id": "xy:42.47-55.87@19.08:waqaf_ibtida:mxl6syk8",
+      "jenis": "waqaf_ibtida",
+      "x1": 42.47,
+      "x2": 55.87,
+      "y": 19.08
+    },
+    {
+      "id": "xy:72.11-86.63@19.08:ibtida:mxl6t2t3",
+      "jenis": "ibtida",
+      "x1": 72.11,
+      "x2": 86.63,
+      "y": 19.08
+    },
+    {
+      "id": "xy:90.33-98.36@38.98:waqaf_ibtida:mxl6u9en",
+      "jenis": "waqaf_ibtida",
+      "x1": 90.33,
+      "x2": 98.36,
+      "y": 38.98
+    },
+    {
+      "id": "xy:17.5-29.79@32.35:ibtida:mxl6ucog",
+      "jenis": "ibtida",
+      "x1": 17.5,
+      "x2": 29.79,
+      "y": 32.35
+    },
+    {
+      "id": "xy:35.97-51.25@52.25:waqaf_ibtida:mxl6vhce",
+      "jenis": "waqaf_ibtida",
+      "x1": 35.97,
+      "x2": 51.25,
+      "y": 52.25
+    },
+    {
+      "id": "xy:51.89-61.88@52.25:ibtida:mxl6vjx8",
+      "jenis": "ibtida",
+      "x1": 51.89,
+      "x2": 61.88,
+      "y": 52.25
+    },
+    {
+      "id": "xy:13.53-21.17@52.25:waqaf_ibtida:mxl6vre3",
+      "jenis": "waqaf_ibtida",
+      "x1": 13.53,
+      "x2": 21.17,
+      "y": 52.25
+    },
+    {
+      "id": "xy:21.83-35.3@52.25:ibtida:mxl6vt52",
+      "jenis": "ibtida",
+      "x1": 21.83,
+      "x2": 35.3,
+      "y": 52.25
+    },
+    {
+      "id": "xy:51.81-72.88@65.52:waqaf_ibtida:mxl6wgly",
+      "jenis": "waqaf_ibtida",
+      "x1": 51.81,
+      "x2": 72.88,
+      "y": 65.52
+    },
+    {
+      "id": "xy:51.81-72.88@65.52:ibtida:mxl6wo3o",
+      "jenis": "ibtida",
+      "x1": 51.81,
+      "x2": 72.88,
+      "y": 65.52
+    },
+    {
+      "id": "xy:21.83-32.48@72.16:waqaf_ibtida:mxl6xbzr",
+      "jenis": "waqaf_ibtida",
+      "x1": 21.83,
+      "x2": 32.48,
+      "y": 72.16
+    },
+    {
+      "id": "xy:33.19-52.79@72.16:ibtida:mxl6xfau",
+      "jenis": "ibtida",
+      "x1": 33.19,
+      "x2": 52.79,
+      "y": 72.16
+    },
+    {
+      "id": "xy:58.22-66.56@78.79:waqaf_ibtida:mxl6xmym",
+      "jenis": "waqaf_ibtida",
+      "x1": 58.22,
+      "x2": 66.56,
+      "y": 78.79
+    },
+    {
+      "id": "xy:74.56-89.67@78.79:ibtida:mxl6xo10",
+      "jenis": "ibtida",
+      "x1": 74.56,
+      "x2": 89.67,
+      "y": 78.79
+    },
+    {
+      "id": "xy:63.64-81.96@85.43:waqaf_ibtida:mxl6y64k",
+      "jenis": "waqaf_ibtida",
+      "x1": 63.64,
+      "x2": 81.96,
+      "y": 85.43
+    },
+    {
+      "id": "xy:82.67-87.43@85.43:ibtida:mxl6yb3z",
+      "jenis": "ibtida",
+      "x1": 82.67,
+      "x2": 87.43,
+      "y": 85.43
+    },
+    {
+      "id": "xy:8.53-26.92@85.43:waqaf_ibtida:mxl6yhw9",
+      "jenis": "waqaf_ibtida",
+      "x1": 8.53,
+      "x2": 26.92,
+      "y": 85.43
+    },
+    {
+      "id": "xy:31.31-49.25@85.43:ibtida:mxl6yjrv",
+      "jenis": "ibtida",
+      "x1": 31.31,
+      "x2": 49.25,
+      "y": 85.43
+    },
+    {
+      "id": "xy:20.06-33.68@92.06:waqaf_ibtida:mxl6z2lv",
+      "jenis": "waqaf_ibtida",
+      "x1": 20.06,
+      "x2": 33.68,
+      "y": 92.06
+    },
+    {
+      "id": "xy:34.36-43.14@92.06:ibtida:mxl6z48t",
+      "jenis": "ibtida",
+      "x1": 34.36,
+      "x2": 43.14,
+      "y": 92.06
+    }
+  ],
+  "140": [
+    {
+      "id": "xy:33.5-44.59@38.98:waqaf_ibtida:mxl71y76",
+      "jenis": "waqaf_ibtida",
+      "x1": 33.5,
+      "x2": 44.59,
+      "y": 38.98
+    },
+    {
+      "id": "xy:45.14-58.02@38.98:ibtida:mxl723n9",
+      "jenis": "ibtida",
+      "x1": 45.14,
+      "x2": 58.02,
+      "y": 38.98
+    },
+    {
+      "id": "xy:1.75-9.05@52.25:waqaf_ibtida:mxl736i2",
+      "jenis": "waqaf_ibtida",
+      "x1": 1.75,
+      "x2": 9.05,
+      "y": 52.25
+    },
+    {
+      "id": "xy:9.97-25.08@52.25:ibtida:mxl737ma",
+      "jenis": "ibtida",
+      "x1": 9.97,
+      "x2": 25.08,
+      "y": 52.25
+    },
+    {
+      "id": "xy:57.58-74.24@65.52:waqaf_ibtida:mxl73um0",
+      "jenis": "waqaf_ibtida",
+      "x1": 57.58,
+      "x2": 74.24,
+      "y": 65.52
+    },
+    {
+      "id": "xy:75.28-88.31@65.52:ibtida:mxl73yt5",
+      "jenis": "ibtida",
+      "x1": 75.28,
+      "x2": 88.31,
+      "y": 65.52
+    },
+    {
+      "id": "xy:73.94-82.06@85.43:waqaf_ibtida:mxl75mj0",
+      "jenis": "waqaf_ibtida",
+      "x1": 73.94,
+      "x2": 82.06,
+      "y": 85.43
+    },
+    {
+      "id": "xy:87.61-98.49@85.43:ibtida:mxl75pv3",
+      "jenis": "ibtida",
+      "x1": 87.61,
+      "x2": 98.49,
+      "y": 85.43
+    }
+  ],
+  "141": [
+    {
+      "id": "xy:84.31-98.35@38.98:waqaf_ibtida:mxl78q6z",
+      "jenis": "waqaf_ibtida",
+      "x1": 84.31,
+      "x2": 98.35,
+      "y": 38.98
+    },
+    {
+      "id": "xy:84.31-98.35@38.98:ibtida:mxl78uj7",
+      "jenis": "ibtida",
+      "x1": 84.31,
+      "x2": 98.35,
+      "y": 38.98
+    },
+    {
+      "id": "xy:58.78-64.7@65.52:waqaf_ibtida:mxl7anf1",
+      "jenis": "waqaf_ibtida",
+      "x1": 58.78,
+      "x2": 64.7,
+      "y": 65.52
+    },
+    {
+      "id": "xy:65.31-77.59@65.52:ibtida:mxl7aonh",
+      "jenis": "ibtida",
+      "x1": 65.31,
+      "x2": 77.59,
+      "y": 65.52
+    },
+    {
+      "id": "xy:47-62.11@72.16:waqaf_ibtida:mxl7bay0",
+      "jenis": "waqaf_ibtida",
+      "x1": 47,
+      "x2": 62.11,
+      "y": 72.16
+    },
+    {
+      "id": "xy:73.67-84.17@72.16:ibtida:mxl7bdaw",
+      "jenis": "ibtida",
+      "x1": 73.67,
+      "x2": 84.17,
+      "y": 72.16
+    },
+    {
+      "id": "xy:25.97-45.11@85.43:waqaf_ibtida:mxl7cj9k",
+      "jenis": "waqaf_ibtida",
+      "x1": 25.97,
+      "x2": 45.11,
+      "y": 85.43
+    },
+    {
+      "id": "xy:45.72-51.6@85.43:ibtida:mxl7cl04",
+      "jenis": "ibtida",
+      "x1": 45.72,
+      "x2": 51.6,
+      "y": 85.43
+    },
+    {
+      "id": "xy:81.39-98.36@98.7:waqaf_ibtida:mxl7d8ox",
+      "jenis": "waqaf_ibtida",
+      "x1": 81.39,
+      "x2": 98.36,
+      "y": 98.7
+    },
+    {
+      "id": "xy:6.39-19.86@92.06:ibtida:mxl7dcb2",
+      "jenis": "ibtida",
+      "x1": 6.39,
+      "x2": 19.86,
+      "y": 92.06
+    }
+  ]
+}
