@@ -23,6 +23,9 @@ description: Aturan simpan (database dulu), isi contoh hanya di pratinjau, jebak
 - Perayapnya tidak menjalankan JavaScript, jadi judul dan gambar harus sudah ada di HTML. Artikel dan album dibaca di `+page.ts` lewat `bacaPublik.ts`; tag-nya disusun satu fungsi, `susunMetaBagikan`.
 - Pakai `fetch` milik `load` dengan kepala `apikey` saja. Kepala lain membuat SvelteKit tidak mengenali jawaban server, lalu peramban menarik data yang sama dua kali.
 
+**Mengisi data asli dari komputer sendiri**
+- Pakai hasil build: `npx vite preview --port 5200 --strictPort`, lalu buka `/admin`. Jangan `npm run dev`. Folder kerja sesi AI lain ada di `.claude/worktrees/` dan ikut dipantau Vite; begitu sesi itu menulis `tsconfig.json`, halaman dimuat ulang paksa dan ketikan yang belum disimpan hilang (diuji 25 Des 2026).
+
 **Menguji simpan data tanpa menyentuh produksi**
 - Buat server HTTP kecil yang meniru REST/Auth/Storage Supabase di atas PGlite, jalankan **berkas migrasi asli** di dalamnya, lalu build dengan alamat Supabase `http://127.0.0.1:<port>` dan kunci palsu. Hak akses dan RLS yang diuji jadi yang sesungguhnya.
 - Beri tombol untuk menolak tulisan, memutus sambungan, dan mengosongkan tabel, supaya pesan gagalnya ikut teruji.
