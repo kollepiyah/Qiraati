@@ -28,6 +28,7 @@ Git, pembagian tugas) ada di aturan global masing-masing alat — ringkasnya diu
 - Empat warna tanda waqaf (merah `#EF4444`, biru `#4285F4`, hijau `#84CC16`, kuning `#EAB308`) bersifat sakral dan tidak dipakai untuk arti lain.
 - Istilah baku wajib: nama aplikasi & header **`iQiraati`** (`Cabang Sidoarjo`), mushaf **`Al-Qur'an Waqaf Ibtida'`**, peran cabang selalu **`amanah`** / **`Amanah Cabang`** (**jangan pernah pakai kata "pengurus" atau "kepengurusan"** di teks tampilan), dan kalender hanya memuat **`Agenda Umum`** & **`Agenda Korcam`** tanpa hari libur nasional.
 - Build & deploy memakai SvelteKit 3.7 + `@sveltejs/adapter-cloudflare` v10 + `cloudflare.config.ts` (`npm run deploy` = `vite build && cf deploy`). Pakai `#lib/*`, `$app/env`, `$app/state`, dan hindari `{@const}`.
+- **Nomor versi bergaya Ammu** (Boss 25 Des 2026): tampil `v.1.0.0`, PATCH berhenti di 9 (sesudah `v.1.0.9` → `v.1.1.0`), satu nomor untuk web, PWA, dan Android (`versionName` sama, `versionCode` naik satu tiap rilis). Dinaikkan hanya di `package.json`; layar membacanya lewat `src/lib/utils/versi.ts`. Judul di CHANGELOG: `## [v.1.0.0] — 2026-12-25 — judul`.
 
 ## Menyimpan pelajaran baru
 Pelajaran yang tak terlihat dari kode → satu berkas di `docs/memori-ai/` (frontmatter `name`,

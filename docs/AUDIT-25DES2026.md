@@ -2,7 +2,7 @@
 
 Cakupan: web publik, aplikasi guru `/app`, panel `/admin`, kesiapan Android.
 
-**Status 25 Desember 2026, sesudah gelombang 2:** beres di kode, belum tayang: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Poin 1 baru berlaku sesudah `supabase db push`. Masih terbuka: 6, 12, 13, 17–31, dan sitemap.
+**Status 25 Desember 2026, sesudah gelombang 2:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Masih terbuka: 6, 12, 13, 17–32, dan sitemap.
 
 Tanda: **[uji]** = dibuktikan dengan percobaan. **[kode]** = terbaca dari kode, belum dicoba. **✔** = sudah diperbaiki dan diuji ulang.
 Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya sudah disampaikan langsung ke Boss.
@@ -51,7 +51,7 @@ Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya suda
 31. Belum ada tes untuk penyimpanan data, formulir, dan service worker.
 32. **[uji] Kartu artikel tanpa sampul menyisakan ruang kosong** di beranda desktop bila bersebelahan dengan kartu bersampul.
 
-## Sudah beres (0.2.0, belum tayang)
+## Sudah beres (v.1.0.0, tayang 25 Desember 2026)
 
 Gelombang 1: paragraf beranda desktop, menu samping `/app` dihapus, navbar berlekuk, mushaf mendatar selebar layar, jarak atas dan bawah iPhone, warna bilah status mengikuti tema. Gelombang 2: poin bertanda ✔ di atas. Rinciannya di `CHANGELOG.md`.
 

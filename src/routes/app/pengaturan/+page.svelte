@@ -9,6 +9,7 @@
 		METODE,
 		type MetodeSholatKey
 	} from '#lib/utils/waktuSholat';
+	import { VERSI_APLIKASI } from '#lib/utils/versi';
 	import { qariTerpakai, type QariItem } from '#lib/quran/waqaf';
 	import {
 		bacaDaftarQariAktif,
@@ -641,6 +642,9 @@
 						{idt.cabang}
 					</small>
 				</div>
+				<small class="ml-auto shrink-0 text-[12px]" style="color: var(--app-muted);">
+					{VERSI_APLIKASI}
+				</small>
 			</div>
 
 			<a

@@ -1,8 +1,10 @@
 # Catatan perubahan iQiraati
 
-Nomor versi naik hanya kalau versi sebelumnya sudah tayang. Yang terbaru di atas.
+Gaya nomornya sama dengan Ammu (Boss, 25 Des 2026): `v.MAJOR.MINOR.PATCH`, PATCH berhenti di 9 (sesudah `v.1.0.9` rilis berikutnya `v.1.1.0`), dan satu nomor untuk web, PWA, dan Android nanti. Nomor naik hanya kalau versi sebelumnya sudah tayang. Yang terbaru di atas.
 
-## 0.2.0 — belum tayang (25 Desember 2026)
+## [v.1.0.0] — 2026-12-25 — Aplikasi guru tanpa menu samping, isi dari database
+
+Gelombang 1 dan 2 **tayang 25 Des** (build 14.13), sesudah migrasinya. Semula dicatat sebagai 0.2.0; Boss menetapkan nomornya 1.0.0.
 
 **Aplikasi guru (`/app`)**
 - Menu samping dihapus di semua ukuran layar. Delapan menu kini langsung di Beranda: Al-Qur'an, Jadwal Sholat, Kalender, Terjemah & Tafsir, Artikel, Dokumentasi, Situs Cabang, Pengaturan.
@@ -39,6 +41,14 @@ Butuh dua migrasi (`20261225130000` dan `20261225131000`) lewat `supabase db pus
 - Qari yang dinonaktifkan di panel hilang dari aplikasi guru, urutannya ikut panel. Guru yang memakai qari itu pindah ke qari pertama.
 - Menu Akun Amanah meminta akun sendiri didaftarkan lebih dulu, dan memberi tahu akun yang belum terdaftar bahwa suntingannya tidak akan tersimpan.
 
-## 0.1.0 — tayang 24–25 Desember 2026
+### Gelombang 3: nomor versi
+
+**Belum tayang.** Tanpa migrasi; cukup `npm run deploy`.
+
+- Nomor versi tampil sebagai `v.1.0.0` di Pengaturan aplikasi (seksi Tentang iQiraati) dan di kartu masuk panel Amanah. Sumbernya satu, `package.json`, jadi tidak ada layar yang tertinggal di nomor lama.
+
+## [v.0.1.0] — 2026-12-24 — Versi pertama
+
+Tayang 24–25 Desember 2026.
 
 Web publik, aplikasi guru (`/app`), dan panel Amanah Cabang (`/admin`) versi pertama.

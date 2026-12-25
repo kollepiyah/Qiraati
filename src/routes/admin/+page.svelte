@@ -9,6 +9,7 @@
 	import { slugUnik } from '#lib/utils/artikel';
 	import { tanggalWibIso } from '#lib/utils/kunjungan';
 	import { hitungHijriah, hitungPasaran, labelJenisAgenda } from '#lib/utils/tanggal';
+	import { VERSI_APLIKASI } from '#lib/utils/versi';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
 	import EditorWaqafAdmin from '#lib/components/admin/EditorWaqafAdmin.svelte';
 	import KelolaQariAdmin from '#lib/components/admin/KelolaQariAdmin.svelte';
@@ -601,6 +602,7 @@
 					<a href="/" class="mt-1 text-center text-xs font-semibold text-[#7d4e21] underline">
 						Kembali ke Beranda
 					</a>
+					<small class="text-center text-xs text-[#4f5b6d]">{VERSI_APLIKASI}</small>
 				</div>
 			</form>
 		</div>
