@@ -78,12 +78,12 @@
 </script>
 
 {#if terbuka && ayat}
-	<div class="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
+	<div class="app-lapis app-lapis-tengah z-[70] flex items-end justify-center sm:items-center sm:p-4">
 		<button
 			type="button"
 			aria-label="Tutup terjemah dan tafsir"
 			onclick={onTutup}
-			class="fixed inset-0 border-0 bg-black/50 p-0"
+			class="absolute inset-0 border-0 bg-black/50 p-0"
 		></button>
 		<div
 			role="dialog"
@@ -91,7 +91,7 @@
 			aria-label="Terjemah dan tafsir ayat"
 			tabindex="-1"
 			class="relative z-10 flex max-h-[82dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
-			style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: env(safe-area-inset-bottom, 0px);"
+			style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: var(--aman-lembar);"
 		>
 			<div
 				class="flex items-center justify-between gap-2 px-4 py-3"

@@ -1,13 +1,14 @@
 <script lang="ts">
 	// Beranda PWA iQiraati (tema Qahwa Gelap/Terang, tanpa login):
 	// Bingkai setengah bintang 8 sudut Qiraati (hanya logo tunggal di tengah atas),
-	// blok lokasi otomatis & jadwal sholat hidup (tanpa notif adzan), 4 menu 3D ala Ammu,
-	// pencarian cepat, Lanjutkan Membaca, Agenda Terdekat sesuai Korcam, dan Artikel & Kajian.
+	// blok lokasi otomatis & jadwal sholat hidup (tanpa notif adzan), seluruh menu 3D ala Ammu
+	// (tidak ada menu samping), pencarian cepat, Lanjutkan Membaca, Agenda Terdekat sesuai Korcam,
+	// dan Artikel & Kajian.
 	import { browser } from '$app/env';
 	import { goto } from '$app/navigation';
 	import { situs } from '#lib/stores/situs.svelte';
 	import { appGuru } from '#lib/stores/appGuru.svelte';
-	import IkonMenu3D from '#lib/components/app/IkonMenu3D.svelte';
+	import IkonMenu3D, { type JenisIkonMenu3D } from '#lib/components/app/IkonMenu3D.svelte';
 	import {
 		formatRentangTanggal,
 		formatTanggalSingkat,
@@ -43,6 +44,17 @@
 		'November',
 		'Desember'
 	] as const;
+
+	const MENU_CEPAT: { label: string; href: string; ikon: JenisIkonMenu3D }[] = [
+		{ label: "Al-Qur'an", href: '/app/quran', ikon: 'quran' },
+		{ label: 'Jadwal Sholat', href: '/app/sholat', ikon: 'sholat' },
+		{ label: 'Kalender', href: '/app/kalender', ikon: 'kalender' },
+		{ label: 'Terjemah & Tafsir', href: '/app/tafsir', ikon: 'tafsir' },
+		{ label: 'Artikel', href: '/app/artikel', ikon: 'artikel' },
+		{ label: 'Dokumentasi', href: '/app/dokumentasi', ikon: 'dokumentasi' },
+		{ label: 'Situs Cabang', href: '/', ikon: 'situs' },
+		{ label: 'Pengaturan', href: '/app/pengaturan', ikon: 'pengaturan' }
+	];
 
 	const idt = $derived(situs.pengaturan.identitas);
 	const hariIso = $derived(appGuru.hariIni);
@@ -175,41 +187,16 @@
 	<title>{idt.nama_navbar || 'iQiraati'} - {idt.cabang}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[540px]">
+<div class="w-full">
 	<!-- ================= KEPALA SETENGAH BINTANG 8 SUDUT QIRAATI ================= -->
-	<header
-		class="relative w-full overflow-hidden"
-		style="padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%);"
-	>
-		<!-- Kanvas pola bintang 8 sudut Qiraati meluas sampai tepi status bar iOS -->
-		<svg
-			class="pointer-events-none absolute inset-0 block h-full w-full"
-			viewBox="0 0 390 290"
-			preserveAspectRatio="xMidYMid slice"
-			aria-hidden="true"
-		>
-			<defs>
-				<pattern id="polaBintangBerandaApp" width="68" height="68" patternUnits="userSpaceOnUse">
-					<g fill="none" stroke="var(--app-pola-warna)" stroke-width="1.15" opacity="var(--app-pola-op)">
-						<rect x="20" y="20" width="28" height="28" />
-						<rect x="20" y="20" width="28" height="28" transform="rotate(45 34 34)" />
-						<circle cx="34" cy="34" r="6.5" stroke-width="0.9" />
-						<rect x="-4" y="-4" width="8" height="8" transform="rotate(45 0 0)" />
-						<rect x="64" y="-4" width="8" height="8" transform="rotate(45 68 0)" />
-						<rect x="-4" y="64" width="8" height="8" transform="rotate(45 0 68)" />
-						<rect x="64" y="64" width="8" height="8" transform="rotate(45 68 68)" />
-					</g>
-				</pattern>
-				<radialGradient id="kilauPuncakBerandaApp" cx="50%" cy="22%" r="60%">
-					<stop offset="0%" stop-color="#e5bc91" stop-opacity="0.22" />
-					<stop offset="100%" stop-color="#e5bc91" stop-opacity="0" />
-				</radialGradient>
-			</defs>
-			<rect width="390" height="290" fill="url(#polaBintangBerandaApp)" />
-			<rect width="390" height="290" fill="url(#kilauPuncakBerandaApp)" />
-		</svg>
+	<header class="app-kanvas relative w-full overflow-hidden" style="padding-top: var(--aman-atas);">
+		<div aria-hidden="true" class="kilau-logo"></div>
 
-		<div class="relative w-full" style="height: 232px;">
+		<!-- Layar lebar: garis kaki bintang diteruskan sampai tepi kiri dan kanan -->
+		<div aria-hidden="true" class="kaki-bintang left-0"></div>
+		<div aria-hidden="true" class="kaki-bintang right-0"></div>
+
+		<div class="kolom-bintang relative mx-auto w-full max-w-[540px]" style="height: 232px;">
 			<!-- Siluet setengah bintang 8 sudut Qiraati + bingkai ganda emas-tembaga -->
 			<svg
 				class="pointer-events-none absolute inset-x-0 bottom-[-2px] z-[2] block h-[246px] w-full"
@@ -294,336 +281,347 @@
 		</div>
 	</header>
 
-	<!-- ================= 4 MENU CEPAT 3D + PENCARIAN ================= -->
-	<section aria-label="Menu cepat aplikasi iQiraati" class="px-3.5 pt-3.5 pb-4">
-		<div class="grid grid-cols-4 gap-x-1.5 gap-y-2">
-			<a
-				href="/app/quran"
-				class="group flex min-h-[44px] flex-col items-center gap-[7px] rounded-[14px] px-0.5 py-0.5 text-center no-underline transition-transform active:scale-95"
-			>
-				<IkonMenu3D jenis="quran" ukuran={54} class="transition-transform group-hover:-translate-y-0.5" />
-				<span class="max-w-[84px] text-[12px] leading-[1.24] font-semibold" style="color: var(--app-ink);">
-					Al-Qur'an
-				</span>
-			</a>
-
-			<a
-				href="/app/sholat"
-				class="group flex min-h-[44px] flex-col items-center gap-[7px] rounded-[14px] px-0.5 py-0.5 text-center no-underline transition-transform active:scale-95"
-			>
-				<IkonMenu3D jenis="sholat" ukuran={54} class="transition-transform group-hover:-translate-y-0.5" />
-				<span class="max-w-[84px] text-[12px] leading-[1.24] font-semibold" style="color: var(--app-ink);">
-					Jadwal Sholat
-				</span>
-			</a>
-
-			<a
-				href="/app/kalender"
-				class="group flex min-h-[44px] flex-col items-center gap-[7px] rounded-[14px] px-0.5 py-0.5 text-center no-underline transition-transform active:scale-95"
-			>
-				<IkonMenu3D jenis="kalender" ukuran={54} class="transition-transform group-hover:-translate-y-0.5" />
-				<span class="max-w-[84px] text-[12px] leading-[1.24] font-semibold" style="color: var(--app-ink);">
-					Kalender
-				</span>
-			</a>
-
-			<a
-				href="/app/tafsir"
-				class="group flex min-h-[44px] flex-col items-center gap-[7px] rounded-[14px] px-0.5 py-0.5 text-center no-underline transition-transform active:scale-95"
-			>
-				<IkonMenu3D jenis="tafsir" ukuran={54} class="transition-transform group-hover:-translate-y-0.5" />
-				<span class="max-w-[84px] text-[12px] leading-[1.24] font-semibold" style="color: var(--app-ink);">
-					Terjemah &amp; Tafsir
-				</span>
-			</a>
-		</div>
-
-		<!-- Kolom pencarian cepat -->
-		<div class="relative mt-4 flex items-center">
-			<svg
-				class="pointer-events-none absolute left-3.5 h-[17px] w-[17px]"
-				style="color: var(--app-search-placeholder);"
-				viewBox="0 0 24 24"
-				fill="none"
-				stroke="currentColor"
-				stroke-width="2"
-				stroke-linecap="round"
-				stroke-linejoin="round"
-				aria-hidden="true"
-			>
-				<circle cx="11" cy="11" r="7.5" />
-				<path d="m20 20-3.8-3.8" />
-			</svg>
-			<input
-				type="search"
-				bind:value={cariTeks}
-				placeholder="Cari surah, agenda, artikel, tafsir..."
-				aria-label="Cari surah, agenda, artikel, atau tafsir"
-				autocomplete="off"
-				onkeydown={(e) => {
-					if (e.key === 'Enter' && hasilCari.length > 0) {
-						bukaHasil(hasilCari[0]!.href);
-					}
-				}}
-				class="h-[42px] w-full rounded-[12px] pr-10 pl-10 text-[13.6px] outline-none"
-				style="background-color: var(--app-search-bg); border: 1px solid var(--app-search-border); color: var(--app-search-ink);"
-			/>
-			{#if cariTeks}
-				<button
-					type="button"
-					onclick={() => (cariTeks = '')}
-					aria-label="Hapus kata pencarian"
-					class="absolute right-1.5 inline-flex h-[34px] w-[34px] items-center justify-center rounded-full text-base"
-					style="color: var(--app-muted);"
-				>
-					&times;
-				</button>
-			{/if}
-		</div>
-
-		{#if hasilCari.length > 0}
-			<div
-				role="region"
-				aria-label="Hasil pencarian cepat"
-				class="mt-2.5 overflow-hidden rounded-[14px]"
-				style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
-			>
-				{#each hasilCari as item (item.id)}
-					<button
-						type="button"
-						onclick={() => bukaHasil(item.href)}
-						class="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.2px] transition-opacity active:opacity-75"
-						style="border-bottom: 1px solid var(--app-line);"
+	<div class="mx-auto w-full max-w-[540px] md:max-w-[680px]">
+		<!-- ================= SELURUH MENU 3D + PENCARIAN ================= -->
+		<section aria-label="Menu aplikasi iQiraati" class="px-3.5 pt-3.5 pb-4">
+			<div class="grid grid-cols-4 gap-x-1.5 gap-y-3.5 md:grid-cols-8">
+				{#each MENU_CEPAT as menu (menu.href)}
+					<a
+						href={menu.href}
+						class="group flex min-h-[44px] flex-col items-center gap-[7px] rounded-[14px] px-0.5 py-0.5 text-center no-underline transition-transform active:scale-95"
 					>
-						<div class="min-w-0">
-							<strong class="block truncate font-semibold" style="color: var(--app-ink);">
-								{item.judul}
-							</strong>
-							<span class="mt-0.5 block truncate text-[11.5px]" style="color: var(--app-muted);">
-								{item.sub}
-							</span>
-						</div>
-						<svg class="h-4 w-4 shrink-0" style="color: var(--app-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-							<path d="m9 6 6 6-6 6" />
-						</svg>
-					</button>
+						<IkonMenu3D jenis={menu.ikon} ukuran={54} class="transition-transform group-hover:-translate-y-0.5" />
+						<span class="max-w-[84px] text-[12px] leading-[1.24] font-semibold" style="color: var(--app-ink);">
+							{menu.label}
+						</span>
+					</a>
 				{/each}
 			</div>
-		{/if}
-	</section>
 
-	<!-- Pita pemisah -->
-	<div
-		aria-hidden="true"
-		class="h-2"
-		style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
-	></div>
-
-	<!-- ================= LANJUTKAN MEMBACA ================= -->
-	<section aria-label="Lanjutkan membaca mushaf" class="px-3.5 py-2.5">
-		<div
-			class="flex flex-col gap-1.5 rounded-[16px] px-[13px] py-[10px]"
-			style="background: linear-gradient(145deg, var(--app-sorot-1) 0%, var(--app-sorot-2) 100%); border: 1px solid var(--app-sorot-border);"
-		>
-			<p class="m-0 text-[11.4px] font-bold tracking-[0.01em]" style="color: var(--app-accent-teks);">
-				Lanjutkan Membaca · Al-Qur'an Waqaf Ibtida'
-			</p>
-			<div class="flex items-center justify-between gap-3">
-				<div class="min-w-0">
-					<h2 class="font-serif-judul m-0 truncate text-[18.4px] leading-[1.2] font-bold" style="color: var(--app-ink);">
-						{terakhir ? terakhir.surahNama || `Halaman ${terakhir.halaman}` : 'Al-Fatihah'}
-					</h2>
-					<p class="angka m-0 mt-0.5 text-[12.2px]" style="color: var(--app-muted);">
-						{#if terakhir}
-							Juz {terakhir.juz} · Halaman {terakhir.halaman} dari 604
-						{:else}
-							Juz 1 · Halaman 1 dari 604
-						{/if}
-					</p>
-				</div>
-				<span
-					class="arab shrink-0 text-[22px] leading-[1.2]"
-					style="color: var(--app-accent-teks);"
+			<!-- Kolom pencarian cepat -->
+			<div class="relative mt-4 flex items-center">
+				<svg
+					class="pointer-events-none absolute left-3.5 h-[17px] w-[17px]"
+					style="color: var(--app-search-placeholder);"
+					viewBox="0 0 24 24"
+					fill="none"
+					stroke="currentColor"
+					stroke-width="2"
+					stroke-linecap="round"
+					stroke-linejoin="round"
 					aria-hidden="true"
 				>
-					{terakhir?.surahArab || 'الفاتحة'}
-				</span>
-			</div>
-			<div class="flex items-center gap-3">
-				<div class="relative flex h-2.5 flex-1 items-center" aria-hidden="true">
-					<div class="h-[2px] w-full rounded-full opacity-55" style="background-color: var(--app-line-strong);"></div>
-					<span
-						class="rentang absolute left-0"
-						style="width: {persenPosisi}%; background-color: var(--app-accent-teks);"
-					></span>
-				</div>
-				<a
-					href="/app/quran/{terakhir ? terakhir.halaman : 1}"
-					class="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-full px-3.5 text-[12.5px] font-bold no-underline transition-transform active:scale-95"
-					style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
-				>
-					{terakhir ? 'Lanjut' : 'Mulai'}
-				</a>
-			</div>
-		</div>
-	</section>
-
-	<!-- Pita pemisah -->
-	<div
-		aria-hidden="true"
-		class="h-2"
-		style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
-	></div>
-
-	<!-- ================= AGENDA TERDEKAT (DI ATAS ARTIKEL) ================= -->
-	<section aria-label="Agenda terdekat cabang Sidoarjo" class="px-3.5 pt-3 pb-2.5">
-		<div class="mb-2 flex items-center justify-between gap-2">
-			<h2 class="font-serif-judul m-0 inline-flex items-center gap-2 text-[17px] font-bold" style="color: var(--app-ink);">
-				<span class="block h-[18px] w-[3.5px] rounded-full" style="background-color: var(--app-accent);" aria-hidden="true"></span>
-				<span>Agenda Terdekat</span>
-			</h2>
-			<a
-				href="/app/kalender"
-				aria-label="Lihat semua agenda kalender"
-				class="-mr-2.5 inline-flex h-[44px] w-[44px] items-center justify-center no-underline"
-				style="color: var(--app-muted);"
-			>
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="m9 6 6 6-6 6" />
+					<circle cx="11" cy="11" r="7.5" />
+					<path d="m20 20-3.8-3.8" />
 				</svg>
-			</a>
-		</div>
-
-		<p class="m-0 mb-2.5 text-[11.8px]" style="color: var(--app-muted);">
-			{subFilterAgenda}
-		</p>
-
-		{#if agendaTerdekat.length === 0}
-			<p
-				class="m-0 rounded-[14px] px-3.5 py-4 text-[13px]"
-				style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
-			>
-				Belum ada jadwal kegiatan untuk wilayah ini.
-			</p>
-		{:else}
-			<div class="space-y-2.5">
-				{#each agendaTerdekat as item (item.id)}
+				<input
+					type="search"
+					bind:value={cariTeks}
+					placeholder="Cari surah, agenda, artikel, tafsir..."
+					aria-label="Cari surah, agenda, artikel, atau tafsir"
+					autocomplete="off"
+					onkeydown={(e) => {
+						if (e.key === 'Enter' && hasilCari.length > 0) {
+							bukaHasil(hasilCari[0]!.href);
+						}
+					}}
+					class="h-[42px] w-full rounded-[12px] pr-10 pl-10 text-[13.6px] outline-none"
+					style="background-color: var(--app-search-bg); border: 1px solid var(--app-search-border); color: var(--app-search-ink);"
+				/>
+				{#if cariTeks}
 					<button
 						type="button"
-						onclick={() => situs.bukaRincianAgenda(item)}
-						class="flex w-full items-start gap-2.5 rounded-[14px] p-3 text-left transition-opacity active:opacity-80"
-						style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+						onclick={() => (cariTeks = '')}
+						aria-label="Hapus kata pencarian"
+						class="absolute right-1.5 inline-flex h-[34px] w-[34px] items-center justify-center rounded-full text-base"
+						style="color: var(--app-muted);"
 					>
-						<div
-							class="w-[46px] shrink-0 rounded-[11px] px-0.5 py-1.5 text-center"
-							style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
-						>
-							<span class="block text-[10.4px] font-bold uppercase" style="color: var(--app-accent-teks);">
-								{pecahKotakTanggal(item.mulai).bulan}
-							</span>
-							<span class="angka block text-[16.8px] leading-[1.15] font-extrabold" style="color: var(--app-ink);">
-								{pecahKotakTanggal(item.mulai).hari}
-							</span>
-						</div>
-
-						<div class="min-w-0 flex-1">
-							<span
-								class="mb-1 inline-block rounded-[6px] px-2 py-0.5 text-[10.5px] font-bold"
-								style="background-color: {item.jenis === 'korcam' ? 'var(--app-lencana-alt-bg)' : 'var(--app-lencana-bg)'}; color: {item.jenis === 'korcam' ? 'var(--app-lencana-alt-ink)' : 'var(--app-lencana-ink)'};"
-							>
-								{labelJenisAgenda(item.jenis, item.korcam)}
-							</span>
-							<strong class="block text-[13.6px] leading-[1.32] font-bold" style="color: var(--app-ink);">
-								{item.judul}
-							</strong>
-							<p class="angka m-0 mt-1 text-[11.7px]" style="color: var(--app-muted);">
-								{formatRentangTanggal(item.mulai, item.akhir)}{item.jam ? ` · ${item.jam} WIB` : ''}
-							</p>
-							{#if hitungJumlahHari(item.mulai, item.akhir) > 1}
-								<div class="mt-1.5 flex items-center gap-2">
-									<span
-										class="rentang w-[52px]"
-										style="background-color: var(--app-accent-teks);"
-										aria-hidden="true"
-									></span>
-									<span class="angka text-[11.2px] font-bold" style="color: var(--app-accent-teks);">
-										{hitungJumlahHari(item.mulai, item.akhir)} hari
-									</span>
-								</div>
-							{/if}
-						</div>
+						&times;
 					</button>
-				{/each}
+				{/if}
 			</div>
-		{/if}
-	</section>
 
-	<!-- Pita pemisah -->
-	<div
-		aria-hidden="true"
-		class="h-2"
-		style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
-	></div>
-
-	<!-- ================= ARTIKEL & KAJIAN (DI BAWAH AGENDA) ================= -->
-	<section aria-label="Artikel dan kajian Qiraati" class="px-3.5 pt-3 pb-4">
-		<div class="mb-2 flex items-center justify-between gap-2">
-			<h2 class="font-serif-judul m-0 inline-flex items-center gap-2 text-[17px] font-bold" style="color: var(--app-ink);">
-				<span class="block h-[18px] w-[3.5px] rounded-full" style="background-color: var(--app-accent);" aria-hidden="true"></span>
-				<span>Artikel &amp; Kajian</span>
-			</h2>
-			<a
-				href="/app/artikel"
-				aria-label="Lihat semua artikel"
-				class="-mr-2.5 inline-flex h-[44px] w-[44px] items-center justify-center no-underline"
-				style="color: var(--app-muted);"
-			>
-				<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-					<path d="m9 6 6 6-6 6" />
-				</svg>
-			</a>
-		</div>
-
-		<div>
-			{#each artikelTerbaru as art, idx (art.slug)}
-				<a
-					href="/app/artikel/{art.slug}"
-					class="flex w-full items-start justify-between gap-3 py-3 text-left no-underline transition-opacity active:opacity-80"
-					style={idx === 0 ? 'padding-top: 2px;' : 'border-top: 1px solid var(--app-line);'}
+			{#if hasilCari.length > 0}
+				<div
+					role="region"
+					aria-label="Hasil pencarian cepat"
+					class="mt-2.5 overflow-hidden rounded-[14px]"
+					style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
 				>
-					<div class="min-w-0 flex-1">
-						<span
-							class="mb-1.5 inline-block rounded-[6px] px-2 py-0.5 text-[10.7px] font-bold"
-							style="background-color: {idx === 0 ? 'var(--app-lencana-bg)' : 'var(--app-lencana-alt-bg)'}; color: {idx === 0 ? 'var(--app-lencana-ink)' : 'var(--app-lencana-alt-ink)'};"
+					{#each hasilCari as item (item.id)}
+						<button
+							type="button"
+							onclick={() => bukaHasil(item.href)}
+							class="flex w-full items-center justify-between gap-2.5 px-3.5 py-2.5 text-left text-[13.2px] transition-opacity active:opacity-75"
+							style="border-bottom: 1px solid var(--app-line);"
 						>
-							{art.kategori}
-						</span>
-						<h3
-							class="m-0 line-clamp-3 text-[14.4px] leading-[1.38] font-bold"
-							style="color: var(--app-ink);"
-						>
-							{art.judul}
-						</h3>
-						<p class="angka m-0 mt-1.5 text-[11.5px]" style="color: var(--app-muted);">
-							{formatTanggalSingkat(art.tanggal)} · {art.waktuBaca}
+							<div class="min-w-0">
+								<strong class="block truncate font-semibold" style="color: var(--app-ink);">
+									{item.judul}
+								</strong>
+								<span class="mt-0.5 block truncate text-[11.5px]" style="color: var(--app-muted);">
+									{item.sub}
+								</span>
+							</div>
+							<svg class="h-4 w-4 shrink-0" style="color: var(--app-muted);" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+								<path d="m9 6 6 6-6 6" />
+							</svg>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</section>
+
+		<!-- Pita pemisah -->
+		<div
+			aria-hidden="true"
+			class="h-2"
+			style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
+		></div>
+
+		<!-- ================= LANJUTKAN MEMBACA ================= -->
+		<section aria-label="Lanjutkan membaca mushaf" class="px-3.5 py-2.5">
+			<div
+				class="flex flex-col gap-1.5 rounded-[16px] px-[13px] py-[10px]"
+				style="background: linear-gradient(145deg, var(--app-sorot-1) 0%, var(--app-sorot-2) 100%); border: 1px solid var(--app-sorot-border);"
+			>
+				<p class="m-0 text-[11.4px] font-bold tracking-[0.01em]" style="color: var(--app-accent-teks);">
+					Lanjutkan Membaca · Al-Qur'an Waqaf Ibtida'
+				</p>
+				<div class="flex items-center justify-between gap-3">
+					<div class="min-w-0">
+						<h2 class="font-serif-judul m-0 truncate text-[18.4px] leading-[1.2] font-bold" style="color: var(--app-ink);">
+							{terakhir ? terakhir.surahNama || `Halaman ${terakhir.halaman}` : 'Al-Fatihah'}
+						</h2>
+						<p class="angka m-0 mt-0.5 text-[12.2px]" style="color: var(--app-muted);">
+							{#if terakhir}
+								Juz {terakhir.juz} · Halaman {terakhir.halaman} dari 604
+							{:else}
+								Juz 1 · Halaman 1 dari 604
+							{/if}
 						</p>
 					</div>
-
-					<div
-						class="relative flex h-[68px] w-[86px] shrink-0 items-center justify-center overflow-hidden rounded-[11px]"
-						style="background: linear-gradient(140deg, var(--app-thumb-1) 0%, var(--app-thumb-2) 100%); border: 1px solid var(--app-accent-border);"
+					<span
+						class="arab shrink-0 text-[22px] leading-[1.2]"
+						style="color: var(--app-accent-teks);"
 						aria-hidden="true"
 					>
-						{#if art.gambarUrl}
-							<img src={art.gambarUrl} alt="" class="h-full w-full object-cover" loading="lazy" />
-						{:else if idx === 0}
-							<img src={idt.logo_url || '/img/logo-192.png'} alt="" width="44" height="44" class="h-11 w-11 object-contain opacity-90" />
-						{:else}
-							<span class="arab text-[18px] leading-none text-[#f2d4b0]">قِرَاءَتِي</span>
-						{/if}
+						{terakhir?.surahArab || 'الفاتحة'}
+					</span>
+				</div>
+				<div class="flex items-center gap-3">
+					<div class="relative flex h-2.5 flex-1 items-center" aria-hidden="true">
+						<div class="h-[2px] w-full rounded-full opacity-55" style="background-color: var(--app-line-strong);"></div>
+						<span
+							class="rentang absolute left-0"
+							style="width: {persenPosisi}%; background-color: var(--app-accent-teks);"
+						></span>
 					</div>
+					<a
+						href="/app/quran/{terakhir ? terakhir.halaman : 1}"
+						class="inline-flex min-h-[36px] shrink-0 items-center justify-center rounded-full px-3.5 text-[12.5px] font-bold no-underline transition-transform active:scale-95"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+					>
+						{terakhir ? 'Lanjut' : 'Mulai'}
+					</a>
+				</div>
+			</div>
+		</section>
+
+		<!-- Pita pemisah -->
+		<div
+			aria-hidden="true"
+			class="h-2"
+			style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
+		></div>
+
+		<!-- ================= AGENDA TERDEKAT (DI ATAS ARTIKEL) ================= -->
+		<section aria-label="Agenda terdekat cabang Sidoarjo" class="px-3.5 pt-3 pb-2.5">
+			<div class="mb-2 flex items-center justify-between gap-2">
+				<h2 class="font-serif-judul m-0 inline-flex items-center gap-2 text-[17px] font-bold" style="color: var(--app-ink);">
+					<span class="block h-[18px] w-[3.5px] rounded-full" style="background-color: var(--app-accent);" aria-hidden="true"></span>
+					<span>Agenda Terdekat</span>
+				</h2>
+				<a
+					href="/app/kalender"
+					aria-label="Lihat semua agenda kalender"
+					class="-mr-2.5 inline-flex h-[44px] w-[44px] items-center justify-center no-underline"
+					style="color: var(--app-muted);"
+				>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="m9 6 6 6-6 6" />
+					</svg>
 				</a>
-			{/each}
-		</div>
-	</section>
+			</div>
+
+			<p class="m-0 mb-2.5 text-[11.8px]" style="color: var(--app-muted);">
+				{subFilterAgenda}
+			</p>
+
+			{#if agendaTerdekat.length === 0}
+				<p
+					class="m-0 rounded-[14px] px-3.5 py-4 text-[13px]"
+					style="background-color: var(--app-surface); border: 1px solid var(--app-line); color: var(--app-muted);"
+				>
+					Belum ada jadwal kegiatan untuk wilayah ini.
+				</p>
+			{:else}
+				<div class="space-y-2.5">
+					{#each agendaTerdekat as item (item.id)}
+						<button
+							type="button"
+							onclick={() => situs.bukaRincianAgenda(item)}
+							class="flex w-full items-start gap-2.5 rounded-[14px] p-3 text-left transition-opacity active:opacity-80"
+							style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
+						>
+							<div
+								class="w-[46px] shrink-0 rounded-[11px] px-0.5 py-1.5 text-center"
+								style="background-color: var(--app-surface-alt); border: 1px solid var(--app-line);"
+							>
+								<span class="block text-[10.4px] font-bold uppercase" style="color: var(--app-accent-teks);">
+									{pecahKotakTanggal(item.mulai).bulan}
+								</span>
+								<span class="angka block text-[16.8px] leading-[1.15] font-extrabold" style="color: var(--app-ink);">
+									{pecahKotakTanggal(item.mulai).hari}
+								</span>
+							</div>
+
+							<div class="min-w-0 flex-1">
+								<span
+									class="mb-1 inline-block rounded-[6px] px-2 py-0.5 text-[10.5px] font-bold"
+									style="background-color: {item.jenis === 'korcam' ? 'var(--app-lencana-alt-bg)' : 'var(--app-lencana-bg)'}; color: {item.jenis === 'korcam' ? 'var(--app-lencana-alt-ink)' : 'var(--app-lencana-ink)'};"
+								>
+									{labelJenisAgenda(item.jenis, item.korcam)}
+								</span>
+								<strong class="block text-[13.6px] leading-[1.32] font-bold" style="color: var(--app-ink);">
+									{item.judul}
+								</strong>
+								<p class="angka m-0 mt-1 text-[11.7px]" style="color: var(--app-muted);">
+									{formatRentangTanggal(item.mulai, item.akhir)}{item.jam ? ` · ${item.jam} WIB` : ''}
+								</p>
+								{#if hitungJumlahHari(item.mulai, item.akhir) > 1}
+									<div class="mt-1.5 flex items-center gap-2">
+										<span
+											class="rentang w-[52px]"
+											style="background-color: var(--app-accent-teks);"
+											aria-hidden="true"
+										></span>
+										<span class="angka text-[11.2px] font-bold" style="color: var(--app-accent-teks);">
+											{hitungJumlahHari(item.mulai, item.akhir)} hari
+										</span>
+									</div>
+								{/if}
+							</div>
+						</button>
+					{/each}
+				</div>
+			{/if}
+		</section>
+
+		<!-- Pita pemisah -->
+		<div
+			aria-hidden="true"
+			class="h-2"
+			style="background-color: var(--app-divider); border-top: 1px solid var(--app-line); border-bottom: 1px solid var(--app-line);"
+		></div>
+
+		<!-- ================= ARTIKEL & KAJIAN (DI BAWAH AGENDA) ================= -->
+		<section aria-label="Artikel dan kajian Qiraati" class="px-3.5 pt-3 pb-4">
+			<div class="mb-2 flex items-center justify-between gap-2">
+				<h2 class="font-serif-judul m-0 inline-flex items-center gap-2 text-[17px] font-bold" style="color: var(--app-ink);">
+					<span class="block h-[18px] w-[3.5px] rounded-full" style="background-color: var(--app-accent);" aria-hidden="true"></span>
+					<span>Artikel &amp; Kajian</span>
+				</h2>
+				<a
+					href="/app/artikel"
+					aria-label="Lihat semua artikel"
+					class="-mr-2.5 inline-flex h-[44px] w-[44px] items-center justify-center no-underline"
+					style="color: var(--app-muted);"
+				>
+					<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+						<path d="m9 6 6 6-6 6" />
+					</svg>
+				</a>
+			</div>
+
+			<div>
+				{#each artikelTerbaru as art, idx (art.slug)}
+					<a
+						href="/app/artikel/{art.slug}"
+						class="flex w-full items-start justify-between gap-3 py-3 text-left no-underline transition-opacity active:opacity-80"
+						style={idx === 0 ? 'padding-top: 2px;' : 'border-top: 1px solid var(--app-line);'}
+					>
+						<div class="min-w-0 flex-1">
+							<span
+								class="mb-1.5 inline-block rounded-[6px] px-2 py-0.5 text-[10.7px] font-bold"
+								style="background-color: {idx === 0 ? 'var(--app-lencana-bg)' : 'var(--app-lencana-alt-bg)'}; color: {idx === 0 ? 'var(--app-lencana-ink)' : 'var(--app-lencana-alt-ink)'};"
+							>
+								{art.kategori}
+							</span>
+							<h3
+								class="m-0 line-clamp-3 text-[14.4px] leading-[1.38] font-bold"
+								style="color: var(--app-ink);"
+							>
+								{art.judul}
+							</h3>
+							<p class="angka m-0 mt-1.5 text-[11.5px]" style="color: var(--app-muted);">
+								{formatTanggalSingkat(art.tanggal)} · {art.waktuBaca}
+							</p>
+						</div>
+
+						<div
+							class="relative flex h-[68px] w-[86px] shrink-0 items-center justify-center overflow-hidden rounded-[11px]"
+							style="background: linear-gradient(140deg, var(--app-thumb-1) 0%, var(--app-thumb-2) 100%); border: 1px solid var(--app-accent-border);"
+							aria-hidden="true"
+						>
+							{#if art.gambarUrl}
+								<img src={art.gambarUrl} alt="" class="h-full w-full object-cover" loading="lazy" />
+							{:else if idx === 0}
+								<img src={idt.logo_url || '/img/logo-192.png'} alt="" width="44" height="44" class="h-11 w-11 object-contain opacity-90" />
+							{:else}
+								<span class="arab text-[18px] leading-none text-[#f2d4b0]">قِرَاءَتِي</span>
+							{/if}
+						</div>
+					</a>
+				{/each}
+			</div>
+		</section>
+	</div>
 </div>
+
+<style>
+	.kilau-logo {
+		position: absolute;
+		inset: 0;
+		pointer-events: none;
+		background: radial-gradient(min(60vw, 324px) 60% at 50% 22%, rgba(229, 188, 145, 0.22) 0%, transparent 100%);
+	}
+	/* HP mendatar: langit di atas puncak bintang dipotong supaya delapan menu tidak tertutup navbar */
+	@media (orientation: landscape) and (max-height: 540px) {
+		.kolom-bintang {
+			margin-top: -28px;
+		}
+	}
+
+	/* Kolom bintang selebar 540px; di luar itu garis luar (2px) dan dalam (1px) disambung setinggi yang sama */
+	.kaki-bintang {
+		position: absolute;
+		bottom: -2px;
+		width: calc(50% - 270px);
+		height: 15px;
+		background-color: var(--app-bg);
+		border-top: 2px solid var(--app-bintang-luar);
+	}
+	.kaki-bintang::after {
+		content: '';
+		position: absolute;
+		inset: 4.5px 0 auto;
+		height: 1px;
+		background-color: var(--app-bintang-dalam);
+	}
+	@media (max-width: 540px) {
+		.kaki-bintang {
+			display: none;
+		}
+	}
+</style>

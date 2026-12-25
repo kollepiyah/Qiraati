@@ -65,7 +65,7 @@
 {#if tampilkanLapisan}
 	<div
 		aria-hidden={modeEdit ? undefined : 'true'}
-		class="pointer-events-none absolute inset-0 z-20 {gelap ? 'waqaf-gelap' : ''}"
+		class="q-lapisan pointer-events-none absolute inset-0 z-20 {gelap ? 'waqaf-gelap' : ''}"
 	>
 		{#each garisDaftar as td (td.id)}
 			{#if modeEdit}
@@ -140,6 +140,11 @@
 {/if}
 
 <style>
+	/* Lebar lapisan = lebar halaman mushaf; satuan cqw di bawah dihitung dari sini */
+	.q-lapisan {
+		container-type: inline-size;
+	}
+
 	/* Garis bertitik tipis tepat di bawah baris ayat agar tidak menutupi huruf dan harakat */
 	.q-tanda {
 		position: absolute;
@@ -248,22 +253,30 @@
 		}
 	}
 
+	/* Landscape: halaman selebar layar, jadi garis, titik, dan tulisan tanda ikut membesar (cqw).
+	   Baris px pertama = cadangan untuk peramban lama. */
 	@media (orientation: landscape) and (max-height: 600px),
 		(orientation: landscape) and (pointer: coarse) {
 		.q-garis {
 			height: 2.2px;
+			height: max(2.2px, 0.28cqw);
 		}
 		.q-dot-l,
 		.q-dot-r {
 			width: 5.5px;
+			width: max(5.5px, 0.7cqw);
 			height: 5.5px;
+			height: max(5.5px, 0.7cqw);
 		}
 		.q-lbl {
 			top: 8px;
+			top: max(8px, 4px + 0.6cqw);
 			font-size: 11px;
+			font-size: max(11px, 1.4cqw);
 		}
 		.q-tanda-edit .q-lbl {
 			top: 15px;
+			top: max(15px, 11px + 0.6cqw);
 		}
 	}
 </style>

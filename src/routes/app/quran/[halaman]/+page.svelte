@@ -29,6 +29,7 @@
 		type TandaKoordinat
 	} from '#lib/quran/waqaf';
 	import { ayatDiTitik, kotakAyat, type BatasHalaman } from '#lib/quran/cari';
+	import { samakanWarnaStatusBar } from '#lib/utils/statusBar';
 	import {
 		ambilBoxesCepat,
 		ambilGambarCepat,
@@ -832,12 +833,16 @@
 		renderMushafKeKanvas(url, cv, gelap);
 	});
 
-	// Samakan warna bilah status iOS/Android dengan latar kertas/gelap mushaf
+	// Bilah status, latar luar, dan garis Home ikut warna kertas/gelap mushaf (warnanya di app.css)
 	$effect(() => {
 		if (!browser) return;
-		const warna = sedangGelap ? '#0c0e12' : '#fbf8f1';
-		const metaTema = document.querySelector('meta[name="theme-color"]');
-		if (metaTema) metaTema.setAttribute('content', warna);
+		const html = document.documentElement;
+		html.dataset.appMushaf = sedangGelap ? 'gelap' : 'kertas';
+		samakanWarnaStatusBar();
+		return () => {
+			delete html.dataset.appMushaf;
+			samakanWarnaStatusBar();
+		};
 	});
 
 	// Gulir ke ayat tujuan pada mode mendatar (landscape) saat membuka dari pencarian/penanda
@@ -1647,7 +1652,7 @@
 				e.stopPropagation();
 				menuAyatBuka = false;
 			}}
-			class="fixed inset-0 z-50 flex items-center justify-center bg-black/45 p-4"
+			class="app-lapis z-50 flex items-center justify-center bg-black/45 p-4"
 		>
 			<div
 				onclick={(e) => e.stopPropagation()}
@@ -1794,12 +1799,12 @@
 				e.stopPropagation();
 				daftarAyatBuka = false;
 			}}
-			class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+			class="app-lapis app-lapis-tengah z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
 		>
 			<div
 				onclick={(e) => e.stopPropagation()}
 				class="flex max-h-[80dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
-				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: env(safe-area-inset-bottom, 0px);"
+				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: var(--aman-lembar);"
 			>
 				<div
 					class="flex items-center justify-between px-4 py-3"
@@ -1874,12 +1879,12 @@
 				e.stopPropagation();
 				lompatBuka = false;
 			}}
-			class="fixed inset-0 z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
+			class="app-lapis app-lapis-tengah z-50 flex items-end justify-center bg-black/50 sm:items-center sm:p-4"
 		>
 			<div
 				onclick={(e) => e.stopPropagation()}
 				class="flex max-h-[82dvh] w-full max-w-md flex-col overflow-hidden rounded-t-3xl shadow-2xl sm:rounded-3xl"
-				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: env(safe-area-inset-bottom, 0px);"
+				style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: var(--aman-lembar);"
 			>
 				<div
 					class="flex items-center justify-between px-4 py-3"
@@ -1981,7 +1986,7 @@
 	{#if infoToast}
 		<div
 			role="status"
-			class="pointer-events-none fixed bottom-20 left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#1a2332] px-4 py-2 text-xs font-semibold text-[#f7f2ea] shadow-xl"
+			class="pointer-events-none fixed bottom-[calc(var(--app-dok)+5rem)] left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#1a2332] px-4 py-2 text-xs font-semibold text-[#f7f2ea] shadow-xl"
 		>
 			{infoToast}
 		</div>
@@ -2091,6 +2096,13 @@
 		background: rgba(217, 119, 6, 0.4);
 	}
 
+	/* PWA iOS: 100dvh menyusut 34–44px saat baru dibuka, jadi pakai tinggi layar penuh (seperti Ammu) */
+	@media (display-mode: standalone) {
+		.mushaf-shell {
+			height: 100lvh;
+		}
+	}
+
 	/* Tablet tegak: lebarkan bingkai sampai setinggi layar */
 	@media (orientation: portrait) and (min-width: 600px) {
 		.mushaf-main {
@@ -2098,21 +2110,20 @@
 		}
 	}
 
-	/* Mode Landscape (HP & tablet mendatar): penuh selebar layar & gulir vertikal seperti Ammu */
+	/* Mode Landscape (HP & tablet mendatar): halaman selebar layar, sisanya digulir ke bawah */
 	@media (orientation: landscape) and (max-height: 600px),
 		(orientation: landscape) and (pointer: coarse) {
 		.mushaf-shell {
-			height: 100dvh;
 			overflow-y: auto;
 			overflow-x: hidden;
 			-webkit-overflow-scrolling: touch;
 		}
 		.mushaf-main {
-			max-width: min(860px, 100%);
+			max-width: 100%;
 			flex: none;
 			height: auto;
-			padding-left: max(2.25rem, env(safe-area-inset-left, 0px)) !important;
-			padding-right: max(2.25rem, env(safe-area-inset-right, 0px)) !important;
+			padding-left: max(0.75rem, env(safe-area-inset-left, 0px)) !important;
+			padding-right: max(0.75rem, env(safe-area-inset-right, 0px)) !important;
 			padding-top: max(0.75rem, env(safe-area-inset-top, 0px)) !important;
 			padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px)) !important;
 		}

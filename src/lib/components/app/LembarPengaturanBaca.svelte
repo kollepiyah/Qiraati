@@ -48,12 +48,12 @@
 </script>
 
 {#if terbuka}
-	<div class="fixed inset-0 z-[70] flex items-end justify-center sm:items-center sm:p-4">
+	<div class="app-lapis app-lapis-tengah z-[70] flex items-end justify-center sm:items-center sm:p-4">
 		<button
 			type="button"
 			aria-label="Tutup pengaturan baca"
 			onclick={onTutup}
-			class="fixed inset-0 border-0 bg-black/50 p-0"
+			class="absolute inset-0 border-0 bg-black/50 p-0"
 		></button>
 		<div
 			role="dialog"
@@ -61,7 +61,7 @@
 			aria-label="Pengaturan baca Al-Qur'an"
 			tabindex="-1"
 			class="relative z-10 w-full max-w-md space-y-4 rounded-t-3xl p-4 shadow-2xl sm:rounded-3xl"
-			style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: max(1.1rem, env(safe-area-inset-bottom, 0px));"
+			style="background-color: var(--app-surface); color: var(--app-ink); border: 1px solid var(--app-line); padding-bottom: calc(1.1rem + var(--aman-lembar));"
 		>
 			<div class="flex items-center justify-between">
 				<h3 class="text-sm font-bold" style="color: var(--app-ink);">Pengaturan Baca Al-Qur'an</h3>

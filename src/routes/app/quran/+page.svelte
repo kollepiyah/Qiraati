@@ -1196,14 +1196,14 @@
 			aria-modal="true"
 			aria-label="Unduh Data Al-Qur'an"
 			tabindex="-1"
-			class="fixed inset-0 z-50 flex items-center justify-center p-4"
+			class="app-lapis z-50 flex items-center justify-center p-4"
 		>
 			<button
 				type="button"
 				aria-label="Tutup dialog unduh"
 				disabled={sedangUnduh}
 				onclick={() => (modalUnduhBuka = false)}
-				class="fixed inset-0 border-0 p-0"
+				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
 			></button>
 

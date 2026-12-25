@@ -117,13 +117,13 @@
 		aria-modal="true"
 		aria-label={agendaEdit ? 'Edit agenda kegiatan' : 'Tambah agenda kegiatan'}
 		tabindex="-1"
-		class="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4"
+		class="app-lapis app-lapis-tengah z-[60] flex items-end justify-center sm:items-center sm:p-4"
 	>
 		<button
 			type="button"
 			aria-label="Tutup form agenda"
 			onclick={onTutup}
-			class="fixed inset-0 border-0 p-0"
+			class="absolute inset-0 border-0 p-0"
 			style="background-color: var(--app-sheet-backdrop);"
 		></button>
 
@@ -152,7 +152,7 @@
 			<form
 				onsubmit={simpan}
 				class="flex-1 space-y-3 overflow-y-auto px-4 py-3.5"
-				style="padding-bottom: max(1.25rem, env(safe-area-inset-bottom, 0px));"
+				style="padding-bottom: calc(1.25rem + var(--aman-lembar));"
 			>
 				<!-- Jenis Agenda: hanya Agenda Umum & Agenda Korcam -->
 				<div>

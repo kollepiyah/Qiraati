@@ -182,9 +182,10 @@
 		style="background-color: var(--app-bg); color: var(--app-ink);"
 	>
 		<!-- Bilah atas sticky -->
+		<div aria-hidden="true" class="app-kanvas shrink-0" style="height: env(safe-area-inset-top, 0px);"></div>
 		<header
 			class="shrink-0"
-			style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
 			<div class="mx-auto flex h-[54px] max-w-[720px] items-center justify-between gap-2 px-3">
 				<button

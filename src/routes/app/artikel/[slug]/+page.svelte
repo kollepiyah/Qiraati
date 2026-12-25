@@ -73,12 +73,12 @@
 	<title>{art ? art.judul : 'Artikel tidak ditemukan'} - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto flex min-h-dvh w-full max-w-[680px] flex-col">
+<div class="flex min-h-dvh w-full flex-col">
 	<header
 		class="sticky top-0 z-20"
 		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 	>
-		<div class="flex h-[54px] items-center justify-between gap-2 px-2.5">
+		<div class="app-pita flex h-[54px] items-center justify-between gap-2" style="--tepi: 0.625rem;">
 		<a
 			href="/app/artikel"
 			aria-label="Kembali ke daftar artikel"
@@ -130,7 +130,7 @@
 	</header>
 
 	{#if !art}
-		<div class="p-4">
+		<div class="app-pita py-4">
 			<div
 				class="rounded-[16px] p-5 text-center"
 				style="background-color: var(--app-surface); border: 1px solid var(--app-line);"
@@ -148,7 +148,7 @@
 			</div>
 		</div>
 	{:else}
-		<article class="flex-1 space-y-4 px-4 py-5 pb-12">
+		<article class="app-pita flex-1 space-y-4 pt-5 pb-[calc(var(--app-dok)+3rem)]">
 			<div class="space-y-2.5">
 				<div class="flex flex-wrap items-center gap-1.5">
 					<span
@@ -291,7 +291,7 @@
 		<div
 			role="status"
 			aria-live="polite"
-			class="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-white shadow-xl"
+			class="fixed bottom-[calc(var(--app-dok)+1.5rem)] left-1/2 z-50 -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-white shadow-xl"
 			style="border: 1px solid rgba(229, 188, 145, 0.35);"
 		>
 			{toast}

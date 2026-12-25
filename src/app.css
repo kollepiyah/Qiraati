@@ -717,16 +717,44 @@
 /* ============================================================================
    TEMA QAHWA KHUSUS SHELL /app (Terisolasi dari Web Publik & Panel Admin)
    ============================================================================ */
-html[data-app-shell='1'][data-app-tema='gelap'],
-html[data-app-shell='1'][data-app-tema='gelap'] body {
-	background-color: #131a26;
+/* iOS 26 mewarnai bilah status PWA dari latar <body> dan menampakkan latar <html> di celah garis Home
+   (WebKit kadang mengukur layar lebih pendek). Jadi body = warna tepi atas, html = warna tepi bawah.
+   meta theme-color ikut dibaca dari sini (utils/statusBar.ts); jangan menyalin warnanya ke tempat lain. */
+html[data-app-shell='1'] {
+	background-color: var(--latar-bawah);
+}
+html[data-app-shell='1'] body {
+	background-color: var(--latar-atas);
+}
+html[data-app-shell='1'][data-app-tema='gelap'] {
+	--app-kanvas-1: #6e4420;
+	--latar-atas: var(--app-kanvas-1);
+	--latar-bawah: #131a26;
 	color: #f7f2ea;
 }
-
-html[data-app-shell='1'][data-app-tema='terang'],
-html[data-app-shell='1'][data-app-tema='terang'] body {
-	background-color: #f7f2ea;
+html[data-app-shell='1'][data-app-tema='terang'] {
+	--app-kanvas-1: #1a2332;
+	--latar-atas: var(--app-kanvas-1);
+	--latar-bawah: #f7f2ea;
 	color: #1a2332;
+}
+/* Layar baca mushaf: satu warna penuh dari bilah status sampai garis Home */
+html[data-app-shell='1'][data-app-mushaf='kertas'] {
+	--latar-atas: #fbf8f1;
+	--latar-bawah: #fbf8f1;
+}
+html[data-app-shell='1'][data-app-mushaf='gelap'] {
+	--latar-atas: #0c0e12;
+	--latar-bawah: #0c0e12;
+}
+/* Selama layar pembuka: ujung atas & bawah gradien #app-splash-screen di app.html */
+html.app-splash-aktif[data-app-shell='1'][data-app-tema='gelap'] {
+	--latar-atas: #1a2332;
+	--latar-bawah: #0e141f;
+}
+html.app-splash-aktif[data-app-shell='1'][data-app-tema='terang'] {
+	--latar-atas: #fbf7f0;
+	--latar-bawah: #ece1cf;
 }
 
 [data-app-guru-shell='true'],
@@ -749,10 +777,7 @@ html[data-app-shell='1'][data-app-tema='terang'] body {
 	--app-accent-soft: rgba(197, 143, 92, 0.16);
 	--app-accent-border: rgba(229, 188, 145, 0.32);
 
-	--app-kanvas-1: #6e4420;
 	--app-kanvas-2: #452911;
-	--app-pola-warna: #e5bc91;
-	--app-pola-op: 0.17;
 	--app-bintang-luar: #e5bc91;
 	--app-bintang-dalam: rgba(229, 188, 145, 0.45);
 
@@ -771,10 +796,10 @@ html[data-app-shell='1'][data-app-tema='terang'] body {
 	--app-sorot-2: #192232;
 	--app-sorot-border: rgba(229, 188, 145, 0.36);
 
-	--app-nav-bg: rgba(20, 27, 40, 0.96);
-	--app-nav-border: rgba(229, 188, 145, 0.18);
-	--app-nav-aktif: #e5bc91;
-	--app-nav-diam: #98a6ba;
+	--app-nav-bg: #1c2638;
+	--app-nav-border: rgba(229, 188, 145, 0.34);
+	--app-nav-diam: #a3b0c3;
+	--app-nav-bayang: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.5));
 
 	--app-lencana-bg: rgba(197, 143, 92, 0.18);
 	--app-lencana-ink: #f0cfa9;
@@ -812,10 +837,7 @@ html[data-app-shell='1'][data-app-tema='terang'] body {
 	--app-accent-soft: #f2e5d3;
 	--app-accent-border: rgba(197, 143, 92, 0.52);
 
-	--app-kanvas-1: #1a2332;
 	--app-kanvas-2: #26354d;
-	--app-pola-warna: #e5bc91;
-	--app-pola-op: 0.18;
 	--app-bintang-luar: #c58f5c;
 	--app-bintang-dalam: rgba(125, 78, 33, 0.38);
 
@@ -834,10 +856,10 @@ html[data-app-shell='1'][data-app-tema='terang'] body {
 	--app-sorot-2: #f4eadb;
 	--app-sorot-border: rgba(197, 143, 92, 0.56);
 
-	--app-nav-bg: rgba(252, 249, 242, 0.96);
-	--app-nav-border: #e4dbc9;
-	--app-nav-aktif: #7d4e21;
-	--app-nav-diam: #5f6c7f;
+	--app-nav-bg: #1a2332;
+	--app-nav-border: rgba(229, 188, 145, 0.34);
+	--app-nav-diam: #b8c2d1;
+	--app-nav-bayang: drop-shadow(0 10px 16px rgba(26, 35, 50, 0.34));
 
 	--app-lencana-bg: #f2e5d3;
 	--app-lencana-ink: #7d4e21;
@@ -851,6 +873,62 @@ html[data-app-shell='1'][data-app-tema='terang'] body {
 
 	--app-ahad: #b42318;
 	--app-jumat: #1d6b43;
+}
+
+/* Kanvas kepala /app: gradien tema + motif bintang 8 sudut Qiraati. Motif dijangkarkan ke tengah atas layar,
+   jadi gambar di bilah status dan di kepala selalu bersambung di lebar berapa pun. */
+[data-app-guru-shell='true'] .app-kanvas {
+	background-color: var(--app-kanvas-1);
+	background-image:
+		url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='68' height='68'%3E%3Cg fill='none' stroke='%23e5bc91' stroke-width='1.15' opacity='.17'%3E%3Cpath d='M20 20h28v28H20zM34 14.2 53.8 34 34 53.8 14.2 34z'/%3E%3Ccircle cx='34' cy='34' r='6.5' stroke-width='.9'/%3E%3Cpath d='M0-5.66 5.66 0 0 5.66-5.66 0zM68-5.66 73.66 0 68 5.66 62.34 0zM0 62.34 5.66 68 0 73.66-5.66 68zM68 62.34 73.66 68 68 73.66 62.34 68z'/%3E%3C/g%3E%3C/svg%3E"),
+		linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%);
+	background-position:
+		50% 0,
+		0 0;
+	background-size:
+		68px 68px,
+		100% 100%;
+}
+
+/* Pita selebar layar (kepala, bar tab, isi) yang kontennya tetap di kolom 680px seperti layar lain */
+[data-app-guru-shell='true'] .app-pita {
+	padding-inline: max(var(--tepi, 1rem), calc(50% - 340px + var(--tepi, 1rem)));
+}
+
+/* Jarak aman atas: nol bila bilah "tanpa internet" sudah mengisinya lebih dulu */
+[data-app-guru-shell='true'] {
+	--aman-atas: env(safe-area-inset-top, 0px);
+}
+[data-app-guru-shell='true'] .app-kepala {
+	padding-top: calc(var(--aman-atas) + 16px);
+	border-bottom: 1px solid var(--app-accent-border);
+	color: #f7f2ea;
+}
+
+/* Alas bilah status iOS (PWA tembus pandang): warna dan motif tema, isi halaman lewat di baliknya */
+[data-app-guru-shell='true'] .app-bilah-status {
+	position: fixed;
+	inset: 0 0 auto;
+	z-index: 35;
+	height: env(safe-area-inset-top, 0px);
+	pointer-events: none;
+	background-size:
+		68px 68px,
+		100% 400px;
+}
+
+/* Lapisan penuh (lembar bawah, dialog): diperpanjang melewati garis Home karena WebKit iOS kadang mengukur
+   layar lebih pendek dan menampakkan celah. Isi lembar memakai --aman-lembar supaya tombolnya tidak tertutup. */
+[data-app-guru-shell='true'] .app-lapis {
+	position: fixed;
+	inset: 0 0 calc(-1 * env(safe-area-inset-bottom, 0px));
+	--aman-lembar: calc(2 * env(safe-area-inset-bottom, 0px));
+}
+/* Mulai 640px lembar ini tampil sebagai dialog di tengah layar, jauh dari garis Home */
+@media (min-width: 40rem) {
+	[data-app-guru-shell='true'] .app-lapis-tengah {
+		--aman-lembar: 0px;
+	}
 }
 
 /* Adaptasi warna konten artikel di dalam /app agar kontras di mode gelap & terang */

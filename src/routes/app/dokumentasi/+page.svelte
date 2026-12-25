@@ -73,44 +73,43 @@
 	<title>Dokumentasi Kegiatan - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[680px]">
-	<header
-		class="px-4 pb-3.5 text-[#f7f2ea]"
-		style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
-	>
-		<div class="flex items-start justify-between gap-3">
-			<div class="min-w-0">
-				<a
-					href="/app/pengaturan"
-					class="mb-1.5 inline-flex items-center gap-1 text-[12px] font-bold text-[#f0cfa9] no-underline"
-				>
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-						<path d="m15 18-6-6 6-6" />
-					</svg>
-					<span>Pengaturan</span>
-				</a>
-				<h1 class="font-serif-judul m-0 text-[22px] font-bold text-[#f7f2ea]">
-					Dokumentasi Kegiatan
-				</h1>
-			</div>
+<div class="w-full">
+	<header class="app-kanvas app-kepala">
+		<div class="mx-auto w-full max-w-[680px] px-4 pb-3.5">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0">
+					<a
+						href="/app"
+						class="-mt-2.5 inline-flex min-h-[44px] items-center gap-1 pr-4 text-[13px] font-bold text-[#f0cfa9] no-underline"
+					>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+							<path d="m15 18-6-6 6-6" />
+						</svg>
+						<span>Beranda</span>
+					</a>
+					<h1 class="font-serif-judul m-0 text-[22px] font-bold text-[#f7f2ea]">
+						Dokumentasi Kegiatan
+					</h1>
+				</div>
 
-			{#if amanahApp.aktif}
-				<button
-					type="button"
-					onclick={bukaTambahAlbum}
-					class="mt-2 inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-bold shadow"
-					style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
-				>
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-						<path d="M12 5v14M5 12h14" />
-					</svg>
-					<span>Album</span>
-				</button>
-			{/if}
+				{#if amanahApp.aktif}
+					<button
+						type="button"
+						onclick={bukaTambahAlbum}
+						class="mt-2 inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-bold shadow"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+					>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+							<path d="M12 5v14M5 12h14" />
+						</svg>
+						<span>Album</span>
+					</button>
+				{/if}
+			</div>
 		</div>
 	</header>
 
-	<div class="space-y-3.5 px-3.5 py-3.5 pb-8">
+	<div class="mx-auto w-full max-w-[680px] space-y-3.5 px-3.5 py-3.5 pb-8">
 		<div role="group" aria-label="Kategori dokumentasi" class="flex flex-wrap gap-2">
 			{#each KATEGORI as kat (kat)}
 				<button
@@ -233,13 +232,13 @@
 			aria-modal="true"
 			aria-label="Rincian album {albumDetailKini.judul}"
 			tabindex="-1"
-			class="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4"
+			class="app-lapis app-lapis-tengah z-50 flex items-end justify-center sm:items-center sm:p-4"
 		>
 			<button
 				type="button"
 				aria-label="Tutup galeri album"
 				onclick={() => (albumTerbuka = null)}
-				class="fixed inset-0 border-0 p-0"
+				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
 			></button>
 
@@ -275,7 +274,7 @@
 
 				<div
 					class="flex-1 space-y-3 overflow-y-auto px-4 py-3.5"
-					style="padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));"
+					style="padding-bottom: calc(1.5rem + var(--aman-lembar));"
 				>
 					{#if albumDetailKini.ringkasan}
 						<p class="m-0 text-[13px] leading-relaxed" style="color: var(--app-muted);">
@@ -353,7 +352,7 @@
 			aria-modal="true"
 			aria-label="Pratinjau foto"
 			tabindex="-1"
-			class="fixed inset-0 z-[70] flex flex-col items-center justify-center bg-black/90 p-4"
+			class="app-lapis z-[70] flex flex-col items-center justify-center bg-black/90 p-4"
 		>
 			<button
 				type="button"
@@ -391,7 +390,7 @@
 		<div
 			role="status"
 			aria-live="polite"
-			class="fixed bottom-24 left-1/2 z-[75] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
+			class="fixed bottom-[calc(var(--app-dok)+14px)] left-1/2 z-[75] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
 			style="border: 1px solid rgba(229, 188, 145, 0.35);"
 		>
 			{toast}

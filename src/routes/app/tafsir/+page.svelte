@@ -423,14 +423,14 @@
 	<title>Terjemah &amp; Tafsir - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col">
+<div class="flex min-h-dvh w-full flex-col">
 	{#if mode === 'cari'}
 		<!-- ===================== MODE 1: PENCARIAN TERJEMAH & TAFSIR ===================== -->
 		<header
 			class="sticky top-0 z-20"
 			style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
-			<div class="flex h-[54px] items-center gap-2 px-2.5">
+			<div class="app-pita flex h-[54px] items-center gap-2" style="--tepi: 0.625rem;">
 			<a
 				href="/app"
 				aria-label="Kembali ke Beranda"
@@ -486,8 +486,8 @@
 		<div
 			role="tablist"
 			aria-label="Pilihan bidang pencarian"
-			class="grid shrink-0 grid-cols-3"
-			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			class="app-pita grid shrink-0 grid-cols-3"
+			style="--tepi: 0px; background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
 			{#each [
 				{ id: 'terjemah', label: 'Terjemah' },
@@ -516,7 +516,7 @@
 
 		<!-- Isi Mode 1 -->
 		{#if !kueriAktif}
-			<div class="flex flex-1 flex-col items-center justify-center px-7 py-10 pb-16 text-center">
+			<div class="flex flex-1 flex-col items-center justify-center px-7 pt-10 pb-[calc(var(--app-dok)+4rem)] text-center">
 				<IkonMenu3D jenis="tafsir" ukuran={86} />
 				<h1 class="mt-5 mb-2 text-[16px] font-bold" style="color: var(--app-ink);">
 					Cari Kata dalam Terjemah/Tafsir Al-Qur'an
@@ -535,7 +535,7 @@
 				</button>
 			</div>
 		{:else}
-			<div class="flex-1 space-y-2.5 px-4 py-4 pb-10">
+			<div class="app-pita flex-1 space-y-2.5 pt-4 pb-[calc(var(--app-dok)+2.5rem)]">
 				{#if indeksCariMemuat}
 					<p class="py-8 text-center text-[13.5px]" style="color: var(--app-muted);">
 						Menyiapkan daftar ayat dan terjemahan...
@@ -663,7 +663,7 @@
 			class="sticky top-0 z-20"
 			style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
-			<div class="flex h-[54px] items-center gap-1.5 px-2">
+			<div class="app-pita flex h-[54px] items-center gap-1.5" style="--tepi: 0.5rem;">
 			<button
 				type="button"
 				onclick={() => (mode = 'cari')}
@@ -712,8 +712,8 @@
 
 		<!-- Bar navigasi ayat -->
 		<div
-			class="flex h-[46px] shrink-0 items-center justify-between px-2"
-			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			class="app-pita flex h-[46px] shrink-0 items-center justify-between"
+			style="--tepi: 0.5rem; background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
 			<button
 				type="button"
@@ -756,7 +756,7 @@
 
 		<!-- Kotak teks Arab resmi Ammu (LPMQ Isep Misbah) -->
 		<div
-			class="shrink-0 px-4 pt-4 pb-3"
+			class="app-pita shrink-0 pt-4 pb-3"
 			style="background-color: var(--app-surface-alt); border-bottom: 1px solid var(--app-line);"
 		>
 			{#if teksArabAktif}
@@ -801,8 +801,8 @@
 		<div
 			role="tablist"
 			aria-label="Pilihan terjemah dan tafsir"
-			class="grid shrink-0 grid-cols-3"
-			style="background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
+			class="app-pita grid shrink-0 grid-cols-3"
+			style="--tepi: 0px; background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 		>
 			{#each [
 				{ id: 'terjemah', label: 'Terjemah' },
@@ -830,7 +830,7 @@
 		</div>
 
 		<!-- Isi Terjemah / Tahlili / Wajiz -->
-		<article class="flex-1 px-4.5 py-4.5 pb-12" style="background-color: var(--app-bg);">
+		<article class="app-pita flex-1 pt-4.5 pb-[calc(var(--app-dok)+3rem)]" style="--tepi: 1.125rem; background-color: var(--app-bg);">
 			<p class="m-0 mb-3 text-[12px]" style="color: var(--app-muted-2);">
 				Sumber: Kemenag RI
 			</p>
@@ -909,19 +909,19 @@
 			role="dialog"
 			aria-modal="true"
 			aria-label="Pilih surah dan ayat"
-			class="fixed inset-0 z-50 flex items-end justify-center"
+			class="app-lapis z-50 flex items-end justify-center"
 		>
 			<button
 				type="button"
 				aria-label="Tutup pemilih surah"
 				onclick={() => (pemilihTerbuka = false)}
-				class="fixed inset-0 border-0 p-0"
+				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
 			></button>
 
 			<div
-				class="relative z-10 flex max-h-[82dvh] w-full max-w-[540px] flex-col rounded-t-[24px] px-4 pt-2.5 pb-6"
-				style="background-color: var(--app-sheet-bg); border-top: 1px solid var(--app-accent-border);"
+				class="relative z-10 flex max-h-[82dvh] w-full max-w-[540px] flex-col rounded-t-[24px] px-4 pt-2.5"
+				style="background-color: var(--app-sheet-bg); border-top: 1px solid var(--app-accent-border); padding-bottom: calc(1.5rem + var(--aman-lembar));"
 			>
 				<div class="mx-auto mb-2.5 h-1 w-10 rounded-full" style="background-color: var(--app-line-strong);"></div>
 

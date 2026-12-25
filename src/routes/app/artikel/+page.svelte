@@ -85,44 +85,43 @@
 	<title>Artikel &amp; Kajian - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[680px]">
-	<header
-		class="px-4 pb-3.5 text-[#f7f2ea]"
-		style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
-	>
-		<div class="flex items-start justify-between gap-3">
-			<div class="min-w-0">
-				<span
-					class="inline-block rounded-[6px] px-2 py-0.5 text-[11px] font-bold"
-					style="background-color: rgba(255, 255, 255, 0.14); color: #f0cfa9;"
-				>
-					Literasi Cabang
-				</span>
-				<h1 class="font-serif-judul m-0 mt-1.5 text-[22px] font-bold text-[#f7f2ea]">
-					Artikel &amp; Kajian
-				</h1>
-				<p class="m-0 mt-0.5 text-[12.5px] text-[#f7f2ea]/80">
-					Kajian metode Qiraati, lima pilar program, dan panduan guru.
-				</p>
-			</div>
+<div class="w-full">
+	<header class="app-kanvas app-kepala">
+		<div class="mx-auto w-full max-w-[680px] px-4 pb-3.5">
+			<div class="flex items-start justify-between gap-3">
+				<div class="min-w-0">
+					<span
+						class="inline-block rounded-[6px] px-2 py-0.5 text-[11px] font-bold"
+						style="background-color: rgba(255, 255, 255, 0.14); color: #f0cfa9;"
+					>
+						Literasi Cabang
+					</span>
+					<h1 class="font-serif-judul m-0 mt-1.5 text-[22px] font-bold text-[#f7f2ea]">
+						Artikel &amp; Kajian
+					</h1>
+					<p class="m-0 mt-0.5 text-[12.5px] text-[#f7f2ea]/80">
+						Kajian metode Qiraati, lima pilar program, dan panduan guru.
+					</p>
+				</div>
 
-			{#if amanahApp.aktif}
-				<button
-					type="button"
-					onclick={bukaTulisBaru}
-					class="mt-1 inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-bold shadow"
-					style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
-				>
-					<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
-						<path d="M12 5v14M5 12h14" />
-					</svg>
-					<span>Tulis</span>
-				</button>
-			{/if}
+				{#if amanahApp.aktif}
+					<button
+						type="button"
+						onclick={bukaTulisBaru}
+						class="mt-1 inline-flex min-h-[40px] shrink-0 items-center gap-1 rounded-full px-3.5 text-[12.5px] font-bold shadow"
+						style="background-color: var(--app-accent); color: var(--app-accent-btn-ink);"
+					>
+						<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true">
+							<path d="M12 5v14M5 12h14" />
+						</svg>
+						<span>Tulis</span>
+					</button>
+				{/if}
+			</div>
 		</div>
 	</header>
 
-	<div class="space-y-3.5 px-3.5 py-3.5 pb-6">
+	<div class="mx-auto w-full max-w-[680px] space-y-3.5 px-3.5 py-3.5 pb-6">
 		<!-- Pencarian & kategori -->
 		<div class="relative flex items-center">
 			<svg
@@ -304,7 +303,7 @@
 		<div
 			role="status"
 			aria-live="polite"
-			class="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
+			class="fixed bottom-[calc(var(--app-dok)+14px)] left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
 			style="border: 1px solid rgba(229, 188, 145, 0.35);"
 		>
 			{toast}

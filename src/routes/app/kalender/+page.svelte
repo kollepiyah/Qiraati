@@ -233,27 +233,26 @@
 	<title>Kalender - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[680px]">
+<div class="w-full">
 	<!-- Kepala Qahwa -->
-	<header
-		class="px-4 pb-3.5 text-[#f7f2ea]"
-		style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
-	>
-		<span
-			class="inline-block rounded-[6px] px-2 py-0.5 text-[11px] font-bold"
-			style="background-color: rgba(255, 255, 255, 0.14); color: #f0cfa9;"
-		>
-			{lencanaWilayah}
-		</span>
-		<h1 class="font-serif-judul m-0 mt-1.5 text-[22px] font-bold text-[#f7f2ea]">
-			{judulBulan}
-		</h1>
-		<p class="angka m-0 mt-0.5 text-[13px] font-medium text-[#f0cfa9]">
-			{rentangHijriah}
-		</p>
+	<header class="app-kanvas app-kepala">
+		<div class="mx-auto w-full max-w-[680px] px-4 pb-3.5">
+			<span
+				class="inline-block rounded-[6px] px-2 py-0.5 text-[11px] font-bold"
+				style="background-color: rgba(255, 255, 255, 0.14); color: #f0cfa9;"
+			>
+				{lencanaWilayah}
+			</span>
+			<h1 class="font-serif-judul m-0 mt-1.5 text-[22px] font-bold text-[#f7f2ea]">
+				{judulBulan}
+			</h1>
+			<p class="angka m-0 mt-0.5 text-[13px] font-medium text-[#f0cfa9]">
+				{rentangHijriah}
+			</p>
+		</div>
 	</header>
 
-	<div class="space-y-3 px-3.5 pt-3 pb-6">
+	<div class="mx-auto w-full max-w-[680px] space-y-3 px-3.5 pt-3 pb-6">
 		<!-- Navigasi bulan simetris ala Ammu -->
 		<div
 			class="rounded-[16px] px-3 py-2.5"
@@ -486,19 +485,19 @@
 			aria-modal="true"
 			aria-label="Rincian tanggal dan agenda"
 			tabindex="-1"
-			class="fixed inset-0 z-50 flex items-end justify-center"
+			class="app-lapis z-50 flex items-end justify-center"
 		>
 			<button
 				type="button"
 				aria-label="Tutup rincian"
 				onclick={() => (lembarTerbuka = false)}
-				class="fixed inset-0 border-0 p-0"
+				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
 			></button>
 
 			<div
-				class="relative z-10 max-h-[82dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] px-4 pt-2.5 pb-7"
-				style="background-color: var(--app-sheet-bg); border-top: 1px solid var(--app-accent-border);"
+				class="relative z-10 max-h-[82dvh] w-full max-w-[540px] overflow-y-auto rounded-t-[24px] px-4 pt-2.5"
+				style="background-color: var(--app-sheet-bg); border-top: 1px solid var(--app-accent-border); padding-bottom: calc(1.75rem + var(--aman-lembar));"
 			>
 				<div class="mx-auto mb-2.5 h-1 w-10 rounded-full" style="background-color: var(--app-line-strong);"></div>
 
@@ -670,7 +669,7 @@
 		<div
 			role="status"
 			aria-live="polite"
-			class="fixed bottom-24 left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
+			class="fixed bottom-[calc(var(--app-dok)+14px)] left-1/2 z-[70] -translate-x-1/2 rounded-full bg-[#141c28] px-4 py-2 text-xs font-bold text-[#f7f2ea] shadow-xl"
 			style="border: 1px solid rgba(229, 188, 145, 0.35);"
 		>
 			{toast}

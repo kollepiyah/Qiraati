@@ -154,15 +154,14 @@
 	<title>Pengaturan - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto w-full max-w-[680px]">
-	<header
-		class="px-4 pb-3.5 text-[#f7f2ea]"
-		style="padding-top: calc(env(safe-area-inset-top, 0px) + 16px); background: linear-gradient(180deg, var(--app-kanvas-1) 0%, var(--app-kanvas-2) 100%); border-bottom: 1px solid var(--app-accent-border);"
-	>
-		<h1 class="font-serif-judul m-0 text-[22px] font-bold text-[#f7f2ea]">Pengaturan</h1>
+<div class="w-full">
+	<header class="app-kanvas app-kepala">
+		<div class="mx-auto w-full max-w-[680px] px-4 pb-3.5">
+			<h1 class="font-serif-judul m-0 text-[22px] font-bold text-[#f7f2ea]">Pengaturan</h1>
+		</div>
 	</header>
 
-	<div class="space-y-4 px-3.5 py-4 pb-8">
+	<div class="mx-auto w-full max-w-[680px] space-y-4 px-3.5 py-4 pb-8">
 		<!-- 1. Tampilan -->
 		<section
 			aria-label="Tampilan"
@@ -670,19 +669,19 @@
 			aria-modal="true"
 			aria-label="Masuk Amanah Cabang"
 			tabindex="-1"
-			class="fixed inset-0 z-[60] flex items-end justify-center sm:items-center sm:p-4"
+			class="app-lapis app-lapis-tengah z-[60] flex items-end justify-center sm:items-center sm:p-4"
 		>
 			<button
 				type="button"
 				aria-label="Tutup jendela masuk"
 				onclick={() => (modalMasukBuka = false)}
-				class="fixed inset-0 border-0 p-0"
+				class="absolute inset-0 border-0 p-0"
 				style="background-color: var(--app-sheet-backdrop);"
 			></button>
 
 			<div
 				class="relative z-10 w-full max-w-[420px] rounded-t-[24px] p-5 sm:rounded-[24px]"
-				style="background-color: var(--app-sheet-bg); border: 1px solid var(--app-accent-border); padding-bottom: max(1.5rem, env(safe-area-inset-bottom, 0px));"
+				style="background-color: var(--app-sheet-bg); border: 1px solid var(--app-accent-border); padding-bottom: calc(1.5rem + var(--aman-lembar));"
 			>
 				<div class="flex items-center justify-between gap-2 pb-3" style="border-bottom: 1px solid var(--app-line);">
 					<h2 class="font-serif-judul m-0 text-[18px] font-bold" style="color: var(--app-ink);">

@@ -37,13 +37,13 @@
 	<title>Jadwal Sholat - {idt.nama_navbar || 'iQiraati'}</title>
 </svelte:head>
 
-<div class="mx-auto flex min-h-dvh w-full max-w-[540px] flex-col">
+<div class="flex min-h-dvh w-full flex-col">
 	<!-- Bilah atas -->
 	<header
 		class="sticky top-0 z-20"
 		style="padding-top: env(safe-area-inset-top, 0px); background-color: var(--app-surface); border-bottom: 1px solid var(--app-line);"
 	>
-		<div class="flex h-[54px] items-center justify-between gap-2 px-2.5">
+		<div class="app-pita flex h-[54px] items-center justify-between gap-2" style="--tepi: 0.625rem;">
 		<a
 			href="/app"
 			aria-label="Kembali ke Beranda"
@@ -73,7 +73,7 @@
 		</div>
 	</header>
 
-	<div class="flex-1 space-y-3.5 px-3.5 py-4 pb-8">
+	<div class="app-pita flex-1 space-y-3.5 pt-4 pb-[calc(var(--app-dok)+2rem)]" style="--tepi: 0.875rem;">
 		<!-- Kartu hero hitung mundur -->
 		<section
 			class="relative overflow-hidden rounded-[20px] p-5 text-[#f7f2ea]"
