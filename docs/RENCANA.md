@@ -1,4 +1,4 @@
-# Rencana (diperbarui Boss 24 Des 2026)
+# Rencana (diperbarui Boss 25 Des 2026)
 
 - **Nama aplikasi:** Qiraati - Informasi Qiraati Cabang Sidoarjo
 - **Rencana domain:** `qiraatisidoarjo.com`
@@ -34,6 +34,14 @@
 - **Web publik, aplikasi guru di peramban, dan admin:** **SvelteKit 5** + `@sveltejs/adapter-cloudflare` (Cloudflare Workers) + Tailwind CSS + **Motion & GSAP** (animasi GPU ringan di semua perangkat).
 - **Android:** Kotlin (Jetpack Compose, animasi bawaannya).
 - **Data & login admin:** Supabase terpisah.
+
+## Tampilan aplikasi guru di semua perangkat (Boss 25 Des 2026)
+Berlaku untuk versi peramban sekarang **dan** versi Android nanti.
+- **Tanpa menu samping** di layar selebar apa pun. Semua menu (8 ikon) langsung di Beranda, ditambah navbar bawah.
+- **Navbar bawah berlekuk**, Beranda di tengah. Urutan: Al-Qur'an, Artikel, **Beranda**, Kalender, Pengaturan. Lekuk dan tombol bulat tembaga mengalir ke tab aktif (contoh Boss: "WALLET NAV"). Rumus bentuknya di `src/lib/utils/navLekuk.ts`; Android memakai rumus yang sama.
+- **Mushaf mendatar: halaman selebar layar**, sisanya digulir ke bawah. Mushaf tegak: satu halaman utuh.
+- **Jarak atas dan bawah** selalu dari ukuran sistem (safe-area / WindowInsets), bukan angka tetap, supaya tidak terpotong poni, bilah status, atau garis Home.
+- **Bilah status Android natif seperti Ammu:** tembus pandang (edge-to-edge), kanvas kepala dan motif bintang digambar sampai di baliknya sehingga warnanya ikut tema. Kanvas gelap di kedua tema, jadi ikon jam/baterai terang; di layar mushaf ikonnya mengikuti warna kertas. Saat membaca, bilah sistem boleh disembunyikan dan layar dijaga tetap menyala.
 
 ## Urutan
 1. Kunci desain & motif bintang (menunggu gambar contoh Boss).
