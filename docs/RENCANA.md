@@ -2,7 +2,7 @@
 
 - **Nama aplikasi:** Qiraati - Informasi Qiraati Cabang Sidoarjo
 - **Rencana domain:** `qiraatisidoarjo.com`
-- **Pengguna:** guru Qiraati se-cabang Sidoarjo, tanpa akun login. **Admin:** pengurus cabang, masuk lewat `/admin`.
+- **Pengguna:** guru Qiraati se-cabang Sidoarjo, tanpa akun login. **Admin:** Amanah Cabang, masuk lewat `/admin`.
 
 ## Tiga pintu
 - **Web publik** (`/`): konsep portal modern seperti `almanshur.id` dalam tema **Qahwa** (beranda, profil, dokumentasi kegiatan, artikel, kalender, kontak, dan ajakan pasang aplikasi).
@@ -18,7 +18,7 @@
 1. **Web publik + pengaturan admin** (semua isi tulisan web dapat diedit dari admin, sampai rapi).
 2. **Aplikasi guru** (dipasang di layar utama HP & Android):
    - **Al-Qur'an** seperti di Ammu: mushaf 15 baris 604 halaman, indeks Juz/Surah/Manzil, cari ayat, penanda, terakhir dibaca, murottal, tafsir, tanda Waqaf/Washal/Ibtida'.
-   - **Kalender kegiatan** cabang: Masehi, Hijriah, pasaran, libur nasional, tetap terbaca saat tanpa internet.
+   - **Kalender kegiatan** cabang: Masehi, Hijriah, pasaran (tanpa hari libur nasional), tetap terbaca saat tanpa internet.
 3. **Admin lengkap:** seluruh isi web, artikel, dokumentasi, kalender, tanda waqaf, identitas, qari, koreksi Hijriah, akun admin.
 
 ## Tanda waqaf: cabang sumbernya, Ammu mengikuti
