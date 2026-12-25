@@ -1,21 +1,31 @@
-// State reaktif bersama khusus Editor Tanda Waqaf di /admin agar draf tetap terjaga
-// saat amanah memilih "Simpan draf dulu" dan berpindah tab, serta tersinkron ke Supabase
-// saat diterbitkan agar langsung sampai ke seluruh guru dan siap disinkron ke Ammu.
+// Keadaan bersama penyunting tanda waqaf di /admin. Draf hidup di sini supaya tidak hilang saat amanah
+// berpindah menu; menerbitkannya lewat waqafCabang.ts, aturan yang sama dengan penyunting di layar baca.
 
 import { browser } from '$app/env';
 import {
-	RIWAYAT_WAQAF_BAWAAN,
 	WAQAF_BAWAAN,
 	type JenisWaqaf,
 	type PetaWaqaf,
 	type RiwayatWaqafItem,
 	type TandaWaqaf
 } from '#lib/data/waqafBawaan';
+import { barisKeHalaman, lupakanWaqafSegar, simpanWaqafHalaman } from '#lib/quran/waqafCabang';
+import { ambilSupabase, supabaseTersedia } from '#lib/supabase/client';
+import {
+	waqafRiwayatDariBaris,
+	type BarisWaqafHalamanDb,
+	type BarisWaqafRiwayatDb
+} from '#lib/supabase/pemetaan';
+import type { HasilTerbit } from '#lib/utils/pesanWaqaf';
+import { mulaiRangkaian, sudahTergantikan, type DasarWaqaf } from '#lib/utils/simpanWaqaf';
 import {
 	bersihkanTandaWaqaf,
 	dorongTumpukanUndo,
+	gabungkanSuntingan,
+	geserTumpukan,
 	hitungDiffSemuaHalaman,
 	hitungDiffWaqafHalaman,
+	isiHalamanSama,
 	lakukanRedo,
 	lakukanUndo,
 	muatRiwayatWaqafLokal,
@@ -23,72 +33,119 @@ import {
 	normalisasiHalaman,
 	pulihkanSnapshotRiwayat,
 	ringkasTeksDiff,
-	simpanRiwayatWaqafLokal,
 	simpanWaqafTerbitLokal,
-	terbitkanKeRiwayat
+	sisipkanRiwayat,
+	tandaiVersiTerbit
 } from '#lib/utils/waqafAdmin';
-import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
-import {
-	pesanGalatSupabase,
-	petaWaqafDariBaris,
-	waqafRiwayatDariBaris,
-	waqafRiwayatKeBaris,
-	type BarisWaqafHalamanDb,
-	type BarisWaqafRiwayatDb
-} from '#lib/supabase/pemetaan';
+
+const HALAMAN_SEKALIGUS = 5;
+const MAKS_RIWAYAT = 80;
+const CATATAN_BAWAAN = 'Diterbitkan dari panel Amanah Cabang.';
 
 class WaqafAdminStore {
 	halaman = $state<number>(24);
 	terbit = $state<PetaWaqaf>(structuredClone(WAQAF_BAWAAN));
 	draf = $state<PetaWaqaf>(structuredClone(WAQAF_BAWAAN));
-	riwayat = $state<RiwayatWaqafItem[]>(structuredClone(RIWAYAT_WAQAF_BAWAAN));
+	riwayat = $state<RiwayatWaqafItem[]>([]);
+	statusRiwayat = $state<'memuat' | 'siap' | 'galat'>('memuat');
+	/** null = riwayat semua halaman */
+	saringRiwayat = $state<number | null>(null);
 	undoMap = $state<Record<string, TandaWaqaf[][]>>({});
 	redoMap = $state<Record<string, TandaWaqaf[][]>>({});
 	sudahMuat = $state<boolean>(false);
 	sudahMuatSupabase = $state<boolean>(false);
+	/** Penanda versi isi `terbit` tiap halaman; tidak ada = belum pernah dibaca dari database */
+	private versi: Record<string, Pick<DasarWaqaf, 'versi' | 'oleh'>> = {};
+	private giliranRiwayat = 0;
 
 	muatDariPeramban(): void {
 		if (!browser || this.sudahMuat) return;
 		const awal = muatWaqafTerbitLokal();
 		this.terbit = structuredClone(awal);
 		this.draf = structuredClone(awal);
-		this.riwayat = muatRiwayatWaqafLokal();
+		if (!supabaseTersedia()) {
+			this.riwayat = tandaiVersiTerbit(muatRiwayatWaqafLokal(), awal);
+			this.statusRiwayat = 'siap';
+		}
 		this.sudahMuat = true;
 	}
 
-	async muatDariSupabase(paksa = false): Promise<void> {
+	async muatDariSupabase(paksa = false, saring = this.saringRiwayat): Promise<void> {
 		if (!browser) return;
 		if (this.sudahMuatSupabase && !paksa) return;
 		const sb = ambilSupabase();
 		if (!sb) return;
 
-		try {
-			const [resHal, resRiw] = await Promise.all([
-				sb.from('waqaf_halaman').select('halaman, tanda'),
-				sb.from('waqaf_riwayat').select('*').order('dibuat_pada', { ascending: false }).limit(80)
-			]);
-
-			const punyaDrafAktif = this.ringkasanSemuaDraf().totalPerubahan > 0;
-
-			if (!resHal.error && resHal.data && resHal.data.length > 0) {
-				const petaBaru = petaWaqafDariBaris(resHal.data as BarisWaqafHalamanDb[]);
-				this.terbit = structuredClone(petaBaru);
-				if (!punyaDrafAktif) {
-					this.draf = structuredClone(petaBaru);
-				}
-				simpanWaqafTerbitLokal(petaBaru);
-			}
-
-			if (!resRiw.error && resRiw.data && resRiw.data.length > 0) {
-				const riwBaru = (resRiw.data as BarisWaqafRiwayatDb[]).map(waqafRiwayatDariBaris);
-				this.riwayat = riwBaru;
-				simpanRiwayatWaqafLokal(riwBaru);
-			}
-
+		const [{ data }] = await Promise.all([
+			sb.from('waqaf_halaman').select('halaman, tanda, diperbarui_pada, diperbarui_oleh'),
+			this.muatRiwayat(saring)
+		]);
+		if (data && data.length > 0) {
+			this.pasangTerbitan(data as BarisWaqafHalamanDb[]);
 			this.sudahMuatSupabase = true;
-		} catch {
-			// Tetap gunakan data lokal bila jaringan atau tabel belum siap
 		}
+	}
+
+	/**
+	 * Isi terbaru masuk ke bawah draf. Halaman yang drafnya menyentuh tanda yang sama tetap di dasar lama,
+	 * supaya bentroknya diketahui dan dikabarkan saat diterbitkan.
+	 */
+	private pasangTerbitan(baris: BarisWaqafHalamanDb[]): void {
+		const terbit = $state.snapshot(this.terbit);
+		const draf = $state.snapshot(this.draf);
+		const undo = $state.snapshot(this.undoMap);
+		const redo = $state.snapshot(this.redoMap);
+		const terbaru = new Map(baris.map((b) => [String(b.halaman), barisKeHalaman(b)]));
+		const salinan: PetaWaqaf = {};
+
+		for (const k of new Set([...Object.keys(terbit), ...Object.keys(draf), ...terbaru.keys()])) {
+			const lama = terbit[k] ?? [];
+			const baru: DasarWaqaf = terbaru.get(k) ?? { tanda: [], versi: null };
+			salinan[k] = lama;
+			if (sudahTergantikan(baru, { tanda: lama, ...this.versi[k] })) continue;
+			salinan[k] = baru.tanda;
+			const gabung = gabungkanSuntingan(lama, draf[k] ?? lama, baru.tanda, 'saya');
+			if (gabung.bentrok.length > 0) continue;
+			if (!isiHalamanSama(lama, baru.tanda)) {
+				if (undo[k]) undo[k] = geserTumpukan(undo[k], lama, baru.tanda);
+				if (redo[k]) redo[k] = geserTumpukan(redo[k], lama, baru.tanda);
+			}
+			terbit[k] = baru.tanda;
+			draf[k] = gabung.tanda;
+			this.versi[k] = { versi: baru.versi, oleh: baru.oleh };
+		}
+
+		this.terbit = terbit;
+		this.draf = draf;
+		this.undoMap = undo;
+		this.redoMap = redo;
+		this.riwayat = tandaiVersiTerbit($state.snapshot(this.riwayat), terbit);
+		simpanWaqafTerbitLokal(salinan);
+		lupakanWaqafSegar();
+	}
+
+	/** Daftar umum hanya memuat versi-versi terbaru; versi lama satu halaman dicari lewat saringan halamannya. */
+	async muatRiwayat(halaman: number | null): Promise<void> {
+		const sb = ambilSupabase();
+		if (sb && halaman !== this.saringRiwayat) this.riwayat = [];
+		this.saringRiwayat = halaman;
+		if (!sb) return;
+
+		this.statusRiwayat = 'memuat';
+		const giliran = ++this.giliranRiwayat;
+		let kueri = sb.from('waqaf_riwayat').select('*');
+		if (halaman !== null) kueri = kueri.eq('halaman', halaman);
+		const { data, error } = await kueri
+			.order('dibuat_pada', { ascending: false })
+			.limit(MAKS_RIWAYAT);
+		if (giliran !== this.giliranRiwayat) return;
+		if (error) {
+			this.statusRiwayat = 'galat';
+			return;
+		}
+		const daftar = (data as BarisWaqafRiwayatDb[]).map(waqafRiwayatDariBaris);
+		this.riwayat = tandaiVersiTerbit(daftar, $state.snapshot(this.terbit));
+		this.statusRiwayat = 'siap';
 	}
 
 	ambilDaftarDraf(hal: number): TandaWaqaf[] {
@@ -210,90 +267,75 @@ class WaqafAdminStore {
 		this.redoMap = {};
 	}
 
-	async terbitkanSemuaDraf(
-		oleh: string,
-		catatan = ''
-	): Promise<{
-		jumlahHalaman: number;
-		totalPerubahan: number;
-		ringkas: string;
-		tersinkron: boolean;
-		galat?: string;
-	}> {
-		const ringkasan = this.ringkasanSemuaDraf();
-		if (ringkasan.totalPerubahan === 0) {
-			return { jumlahHalaman: 0, totalPerubahan: 0, ringkas: '', tersinkron: false };
-		}
-
-		let riwayatBaru = structuredClone($state.snapshot(this.riwayat));
-		const terbitBaru = structuredClone($state.snapshot(this.terbit));
-		const potonganRingkas: string[] = [];
-		const entriBaruIds: string[] = [];
-
-		for (const hal of ringkasan.halamanBerubah) {
-			const k = String(hal);
-			const diff = ringkasan.rincianPerHalaman[k]!;
-			const teksDiff = ringkasTeksDiff(diff);
-			potonganRingkas.push(`Hal. ${hal} (${teksDiff})`);
-			const daftarBaru = structuredClone($state.snapshot(this.draf[k] ?? []));
-			if (daftarBaru.length > 0) terbitBaru[k] = daftarBaru;
-			else delete terbitBaru[k];
-
-			riwayatBaru = terbitkanKeRiwayat(riwayatBaru, {
-				halaman: hal,
-				oleh,
-				ringkas: teksDiff || `${diff.total} perubahan`,
-				catatan,
-				snapshot: daftarBaru
-			});
-			if (riwayatBaru[0]) entriBaruIds.push(riwayatBaru[0].id);
-		}
-
-		const hasil = {
-			jumlahHalaman: ringkasan.halamanBerubah.length,
-			totalPerubahan: ringkasan.totalPerubahan,
-			ringkas: potonganRingkas.join('; ')
+	/** Halaman demi halaman: satu yang bentrok atau gagal tidak menahan yang lain, dan drafnya tetap ada. */
+	async terbitkanSemuaDraf(oleh: string, catatan = ''): Promise<HasilTerbit> {
+		const hasil: HasilTerbit = {
+			terbit: [],
+			bentrok: [],
+			galat: '',
+			tersinkron: supabaseTersedia()
 		};
+		const antre = this.ringkasanSemuaDraf().halamanBerubah;
+		while (antre.length > 0 && !hasil.galat) {
+			const giliran = antre.splice(0, HALAMAN_SEKALIGUS);
+			await Promise.all(giliran.map((hal) => this.terbitkanHalaman(hal, oleh, catatan, hasil)));
+		}
+		hasil.terbit.sort((a, b) => a.halaman - b.halaman);
+		hasil.bentrok.sort((a, b) => a.halaman - b.halaman);
+		return hasil;
+	}
 
-		// Draf baru ditandai terbit setelah database menerima, supaya gagal terbit tidak menghapus pekerjaan
-		const akses = await siapkanTulisAmanah();
-		if (akses.jenis === 'galat') return { ...hasil, tersinkron: false, galat: akses.galat };
-		if (akses.jenis === 'siap') {
-			const { sb } = akses;
-			const waktuIso = new Date().toISOString();
-			const { error: errHal } = await sb.from('waqaf_halaman').upsert(
-				ringkasan.halamanBerubah.map((hal) => ({
-					halaman: hal,
-					tanda: terbitBaru[String(hal)] ?? [],
-					diperbarui_pada: waktuIso,
-					diperbarui_oleh: oleh
-				}))
-			);
-			if (errHal) return { ...hasil, tersinkron: false, galat: pesanGalatSupabase(errHal) };
-
-			// Nonaktifkan status aktif lama pada halaman yang diubah, lalu simpan entri riwayat baru
-			await sb
-				.from('waqaf_riwayat')
-				.update({ aktif: false })
-				.in('halaman', ringkasan.halamanBerubah);
-
-			const entriTerbaru = riwayatBaru
-				.filter((r) => entriBaruIds.includes(r.id))
-				.map((r) => ({ ...waqafRiwayatKeBaris(r), dibuat_pada: waktuIso }));
-			if (entriTerbaru.length > 0) {
-				await sb.from('waqaf_riwayat').upsert(entriTerbaru);
-			}
+	private async terbitkanHalaman(
+		halaman: number,
+		oleh: string,
+		catatan: string,
+		hasil: HasilTerbit
+	): Promise<void> {
+		const k = String(halaman);
+		const dasar: DasarWaqaf = { tanda: $state.snapshot(this.terbit[k] ?? []), ...this.versi[k] };
+		const dikirim = $state.snapshot(this.draf[k] ?? []);
+		const res = await simpanWaqafHalaman({
+			halaman,
+			dasar,
+			tanda: dikirim,
+			oleh,
+			catatan: catatan.trim() || CATATAN_BAWAAN,
+			saatBentrok: 'berhenti',
+			rangkaian: mulaiRangkaian(halaman, dasar.tanda)
+		});
+		if (res.jenis === 'galat') {
+			hasil.galat ||= res.galat;
+			return;
 		}
 
-		this.terbit = terbitBaru;
-		this.draf = structuredClone(terbitBaru);
-		this.riwayat = riwayatBaru;
-		this.undoMap = {};
-		this.redoMap = {};
-		simpanWaqafTerbitLokal(terbitBaru);
-		simpanRiwayatWaqafLokal(riwayatBaru);
+		const { tanda: tayang, versi, oleh: olehTayang } = res.dasar;
+		const bentrok = res.jenis === 'bentrok';
+		const drafBaru = bentrok ? res.gabungan : tayang;
+		// Yang disunting selagi menerbitkan tetap menjadi draf
+		const drafKini = $state.snapshot(this.draf[k] ?? []);
+		this.versi[k] = { versi, oleh: olehTayang };
+		this.terbit = { ...this.terbit, [k]: tayang };
+		this.draf = {
+			...this.draf,
+			[k]: gabungkanSuntingan(dikirim, drafKini, drafBaru, 'saya').tanda
+		};
+		const geser = (tumpukan: TandaWaqaf[][] = []) =>
+			bentrok ? geserTumpukan($state.snapshot(tumpukan), dasar.tanda, tayang) : [];
+		this.undoMap = { ...this.undoMap, [k]: geser(this.undoMap[k]) };
+		this.redoMap = { ...this.redoMap, [k]: geser(this.redoMap[k]) };
 
-		return { ...hasil, tersinkron: akses.jenis === 'siap' };
+		if (bentrok) {
+			hasil.bentrok.push({ halaman, jumlah: res.jumlah, olehLain: res.olehLain });
+			return;
+		}
+		hasil.terbit.push({
+			halaman,
+			ringkas: ringkasTeksDiff(hitungDiffWaqafHalaman(dasar.tanda, dikirim)),
+			olehLain: res.olehLain,
+			galatRiwayat: res.galatRiwayat
+		});
+		const riwayat = sisipkanRiwayat($state.snapshot(this.riwayat), res.entri, MAKS_RIWAYAT);
+		this.riwayat = tandaiVersiTerbit(riwayat, $state.snapshot(this.terbit));
 	}
 
 	pulihkanVersiSebagaiDraf(idRiwayat: string): { halaman: number; ringkas: string } | null {

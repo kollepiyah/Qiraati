@@ -1,25 +1,34 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import {
 	bersihkanDaftarTanda,
 	bersihkanTandaWaqaf,
+	buatEntriRiwayat,
 	dorongTumpukanUndo,
+	gabungkanSuntingan,
 	geserUrutan,
 	hitungDiffSemuaHalaman,
 	hitungDiffWaqafHalaman,
+	idRiwayatBaru,
+	isiHalamanSama,
 	lakukanRedo,
 	lakukanUndo,
+	muatWaqafTerbitLokal,
 	normalisasiHalaman,
 	perkiraanJuz,
 	pulihkanSnapshotRiwayat,
 	ringkasTeksDiff,
+	simpanHalamanTerbitLokal,
+	simpanWaqafTerbitLokal,
+	sisipkanRiwayat,
 	susunGarisWaqaf,
-	terbitkanKeRiwayat,
+	tandaiVersiTerbit,
 	urlAudioContohQari,
 	urlGambarMushaf,
 	validasiPengurusBaru,
 	validasiQariBaru
 } from './waqafAdmin';
 import {
+	KUNCI_WAQAF_TERBIT,
 	PENGURUS_BAWAAN,
 	QARI_BAWAAN,
 	RIWAYAT_WAQAF_BAWAAN,
@@ -147,22 +156,181 @@ describe('Diff per tanda, Undo/Redo, dan Riwayat Terbitan', () => {
 	});
 
 	it('menerbitkan versi baru ke riwayat dan memulihkan snapshot versi lama', () => {
-		const baru = terbitkanKeRiwayat(RIWAYAT_WAQAF_BAWAAN, {
+		const isi = (WAQAF_BAWAAN['24'] ?? []).slice(1);
+		const entri = buatEntriRiwayat({
 			halaman: 24,
-			oleh: 'Pengurus Uji',
-			ringkas: '1 ditambah',
+			oleh: 'Amanah Uji',
+			ringkas: '1 dihapus',
 			catatan: 'Uji terbit',
-			snapshot: WAQAF_BAWAAN['24'] ?? [],
+			snapshot: isi,
 			id: 'rev-uji'
 		});
-		expect(baru[0]?.id).toBe('rev-uji');
-		expect(baru[0]?.aktif).toBe(true);
-		expect(baru.filter((r) => r.halaman === 24 && r.aktif)).toHaveLength(1);
+		const baru = tandaiVersiTerbit(sisipkanRiwayat(RIWAYAT_WAQAF_BAWAAN, [entri]), { '24': isi });
+		expect(baru.map((r) => r.id)).toEqual(['rev-uji', 'rev-2', 'rev-1']);
+		expect(baru.filter((r) => r.aktif).map((r) => r.id)).toEqual(['rev-uji']);
 
 		const pulih = pulihkanSnapshotRiwayat(baru, 'rev-1');
 		expect(pulih).not.toBeNull();
 		expect(pulih?.halaman).toBe(24);
 		expect(pulih?.tanda).toHaveLength(0);
+	});
+
+	it('memakai satu baris riwayat untuk satu rangkaian suntingan', () => {
+		const dasar = { halaman: 5, oleh: 'siti', ringkas: '1 ditambah', catatan: '', id: 'rev-sesi' };
+		const pertama = sisipkanRiwayat([], [buatEntriRiwayat({ ...dasar, snapshot: [] })]);
+		const kedua = sisipkanRiwayat(pertama, [
+			buatEntriRiwayat({ ...dasar, ringkas: '2 ditambah', snapshot: [] })
+		]);
+		expect(kedua).toHaveLength(1);
+		expect(kedua[0]?.ringkas).toBe('2 ditambah');
+	});
+
+	it('memberi id riwayat berbeda untuk halaman yang terbit pada saat yang sama', () => {
+		const kini = Date.UTC(2026, 11, 25);
+		const id = Array.from({ length: 40 }, (_, i) => idRiwayatBaru(i + 1, kini));
+		expect(new Set(id).size).toBe(40);
+		expect(idRiwayatBaru(7, kini)).not.toBe(idRiwayatBaru(7, kini));
+	});
+
+	it('menulis waktu riwayat dalam WIB, di zona waktu mana pun perangkatnya', () => {
+		const entri = buatEntriRiwayat({
+			halaman: 2,
+			oleh: '',
+			ringkas: '',
+			catatan: '',
+			snapshot: [],
+			kini: Date.UTC(2026, 11, 24, 17, 5)
+		});
+		expect(entri.waktu).toBe('25 Des 2026, 00.05 WIB');
+		expect(entri.oleh).toBe('Amanah Cabang');
+	});
+
+	it('menandai versi terbit dari isi yang tayang, bukan dari penanda yang tersimpan', () => {
+		const a: TandaWaqaf[] = [{ id: 'a', jenis: 'waqaf', x1: 10, x2: 20, y: 10 }];
+		const b: TandaWaqaf[] = [{ id: 'b', jenis: 'washal', x1: 30, x2: 40, y: 20 }];
+		const entri = (id: string, halaman: number, snapshot: TandaWaqaf[], aktif: boolean) => ({
+			...buatEntriRiwayat({ halaman, oleh: 'x', ringkas: 'x', catatan: '', snapshot, id }),
+			aktif
+		});
+		const riwayat = [
+			entri('baru', 5, a, false),
+			entri('kosong', 6, [], false),
+			entri('tengah', 5, b, true),
+			entri('lama', 5, b, true)
+		];
+		const aktif = (terbit: Record<string, TandaWaqaf[]>) =>
+			tandaiVersiTerbit(riwayat, terbit)
+				.filter((r) => r.aktif)
+				.map((r) => r.id);
+		expect(aktif({ '5': b, '6': a })).toEqual(['tengah']);
+		// Halaman tanpa tanda terbit cocok dengan versi kosong
+		expect(aktif({ '5': [] })).toEqual(['kosong']);
+	});
+});
+
+describe('Menggabungkan suntingan dua amanah pada halaman yang sama', () => {
+	const t = (id: string, x1: number, jenis: TandaWaqaf['jenis'] = 'waqaf'): TandaWaqaf => ({
+		id,
+		jenis,
+		x1,
+		x2: x1 + 10,
+		y: 50
+	});
+	const dasar = [t('a', 10), t('b', 30), t('c', 50)];
+	const id = (daftar: TandaWaqaf[]) => daftar.map((x) => x.id).sort();
+
+	it('menyatukan tambahan dan penghapusan yang tidak menyentuh tanda yang sama', () => {
+		const saya = [t('a', 10), t('c', 50), t('s', 70)]; // b dihapus, s ditambah
+		const terbaru = [t('a', 10, 'washal'), t('b', 30), t('c', 50), t('o', 85)]; // a diganti, o ditambah
+		const hasil = gabungkanSuntingan(dasar, saya, terbaru, 'terbaru');
+		expect(hasil.bentrok).toEqual([]);
+		expect(id(hasil.tanda)).toEqual(['a', 'c', 'o', 's']);
+		expect(hasil.tanda.find((x) => x.id === 'a')?.jenis).toBe('washal');
+	});
+
+	it('melaporkan bentrok bila tanda yang sama diubah berbeda, lalu menuruti pilihan pemenang', () => {
+		const saya = [t('a', 10, 'ibtida'), t('b', 30), t('c', 50)];
+		const terbaru = [t('a', 10, 'washal'), t('b', 30), t('c', 50)];
+		const ikutTerbaru = gabungkanSuntingan(dasar, saya, terbaru, 'terbaru');
+		expect(ikutTerbaru.bentrok).toEqual(['a']);
+		expect(ikutTerbaru.tanda.find((x) => x.id === 'a')?.jenis).toBe('washal');
+		const ikutSaya = gabungkanSuntingan(dasar, saya, terbaru, 'saya');
+		expect(ikutSaya.bentrok).toEqual(['a']);
+		expect(ikutSaya.tanda.find((x) => x.id === 'a')?.jenis).toBe('ibtida');
+	});
+
+	it('menganggap bentrok bila yang satu menghapus dan yang lain mengganti', () => {
+		const saya = [t('b', 30), t('c', 50)];
+		const terbaru = [t('a', 10, 'washal'), t('b', 30), t('c', 50)];
+		expect(id(gabungkanSuntingan(dasar, saya, terbaru, 'terbaru').tanda)).toEqual(['a', 'b', 'c']);
+		expect(id(gabungkanSuntingan(dasar, saya, terbaru, 'saya').tanda)).toEqual(['b', 'c']);
+		expect(gabungkanSuntingan(dasar, saya, terbaru, 'saya').bentrok).toEqual(['a']);
+	});
+
+	it('tidak menganggap bentrok bila keduanya melakukan hal yang sama', () => {
+		const sama = [t('a', 10, 'washal'), t('b', 30)];
+		const hasil = gabungkanSuntingan(dasar, sama, structuredClone(sama), 'terbaru');
+		expect(hasil.bentrok).toEqual([]);
+		expect(isiHalamanSama(hasil.tanda, sama)).toBe(true);
+	});
+
+	it('cukup memasang satu tanda bila dua orang menandai kata yang sama dengan jenis yang sama', () => {
+		const saya = [...dasar, t('saya', 70)];
+		const terbaru = [...dasar, t('orang', 70.2)];
+		expect(id(gabungkanSuntingan(dasar, saya, terbaru, 'saya').tanda)).toEqual(['a', 'b', 'c', 'orang']);
+		// Jenis berbeda di kata yang sama memang sah: waqaf dan ibtida' menjadi garis belah
+		const beda = [...dasar, t('orang', 70.2, 'ibtida')];
+		expect(id(gabungkanSuntingan(dasar, saya, beda, 'saya').tanda)).toEqual(['a', 'b', 'c', 'orang', 'saya']);
+	});
+
+	it('menghapus semua tanda tidak ikut menghapus tanda yang baru dipasang orang lain', () => {
+		const terbaru = [...dasar, t('o', 85)];
+		expect(id(gabungkanSuntingan(dasar, [], terbaru, 'terbaru').tanda)).toEqual(['o']);
+	});
+
+	it('memindahkan langkah Undo ke atas keadaan terbaru tanpa membuang kerja orang lain', () => {
+		const terkirim = [...dasar, t('s', 70)];
+		const hasilSimpan = [...terkirim, t('o', 85)];
+		const undo = gabungkanSuntingan(terkirim, dasar, hasilSimpan, 'saya').tanda;
+		expect(id(undo)).toEqual(['a', 'b', 'c', 'o']);
+	});
+});
+
+describe('Simpanan tanda waqaf di perangkat', () => {
+	const isi = new Map<string, string>();
+	beforeEach(() => {
+		isi.clear();
+		vi.stubGlobal('localStorage', {
+			getItem: (k: string) => isi.get(k) ?? null,
+			setItem: (k: string, v: string) => void isi.set(k, v),
+			removeItem: (k: string) => void isi.delete(k)
+		});
+	});
+	afterEach(() => vi.unstubAllGlobals());
+
+	it('memakai salinan bawaan selama perangkat belum pernah menerima data cabang', () => {
+		expect(Object.keys(muatWaqafTerbitLokal())).toHaveLength(40);
+		expect(muatWaqafTerbitLokal()['6']?.length).toBeGreaterThan(0);
+	});
+
+	it('halaman yang dikosongkan cabang tetap kosong saat dibaca tanpa internet', () => {
+		const peta = structuredClone(WAQAF_BAWAAN);
+		peta['6'] = [];
+		simpanWaqafTerbitLokal(peta);
+		expect(muatWaqafTerbitLokal()['6']).toEqual([]);
+
+		// Simpanan dari versi lama tidak mencantumkan halaman kosong sama sekali
+		const { '6': _buang, ...tanpaEnam } = structuredClone(WAQAF_BAWAAN);
+		isi.set(KUNCI_WAQAF_TERBIT, JSON.stringify(tanpaEnam));
+		expect(muatWaqafTerbitLokal()['6'] ?? []).toEqual([]);
+		expect(muatWaqafTerbitLokal()['5']?.length).toBeGreaterThan(0);
+	});
+
+	it('menyimpan satu halaman tanpa menghilangkan halaman lain', () => {
+		simpanHalamanTerbitLokal(24, []);
+		const peta = muatWaqafTerbitLokal();
+		expect(peta['24']).toEqual([]);
+		expect(Object.keys(peta)).toHaveLength(40);
 	});
 });
 

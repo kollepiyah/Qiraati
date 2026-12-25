@@ -8,6 +8,7 @@
 	import { labelJumlahFoto } from '#lib/utils/album';
 	import { slugUnik } from '#lib/utils/artikel';
 	import { tanggalWibIso } from '#lib/utils/kunjungan';
+	import { pesanTerbit, terbitTuntas } from '#lib/utils/pesanWaqaf';
 	import { hitungHijriah, hitungPasaran, labelJenisAgenda } from '#lib/utils/tanggal';
 	import { VERSI_APLIKASI } from '#lib/utils/versi';
 	import InputGambar from '#lib/components/admin/InputGambar.svelte';
@@ -226,16 +227,13 @@
 
 		if (aksi === 'terbitkan') {
 			const hasil = await waqafAdmin.terbitkanSemuaDraf(namaAkunTampil);
-			if (hasil.galat) {
+			const pesan = pesanTerbit(hasil, namaAkunTampil);
+			if (!terbitTuntas(hasil)) {
 				// Tetap di sini: pindah atau keluar sekarang membuat draf yang gagal terbit terlupakan
-				beriKabar(`Tanda waqaf belum terbit, drafnya masih ada di sini: ${hasil.galat}`, true);
+				beriKabar(pesan, true);
 				return;
 			}
-			if (hasil.totalPerubahan > 0) {
-				beriKabar(
-					`Perubahan tanda waqaf (${hasil.ringkas}) diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
-				);
-			}
+			if (pesan) beriKabar(pesan);
 		} else if (aksi === 'abaikan') {
 			waqafAdmin.buangSemuaDraf();
 			beriKabar('Perubahan draf tanda waqaf diabaikan.');
@@ -2380,7 +2378,7 @@
 				</div>
 
 				<p class="text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-					Masih ada <strong class="text-[#1a2332]">{jumlahDrafWaqaf} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru belum menerimanya dan Ammu belum mengambil perubahan tersebut.
+					Masih ada <strong class="text-[#1a2332]">{jumlahDrafWaqaf} perubahan tanda waqaf</strong> yang belum diterbitkan. Selama belum diterbitkan, guru belum menerimanya.
 				</p>
 
 				<div class="flex flex-col gap-2 pt-1 sm:flex-row sm:flex-wrap sm:justify-end">

@@ -211,7 +211,8 @@ export function pesanGalatSupabase(
 	if (code === '23505' || rendah.includes('duplicate key')) {
 		return 'Data dengan identitas atau alamat tautan tersebut sudah ada.';
 	}
-	if (rendah.includes('failed to fetch') || rendah.includes('network')) {
+	// Safari menyebutnya "Load failed"
+	if (/failed to fetch|load failed|network/.test(rendah)) {
 		return 'Sambungan ke layanan data sedang terputus. Periksa internet lalu coba lagi.';
 	}
 	return msg || bawaan;
@@ -431,18 +432,16 @@ export function amanahKeBaris(item: AkunPengurusItem): BarisAmanahDb {
 	};
 }
 
+/** Halaman yang sengaja dikosongkan tetap dicatat sebagai [], supaya bedanya dengan "belum dimuat" jelas. */
 export function petaWaqafDariBaris(rows: BarisWaqafHalamanDb[]): PetaWaqaf {
 	const peta: PetaWaqaf = {};
 	for (const row of rows) {
 		const hal = Math.trunc(Number(row.halaman) || 0);
 		if (hal < 1 || hal > 604) continue;
 		const daftarMentah = Array.isArray(row.tanda) ? row.tanda : [];
-		const bersih = daftarMentah
+		peta[String(hal)] = daftarMentah
 			.map((t) => bersihkanTandaWaqaf(t as Partial<TandaWaqaf>))
 			.filter((t): t is TandaWaqaf => t !== null);
-		if (bersih.length > 0) {
-			peta[String(hal)] = bersih;
-		}
 	}
 	return peta;
 }

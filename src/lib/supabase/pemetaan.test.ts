@@ -140,10 +140,13 @@ describe('Pemetaan baris Supabase iQiraati', () => {
 					{ id: 'rusak', jenis: 'aneh', x1: 1, x2: 2, y: 3 }
 				]
 			},
-			{ halaman: 999, tanda: [{ id: 't2', jenis: 'washal', x1: 10, x2: 20, y: 30 }] }
+			{ halaman: 999, tanda: [{ id: 't2', jenis: 'washal', x1: 10, x2: 20, y: 30 }] },
+			{ halaman: 6, tanda: [] }
 		]);
-		expect(Object.keys(peta)).toEqual(['24']);
+		expect(Object.keys(peta)).toEqual(['6', '24']);
 		expect(peta['24']).toHaveLength(1);
+		// Halaman yang dikosongkan cabang harus sampai ke perangkat sebagai kosong, bukan "tidak ada kabar"
+		expect(peta['6']).toEqual([]);
 
 		const riw = {
 			id: 'rev-1',
@@ -166,6 +169,10 @@ describe('Pemetaan baris Supabase iQiraati', () => {
 		expect(pesanGalatSupabase({ message: 'Invalid login credentials' })).toContain('Username atau kata sandi');
 		expect(pesanGalatSupabase({ code: '42501', message: 'row-level security' })).toContain('Amanah Cabang aktif');
 		expect(pesanGalatSupabase({ code: 'PGRST205' })).toContain('migrasi SQL');
+		// Safari di iPhone menyebut sambungan putus dengan kalimatnya sendiri
+		for (const message of ['TypeError: Failed to fetch', 'TypeError: Load failed']) {
+			expect(pesanGalatSupabase({ message })).toContain('Periksa internet');
+		}
 	});
 
 	it('menganggap gagal bila database menjawab tanpa satu baris pun yang berubah', () => {

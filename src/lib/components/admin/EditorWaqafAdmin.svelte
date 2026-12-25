@@ -15,6 +15,7 @@
 		urlGambarMushaf,
 		type GarisWaqaf
 	} from '#lib/utils/waqafAdmin';
+	import { pesanTerbit, terbitTuntas } from '#lib/utils/pesanWaqaf';
 	import { waqafAdmin } from './waqafState.svelte';
 
 	interface Props {
@@ -60,6 +61,11 @@
 	const ringkasanSemua = $derived(waqafAdmin.ringkasanSemuaDraf());
 	const bisaUndo = $derived(waqafAdmin.bisaUndo(halaman));
 	const bisaRedo = $derived(waqafAdmin.bisaRedo(halaman));
+	const daftarRiwayat = $derived(
+		waqafAdmin.riwayat.filter(
+			(r) => waqafAdmin.saringRiwayat === null || r.halaman === waqafAdmin.saringRiwayat
+		)
+	);
 
 	const daftarTandaTerpilih = $derived(
 		tandaTerpilihIds
@@ -257,20 +263,28 @@
 		sedangTerbit = true;
 		const hasil = await waqafAdmin.terbitkanSemuaDraf(namaPengurus, catatanTerbit);
 		sedangTerbit = false;
-		if (hasil.galat) {
+		const pesan = pesanTerbit(hasil, namaPengurus);
+		if (!terbitTuntas(hasil)) {
 			// Dialog dibiarkan terbuka: drafnya utuh, tinggal ditekan lagi
-			galatTerbit = `Belum terbit, drafnya masih ada di sini: ${hasil.galat}`;
+			galatTerbit = pesan;
 			return;
 		}
 		dialogTerbitTerbuka = false;
 		catatanTerbit = '';
 		pratinjauBaru = null;
 		tandaTerpilihIds = [];
-		if (hasil.totalPerubahan > 0) {
-			onPesan(
-				`Perubahan tanda waqaf (${hasil.ringkas}) berhasil diterbitkan${hasil.tersinkron ? ' ke Supabase' : ''}. Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).`
-			);
-		}
+		if (pesan) onPesan(pesan);
+	}
+
+	function bukaDialogTerbit() {
+		galatTerbit = '';
+		dialogTerbitTerbuka = true;
+	}
+
+	function bukaRiwayat() {
+		tabAktif = 'riwayat';
+		// Saringan "halaman ini saja" mengikuti halaman yang sedang disunting
+		void waqafAdmin.muatDariSupabase(true, waqafAdmin.saringRiwayat === null ? null : halaman);
 	}
 
 	function konfirmasiBuangDraf() {
@@ -316,7 +330,7 @@
 				{/if}
 			</div>
 			<p class="mt-1 text-xs leading-relaxed text-[#4f5b6d] sm:text-sm">
-				Perubahan disimpan sebagai draf dulu. Setelah diterbitkan, sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda). Tanda pribadi di Ammu tetap terjaga.
+				Perubahan disimpan sebagai draf dulu. Setelah diterbitkan, guru menerimanya begitu membuka aplikasi dengan internet. Ammu belum tersambung, jadi tanda di sana belum ikut berubah.
 			</p>
 		</div>
 
@@ -331,11 +345,11 @@
 			</button>
 			<button
 				type="button"
-				onclick={() => (tabAktif = 'riwayat')}
+				onclick={bukaRiwayat}
 				aria-pressed={tabAktif === 'riwayat'}
 				class="btn btn-sm btn-kotak {tabAktif === 'riwayat' ? 'btn-gelap' : 'btn-garis'}"
 			>
-				Riwayat Terbitan ({waqafAdmin.riwayat.length})
+				Riwayat Terbitan
 			</button>
 		</div>
 	</div>
@@ -771,12 +785,12 @@
 							<strong>{ringkasTeksDiff(diffHalaman) || 'perubahan berada di halaman lain'}</strong>.
 						</p>
 						<p class="text-xs leading-relaxed text-[#4f5b6d]">
-							Sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda). Tanda pribadi di Ammu tetap terjaga.
+							Guru baru menerimanya setelah draf ini diterbitkan.
 						</p>
 						<div class="flex flex-wrap gap-2">
 							<button
 								type="button"
-								onclick={() => (dialogTerbitTerbuka = true)}
+								onclick={bukaDialogTerbit}
 								class="btn btn-sm btn-gelap btn-kotak"
 							>
 								Terbitkan Perubahan
@@ -791,7 +805,7 @@
 						</div>
 					{:else}
 						<p class="text-xs leading-relaxed text-[#4f5b6d]">
-							Halaman ini sudah sesuai terbitan cabang yang tampil di aplikasi guru. Ammu mengambil perubahan cabang secara berkala per tanda paling lama sekitar 1 jam, sedangkan tanda pribadi di Ammu tetap terjaga.
+							Halaman ini sudah sesuai terbitan cabang yang tampil di aplikasi guru.
 						</p>
 					{/if}
 				</div>
@@ -965,7 +979,7 @@
 						</button>
 						<button
 							type="button"
-							onclick={() => (dialogTerbitTerbuka = true)}
+							onclick={bukaDialogTerbit}
 							class="btn btn-sm btn-gelap btn-kotak !min-h-[36px] !px-3 !text-xs"
 						>
 							Terbitkan
@@ -982,44 +996,82 @@
 		<!-- TAB RIWAYAT TERBITAN & ROLLBACK -->
 		<div class="space-y-4">
 			<div class="rounded-2xl border border-[#e4dbc9] bg-[#f2e5d3]/55 px-4 py-3 text-xs leading-relaxed text-[#1a2332]">
-				Mengembalikan versi lama akan memuatnya sebagai <strong>draf baru</strong> agar bisa diperiksa dulu. Setelah diterbitkan, sampai ke semua guru sekarang, dan ke Ammu paling lama sekitar 1 jam (hanya perubahan per tanda).
+				Suntingan dari panel maupun dari layar baca tercatat di sini. Mengembalikan versi lama akan memuatnya sebagai <strong>draf baru</strong> agar bisa diperiksa dulu; guru baru menerimanya setelah draf itu diterbitkan.
 			</div>
 
-			<div class="divide-y divide-[#e4dbc9] overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white">
-				{#each waqafAdmin.riwayat as r (r.id)}
-					<div class="flex flex-wrap items-start justify-between gap-3 p-4">
-						<div class="min-w-0 flex-1 space-y-1">
-							<div class="text-sm font-bold text-[#1a2332]">
-								Halaman {r.halaman}, {r.ringkas}
-							</div>
-							<div class="angka flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#4f5b6d]">
-								<span>Oleh {r.oleh}</span>
-								<span>{r.waktu}</span>
-								<span>{r.snapshot.length} tanda tersimpan</span>
-							</div>
-							{#if r.catatan}
-								<p class="text-xs text-[#4f5b6d]">{r.catatan}</p>
-							{/if}
-						</div>
-
-						<div class="shrink-0">
-							{#if r.aktif}
-								<span class="inline-flex min-h-[34px] items-center rounded-full bg-[#ecfdf5] px-3 text-xs font-bold text-[#1d6b43]">
-									Versi terbit saat ini
-								</span>
-							{:else}
-								<button
-									type="button"
-									onclick={() => kembalikanDariRiwayat(r.id)}
-									class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !text-xs"
-								>
-									Kembalikan versi ini
-								</button>
-							{/if}
-						</div>
-					</div>
-				{/each}
+			<div class="flex flex-wrap items-center gap-2">
+				<button
+					type="button"
+					onclick={() => waqafAdmin.muatRiwayat(null)}
+					aria-pressed={waqafAdmin.saringRiwayat === null}
+					class="btn btn-sm btn-kotak {waqafAdmin.saringRiwayat === null ? 'btn-gelap' : 'btn-garis'}"
+				>
+					Semua halaman
+				</button>
+				<button
+					type="button"
+					onclick={() => waqafAdmin.muatRiwayat(halaman)}
+					aria-pressed={waqafAdmin.saringRiwayat !== null}
+					class="btn btn-sm btn-kotak {waqafAdmin.saringRiwayat !== null ? 'btn-gelap' : 'btn-garis'}"
+				>
+					Halaman {waqafAdmin.saringRiwayat ?? halaman} saja
+				</button>
 			</div>
+
+			{#if waqafAdmin.statusRiwayat === 'galat'}
+				<div role="alert" class="flex flex-wrap items-center gap-2 text-xs font-bold text-[#b42318]">
+					<span>Riwayat belum terbaca. Periksa sambungan internet.</span>
+					<button
+						type="button"
+						onclick={() => waqafAdmin.muatRiwayat(waqafAdmin.saringRiwayat)}
+						class="btn btn-sm btn-garis btn-kotak"
+					>
+						Coba lagi
+					</button>
+				</div>
+			{/if}
+
+			{#if daftarRiwayat.length > 0}
+				<div class="divide-y divide-[#e4dbc9] overflow-hidden rounded-2xl border border-[#e4dbc9] bg-white">
+					{#each daftarRiwayat as r (r.id)}
+						<div class="flex flex-wrap items-start justify-between gap-3 p-4">
+							<div class="min-w-0 flex-1 space-y-1">
+								<div class="text-sm font-bold text-[#1a2332]">
+									Halaman {r.halaman}, {r.ringkas}
+								</div>
+								<div class="angka flex flex-wrap gap-x-3 gap-y-0.5 text-xs text-[#4f5b6d]">
+									<span>Oleh {r.oleh}</span>
+									<span>{r.waktu}</span>
+									<span>{r.snapshot.length} tanda tersimpan</span>
+								</div>
+								{#if r.catatan}
+									<p class="text-xs text-[#4f5b6d]">{r.catatan}</p>
+								{/if}
+							</div>
+
+							<div class="shrink-0">
+								{#if r.aktif}
+									<span class="inline-flex min-h-[34px] items-center rounded-full bg-[#ecfdf5] px-3 text-xs font-bold text-[#1d6b43]">
+										Versi terbit saat ini
+									</span>
+								{:else}
+									<button
+										type="button"
+										onclick={() => kembalikanDariRiwayat(r.id)}
+										class="btn btn-sm btn-garis btn-kotak !min-h-[36px] !text-xs"
+									>
+										Kembalikan versi ini
+									</button>
+								{/if}
+							</div>
+						</div>
+					{/each}
+				</div>
+			{:else if waqafAdmin.statusRiwayat !== 'galat'}
+				<p role="status" class="text-xs text-[#4f5b6d]">
+					{waqafAdmin.statusRiwayat === 'memuat' ? 'Memuat riwayat…' : 'Belum ada riwayat.'}
+				</p>
+			{/if}
 		</div>
 	{/if}
 </section>
@@ -1060,7 +1112,7 @@
 			</div>
 
 			<div class="rounded-2xl border border-[#c58f5c]/50 bg-[#f2e5d3]/55 p-3.5 text-xs leading-relaxed text-[#1a2332]">
-				Sampai ke <strong>semua guru sekarang</strong>, dan ke <strong>Ammu paling lama sekitar 1 jam</strong> (hanya perubahan per tanda). Tanda pribadi di Ammu yang tidak disentuh cabang tetap terjaga.
+				Guru menerimanya <strong>begitu membuka aplikasi dengan internet</strong>. Ammu belum tersambung, jadi tanda di sana belum ikut berubah.
 			</div>
 
 			<div class="space-y-1.5 text-xs text-[#4f5b6d]">

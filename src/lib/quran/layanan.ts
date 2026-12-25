@@ -1,21 +1,15 @@
 // Pemuat data resmi Al-Qur'an 15 baris (sumber sama dengan Ammu), tafsir Kemenag,
-// simpanan baca tanpa internet di perangkat, serta tanda waqaf dan daftar qari cabang.
+// simpanan baca tanpa internet di perangkat, serta daftar qari cabang.
 
 import { browser } from '$app/env';
 import {
-	bersihkanTanda,
 	DAFTAR_QARI,
 	susunDaftarQari,
-	tandaKoordinat,
 	type BarisKotakKata,
 	type HalamanQuranData,
 	type MetaQuran,
-	type QariItem,
-	type TandaKoordinat
+	type QariItem
 } from './waqaf';
-import { ambilSupabase, siapkanTulisAmanah } from '#lib/supabase/client';
-import { pesanGalatSupabase } from '#lib/supabase/pemetaan';
-import { WAQAF_BAWAAN } from '#lib/data/waqafBawaan';
 import { GalatTampil, pesanGagalAmbil } from '#lib/utils/unduhanMushaf';
 import {
 	siapkanIndeksArab,
@@ -26,7 +20,6 @@ import {
 } from './cari';
 
 // Kontrak penyimpanan bersama antara Aplikasi Guru dan Panel Admin cabang
-export const KUNCI_WAQAF_CABANG = 'qiraati_sidoarjo_waqaf_v1';
 export const KUNCI_QARI_CABANG = 'qiraati_sidoarjo_qari_v1';
 
 const KEY_RECENT = 'qiraati_quran_recent_v1';
@@ -115,7 +108,6 @@ export interface ItemTafsirTersimpan {
 let _metaMem: MetaQuran | null = null;
 const _juzMem = new Map<number, Map<number, HalamanQuranData>>();
 const _boxesJuzMem = new Map<number, Record<string, BarisKotakKata[]>>();
-const _waqafMem = new Map<number, TandaKoordinat[]>();
 let _searchMem: BarisTerjemahMentah[] | null = null;
 let _arabMem: IndeksArabItem[] | null = null;
 let _batasMem: Record<string, BatasHalaman> | null = null;
@@ -915,172 +907,7 @@ export async function hapusSimpananQuran(): Promise<void> {
 	}
 }
 
-// ── Tanda Waqaf & Daftar Qari terbitan Cabang (terhubung dengan Panel Admin) ──
-
-/** Membaca seluruh peta tanda waqaf cabang (WAQAF_BAWAAN Ammu ditimpa suntingan lokal/server). */
-export function bacaPetaWaqafCabang(): Record<string, TandaKoordinat[]> {
-	const hasil: Record<string, TandaKoordinat[]> = {};
-	for (const [hal, items] of Object.entries(WAQAF_BAWAAN)) {
-		if (Array.isArray(items)) {
-			const bersih = tandaKoordinat(items);
-			if (bersih.length) hasil[String(hal)] = bersih;
-		}
-	}
-	if (!browser) return hasil;
-	try {
-		const mentah = localStorage.getItem(KUNCI_WAQAF_CABANG);
-		if (!mentah) return hasil;
-		const parsed = JSON.parse(mentah) as Record<string, unknown>;
-		if (!parsed || typeof parsed !== 'object') return hasil;
-		for (const [hal, items] of Object.entries(parsed)) {
-			if (Array.isArray(items)) {
-				// Simpan juga array kosong [] agar halaman yang sengaja dikosongkan tidak terisi ulang dari bawaan
-				hasil[String(hal)] = tandaKoordinat(items);
-			}
-		}
-		return hasil;
-	} catch {
-		return hasil;
-	}
-}
-
-/** Membaca tanda waqaf untuk satu halaman mushaf (1..604) dari simpanan lokal & bawaan Ammu. */
-export function muatWaqafHalaman(halaman: number): TandaKoordinat[] {
-	const p = Math.trunc(Number(halaman) || 0);
-	if (p < 1 || p > 604) return [];
-	const peta = bacaPetaWaqafCabang();
-	const items = peta[String(p)];
-	if (!items) return [];
-	return items.map(bersihkanTanda).filter((t): t is TandaKoordinat => Boolean(t && 'x1' in t));
-}
-
-function bacaPetaWaqafLokalMentah(): Record<string, TandaKoordinat[]> {
-	if (!browser) return {};
-	try {
-		const mentah = localStorage.getItem(KUNCI_WAQAF_CABANG);
-		if (!mentah) return {};
-		const parsed = JSON.parse(mentah) as Record<string, unknown>;
-		if (!parsed || typeof parsed !== 'object') return {};
-		const hasil: Record<string, TandaKoordinat[]> = {};
-		for (const [hal, items] of Object.entries(parsed)) {
-			if (Array.isArray(items)) {
-				hasil[String(hal)] = tandaKoordinat(items);
-			}
-		}
-		return hasil;
-	} catch {
-		return {};
-	}
-}
-
-function simpanPetaWaqafHalamanLokal(halaman: number, items: TandaKoordinat[]): void {
-	if (!browser) return;
-	const p = Math.trunc(Number(halaman) || 0);
-	if (p < 1 || p > 604) return;
-	const peta = bacaPetaWaqafLokalMentah();
-	peta[String(p)] = tandaKoordinat(items);
-	try {
-		localStorage.setItem(KUNCI_WAQAF_CABANG, JSON.stringify(peta));
-	} catch {
-		// Abaikan bila ruang penyimpanan penuh
-	}
-}
-
-/** Membaca tanda waqaf secara sinkron (memori dulu, lalu localStorage) agar tampil instan. */
-export function ambilWaqafCepat(halaman: number): TandaKoordinat[] {
-	const p = Math.trunc(Number(halaman) || 0);
-	if (p < 1 || p > 604) return [];
-	if (_waqafMem.has(p)) return _waqafMem.get(p)!;
-	return muatWaqafHalaman(p);
-}
-
-/** True bila tanda halaman ini sudah disegarkan dari server di sesi ini. */
-export function waqafSudahSegar(halaman: number): boolean {
-	const p = Math.trunc(Number(halaman) || 0);
-	return _waqafMem.has(p) || !ambilSupabase();
-}
-
-const BATAS_WAKTU_WAQAF_MS = 8000;
-
-/**
- * Memuat tanda waqaf satu halaman langsung dari Supabase (batas waktu 8 dtk).
- * Pada mode ketat (editor), galat dilempar agar suntingan tidak menimpa data server dengan data basi.
- */
-export async function muatWaqafHalamanSegar(
-	halaman: number,
-	{ paksaSegar = false, ketat = false } = {}
-): Promise<TandaKoordinat[]> {
-	const p = Math.trunc(Number(halaman) || 0);
-	if (p < 1 || p > 604) return [];
-	if (!paksaSegar && _waqafMem.has(p)) return _waqafMem.get(p)!;
-
-	const sb = ambilSupabase();
-	if (!sb) {
-		const lokal = muatWaqafHalaman(p);
-		_waqafMem.set(p, lokal);
-		return lokal;
-	}
-
-	const ctrl = typeof AbortController !== 'undefined' ? new AbortController() : null;
-	const timer = ctrl ? setTimeout(() => ctrl.abort(), BATAS_WAKTU_WAQAF_MS) : null;
-	try {
-		let kueri = sb.from('waqaf_halaman').select('tanda').eq('halaman', p);
-		if (ctrl) kueri = kueri.abortSignal(ctrl.signal);
-		const { data, error } = await kueri.maybeSingle();
-		if (error) throw error;
-		if (data !== null) {
-			const bersih = tandaKoordinat(Array.isArray(data.tanda) ? data.tanda : []);
-			_waqafMem.set(p, bersih);
-			simpanPetaWaqafHalamanLokal(p, bersih);
-			return bersih;
-		}
-		// Bila baris belum ada di Supabase (mis. sebelum migrasi salinan Ammu dijalankan), pakai bawaan Ammu
-		const bawaan = tandaKoordinat(WAQAF_BAWAAN[String(p)] || []);
-		_waqafMem.set(p, bawaan);
-		return bawaan;
-	} catch (err) {
-		if (ketat) throw err;
-		return muatWaqafHalaman(p);
-	} finally {
-		if (timer) clearTimeout(timer);
-	}
-}
-
-/**
- * Menyimpan tanda waqaf satu halaman langsung dari editor di dalam app ke Supabase & cache lokal.
- * Cache lokal ditulis setelah database menerima, supaya suntingan yang gagal tidak terbaca sebagai terbitan.
- */
-export async function simpanWaqafHalamanLangsung(
-	halaman: number,
-	items: TandaKoordinat[],
-	oleh = ''
-): Promise<{ items: TandaKoordinat[]; tersinkron: boolean }> {
-	const p = Math.trunc(Number(halaman) || 0);
-	if (p < 1 || p > 604) throw new Error('Nomor halaman tidak sah.');
-	const bersih = tandaKoordinat(items || []);
-	_waqafMem.set(p, bersih);
-
-	const akses = await siapkanTulisAmanah();
-	let galat = akses.jenis === 'galat' ? akses.galat : '';
-	if (akses.jenis === 'siap') {
-		const { error } = await akses.sb.from('waqaf_halaman').upsert(
-			{
-				halaman: p,
-				tanda: bersih,
-				diperbarui_pada: new Date().toISOString(),
-				diperbarui_oleh: String(oleh || 'Amanah Cabang')
-			},
-			{ onConflict: 'halaman' }
-		);
-		if (error) galat = pesanGalatSupabase(error);
-	}
-	if (galat) {
-		_waqafMem.delete(p);
-		throw new Error(galat);
-	}
-	simpanPetaWaqafHalamanLokal(p, bersih);
-	return { items: bersih, tersinkron: akses.jenis === 'siap' };
-}
+// ── Daftar qari terbitan cabang (disusun lewat panel) ──
 
 /** Daftar qari aktif susunan cabang, dari simpanan di perangkat. */
 export function bacaDaftarQariAktif(): QariItem[] {

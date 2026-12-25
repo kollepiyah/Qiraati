@@ -13,6 +13,7 @@
 	import LapisanWaqaf from '#lib/components/app/LapisanWaqaf.svelte';
 	import LembarAyat from '#lib/components/app/LembarAyat.svelte';
 	import LembarPengaturanBaca from '#lib/components/app/LembarPengaturanBaca.svelte';
+	import { KUNCI_WAQAF_TERBIT } from '#lib/data/waqafBawaan';
 	import {
 		ayatDariPosisiBaris,
 		DAFTAR_JENIS_TANDA,
@@ -31,31 +32,35 @@
 		type TandaKoordinat
 	} from '#lib/quran/waqaf';
 	import { ayatDiTitik, kotakAyat, type BatasHalaman } from '#lib/quran/cari';
+	import type { KabarGabung, StatusSimpan } from '#lib/utils/antreanWaqaf';
+	import { pesanGabung } from '#lib/utils/pesanWaqaf';
 	import { samakanWarnaStatusBar } from '#lib/utils/statusBar';
+	import { geserTumpukan, isiHalamanSama } from '#lib/utils/waqafAdmin';
+	import {
+		ambilWaqafCepat,
+		antreanWaqaf,
+		lupakanWaqafSegar,
+		muatWaqafHalamanSegar,
+		waqafSudahSegar
+	} from '#lib/quran/waqafCabang';
 	import {
 		ambilBoxesCepat,
 		ambilGambarCepat,
 		ambilHalamanCepat,
 		ambilMetaCepat,
-		ambilWaqafCepat,
 		bacaBookmarks,
 		bacaDaftarQariAktif,
 		bacaPrefsQuran,
 		catatRecentPage,
 		KUNCI_QARI_CABANG,
-		KUNCI_WAQAF_CABANG,
 		muatBatasHalaman,
 		muatBoxesHalaman,
 		muatGambarHalaman,
 		muatHalamanQuran,
 		muatMetaQuran,
-		muatWaqafHalaman,
-		muatWaqafHalamanSegar,
 		pramuatHalaman,
 		simpanPrefsQuran,
-		simpanWaqafHalamanLangsung,
 		toggleBookmark,
-		waqafSudahSegar,
 		type PenandaAyat,
 		type PengaturanBacaQuran
 	} from '#lib/quran/layanan';
@@ -95,16 +100,14 @@
 	let editPilihKata = $state<{ rowIdx: number; idxA: number; idxB: number } | null>(null);
 	let editOffsetY = $state(0);
 	let editTandaTerpilih = $state<string | null>(null);
-	let editStatusSimpan = $state<'' | 'menyimpan' | 'tersimpan' | 'gagal'>('');
+	let editStatusSimpan = $state<StatusSimpan>('');
+	let yakinHapusSemua = $state(false);
 	let riwayatVersi = $state(0);
 
-	// Tumpukan undo/redo & antrean simpan debounced non-reaktif agar tidak memicu loop Svelte 5
+	// Tumpukan undo/redo non-reaktif agar tidak memicu loop Svelte 5
 	const MAKS_UNDO = 50;
 	const undoPerHal = new Map<number, TandaKoordinat[][]>();
 	const redoPerHal = new Map<number, TandaKoordinat[][]>();
-	const versiEditPerHal = new Map<number, number>();
-	const simpanTimerPerHal = new Map<number, ReturnType<typeof setTimeout>>();
-	const simpanDataPending = new Map<number, { snapshot: TandaKoordinat[]; oleh: string }>();
 
 	let ayatAktif = $state<AyatPosisi | null>(null);
 	let menuAyatBuka = $state(false);
@@ -220,12 +223,12 @@
 
 	const bisaUndo = $derived.by(() => {
 		void riwayatVersi;
-		return (undoPerHal.get(halaman)?.length ?? 0) > 0;
+		return editSiap && (undoPerHal.get(halaman)?.length ?? 0) > 0;
 	});
 
 	const bisaRedo = $derived.by(() => {
 		void riwayatVersi;
-		return (redoPerHal.get(halaman)?.length ?? 0) > 0;
+		return editSiap && (redoPerHal.get(halaman)?.length ?? 0) > 0;
 	});
 
 	const kunciSorot = $derived(ayatAktif?.key || ayatDiAlamat);
@@ -244,9 +247,13 @@
 	function tampilInfo(pesan: string) {
 		infoToast = pesan;
 		if (timerToast) clearTimeout(timerToast);
-		timerToast = setTimeout(() => {
-			infoToast = '';
-		}, 2400);
+		// Kalimat panjang tampil lebih lama supaya sempat terbaca
+		timerToast = setTimeout(
+			() => {
+				infoToast = '';
+			},
+			Math.max(2400, pesan.length * 60)
+		);
 	}
 
 	function teksArabAyat(surah: number, ayat: number): string {
@@ -348,6 +355,7 @@
 		editPilihKata = null;
 		editOffsetY = 0;
 		editTandaTerpilih = null;
+		yakinHapusSemua = false;
 	}
 
 	function kataTerpilih(rIdx: number, wIdx: number): boolean {
@@ -362,6 +370,7 @@
 		if (!editorAktif || !editSiap) return;
 		editTandaTerpilih = null;
 		editOffsetY = 0;
+		yakinHapusSemua = false;
 		const sel = editPilihKata;
 		if (!sel || sel.rowIdx !== rIdx) {
 			editPilihKata = { rowIdx: rIdx, idxA: wIdx, idxB: wIdx };
@@ -375,9 +384,10 @@
 	}
 
 	function pilihTandaEdit(idGaris: string) {
-		if (!editorAktif) return;
+		if (!editorAktif || !editSiap) return;
 		editPilihKata = null;
 		editOffsetY = 0;
+		yakinHapusSemua = false;
 		editTandaTerpilih = editTandaTerpilih === idGaris ? null : idGaris;
 	}
 
@@ -405,28 +415,31 @@
 	}
 
 	function segarkanWaqaf(p: number) {
-		const v0 = versiEditPerHal.get(p) || 0;
-		const editor = modeEdit && amanahApp.aktif;
-		muatWaqafHalamanSegar(p, { paksaSegar: editor, ketat: editor })
-			.then((wq) => {
-				if (halaman !== p) return;
-				if ((versiEditPerHal.get(p) || 0) !== v0 || simpanTimerPerHal.has(p)) {
-					halamanTampil = p;
-					return;
-				}
-				if (JSON.stringify(wq) !== JSON.stringify(waqafItems)) {
-					waqafItems = wq;
-					undoPerHal.delete(p);
-					redoPerHal.delete(p);
-					riwayatVersi += 1;
-				}
+		const editor = editorAktif;
+		muatWaqafHalamanSegar(p, { untukSunting: editor })
+			.then((dasar) => {
+				// Jawaban untuk mode lama dilewati: mode sunting wajib punya dasar suntingannya sendiri
+				if (halaman !== p || editor !== editorAktif) return;
+				if (editor) antreanWaqaf.mulai(p, dasar);
+				tampilkanTanda(p, antreanWaqaf.isi(p) ?? dasar.tanda);
 				halamanTampil = p;
 			})
 			.catch(() => {
-				if (halaman === p && editor) {
-					tampilInfo('Tanda waqaf halaman ini belum terbaca dari server — penyuntingan ditahan.');
-				}
+				if (halaman !== p || !editorAktif || editSiap) return;
+				modeEdit = false;
+				tampilInfo(
+					'Tanda waqaf halaman ini belum terbaca. Tekan Edit lagi setelah internet tersambung.'
+				);
 			});
+	}
+
+	/** Isi yang datang dari luar tidak boleh diurungkan seolah-olah suntingan sendiri. */
+	function tampilkanTanda(p: number, tanda: TandaKoordinat[]) {
+		if (isiHalamanSama(tanda, waqafItems)) return;
+		waqafItems = tanda;
+		undoPerHal.delete(p);
+		redoPerHal.delete(p);
+		riwayatVersi += 1;
 	}
 
 	function toggleModeEdit() {
@@ -440,55 +453,38 @@
 			// Dasar suntingan wajib data server terbaru, bukan salinan lokal
 			halamanTampil = 0;
 			segarkanWaqaf(halaman);
+			return;
+		}
+		antreanWaqaf.akhiriRangkaian();
+		if (editStatusSimpan === 'gagal') {
+			tampilInfo(
+				'Suntingan terakhir belum tersimpan. Biarkan aplikasi terbuka, nanti dikirim otomatis saat internet tersambung.'
+			);
 		}
 	}
 
-	function jadwalkanSimpanWaqaf(halTarget: number, daftarTanda: TandaKoordinat[]) {
-		versiEditPerHal.set(halTarget, (versiEditPerHal.get(halTarget) || 0) + 1);
-		editStatusSimpan = 'menyimpan';
-		const prevTimer = simpanTimerPerHal.get(halTarget);
-		if (prevTimer) clearTimeout(prevTimer);
-		const snapshot = daftarTanda.slice();
+	function kirimSuntingan(p: number, isi: TandaKoordinat[], barisRiwayatBaru = false) {
 		const oleh = amanahApp.username || 'Amanah Cabang';
-		simpanDataPending.set(halTarget, { snapshot, oleh });
-		const t = setTimeout(async () => {
-			simpanTimerPerHal.delete(halTarget);
-			simpanDataPending.delete(halTarget);
-			try {
-				await simpanWaqafHalamanLangsung(halTarget, snapshot, oleh);
-				if (simpanTimerPerHal.size === 0) editStatusSimpan = 'tersimpan';
-			} catch (err) {
-				editStatusSimpan = 'gagal';
-				setTimeout(() => {
-					if (!simpanTimerPerHal.has(halTarget)) {
-						simpanWaqafHalamanLangsung(halTarget, snapshot, oleh)
-							.then(() => {
-								if (simpanTimerPerHal.size === 0) editStatusSimpan = 'tersimpan';
-							})
-							.catch(() => {});
-					}
-				}, 3000);
-				tampilInfo(
-					`Gagal menyimpan hal. ${halTarget}: ${err instanceof Error ? err.message : 'Periksa koneksi.'}`
-				);
-			}
-		}, 250);
-		simpanTimerPerHal.set(halTarget, t);
+		antreanWaqaf.ubah(p, $state.snapshot(isi), oleh, barisRiwayatBaru);
 	}
 
-	function flushSimpanWaqaf() {
-		for (const [halTarget, timer] of simpanTimerPerHal.entries()) {
-			clearTimeout(timer);
-			simpanTimerPerHal.delete(halTarget);
-			const entry = simpanDataPending.get(halTarget);
-			simpanDataPending.delete(halTarget);
-			if (entry) {
-				simpanWaqafHalamanLangsung(halTarget, entry.snapshot, entry.oleh).catch(() => {});
-			}
+	/** Suntingan orang lain ikut masuk saat menyimpan: layar, Urungkan, dan Ulangi disesuaikan. */
+	function terapkanGabungan(kabar: KabarGabung) {
+		const p = kabar.halaman;
+		for (const tumpukan of [undoPerHal, redoPerHal]) {
+			tumpukan.set(p, geserTumpukan(tumpukan.get(p) ?? [], kabar.dikirim, kabar.hasil));
 		}
+		riwayatVersi += 1;
+		if (halaman === p) {
+			waqafItems = kabar.tampil;
+			const hilang = !garisHalaman.some((g) => g.id === editTandaTerpilih);
+			if (editTandaTerpilih && hilang) batalEditSeleksi();
+		}
+		tampilInfo(pesanGabung(kabar, amanahApp.username));
 	}
 
-	function terapkanPerubahanWaqaf(next: TandaKoordinat[]) {
+	function terapkanPerubahanWaqaf(next: TandaKoordinat[], barisRiwayatBaru = false) {
+		if (!editorAktif || !editSiap) return;
 		const p = halaman;
 		const stack = undoPerHal.get(p) || [];
 		stack.push(waqafItems.slice());
@@ -497,35 +493,33 @@
 		redoPerHal.delete(p);
 		riwayatVersi += 1;
 		waqafItems = next;
-		jadwalkanSimpanWaqaf(p, next);
+		kirimSuntingan(p, next, barisRiwayatBaru);
 	}
 
 	function aksiUndo() {
+		if (!bisaUndo) return;
 		const p = halaman;
-		const stack = undoPerHal.get(p);
-		if (!stack || !stack.length) return;
-		const prev = stack.pop()!;
+		const prev = undoPerHal.get(p)!.pop()!;
 		const redo = redoPerHal.get(p) || [];
 		redo.push(waqafItems.slice());
 		redoPerHal.set(p, redo);
 		riwayatVersi += 1;
 		waqafItems = prev;
 		batalEditSeleksi();
-		jadwalkanSimpanWaqaf(p, prev);
+		kirimSuntingan(p, prev);
 	}
 
 	function aksiRedo() {
+		if (!bisaRedo) return;
 		const p = halaman;
-		const redo = redoPerHal.get(p);
-		if (!redo || !redo.length) return;
-		const next = redo.pop()!;
+		const next = redoPerHal.get(p)!.pop()!;
 		const stack = undoPerHal.get(p) || [];
 		stack.push(waqafItems.slice());
 		undoPerHal.set(p, stack);
 		riwayatVersi += 1;
 		waqafItems = next;
 		batalEditSeleksi();
-		jadwalkanSimpanWaqaf(p, next);
+		kirimSuntingan(p, next);
 	}
 
 	function pasangTandaEdit(jenis: JenisTandaKey) {
@@ -564,8 +558,13 @@
 
 	function hapusSemuaTandaHalaman() {
 		if (!waqafItems.length) return;
+		if (!yakinHapusSemua) {
+			yakinHapusSemua = true;
+			return;
+		}
 		batalEditSeleksi();
-		terapkanPerubahanWaqaf([]);
+		// Baris riwayat sendiri, supaya isi sebelum dikosongkan bisa dikembalikan dari panel
+		terapkanPerubahanWaqaf([], true);
 	}
 
 	function geserAyatAktif(arah: 1 | -1) {
@@ -703,7 +702,10 @@
 		batalLongPress();
 	}
 
-	function onKetukLayar() {
+	function onKetukLayar(e: MouseEvent) {
+		// Bilah atas disaring di sini, bukan dengan menghentikan kliknya: tautan yang kliknya terhenti
+		// memuat ulang seluruh aplikasi, dan suntingan yang belum terkirim ikut hilang
+		if ((e.target as Element | null)?.closest('.mushaf-header')) return;
 		if (baruLongPress) return;
 		if (menuAyatBuka) {
 			menuAyatBuka = false;
@@ -855,8 +857,8 @@
 		inputLompatHal = String(p);
 		boxesHalaman = [];
 		batalEditSeleksi();
-		waqafItems = ambilWaqafCepat(p);
-		if (waqafSudahSegar(p) && !(modeEdit && amanahApp.aktif)) {
+		waqafItems = antreanWaqaf.isi(p) ?? ambilWaqafCepat(p);
+		if (antreanWaqaf.tertunda(p) || (waqafSudahSegar(p) && !(modeEdit && amanahApp.aktif))) {
 			halamanTampil = p;
 		} else {
 			halamanTampil = 0;
@@ -944,6 +946,16 @@
 		})();
 	});
 
+	$effect(() =>
+		antreanWaqaf.pasang({
+			status: (status) => (editStatusSimpan = status),
+			gabung: terapkanGabungan,
+			gagal: (hal, pesan) => tampilInfo(`Hal. ${hal} belum tersimpan: ${pesan}`),
+			riwayatGagal: (hal) =>
+				tampilInfo(`Tanda hal. ${hal} tersimpan, tetapi riwayatnya belum tercatat.`)
+		})
+	);
+
 	// Daftar cabang bisa tiba dari database sesudah halaman terbuka
 	$effect(() => {
 		void situs.versiQari;
@@ -986,14 +998,18 @@
 		};
 
 		const onStorage = (e: StorageEvent) => {
-			if (e.key === KUNCI_WAQAF_CABANG) waqafItems = muatWaqafHalaman(halaman);
+			if (e.key === KUNCI_WAQAF_TERBIT && !editorAktif) {
+				lupakanWaqafSegar();
+				tampilkanTanda(halaman, antreanWaqaf.isi(halaman) ?? ambilWaqafCepat(halaman));
+			}
 			if (e.key === KUNCI_QARI_CABANG) daftarQari = bacaDaftarQariAktif();
 		};
 
 		window.addEventListener('keydown', onKey);
 		window.addEventListener('storage', onStorage);
 		return () => {
-			flushSimpanWaqaf();
+			antreanWaqaf.akhiriRangkaian();
+			antreanWaqaf.kirimSekarang();
 			window.removeEventListener('keydown', onKey);
 			window.removeEventListener('storage', onStorage);
 			batalLongPress();
@@ -1067,10 +1083,7 @@
 >
 	<!-- ===== BILAH ATAS (muncul saat layar diketuk / mode edit; tanpa blur agar tajam di iOS 26) ===== -->
 	{#if kontrol || editorAktif}
-		<!-- svelte-ignore a11y_click_events_have_key_events -->
-		<!-- svelte-ignore a11y_no_noninteractive_element_interactions -->
 		<header
-			onclick={(e) => e.stopPropagation()}
 			class="mushaf-header fixed inset-x-0 top-0 z-30 flex items-center justify-between gap-2 px-3 pb-2"
 			style="padding-top: calc(env(safe-area-inset-top, 0px) + 0.85rem); background: var(--mushaf-bg); border-bottom: 1px solid var(--mushaf-border);"
 		>
@@ -1509,10 +1522,12 @@
 						</span>
 						<button
 							type="button"
+							disabled={!editSiap}
 							onclick={hapusSemuaTandaHalaman}
-							class="min-h-[30px] shrink-0 rounded-lg border border-rose-500/40 px-2.5 text-[11px] font-bold text-rose-500 hover:bg-rose-500/10"
+							class="min-h-[30px] shrink-0 rounded-lg border border-rose-500/40 px-2.5 text-[11px] font-bold text-rose-500 hover:bg-rose-500/10 disabled:opacity-30"
+							style={yakinHapusSemua ? 'background-color: #be123c; color: #ffffff;' : ''}
 						>
-							Hapus Semua
+							{yakinHapusSemua ? 'Yakin Hapus?' : 'Hapus Semua'}
 						</button>
 					</div>
 				{/if}
@@ -1984,7 +1999,7 @@
 	{#if infoToast}
 		<div
 			role="status"
-			class="pointer-events-none fixed bottom-[calc(var(--app-dok)+5rem)] left-1/2 z-[80] -translate-x-1/2 rounded-full bg-[#1a2332] px-4 py-2 text-xs font-semibold text-[#f7f2ea] shadow-xl"
+			class="pointer-events-none fixed bottom-[calc(var(--app-dok)+5.5rem)] left-1/2 z-[80] w-max max-w-[calc(100vw-2rem)] -translate-x-1/2 rounded-2xl bg-[#1a2332] px-4 py-2 text-center text-xs font-semibold text-[#f7f2ea] shadow-xl sm:max-w-md"
 		>
 			{infoToast}
 		</div>

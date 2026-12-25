@@ -2,7 +2,7 @@
 
 Cakupan: web publik, aplikasi guru `/app`, panel `/admin`, kesiapan Android.
 
-**Status 25 Desember 2026:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap). Beres di kode (`v.1.0.1`), belum tayang: poin **19–21**. Masih terbuka: 6, 12, 13, 17, 18, 22–32, dan sitemap.
+**Status 25 Desember 2026:** beres dan sudah tayang di `v.1.0.0`: poin **1–5, 7–11, 14–16** (poin 5 kecuali sitemap); di `v.1.0.1`: poin **19–21**. Beres di kode (`v.1.0.2`), belum tayang: poin **12, 13, 17, 18**. Masih terbuka: 6, 22–32, dan sitemap.
 
 Tanda: **[uji]** = dibuktikan dengan percobaan. **[kode]** = terbaca dari kode, belum dicoba. **✔** = sudah diperbaiki dan diuji ulang.
 Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya sudah disampaikan langsung ke Boss.
@@ -23,13 +23,13 @@ Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya suda
 9. ✔ **[uji] Hapus agenda dan hapus album di panel langsung terjadi** sekali ketuk tanpa konfirmasi. Hapus artikel sudah memakai konfirmasi. **[kode]** "Kembalikan Bawaan" juga langsung mengganti seluruh pengaturan.
 10. ✔ **[uji] Menulis artikel di `/app` lalu menekan "Tutup" menghapus tulisan** tanpa peringatan dan tanpa draf. Panel `/admin` sudah punya draf otomatis.
 11. ✔ **[uji] Menutup tab panel saat ada perubahan belum disimpan** tidak memberi peringatan.
-12. **[uji] "Hapus Semua" tanda waqaf di pembaca** langsung menghapus tanpa konfirmasi. Tombol Urungkan ada, tetapi hanya selama penyunting terbuka.
-13. **[kode] Dua penyunting waqaf dengan aturan berbeda.** Panel memakai draf → terbitkan + riwayat. Pembaca menyimpan langsung setiap 250 ms tanpa riwayat. Keduanya tidak memeriksa suntingan orang lain.
+12. ✔ **[uji] "Hapus Semua" tanda waqaf di pembaca** langsung menghapus tanpa konfirmasi. Tombol Urungkan ada, tetapi hanya selama penyunting terbuka.
+13. ✔ **[uji] Dua penyunting waqaf dengan aturan berbeda.** Panel memakai draf → terbitkan + riwayat. Pembaca menyimpan langsung setiap 250 ms tanpa riwayat. Keduanya tidak memeriksa suntingan orang lain.
 14. ✔ **[kode] Gagal menerbitkan waqaf atau menyimpan artikel dapat menghilangkan pekerjaan**, karena salinan lokal ditandai selesai sebelum server menjawab.
 15. ✔ **[kode] Sesi login yang kedaluwarsa tetap menampilkan "berhasil disimpan"**, padahal hanya tersimpan di perangkat itu.
 16. ✔ **[uji] Setelan Qari tidak berpengaruh:** qari yang dinonaktifkan di panel tetap muncul di aplikasi guru.
-17. **[uji] Panel menulis "sampai ke Ammu paling lama sekitar 1 jam"**, tetapi di Ammu belum ada kode yang mengambil data dari sini.
-18. **[kode] Halaman waqaf yang dikosongkan bisa muncul lagi tandanya** sebentar atau saat tanpa internet (40 halaman salinan Ammu: 2–31 dan 132–141).
+17. ✔ **[uji] Panel menulis "sampai ke Ammu paling lama sekitar 1 jam"**, tetapi di Ammu belum ada kode yang mengambil data dari sini. Yang diperbaiki kalimatnya; sambungan ke Ammu belum dibuat.
+18. ✔ **[uji] Halaman waqaf yang dikosongkan bisa muncul lagi tandanya** sebentar atau saat tanpa internet (40 halaman salinan Ammu: 2–31 dan 132–141).
 
 ## C. Sebelum versi Android
 
@@ -53,7 +53,7 @@ Repo ini publik, jadi temuan keamanan **tidak ditulis di sini**; rinciannya suda
 
 ## Sudah beres (v.1.0.0, tayang 25 Desember 2026)
 
-Gelombang 1: paragraf beranda desktop, menu samping `/app` dihapus, navbar berlekuk, mushaf mendatar selebar layar, jarak atas dan bawah iPhone, warna bilah status mengikuti tema. Gelombang 2: poin bertanda ✔ di atas, kecuali 19–21 yang beres sesudahnya dan belum tayang. Rinciannya di `CHANGELOG.md`.
+Gelombang 1: paragraf beranda desktop, menu samping `/app` dihapus, navbar berlekuk, mushaf mendatar selebar layar, jarak atas dan bawah iPhone, warna bilah status mengikuti tema. Gelombang 2: poin bertanda ✔ di atas, kecuali 19–21 (`v.1.0.1`, tayang 25 Des) serta 12, 13, 17, dan 18 (`v.1.0.2`, belum tayang). Rinciannya di `CHANGELOG.md`.
 
 ## Yang sudah baik
 

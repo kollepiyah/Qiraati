@@ -48,6 +48,12 @@ export interface DiffWaqaf {
 	total: number;
 }
 
+export interface HasilGabung {
+	tanda: TandaWaqaf[];
+	/** Id tanda yang diubah dua orang dengan hasil berbeda */
+	bentrok: string[];
+}
+
 export interface RingkasanDiffSemua {
 	totalPerubahan: number;
 	halamanBerubah: number[];
@@ -123,15 +129,27 @@ export function bersihkanDaftarTanda(daftar: Array<Partial<TandaWaqaf>> | null |
 	return hasil;
 }
 
+function rentangSama(a: TandaWaqaf, b: TandaWaqaf): boolean {
+	return Math.abs(a.x1 - b.x1) <= 0.5 && Math.abs(a.x2 - b.x2) <= 0.5 && Math.abs(a.y - b.y) <= 0.6;
+}
+
+/** Jenis dan letaknya sama; selisih pembulatan tidak dihitung sebagai perubahan. */
+export function tandaSama(a: TandaWaqaf | undefined, b: TandaWaqaf | undefined): boolean {
+	if (!a || !b) return !a && !b;
+	return (
+		a.jenis === b.jenis &&
+		Math.abs(a.x1 - b.x1) <= 0.01 &&
+		Math.abs(a.x2 - b.x2) <= 0.01 &&
+		Math.abs(a.y - b.y) <= 0.01
+	);
+}
+
 /**
  * Susun tanda halaman menjadi garis siap gambar. Menggabungkan pasangan Waqaf/Waqaf+Ibtida'
  * dan Ibtida' pada rentang koordinat yang sama menjadi satu garis belah 2 warna (kiri=Waqaf, kanan=Ibtida').
  */
 export function susunGarisWaqaf(itemsHalaman: TandaWaqaf[] = []): GarisWaqaf[] {
 	const tanda = bersihkanDaftarTanda(itemsHalaman);
-	const rentangSama = (a: TandaWaqaf, b: TandaWaqaf) =>
-		Math.abs(a.x1 - b.x1) <= 0.5 && Math.abs(a.x2 - b.x2) <= 0.5 && Math.abs(a.y - b.y) <= 0.6;
-
 	const pasangan = new Map<string, TandaWaqaf>();
 	const terpakai = new Set<string>();
 
@@ -179,12 +197,7 @@ export function hitungDiffWaqafHalaman(terbit: TandaWaqaf[] = [], draf: TandaWaq
 		const lama = petaAwal.get(t.id);
 		if (!lama) {
 			ditambah.push(t);
-		} else if (
-			lama.jenis !== t.jenis ||
-			Math.abs(lama.x1 - t.x1) > 0.01 ||
-			Math.abs(lama.x2 - t.x2) > 0.01 ||
-			Math.abs(lama.y - t.y) > 0.01
-		) {
+		} else if (!tandaSama(lama, t)) {
 			diganti.push({ lama, baru: t });
 		}
 	}
@@ -199,6 +212,59 @@ export function hitungDiffWaqafHalaman(terbit: TandaWaqaf[] = [], draf: TandaWaq
 		dihapus,
 		total: ditambah.length + diganti.length + dihapus.length
 	};
+}
+
+export function isiHalamanSama(a: TandaWaqaf[] = [], b: TandaWaqaf[] = []): boolean {
+	return hitungDiffWaqafHalaman(a, b).total === 0;
+}
+
+/**
+ * Menyatukan suntingan saya dengan keadaan terbaru milik orang lain, tanda demi tanda. Dibanding menulis
+ * satu halaman utuh, cara ini tidak menghapus tanda yang baru dipasang orang lain di halaman yang sama.
+ */
+export function gabungkanSuntingan(
+	dasar: TandaWaqaf[],
+	saya: TandaWaqaf[],
+	terbaru: TandaWaqaf[],
+	utamakan: 'saya' | 'terbaru'
+): HasilGabung {
+	const petaDasar = new Map(bersihkanDaftarTanda(dasar).map((t) => [t.id, t]));
+	const petaSaya = new Map(bersihkanDaftarTanda(saya).map((t) => [t.id, t]));
+	const petaTerbaru = new Map(bersihkanDaftarTanda(terbaru).map((t) => [t.id, t]));
+	const tanda: TandaWaqaf[] = [];
+	const bentrok: string[] = [];
+
+	for (const id of new Set([...petaTerbaru.keys(), ...petaSaya.keys(), ...petaDasar.keys()])) {
+		const awal = petaDasar.get(id);
+		const milikSaya = petaSaya.get(id);
+		const milikTerbaru = petaTerbaru.get(id);
+
+		let pilihan = milikTerbaru;
+		if (!tandaSama(awal, milikSaya)) {
+			if (tandaSama(awal, milikTerbaru)) {
+				pilihan = milikSaya;
+			} else if (!tandaSama(milikSaya, milikTerbaru)) {
+				bentrok.push(id);
+				if (utamakan === 'saya') pilihan = milikSaya;
+			}
+		}
+		if (!pilihan) continue;
+
+		// Dua orang memasang tanda yang sama di kata yang sama: cukup satu yang tampil
+		const tambahanSaya = !awal && !milikTerbaru;
+		const kembar = tanda.some((t) => t.jenis === pilihan.jenis && rentangSama(t, pilihan));
+		if (!(tambahanSaya && kembar)) tanda.push(pilihan);
+	}
+	return { tanda, bentrok };
+}
+
+/** Urungkan dan Ulangi ikut pindah ke isi terbaru, supaya tidak menghapus tanda milik orang lain. */
+export function geserTumpukan(
+	tumpukan: TandaWaqaf[][],
+	dasar: TandaWaqaf[],
+	terbaru: TandaWaqaf[]
+): TandaWaqaf[][] {
+	return tumpukan.map((isi) => gabungkanSuntingan(dasar, isi, terbaru, 'saya').tanda);
 }
 
 export function hitungDiffSemuaHalaman(terbit: PetaWaqaf, draf: PetaWaqaf): RingkasanDiffSemua {
@@ -258,44 +324,63 @@ export function lakukanRedo<T>(
 	return { kondisi: kondisiBaru, undo: undoBaru, redo: redoBaru };
 }
 
-/** Buat entri riwayat terbitan baru dan nonaktifkan tanda aktif versi lama pada halaman yang sama. */
-export function terbitkanKeRiwayat(
-	riwayatLama: RiwayatWaqafItem[],
-	params: {
-		halaman: number;
-		oleh: string;
-		ringkas: string;
-		catatan: string;
-		snapshot: TandaWaqaf[];
-		waktu?: string;
-		id?: string;
-	}
-): RiwayatWaqafItem[] {
-	const waktuTeks =
-		params.waktu ||
-		new Date().toLocaleString('id-ID', {
+/** Nomor halaman dan bagian acak ikut masuk: banyak halaman bisa terbit pada milidetik yang sama. */
+export function idRiwayatBaru(halaman: number, kini = Date.now()): string {
+	const acak = Math.random().toString(36).slice(2, 7);
+	return `rev-${kini.toString(36)}-${normalisasiHalaman(halaman)}-${acak}`;
+}
+
+export function buatEntriRiwayat(params: {
+	halaman: number;
+	oleh: string;
+	ringkas: string;
+	catatan: string;
+	snapshot: TandaWaqaf[];
+	id?: string;
+	kini?: number;
+}): RiwayatWaqafItem {
+	const kini = params.kini ?? Date.now();
+	return {
+		id: params.id || idRiwayatBaru(params.halaman, kini),
+		halaman: normalisasiHalaman(params.halaman),
+		oleh: params.oleh.trim() || 'Amanah Cabang',
+		waktu: `${new Date(kini).toLocaleString('id-ID', {
 			day: 'numeric',
 			month: 'short',
 			year: 'numeric',
 			hour: '2-digit',
-			minute: '2-digit'
-		}) + ' WIB';
-
-	const entriBaru: RiwayatWaqafItem = {
-		id: params.id || `rev-${Date.now().toString(36)}`,
-		halaman: normalisasiHalaman(params.halaman),
-		oleh: params.oleh.trim() || 'Amanah Cabang',
-		waktu: waktuTeks,
+			minute: '2-digit',
+			timeZone: 'Asia/Jakarta'
+		})} WIB`,
 		ringkas: params.ringkas.trim() || 'Pembaruan tanda waqaf',
-		catatan: params.catatan.trim() || 'Diterbitkan dari panel Amanah Cabang.',
+		catatan: params.catatan.trim(),
 		snapshot: bersihkanDaftarTanda(params.snapshot),
-		aktif: true
+		aktif: false
 	};
+}
 
-	const diperbarui = riwayatLama.map((r) =>
-		r.halaman === entriBaru.halaman ? { ...r, aktif: false } : r
-	);
-	return [entriBaru, ...diperbarui].slice(0, 60);
+/** Entri baru di atas; entri ber-id sama diganti, karena satu rangkaian suntingan memakai satu baris. */
+export function sisipkanRiwayat(
+	riwayatLama: RiwayatWaqafItem[],
+	entriBaru: RiwayatWaqafItem[],
+	batas = 80
+): RiwayatWaqafItem[] {
+	const idBaru = new Set(entriBaru.map((r) => r.id));
+	return [...entriBaru, ...riwayatLama.filter((r) => !idBaru.has(r.id))].slice(0, batas);
+}
+
+/** "Versi terbit saat ini" dihitung dari isi yang tayang; penanda tersimpan bisa basi bila gagal dicatat. */
+export function tandaiVersiTerbit(
+	riwayat: RiwayatWaqafItem[],
+	terbit: PetaWaqaf
+): RiwayatWaqafItem[] {
+	const sudahKetemu = new Set<number>();
+	return riwayat.map((r) => {
+		const aktif =
+			!sudahKetemu.has(r.halaman) && isiHalamanSama(r.snapshot, terbit[String(r.halaman)]);
+		if (aktif) sudahKetemu.add(r.halaman);
+		return r.aktif === aktif ? r : { ...r, aktif };
+	});
 }
 
 /** Pulihkan snapshot riwayat sebagai daftar tanda baru (siap dimuat menjadi draf untuk diperiksa). */
@@ -396,6 +481,10 @@ function bisaPakaiStorage(): boolean {
 	return typeof localStorage !== 'undefined';
 }
 
+/**
+ * Tanda terbitan yang tersimpan di perangkat. Begitu simpanan ada, isinya dipakai apa adanya: halaman yang
+ * tidak tercantum memang kosong, jadi tidak diisi ulang dari bawaan (tanda yang sudah dihapus akan muncul lagi).
+ */
 export function muatWaqafTerbitLokal(): PetaWaqaf {
 	if (!bisaPakaiStorage()) return structuredClone(WAQAF_BAWAAN);
 	try {
@@ -420,13 +509,19 @@ export function simpanWaqafTerbitLokal(peta: PetaWaqaf): void {
 	try {
 		const bersih: PetaWaqaf = {};
 		for (const [k, v] of Object.entries(peta)) {
-			const daftar = bersihkanDaftarTanda(v);
-			if (daftar.length > 0) bersih[String(normalisasiHalaman(Number(k)))] = daftar;
+			bersih[String(normalisasiHalaman(Number(k)))] = bersihkanDaftarTanda(v);
 		}
 		localStorage.setItem(KUNCI_WAQAF_TERBIT, JSON.stringify(bersih));
 	} catch {
 		// Abaikan bila penyimpanan perangkat penuh
 	}
+}
+
+/** Mengganti satu halaman saja; halaman lain ikut ditulis supaya simpanan perangkat selalu utuh. */
+export function simpanHalamanTerbitLokal(halaman: number, tanda: TandaWaqaf[]): void {
+	const peta = muatWaqafTerbitLokal();
+	peta[String(normalisasiHalaman(halaman))] = tanda;
+	simpanWaqafTerbitLokal(peta);
 }
 
 export function muatRiwayatWaqafLokal(): RiwayatWaqafItem[] {

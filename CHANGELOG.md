@@ -2,9 +2,36 @@
 
 Gaya nomornya sama dengan Ammu (Boss, 25 Des 2026): `v.MAJOR.MINOR.PATCH`, PATCH berhenti di 9 (sesudah `v.1.0.9` rilis berikutnya `v.1.1.0`), dan satu nomor untuk web, PWA, dan Android nanti. Nomor naik hanya kalau versi sebelumnya sudah tayang. Yang terbaru di atas.
 
+## [v.1.0.2] — 2026-12-25 — Penyunting tanda waqaf: bertanya dulu, punya riwayat, dan tidak saling menimpa
+
+**Belum tayang.** Tanpa migrasi; cukup `npm run deploy`.
+
+**Menyunting dari layar baca**
+- "Hapus Semua" bertanya dulu: tombolnya berubah menjadi "Yakin Hapus?" dan baru menghapus di ketukan kedua. Mengetuk yang lain membatalkannya.
+- Setiap suntingan tercatat di Riwayat Terbitan panel, dengan nama penyuntingnya. Keadaan sebelum disunting ikut dicatat, jadi halaman yang telanjur dikosongkan bisa dikembalikan utuh.
+- Kalau internet putus, tertulis "Belum tersimpan" beserta sebabnya, lalu dikirim lagi sendiri setelah tersambung, juga sesudah pindah layar. Selama masih ada yang tertunda, peramban menahan aplikasi ditutup. Kalau tetap ditutup, suntingan itu hilang.
+- Edit tidak menyala bila isi terbaru halaman belum terbaca, supaya tidak menyunting di atas isi lama.
+
+**Dua orang menyunting halaman yang sama**
+- Dulu yang menyimpan belakangan menghapus kerja yang lain tanpa kabar. Sekarang tanda yang berbeda digabungkan, dan penyuntingnya diberi tahu.
+- Tanda yang sama diubah berbeda: layar baca memakai yang lebih dulu tersimpan. Panel berhenti dulu dan menjelaskan; menekan Terbitkan sekali lagi berarti memang sengaja diganti.
+- "Urungkan" hanya membatalkan suntingan sendiri.
+
+**Panel**
+- Menerbitkan beberapa halaman sekaligus mencatat riwayat semuanya. Dulu tidak satu pun masuk ke database.
+- Riwayat bisa disaring per halaman.
+- Kalimat "sampai ke Ammu paling lama sekitar 1 jam" diganti dengan keadaan sebenarnya: Ammu belum tersambung.
+
+**HP guru tanpa internet**
+- Halaman yang sudah dikosongkan tetap kosong. Dulu tanda bawaan aplikasi muncul lagi.
+
+**Ketemu saat menguji**
+- Tombol panah dan Cari di bilah atas mushaf memuat ulang seluruh aplikasi. Sekarang langsung berpindah.
+- Pemberitahuan yang panjang di layar baca tampil lebih lama dan tidak menutup bilah sunting.
+
 ## [v.1.0.1] — 2026-12-25 — Tombol Kembali, buka tanpa internet, dan unduhan mushaf
 
-Tiga syarat sebelum versi Android, semuanya di aplikasi guru (`/app`). **Belum tayang.** Tanpa migrasi; cukup `npm run deploy`.
+Tiga syarat sebelum versi Android, semuanya di aplikasi guru (`/app`). **Tayang 25 Des**, tanpa migrasi.
 
 **Tombol Kembali HP**
 - Kembali menutup lembar, dialog, atau foto besar yang sedang terbuka dulu, baru meninggalkan layar. Yang bertumpuk ditutup satu per satu.
